@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="DUSK">
+    <file>config</file>
+    <exclude-pattern>*/config/reference.php</exclude-pattern>
+    <file>public/index.php</file>
+    <file>src</file>
+    <file>tests/Http</file>
+    <rule ref="PSR12"/>
+</ruleset>

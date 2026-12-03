@@ -17,6 +17,8 @@ Public, milestone-based roadmap. No promised dates or unverified capabilities. W
 
 M0 status: documentation baseline established; the [first foundation CI run](https://github.com/Brinkhagen/dusk-cms/actions/runs/47212719455) passed all three jobs (documentation, PHP 8.5 and PHP 8.6). Codex environment setup and repository security settings still require verification. M1 is the next implementation milestone. No production release exists. Legacy experiments can run in parallel after the native interfaces and isolation design stabilize; they do not block a reliable native CMS.
 
+M1.1 verification for [#2](https://github.com/Brinkhagen/dusk-cms/issues/2) passed in clean source copies on PHP 8.5.13 and 8.6.0. PHPUnit reported 6 tests and 27 assertions on each runtime. The production-only install returned HTTP 200 with `{"status":"ok"}` on both. See the [verification commands](docs/development.md#verification).
+
 ## Initial issue backlog
 
 - [#1 — Repository guardrails and Codex environment](https://github.com/Brinkhagen/dusk-cms/issues/1)

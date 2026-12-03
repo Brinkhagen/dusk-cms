@@ -1,0 +1,10 @@
+parameters:
+    level: max
+    paths:
+        - config
+        - public
+        - src
+        - tests/Http
+    tmpDir: var/cache/phpstan
+    excludePaths:
+        - config/reference.php (?)

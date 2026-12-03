@@ -23,3 +23,6 @@
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Symfony generates this configuration reference in debug mode.
+/config/reference.php

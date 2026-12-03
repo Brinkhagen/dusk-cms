@@ -23,9 +23,10 @@ The engineering foundation is the source of truth. Product illustrations in the 
 | Guide | Purpose |
 | --- | --- |
 | [Engineering](engineering.md) | Development, testing and release standards |
+| [Local development](development.md) | Install, start and verify the Symfony kernel |
 | [Architecture decisions](decisions.md) | Accepted decisions and unresolved risks |
 | [AGENTS.md](../AGENTS.md) | Coding agent instructions |
-| [Codex development](codex-cloud.md) | Environment and first implementation task |
+| [Codex development](codex-cloud.md) | Cloud environment setup and startup |
 | [Contributing](../CONTRIBUTING.md) | Contributor workflow |
 | [Security policy](../SECURITY.md) | Responsible reporting |
 | [Code of conduct](../CODE_OF_CONDUCT.md) | Community participation |
