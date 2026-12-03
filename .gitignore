@@ -1,0 +1,25 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+/config/secrets/*/*decrypt.private.php
+/auth.json
+*.pem
+*.key
+# Local and generated dependencies
+/vendor/
+/node_modules/
+/public/build/
+/var/
+/coverage/
+/.phpunit.cache/
+/.phpstan.cache/
+/playwright-report/
+/test-results/
+/dist/
+# Local tooling
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/

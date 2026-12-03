@@ -3,6 +3,7 @@
 <h1 align="center">DUSK CMS</h1>
 <p align="center"><strong>Free forever. Community-funded. Built for the future.</strong></p>
 <p align="center">
+<img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-171B29">
 <img alt="Status: planning" src="https://img.shields.io/badge/status-planning-8B5CF6">
 <img alt="Funding: community funded" src="https://img.shields.io/badge/funding-community--funded-171B29">
 <img alt="Platform: self-hosted" src="https://img.shields.io/badge/platform-self--hosted-171B29">
@@ -28,9 +29,32 @@ DUSK is not a WordPress fork. The core is intended to remain free, self-hostable
 | Portability | Import, export, backup, recovery and WordPress migration |
 | Publishing | SEO, multilingual content and REST API |
 
-## Proposed technical direction
+## Technical direction
 
-Modern PHP with Symfony LTS, TypeScript and React, MariaDB/MySQL, and a modular monolith. Docker is planned for reproducible development; traditional PHP hosting is a deployment goal. Final technical decisions will be documented before implementation.
+PHP 8.5+ and Symfony 7.4 LTS, TypeScript/React, Twig, Doctrine DBAL and MariaDB/MySQL. The accepted architecture is a modular monolith with compiled frontend assets and a secure web root, targeting ordinary PHP hosting without mandatory Node.js, Docker or cloud services at runtime. Compatibility and deployment claims require validation.
+
+## Project documentation
+
+| Guide | Purpose |
+| --- | --- |
+| [Architecture](ARCHITECTURE.md) | System boundaries and technical stack |
+| [Database design](docs/database.md) | Logical schema and migration strategy |
+| [Security architecture](docs/security-architecture.md) | Threat model and verification requirements |
+| [Native extensions](docs/extensions.md) | Plugin and theme contracts |
+| [DUSK Legacy](docs/legacy.md) | Optional WordPress compatibility and migration |
+| [Deployment](docs/deployment.md) | Installation and hosting requirements |
+| [Bundled capabilities](docs/modules.md) | Free built-in security, performance, SEO and other modules |
+| [Marketplace](docs/marketplace.md) | Future independent extension distribution |
+| [Roadmap](ROADMAP.md) | Milestones and acceptance criteria |
+| [Engineering](docs/engineering.md) | Development, testing and release standards |
+| [Architecture decisions](docs/decisions.md) | Accepted decisions and unresolved risks |
+| [AGENTS.md](AGENTS.md) | Coding agent instructions |
+| [Codex development](docs/codex-cloud.md) | Environment and first implementation task |
+| [Contributing](CONTRIBUTING.md) | Contributor workflow |
+| [Security policy](SECURITY.md) | Responsible reporting |
+| [Funding](docs/funding.md) | Community funding plans |
+
+The repository currently contains documentation and initial development checks, including a standalone PHP runtime capability probe. It does not contain an installable CMS yet.
 
 ## Design and user experience
 
@@ -51,7 +75,7 @@ All ecosystem components are planned. WordPress compatibility will be evaluated 
 
 ## Roadmap
 
-- [ ] Architecture, threat model and licensing decisions
+- [x] Initial architecture, threat model and licensing decisions
 - [ ] Development environment, CI and testing standards
 - [ ] Installable core prototype
 - [ ] Content, authentication and administration
@@ -60,7 +84,7 @@ All ecosystem components are planned. WordPress compatibility will be evaluated 
 - [ ] Public preview, security review and performance benchmarks
 - [ ] Stable release and ecosystem expansion
 
-The roadmap is directional, not a release commitment.
+See [ROADMAP.md](ROADMAP.md) for milestone gates. The roadmap is directional, not a release commitment.
 
 ## Security and performance
 
@@ -72,7 +96,7 @@ DUSK is intended to be community-funded through voluntary support, crowdfunding 
 
 ## License
 
-GPL-3.0 is proposed; the final license has not yet been adopted. No license grant is implied by this proposal.
+Project-owned software and documentation are licensed under **GPL-3.0-or-later** unless explicitly stated otherwise. See [LICENSE](LICENSE) for the full GPLv3 text. Third-party components and trademarks remain subject to their own terms.
 
 ---
 

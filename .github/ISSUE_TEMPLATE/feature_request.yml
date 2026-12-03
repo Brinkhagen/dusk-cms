@@ -1,0 +1,24 @@
+name: Feature or design proposal
+description: Propose a capability or architecture improvement
+title: "[Proposal]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach and alternatives
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Security, compatibility, accessibility and performance implications
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria or evidence
