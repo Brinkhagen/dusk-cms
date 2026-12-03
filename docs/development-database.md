@@ -62,3 +62,10 @@ docker compose -p dusk-m12 --profile mariadb up -d --wait --wait-timeout 120
 ```
 
 For MySQL, use the `mysql` profile and service and the `dusk-m12_mysql-data` volume. Use these reset commands only for the disposable development project.
+
+
+## Installer database preflight
+
+With the development database settings exported, run `php bin/check-install-database` against an unused prefix. This read-only command verifies connectivity, the MariaDB 11.4/MySQL 8.4 server line, schema collation and that no visible table or view uses the selected prefix. It refuses to pass after the fixture migration creates that prefix. CI exercises both outcomes on both database engines.
+
+The command does not establish DDL privileges or reserve the prefix. A future installer needs explicit permission verification, a dedicated schema and serialization before migrations.
