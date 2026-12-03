@@ -6,7 +6,7 @@ Configure the development tools in the reusable Cloud environment. The repositor
 
 - Name: DUSK CMS Development
 - Repository: Brinkhagen/dusk-cms; default branch main
-- Runtime target: PHP 8.5 latest supported patch, required extensions and Argon2id; Composer 2; Node.js 24 LTS with npm; Python 3; Git. Test PHP 8.6 separately. Docker/Compose and MariaDB 11.4/MySQL 8.4 services are M1 work; if Docker is unavailable, use supported local disposable services and document differences.
+- Runtime target: PHP 8.5 latest supported patch, required extensions and Argon2id; Composer 2; Node.js 24 LTS with npm; Python 3; Git. Test PHP 8.6 separately. With Docker available, use the pinned MariaDB 11.4 and MySQL 8.4 Compose services.
 - Use the existing repository checkout; no extra worktree by default.
 - Environment visibility: private to authorized maintainers. No production secrets, SSH keys, hosting credentials or customer data. Use package-manager network access during setup; allow required domains only when needed. Do not grant unrestricted network access just to avoid prompts.
 - Install script (from the repository root): bash scripts/setup-dev.sh
@@ -16,6 +16,8 @@ Configure the development tools in the reusable Cloud environment. The repositor
 The setup script verifies prerequisite runtimes and installs locked dependencies. Configure the required runtimes through the Codex setup conversation or trusted package sources. If a restored checkout starts at an older revision, compare it with `origin/main` before running checks and preserve any existing edits. Check `php -v`, `composer --version` and `node --version` in the active shell. The PHP probe covers the CLI environment. Verify PHP-FPM, web root configuration, database access and HTTPS on their target hosts.
 
 See the [local development guide](development.md) for runtime modes, startup and the HTTP contract.
+
+Use the [development database guide](development-database.md) when the Cloud machine provides Docker Compose. With a native or forwarded disposable database, run the same checks from the Cloud terminal without Docker.
 
 ## Create and publish
 

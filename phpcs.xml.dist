@@ -5,5 +5,9 @@
     <file>public/index.php</file>
     <file>src</file>
     <file>tests/Http</file>
+    <file>tests/Unit</file>
+    <file>tests/Database</file>
+    <file>bin/migrate</file>
+    <file>migrations</file>
     <rule ref="PSR12"/>
 </ruleset>

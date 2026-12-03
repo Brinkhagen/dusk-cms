@@ -19,6 +19,8 @@ M0 status: documentation baseline established; the [first foundation CI run](htt
 
 M1.1 verification for [#2](https://github.com/Brinkhagen/dusk-cms/issues/2) passed in clean source copies on PHP 8.5.13 and 8.6.0. PHPUnit reported 6 tests and 27 assertions on each runtime. The production-only install returned HTTP 200 with `{"status":"ok"}` on both. See the [verification commands](docs/development.md#verification).
 
+M1.2 verification for [#3](https://github.com/Brinkhagen/dusk-cms/issues/3) exercised the fixture migration and transactions on MariaDB 11.4.14 and MySQL 8.4.13. Both engines passed the local compatibility suite on PHP 8.5.13 and 8.6.0. The CLI failed safely when each database was stopped and succeeded after restart. HTTP liveness remained available during each outage. See the [development database guide](docs/development-database.md).
+
 ## Initial issue backlog
 
 - [#1 — Repository guardrails and Codex environment](https://github.com/Brinkhagen/dusk-cms/issues/1)

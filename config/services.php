@@ -2,8 +2,13 @@
 
 declare(strict_types=1);
 
+use Doctrine\DBAL\Connection;
 use Dusk\Maintenance\Presentation\HealthController;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 return static function (ContainerConfigurator $container): void {
     $container->extension('framework', [
@@ -13,6 +18,15 @@ return static function (ContainerConfigurator $container): void {
         'php_errors' => ['log' => true],
         'router' => ['utf8' => true],
     ]);
+
+    $container->services()
+        ->set(DatabaseConfig::class)
+        ->factory([DatabaseConfig::class, 'fromEnvironment']);
+
+    $container->services()
+        ->set(Connection::class)
+        ->factory([DatabaseConnection::class, 'open'])
+        ->args([service(DatabaseConfig::class)]);
 
     $container->services()
         ->set(HealthController::class)

@@ -9,5 +9,8 @@
         <testsuite name="HTTP">
             <directory>tests/Http</directory>
         </testsuite>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
     </testsuites>
 </phpunit>
