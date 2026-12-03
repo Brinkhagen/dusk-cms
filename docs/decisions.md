@@ -17,6 +17,10 @@ Accepted 2026-12-03 unless noted. Supersede decisions with rationale, alternativ
 | ADR-011 | Signed packages and optional central catalog | Self-hosted offline operation plus trusted distribution; signing/key recovery must be tested before automatic updates. |
 | ADR-012 | Core safety, optional native feature modules | Avoid plugin dependency for baseline protection and avoid loading unused functionality. |
 
+## M1 administration implementation
+
+Metronic 9.5.0 was evaluated for the separation of shell, components, navigation and appearance state. The reference checkout supplied no verified permission to redistribute its implementation with DUSK. The public shell uses the DUSK design specification and independently authored code. Runtime dependencies are React and React DOM (MIT). Tailwind is compiled at build time. Relative asset URLs let ordinary PHP hosts serve the output from the public directory.
+
 ## Decisions requiring evidence before implementation is frozen
 
 - Exact dependency versions/lockfiles, Node LTS, database minimums and supported PHP extensions.

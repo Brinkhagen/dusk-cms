@@ -21,6 +21,8 @@ M1.1 verification for [#2](https://github.com/Brinkhagen/dusk-cms/issues/2) pass
 
 M1.2 verification for [#3](https://github.com/Brinkhagen/dusk-cms/issues/3) exercised the fixture migration and transactions on MariaDB 11.4.14 and MySQL 8.4.13. Both engines passed the local compatibility suite on PHP 8.5.13 and 8.6.0. The CLI failed safely when each database was stopped and succeeded after restart. HTTP liveness remained available during each outage. See the [development database guide](docs/development-database.md).
 
+M1.3 adds the [#4](https://github.com/Brinkhagen/dusk-cms/issues/4) admin shell, appearance controls and static build. The shell does not yet expose site or account data. See the [admin verification commands](docs/development.md#administration-shell).
+
 ## Initial issue backlog
 
 - [#1 — Repository guardrails and Codex environment](https://github.com/Brinkhagen/dusk-cms/issues/1)
