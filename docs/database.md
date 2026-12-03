@@ -42,6 +42,12 @@ Index foreign keys and high-frequency query shapes: content type/state/time, loc
 
 Version every migration, preserve checksums, and serialize migration execution. MySQL-family DDL may auto-commit; do not promise a transactional rollback. Use expand/migrate/contract, resumable data backfills, backups and explicit recovery procedures. Test fresh install, upgrade from each supported prior release, interrupted migrations and restoration. Downgrade only when code and schema are compatible; otherwise restore a verified backup. No destructive changes on uninstall by default. Importers stage data, record source IDs/checkpoints, deduplicate on retries and sanitize untrusted content.
 
+The M1.2 runner acquires a server-side advisory lock per database and prefix before initializing the ledger or planning versions. It uses the migration connection for the entire operation and releases the lock on disconnect. A concurrent invocation fails immediately. Use a single writable primary and direct sessions when migrating. Advisory locks apply to connections on the same server; they do not coordinate failover, writer changes or independent primaries.
+
+The forward-only CLI checks registered migration source files against pinned SHA-256 values before applying changes. Keep version files and their checksums immutable in reviewed source. The Doctrine ledger records applied versions, not the checksum of each historical execution. Unknown recorded versions block execution. Future migrations must implement and test safe reruns for each DDL step. The fixture demonstrates the case where a table exists but its version was never recorded.
+
+Before a real schema change, take a verified backup and restrict writes. If a migration fails, inspect the ledger and actual schema through private operator access. Retry only after confirming the state matches a documented retry point, or restore from the verified backup. Do not edit the ledger to hide a failure. The foundation has no upgrade orchestrator or automatic rollback.
+
 ## Privacy and testing
 
 Use fixture-only data in development/CI, never customer databases. Limit PII in logs, backups and indexes; document deletion/export, retention and backup expiry. Prove concurrent publication, FK integrity, query plans, locale/slugs, extension migration ownership, and recovery on both engines before schema freeze. No production migration is supplied by this document.

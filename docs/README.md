@@ -23,6 +23,7 @@ The engineering foundation is the source of truth. Product illustrations in the 
 | Guide | Purpose |
 | --- | --- |
 | [Engineering](engineering.md) | Development, testing and release standards |
+| [Development databases](development-database.md) | Compose, migration and compatibility workflow |
 | [Local development](development.md) | Install, start and verify the Symfony kernel |
 | [Architecture decisions](decisions.md) | Accepted decisions and unresolved risks |
 | [AGENTS.md](../AGENTS.md) | Coding agent instructions |

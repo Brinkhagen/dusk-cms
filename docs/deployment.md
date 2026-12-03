@@ -10,6 +10,8 @@ Status: requirements and validation plan. No production-ready installer yet.
 
 Initial PHP capabilities: ctype, DOM/XML, fileinfo, filter, intl, mbstring, OpenSSL, PDO with pdo_mysql, session, sodium, ZIP and Argon2id. Image processing can use a reviewed GD/Imagick adapter; validate required extensions and limits for each release. Installer verifies HTTPS, filesystem access, disabled dangerous exposure, database version/collation/privileges, memory/time limits, URL/rewrite behavior, and reports actionable errors. Required extensions may be refined by the scaffold and tests.
 
+The [database guide](development-database.md#connect-and-migrate) describes current PHP connection settings. The migration CLI is an engineering tool for the scaffold. PHP-FPM and Plesk deployment and the non-shell installer flow still require validation.
+
 ## Install from release ZIP
 
 1. Download a verified release archive with production Composer dependencies, compiled admin assets, license notices and integrity metadata.

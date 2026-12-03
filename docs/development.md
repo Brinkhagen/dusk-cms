@@ -17,6 +17,8 @@ curl -i http://127.0.0.1:3000/health
 
 The expected response is HTTP 200 with `Content-Type: application/json`, a `no-store` cache directive and the body `{"status":"ok"}`. `HEAD /health` returns the same status with an empty body. The endpoint checks that the kernel can serve a request. It performs no database or network calls and exposes no environment details. Use `PORT=3002 bash scripts/start-dev.sh` if port 3000 is occupied.
 
+See the [development database guide](development-database.md) for Compose setup, migrations and compatibility checks.
+
 ## Runtime modes and composition
 
 The front controller reads `APP_ENV` from the PHP process environment. The default `prod` disables Symfony debug output. `dev` enables Symfony diagnostics for loopback development, and `test` enables Symfony's test services with debug disabled. The front controller rejects other values with a generic HTTP 500. `APP_DEBUG` does not control debug output.

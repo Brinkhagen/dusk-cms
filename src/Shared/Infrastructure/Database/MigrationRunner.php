@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dusk\Shared\Infrastructure\Database;
+
+use Doctrine\Migrations\AbstractMigration;
+use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
+use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
+use Doctrine\Migrations\DependencyFactory;
+use Doctrine\Migrations\Metadata\AvailableMigration;
+use Doctrine\Migrations\MigratorConfiguration;
+use Doctrine\Migrations\Version\Direction;
+use ReflectionClass;
+use RuntimeException;
+use SensitiveParameter;
+
+final class MigrationRunner
+{
+    /** @param array<class-string<AbstractMigration>, string> $versions */
+    public function migrate(#[SensitiveParameter] DatabaseConfig $config, array $versions): int
+    {
+        foreach ($versions as $version => $checksum) {
+            $file = new ReflectionClass($version)->getFileName();
+            $actual = $file === false ? false : hash_file('sha256', $file);
+            if ($actual === false || !hash_equals($checksum, $actual)) {
+                throw new RuntimeException('Migration artifact checksum mismatch.');
+            }
+        }
+
+        $connection = DatabaseConnection::open($config);
+
+        try {
+            // Held by the same nonpersistent session that performs DDL and records migrations.
+            $database = (string) $connection->getDatabase();
+            $lock = 'dusk:' . substr(hash('sha256', $database . ':' . $config->prefix), 0, 59);
+            $acquired = $connection->fetchOne('SELECT GET_LOCK(?, 0)', [$lock]);
+            if (!in_array($acquired, [1, '1'], true)) {
+                throw new RuntimeException('Could not acquire the database migration lock.');
+            }
+
+            $factory = DependencyFactory::fromConnection(
+                new ConfigurationArray([
+                    'table_storage' => ['table_name' => $config->table('schema_migrations')],
+                    'migrations' => array_keys($versions),
+                    'all_or_nothing' => false,
+                ]),
+                new ExistingConnection($connection),
+            );
+            $factory->getMetadataStorage()->ensureInitialized();
+            $status = $factory->getMigrationStatusCalculator();
+            if (count($status->getExecutedUnavailableMigrations()) !== 0) {
+                throw new RuntimeException('The database contains unknown migration versions.');
+            }
+
+            $pending = array_map(
+                static fn (AvailableMigration $migration) => $migration->getVersion(),
+                $status->getNewMigrations()->getItems(),
+            );
+            if ($pending === []) {
+                return 0;
+            }
+
+            $plan = $factory->getMigrationPlanCalculator()->getPlanForVersions($pending, Direction::UP);
+            $factory->getMigrator()->migrate($plan, new MigratorConfiguration());
+
+            return count($plan);
+        } finally {
+            // Disconnect even on failure. Both servers release named locks on session close.
+            $connection->close();
+        }
+    }
+}

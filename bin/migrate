@@ -1,0 +1,50 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Doctrine\Migrations\AbstractMigration;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\MigrationRunner;
+
+if (PHP_SAPI !== 'cli') {
+    exit(2);
+}
+if (($_SERVER['argc'] ?? null) !== 1) {
+    fwrite(STDERR, "Usage: php bin/migrate\n");
+    exit(2);
+}
+
+date_default_timezone_set('UTC');
+ini_set('zend.exception_ignore_args', '1');
+
+try {
+    require dirname(__DIR__) . '/vendor/autoload.php';
+
+    $registry = require dirname(__DIR__) . '/migrations/versions.php';
+    if (!is_array($registry)) {
+        throw new RuntimeException('Invalid migration registry.');
+    }
+
+    $versions = [];
+    foreach ($registry as $version => $checksum) {
+        if (
+            !is_string($version)
+            || !is_subclass_of($version, AbstractMigration::class)
+            || !is_string($checksum)
+            || !preg_match('/\A[a-f0-9]{64}\z/', $checksum)
+        ) {
+            throw new RuntimeException('Invalid migration version.');
+        }
+        $versions[$version] = $checksum;
+    }
+
+    $applied = new MigrationRunner()->migrate(DatabaseConfig::fromEnvironment(), $versions);
+    printf("Migration history is ready. Applied versions: %d.\n", $applied);
+} catch (InvalidArgumentException) {
+    fwrite(STDERR, "Invalid database configuration. Check the required DUSK_DB_* settings.\n");
+    exit(1);
+} catch (Throwable) {
+    fwrite(STDERR, "Migration failed. Check database access, concurrent migrations and recovery instructions.\n");
+    exit(1);
+}
