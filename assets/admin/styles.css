@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--dusk-canvas);
+  --color-surface: var(--dusk-surface);
+  --color-raised: var(--dusk-raised);
+  --color-ink: var(--dusk-ink);
+  --color-muted: var(--dusk-muted);
+  --color-line: var(--dusk-line);
+  --color-control: var(--dusk-control);
+  --color-action: var(--dusk-action);
+  --color-on-action: var(--dusk-on-action);
+}
+
+:root {
+  color-scheme: light dark;
+  --dusk-canvas: light-dark(#f8fafc, #0b0d14);
+  --dusk-surface: light-dark(#fff, #171b29);
+  --dusk-raised: light-dark(#f1f5f9, #22283a);
+  --dusk-ink: light-dark(#111827, #f8fafc);
+  --dusk-muted: light-dark(#475569, #a7b0c0);
+  --dusk-line: light-dark(#e2e8f0, #30384b);
+  --dusk-control: light-dark(#64748b, #68758e);
+  --dusk-action: light-dark(#6d28d9, #a78bfa);
+  --dusk-on-action: light-dark(#fff, #0b0d14);
+}
+
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+
+body { @apply bg-canvas text-ink; }
+
+:focus-visible {
+  outline: 2px solid var(--dusk-action);
+  outline-offset: 3px;
+}
+
+.control {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-control bg-surface px-2 text-sm font-medium text-ink;
+}
+
+.control:hover { @apply bg-raised; }
+
+.brand-mark {
+  @apply grid size-8 shrink-0 place-items-center rounded-lg bg-action font-bold text-on-action;
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-10 focus:rounded-lg focus:bg-surface focus:p-3;
+}

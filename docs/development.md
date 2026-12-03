@@ -38,3 +38,28 @@ bash scripts/check-http.sh
 ```
 
 `composer check` runs PSR-12, PHPStan at its maximum level and PHPUnit. The HTTP script starts a disposable production-mode server on loopback port 3001 and checks GET, HEAD, method rejection, security headers and private-path isolation. Set `PORT` to an available port if needed. CI repeats the HTTP check after a production-only installation from the lock file.
+
+## Administration shell
+
+Use Node.js 24.22.3 and npm 11.19.1 from the toolchain pinned in `.nvmrc` and `package.json`.
+
+```sh
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+Open the loopback URL printed by Vite. Verify the production build and serve it with a static-capable PHP web server:
+
+```sh
+npm audit --audit-level=moderate
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+php -S 127.0.0.1:4173 -t public
+```
+
+Open `http://127.0.0.1:4173/build/admin/index.html`. The built HTML, JavaScript and CSS live in `public/build/admin/` and require no Node.js runtime. Playwright starts its own PHP process, so stop any manually started server on that port before testing. In Cloud, set `CHROMIUM_PATH=/usr/bin/chromium` to use the installed Chromium.
+
+The shell contains one Overview screen. Its appearance preference uses local storage for this origin, defaults to System and applies CSS color-scheme changes automatically. Account-level preferences will follow identity. The shell serves no site data and performs no authenticated operations.

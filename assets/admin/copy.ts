@@ -1,0 +1,17 @@
+export const copy = {
+  brand: 'DUSK',
+  administration: 'Administration',
+  skip: 'Skip to content',
+  navigation: 'Navigation',
+  openNavigation: 'Open navigation',
+  closeNavigation: 'Close navigation',
+  collapse: 'Collapse navigation',
+  expand: 'Expand navigation',
+  overview: 'Overview',
+  appearance: 'Appearance',
+  light: 'Light',
+  dark: 'Dark',
+  system: 'System',
+  emptyTitle: 'No site connected',
+  emptyDescription: 'Site information will appear here after you complete the installer.',
+};

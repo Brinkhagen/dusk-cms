@@ -8,7 +8,7 @@
 *.key
 # Local and generated dependencies
 /vendor/
-/node_modules/
+node_modules/
 /public/build/
 /var/
 /coverage/
