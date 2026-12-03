@@ -25,3 +25,13 @@ jobs:
       - run: npm run lint && npm test && npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, zip
+          tools: composer:2.11.3
+          coverage: none
+      - name: Verify the extracted developer package
+        run: |
+          bash scripts/build-developer-zip.sh
+          bash scripts/check-developer-zip.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"

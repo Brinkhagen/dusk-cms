@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import stat
 import sys
+import tempfile
 import zipfile
 
 scratch, output, revision, timestamp = sys.argv[1:]
@@ -48,9 +49,10 @@ def entry(name, mode):
     info.external_attr = (stat.S_IFREG | mode) << 16
     return info
 
-temporary = Path(output).with_suffix(".zip.tmp")
+with tempfile.NamedTemporaryFile(dir=Path(output).parent, suffix=".zip.tmp", delete=False) as handle:
+    temporary = Path(handle.name)
 try:
-    with zipfile.ZipFile(temporary, "x") as archive:
+    with zipfile.ZipFile(temporary, "w") as archive:
         for name, path in sorted(files):
             if path.is_symlink():
                 raise SystemExit(f"Unexpected symlink in package: {name}")
