@@ -19,7 +19,7 @@ Use maintained dependencies and locked versions; review license, provenance, upd
 | Compatibility | Versioned SDK fixtures and differential Legacy tests |
 | Release | Clean ZIP installation without development tools, upgrade and rollback/recovery |
 
-Current repository has a foundation checker and a standalone PHP capability probe with synthetic tests. The initial workflow checks these artifacts; it is not the full CMS CI. M1 adds lockfiles, Symfony, database services, PHPUnit, PHPStan, Node/React build and full matrices. Require a reviewed PR and passing relevant checks before merge; enforce through GitHub rulesets once configured. Use least-privilege pull_request workflows, not privileged execution of untrusted fork code. Keep release signing separate from untrusted builds.
+Foundation CI runs the documentation checker and PHP capability probes. Application CI installs the Composer lock, runs PSR-12, PHPStan and PHPUnit, audits dependencies, and exercises the production front controller over HTTP on PHP 8.5 and 8.6. See the [development guide](development.md) for the equivalent local commands. Require a reviewed PR and passing relevant checks before merge. Use least-privilege pull_request workflows and keep release signing separate from untrusted builds.
 
 ## Benchmarks
 

@@ -1,6 +1,6 @@
 # Codex Cloud development environment
 
-Status: repository-side setup prepared; the reusable Codex environment itself must be created/published and validated in the owner's ChatGPT/Codex account.
+Configure the development tools in the reusable Cloud environment. The repository setup and start commands are the same in Cloud and on a local workstation.
 
 ## Environment configuration
 
@@ -10,10 +10,12 @@ Status: repository-side setup prepared; the reusable Codex environment itself mu
 - Use the existing repository checkout; no extra worktree by default.
 - Environment visibility: private to authorized maintainers. No production secrets, SSH keys, hosting credentials or customer data. Use package-manager network access during setup; allow required domains only when needed. Do not grant unrestricted network access just to avoid prompts.
 - Install script (from the repository root): bash scripts/setup-dev.sh
-- Start/verification command for the current phase: python3 scripts/check-foundation.py && php tests/platform-requirements.php && php scripts/check-platform.php
-- No web server exists yet. Do not report a rendered homepage until the M1 kernel and actual start script exist.
+- Verification command: `bash scripts/setup-dev.sh && composer check && composer audit --locked --abandoned=fail && bash scripts/check-http.sh`.
+- Start command: `bash scripts/start-dev.sh`. Request `http://127.0.0.1:3000/health` from the Cloud terminal. The loopback server is intended for development.
 
-The setup script verifies prerequisite runtimes and installs locked dependencies if manifests exist. It deliberately does not install OS packages or execute remote installer scripts. Configure the required runtimes using the Codex setup conversation or trusted OS/package sources first. The PHP probe checks the CLI environment only; production PHP-FPM, web root, database and HTTPS still require separate verification.
+The setup script verifies prerequisite runtimes and installs locked dependencies. Configure the required runtimes through the Codex setup conversation or trusted package sources. If a restored checkout starts at an older revision, compare it with `origin/main` before running checks and preserve any existing edits. Check `php -v`, `composer --version` and `node --version` in the active shell. The PHP probe covers the CLI environment. Verify PHP-FPM, web root configuration, database access and HTTPS on their target hosts.
+
+See the [local development guide](development.md) for runtime modes, startup and the HTTP contract.
 
 ## Create and publish
 
@@ -21,8 +23,6 @@ In Codex, open Work in > Cloud, select/create an environment (or Settings > Code
 
 Official guide: [Codex Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments).
 
-## First development task
+## Application scope
 
-Read AGENTS.md and the accepted architecture/roadmap. Implement M1 as a narrow PR: a minimal Symfony 7.4 LTS kernel with Composer lock, secure public/ front controller, health endpoint with no sensitive diagnostics, development config, PHPUnit smoke tests and PHPStan; add reproducible local/Codex start and validation commands. Add Docker and database integration in follow-up PRs. Pin runtime/dependency versions, validate requirements, do not implement installer authentication or extension execution in this task, do not create fake dashboard features, and do not deploy. Report exact tests, failures, changed files and risks. Update roadmap only when acceptance evidence exists.
-
-Use the repository's [AGENTS.md](../AGENTS.md) as the source of agent rules. No hidden approvals bypass or production access.
+Issue [#2](https://github.com/Brinkhagen/dusk-cms/issues/2) is the Symfony kernel slice. Docker and database integration are tracked in [#3](https://github.com/Brinkhagen/dusk-cms/issues/3). Follow [AGENTS.md](../AGENTS.md) for scope and verification.

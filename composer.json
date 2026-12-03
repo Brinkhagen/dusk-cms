@@ -1,0 +1,57 @@
+{
+    "name": "brinkhagen/dusk-cms",
+    "description": "A modular, self-hosted content management system.",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": "^8.5",
+        "symfony/config": "7.4.*",
+        "symfony/dependency-injection": "7.4.*",
+        "symfony/framework-bundle": "7.4.*",
+        "symfony/http-foundation": "7.4.*",
+        "symfony/http-kernel": "7.4.*",
+        "symfony/routing": "7.4.*"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^13.0",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "conflict": {
+        "symfony/cache": "<7.4 || >=7.5",
+        "symfony/error-handler": "<7.4 || >=7.5",
+        "symfony/event-dispatcher": "<7.4 || >=7.5",
+        "symfony/filesystem": "<7.4 || >=7.5",
+        "symfony/finder": "<7.4 || >=7.5",
+        "symfony/var-dumper": "<7.4 || >=7.5",
+        "symfony/var-exporter": "<7.4 || >=7.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dusk\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Dusk\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform": {
+            "php": "8.5.0"
+        },
+        "platform-check": true,
+        "sort-packages": true
+    },
+    "scripts": {
+        "analyse": "phpstan analyse --no-progress",
+        "lint": "phpcs",
+        "test": "phpunit",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    }
+}

@@ -94,7 +94,7 @@ A modular monolith, server-rendered public pages and compiled admin assets are t
 ## From foundation to release
 
 - **Foundation:** architecture, design, license and initial CI checks established.
-- **Next:** reproducible development environment and minimal Symfony kernel.
+- **Engineering scaffold:** start the Symfony kernel and verify its health endpoint using the [development guide](docs/development.md).
 - **Then:** secure installation, publishing, native extensions, visual editing and distribution.
 - **Later:** public beta, verified performance comparisons and expanded ecosystem research.
 

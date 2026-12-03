@@ -5,7 +5,7 @@ Thank you for helping build an independent, community-funded CMS. The project is
 ## Workflow
 
 1. Search existing issues. For substantial architecture changes, open a design issue with alternatives and trade-offs before a large implementation.
-2. Fork or branch from main; create a focused change. Use English for public docs, code and commits. Follow the [engineering guide](docs/engineering.md).
+2. Fork or branch from main; create a focused change. Use English for public docs, code and commits. Follow the [engineering guide](docs/engineering.md) and use the [development guide](docs/development.md) to start and check the application.
 3. Add tests for changed behavior and negative/security cases. Run available checks and document exact results; explain skipped tests or limitations. Do not use real customer data or credentials.
 4. Open a pull request with motivation, implementation, affected contracts, security/accessibility implications, verification and migration/recovery notes where relevant. Keep PRs small; respond constructively to review.
 5. Maintainers review before merge. Do not bypass CI or ship a production release from an unreviewed branch.
