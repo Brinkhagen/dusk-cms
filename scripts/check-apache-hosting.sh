@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+archive="$(realpath "${1:?Pass the developer ZIP to verify.}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+(cd "$(dirname "$archive")" && sha256sum --check "$(basename "$archive").sha256")
+
+scratch="$(mktemp -d)"
+trap 'rm -rf -- "$scratch"' EXIT
+
+python3 -m zipfile -e "$archive" "$scratch/site"
+mkdir "$scratch/site/var"
+cp tests/hosting/web-probe.php "$scratch/site/public/__dusk_fixture_preflight.php"
+cp tools/platform/requirements.php "$scratch/site/fixture-requirements.php"
+
+docker buildx build --progress plain --no-cache --output type=cacheonly \
+  --build-context "package=$scratch/site" tests/hosting

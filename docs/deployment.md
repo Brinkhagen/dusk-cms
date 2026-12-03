@@ -37,3 +37,9 @@ Test clean ZIP install without build tools, incorrect DB credentials, missing ex
 Run `bash scripts/build-developer-zip.sh` from a committed revision to build an unsigned ZIP and a SHA-256 checksum under `dist/`. The builder uses the committed tree and locked dependencies in a temporary directory, so uncommitted changes and local configuration stay out of the archive. It includes the Symfony runtime, production Composer dependencies, frontend license notices and the compiled admin. The package records its source revision in `PACKAGE.txt`.
 
 Run `bash scripts/check-developer-zip.sh dist/dusk-developer-<revision>.zip` to verify the checksum and exercise the package on a loopback PHP server. To reproduce manually, extract the package to an empty directory, make its destination writable for the PHP process and run `php -S 127.0.0.1:4173 -t public` from the extracted root. Request `/health` and `/build/admin/index.html`. This package is for developer verification. Shared-hosting setup and the installer are separate gates.
+
+## Local Apache hosting proof
+
+Run `bash scripts/check-apache-hosting.sh dist/dusk-developer-<revision>.zip` with Docker. The test runs Apache/mod_php inside the Docker build and uses loopback inside that build. It verifies the public document root, Symfony fallback routing, compiled admin assets and PHP requirements through a temporary HTTP fixture. It saves no runtime image and removes the temporary package copy. The fixture never ships in the developer package.
+
+This validates the Apache/mod_php layout only. See the [installer design](installer.md) for the controls required before exposing setup, including PHP-FPM and Plesk verification.
