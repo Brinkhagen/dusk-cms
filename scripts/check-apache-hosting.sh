@@ -8,10 +8,14 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
 
-python3 -m zipfile -e "$archive" "$scratch/site"
-mkdir "$scratch/site/var"
-cp tests/hosting/web-probe.php "$scratch/site/public/__dusk_fixture_preflight.php"
-cp tools/platform/requirements.php "$scratch/site/fixture-requirements.php"
+(
+  # The scratch parent remains private; Apache's worker needs read access inside the bind mount.
+  umask 022
+  python3 -m zipfile -e "$archive" "$scratch/site"
+  mkdir "$scratch/site/var"
+  cp tests/hosting/web-probe.php "$scratch/site/public/__dusk_fixture_preflight.php"
+  cp tools/platform/requirements.php "$scratch/site/fixture-requirements.php"
+)
 
 docker buildx build --progress plain --no-cache --output type=cacheonly \
   --build-context "package=$scratch/site" tests/hosting

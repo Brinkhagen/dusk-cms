@@ -4,7 +4,14 @@ set -euo pipefail
 chown www-data:www-data /srv/dusk/var
 chmod 0700 /srv/dusk/var
 apache2ctl start
-trap 'apache2ctl stop' EXIT
+cleanup() {
+  local result=$?
+  if (( result != 0 )); then
+    cat /tmp/dusk-apache-error.log >&2 || true
+  fi
+  apache2ctl stop
+}
+trap cleanup EXIT
 base='http://127.0.0.1'
 
 [[ "$(curl -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 "$base/health")" == '{"status":"ok"}' ]]
