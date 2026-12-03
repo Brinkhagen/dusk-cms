@@ -43,50 +43,32 @@ Light, Dark and System appearance modes, accessible controls, responsive layouts
 <table>
 <tr>
 <td width="50%" valign="top">
-
-**Create &amp; publish**
-
+<strong>Create &amp; publish</strong><br>
 Pages, posts, custom content types, revisions, media and a visual editor.
-
 </td>
 <td width="50%" valign="top">
-
-**Security by design**
-
+<strong>Security by design</strong><br>
 Granular permissions, secure authentication, validated uploads and signed updates.
-
 </td>
 </tr>
 <tr>
 <td valign="top">
-
-**Performance &amp; SEO**
-
+<strong>Performance &amp; SEO</strong><br>
 Efficient rendering, caching, search-friendly URLs and metadata. Benchmarks will verify performance claims.
-
 </td>
 <td valign="top">
-
-**Extend &amp; customize**
-
+<strong>Extend &amp; customize</strong><br>
 Native plugins, themes, REST APIs and a shared UI system.
-
 </td>
 </tr>
 <tr>
 <td valign="top">
-
-**Install &amp; maintain**
-
+<strong>Install &amp; maintain</strong><br>
 A guided ZIP installation, backups, recovery, import/export and multilingual publishing.
-
 </td>
 <td valign="top">
-
-**Move forward**
-
+<strong>Move forward</strong><br>
 WordPress data migration and optional, independently tested compatibility research.
-
 </td>
 </tr>
 </table>
