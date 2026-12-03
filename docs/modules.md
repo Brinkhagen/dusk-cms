@@ -1,0 +1,23 @@
+# Bundled capabilities and native modules
+
+Status: planned scope. Basic protection cannot be disabled by removing optional modules. Core APIs are designed before modules; develop the smallest usable vertical slice first. All BRINKHAGEN core capabilities below are planned to remain free; no premium tier is required.
+
+| Capability | Core baseline | Optional bundled/native feature scope |
+| --- | --- | --- |
+| DUSK Security | auth, authorization, CSRF, input validation, secure uploads, rate limits, secure sessions and update verification | site integrity checks, security dashboard, advanced rule management and alerting |
+| DUSK Performance | efficient queries, cache contracts, invalidation, asset build | page/object cache configuration, image optimization, Redis adapter, profiling |
+| DUSK SEO | canonical URL, robots controls, meta fields, sitemap capability | Open Graph, structured data, redirects, SEO diagnostics |
+| DUSK Backup | backup/recovery contracts and safe maintenance | scheduling, retention, export destinations, restore UI |
+| DUSK Media | safe asset management | derivatives, compression, responsive image variants |
+| DUSK Languages | locale-aware data model and translated UI | content translation workflows and locale routing |
+| DUSK Forms | validation, CSRF, rate limits, field contracts | forms, submissions, anti-spam adapters, retention |
+| DUSK Mail | secure mail transport configuration | SMTP diagnostics, templates, queued notifications |
+| DUSK Consent | privacy-conscious defaults | consent categories and scripts under user control; local legal review |
+| DUSK Redirects | canonical routing and safe redirect API | redirect manager, import and loop diagnostics |
+| DUSK Migration | portable export and import contracts | WordPress dry-run and native data import |
+| DuskBuilder | structured blocks and revisions | visual layout, responsive preview, reusable blocks |
+| DuskCommerce | none in the initial publishing kernel | separate native commerce extension; tax/payment/legal requirements need their own review |
+
+Security modules do not replace server TLS, host WAFs, OS patching or malware protection outside their visibility. Caching must not leak authenticated, personalized or draft content; invalidate correctly and benchmark. No module loads heavy assets or services unless needed. All share [DESIGN.md](../DESIGN.md) and the [extension contracts](extensions.md). Do not claim parity with commercial WordPress plugins until features and tests support it.
+
+Delivery priority: safe installer and publishing slice -> native extension/theme contracts -> basic bundled security/performance/SEO/backup capabilities -> builder and migration -> marketplace and optional Legacy experiments -> advanced modules and commerce. Implement only roadmap-scoped work, with tests and release criteria.

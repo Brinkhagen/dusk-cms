@@ -1,0 +1,29 @@
+# DUSK CMS development roadmap
+
+Public, milestone-based roadmap. No promised dates or unverified capabilities. Work proceeds in small reviewed changes, with evidence gates. A phase is complete only when its acceptance criteria are demonstrated.
+
+| Milestone | Scope | Exit criteria |
+| --- | --- | --- |
+| M0 — Foundation | README, license, architecture, data/security model, design, contributor and agent rules | Documents published; risks tracked; repository guardrails and Codex environment verified before implementation |
+| M1 — Engineering scaffold | PHP/Symfony, Composer lock, Docker, database matrix, React/TypeScript build, CI | Clean checkout builds; local/Codex/CI smoke tests; no secrets or unpinned dependency installation |
+| M2 — Secure install and identity | ZIP layout, preflight, one-time setup, initial migrations, login, sessions, authorization | Clean install on representative host; takeover, CSRF, authorization and recovery tests |
+| M3 — Publishing prototype | content types, pages/posts, draft/publish, revisions, routes, media, basic admin and theme | Installable developer preview; end-to-end publish and recovery workflows on both DBs |
+| M4 — Native extension SDK | manifest, registration, theme API, restricted operations, trusted opt-in, lifecycle | Reference plugin and theme, capability-denial tests, failure recovery, documented contracts |
+| M5 — Bundled essentials | security dashboard, performance, SEO, backup, localization, import/export | Real controls and restore drills; cache isolation; accessibility and benchmark baseline |
+| M6 — Builder and WordPress import | structured visual editor, responsive preview, dry-run migration | Keyboard-accessible editor, roundtrip content, tested migration fixtures and reports |
+| M7 — Distribution | signed release/update, optional marketplace, publisher/review flow | Verified metadata, key rotation/revocation and rollback/recovery; offline core |
+| M8 — Public beta / v1 | quality gates, documentation, security review, support policy | No unresolved critical issues; reproducible install, upgrade, restore and benchmarks; transparent limitations |
+| Future — Legacy / ecosystem | isolated Legacy, converter, advanced modules, commerce | Separately gated research and independent releases; verified compatibility per version |
+
+M0 status: documentation baseline established; environment setup, CI execution and repository settings still require verification. M1 is the next implementation milestone. No production release exists. Legacy experiments can run in parallel after the native interfaces and isolation design stabilize; they do not block a reliable native CMS.
+
+## Prioritized M1 tasks
+
+1. Establish pinned, supported runtimes and Composer/Symfony minimal kernel with public/ isolation, locked dependencies and test environment.
+2. Add Docker Compose with loopback-only ports and disposable database; support MariaDB and MySQL in CI.
+3. Add a health endpoint that does not expose internals, and verify request/response behavior and production error handling.
+4. Add PHPUnit, PHPStan, formatting and dependency audit; use fixture-only DB migrations and integration tests.
+5. Bootstrap TypeScript/React/Vite admin shell and semantic tokens; no fake features.
+6. Build a minimal distribution artifact and document repeatable local and Codex setup.
+
+Review each task in a separate PR. No production deployment until the gates above are satisfied.

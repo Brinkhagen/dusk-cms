@@ -1,0 +1,11 @@
+# Marketplace and converter service design
+
+Status: future independent service; no external service is needed to operate DUSK CMS.
+
+Marketplace metadata and immutable packages live on BRINKHAGEN-controlled infrastructure (or independently trusted repositories later). A catalog database tracks publisher accounts, extension IDs, versions, license, API compatibility, dependencies, immutable artifact digests, signatures, moderation status, advisories and revocations. Store package archives in private/staging and public distribution object storage; do not store arbitrary code in SQL. Separate publisher, reviewer, operator and signing roles. Use authenticated publisher accounts, MFA, audit events, review and abuse-reporting workflow. Package review combines license/provenance checks, static analysis, dependency scanning, safe archive validation, tests in isolated environments and human review for risk; it is not proof of safety.
+
+Public versioned API offers catalog search, manifests, signed metadata, dependency resolution hints and security advisories. Core verifies package trust locally; marketplace outages do not block publishing/admin. No silent auto-registration, telemetry or uploading installed-plugin lists; make network disclosure explicit and minimize data. Download statistics, if collected, use minimized aggregate data and documented retention.
+
+Updates require verified signatures and revocation-aware trusted metadata, not just TLS. Immutable version artifacts, emergency delisting and key rotation must preserve incident evidence. Design abuse/rate limits, backups, disaster recovery and data export. Keep catalog moderation separate from package execution. Free core features do not depend on purchase or mandatory subscription. Third-party paid extensions, if ever permitted, require separate policy.
+
+Converter: separate upload API and ephemeral isolated processing workers. Require users to have rights to submit/convert the package, consent to any external AI processing, bound archive and compute usage, delete input/output on a defined retention schedule, and provide security and compatibility reports rather than guarantees. No production credentials, arbitrary network access or automatic marketplace publication. Detailed service architecture is a later milestone.

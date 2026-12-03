@@ -1,0 +1,40 @@
+# Security architecture and threat model
+
+Status: accepted security requirements; controls must be implemented and verified. Target OWASP ASVS 5.0 Level 2 for core web workflows, with stronger controls where risk requires. No claim of certification. See [SECURITY.md](../SECURITY.md) for reporting.
+
+## Trust boundaries and threats
+
+| Boundary | Representative risk | Mandatory mitigation / evidence |
+| --- | --- | --- |
+| Internet to public/admin HTTP | injection, XSS, CSRF, enumeration, DoS | Symfony validation, bound SQL, safe rendering, request limits, negative tests |
+| Anonymous to installer | installation takeover, arbitrary config | out-of-band setup secret, HTTPS, one-time lock, fail-closed checks |
+| User to privileged action | IDOR, privilege escalation, session theft | deny-by-default policy on every endpoint, object-level checks, session rotation and MFA |
+| Untrusted uploads to filesystem | executable files, archive traversal, decompression abuse | quarantine, type/size checks, no execution, safe extraction and quotas |
+| Extension to core | supply-chain compromise, arbitrary code | restricted contracts, explicit trusted mode, OS isolation when claiming isolation |
+| Site to external network | SSRF, tracking, secret exfiltration | outbound policy, allowlists for managed services, DNS/IP/redirect validation and timeouts |
+| Release/update infrastructure | malicious package, key theft, rollback/freeze | signed metadata, independent trust root, expiry and rollback checks, recovery drills |
+| Database / backups / logs | disclosure, tampering, data loss | least privilege, private storage, secret redaction, encryption where appropriate, restore tests |
+| CI / maintainer account | compromised actions or credentials | scoped tokens, pinned actions, no secret-bearing untrusted PRs, review gates |
+
+## Security baseline
+
+- Use Symfony Security, password hashing and vetted WebAuthn/TOTP libraries; no custom authentication or cryptography. Argon2id support is required for the initial target; calibrate cost on realistic hosting and rehash on login. Use strong passwords without arbitrary composition rules; rate-limit login and recovery without leaking account existence. MFA and recovery flows are designed early; require strong authentication for critical maintenance roles before stable release.
+- Cookie-based same-origin sessions with Secure over HTTPS, HttpOnly, appropriate SameSite, regeneration after login/privilege change and revocation. CSRF protection for mutations including login/installer and admin actions. Access checks are server-side, not menu visibility. API tokens are scoped, expiring, hashed at rest and shown only once.
+- Validate and normalize all boundary input; enforce object ownership and authorization for each read/write. Use prepared statements and explicit allowed SQL identifiers. Escape output by context, sanitize rich content using an allowlist, and deploy restrictive CSP, frame, MIME and referrer policies. Enforce HTTPS for production admin; trust proxy headers only from configured proxies. HSTS is opt-in after verifying HTTPS deployment; the CMS cannot issue certificates or configure every server.
+- Store secrets outside the web root, never commit, log or return them. Use environment/config-file separation and file permissions; separate keys by purpose. Protect backups with access controls; optional encryption needs documented key recovery. Audit critical actions and security events without sensitive payloads.
+- Validate media via file signatures and safe decoding, bound dimensions/size, reject executable content, sanitize or disallow active formats such as SVG by default, generate storage names server-side, and prevent script execution. Uploaded extensions are separate from media. Reject archive absolute paths, traversal, links, device files, duplicate/conflicting paths, extreme compression and size/count limits; stage outside public storage.
+- Restrict outbound access for imports, webhooks and extension operations; reject loopback, private, link-local and metadata endpoints by default and re-check DNS resolution and redirects. A host-level firewall is needed against arbitrary trusted code.
+- Safe mode never loads arbitrary PHP/JS in the core privilege boundary. Trusted PHP plugins have the site's effective privileges; manifest permissions do NOT sandbox them. Legacy is off by default. True isolation requires OS/container process controls and scoped credentials; shared hosting may not provide these.
+- Keep error output generic in production, debug off, logs private, dependency versions locked and patches timely. Never weaken a failed security check to pass CI.
+
+## Updates and package trust
+
+Use an established, reviewed signed-update design (evaluate TUF rather than inventing a protocol). Pin initial trust roots, verify signatures, package digest, length, expiry, version monotonicity and metadata consistency before extraction; separate offline root/recovery keys and online release roles, rotate and revoke keys, and protect against rollback/freeze. HTTPS alone or a digest fetched from the same compromised server is insufficient. Support verified offline bundles. No unsigned automatic installs; trusted developer overrides must be explicit, auditable and not silently weaken safe mode.
+
+Stage packages outside executable directories, validate compatibility and dependencies, lock activation, backup and verify recovery, publish atomically where possible, and handle schema failure explicitly. Normal web requests should not have unrestricted write access to code. On shared hosting, use a constrained maintenance path or documented manual signed update; never claim an unsafe host offers equivalent guarantees. Disable unavailable security capabilities rather than pretending they work.
+
+## Verification and release policy
+
+Maintain an ASVS mapping by requirement ID, owner, applicability and test evidence. Require negative permission tests, session/CSRF tests, injection/XSS tests, upload and archive edge cases, installer race tests, dependency scans, secret scanning, update signature/expiry/rollback tests, restore drills and manual review of high-risk changes. Third-party audits are a release goal, not a completed certification. A critical unresolved vulnerability, failing recovery test or unknown trust boundary blocks release. Publish advisories, patch supported releases, communicate affected versions and never release exploit details before coordinated mitigation.
+
+References: [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org/), [TUF](https://theupdateframework.io/).
