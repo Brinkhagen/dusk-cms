@@ -32,4 +32,4 @@ The private completion state and database completion record must agree before th
 | Interrupt after staging, during DDL, or between DB commit and file publication | Public setup remains disabled until controlled recovery |
 | Successful installation with stale verifier or setup session | Setup remains disabled and the grant cannot be reused |
 
-The local Apache fixture exercises the package's public root, rewrites, static assets and web PHP requirements. PHP-FPM, Plesk, HTTPS setup, database preflight and interruption tests have separate acceptance criteria.
+The local Apache fixture exercises the package's public root, rewrites, static assets and web PHP requirements. The hosting preflight checks the actual request scheme, document root, private storage and write access to key application paths. The loopback HTTP run expects a TLS requirement even when a client supplies a forwarded header. PHP-FPM, Plesk, HTTPS setup, database preflight and interruption tests have separate acceptance criteria.

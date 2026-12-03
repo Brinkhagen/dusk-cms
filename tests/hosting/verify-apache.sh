@@ -8,7 +8,7 @@ trap 'apache2ctl stop' EXIT
 base='http://127.0.0.1'
 
 [[ "$(curl -fsS --retry 5 --retry-connrefused --retry-delay 1 --max-time 5 "$base/health")" == '{"status":"ok"}' ]]
-[[ "$(curl -fsS --max-time 5 "$base/__dusk_fixture_preflight.php")" == '{"sapi":"apache2handler","missing":[]}' ]]
+[[ "$(curl -fsS --max-time 5 -H "X-Forwarded-Proto: https" "$base/__dusk_fixture_preflight.php")" == '{"sapi":"apache2handler","missing":[],"hostFailures":["https_required"]}' ]]
 admin="$(curl -fsS --max-time 5 "$base/build/admin/index.html")"
 for extension in js css; do
   asset="$(grep -oE "\./assets/index-[A-Za-z0-9_-]+\.$extension" <<< "$admin")"
