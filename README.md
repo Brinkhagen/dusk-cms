@@ -32,6 +32,10 @@ DUSK is not a WordPress fork. The core is intended to remain free, self-hostable
 
 Modern PHP with Symfony LTS, TypeScript and React, MariaDB/MySQL, and a modular monolith. Docker is planned for reproducible development; traditional PHP hosting is a deployment goal. Final technical decisions will be documented before implementation.
 
+## Design and user experience
+
+DUSK will ship with a consistent, responsive administration interface, Light/Dark/System appearance modes and a shared UI component library for native extensions. The accessibility target is WCAG 2.2 AA. See the [DUSK Design System](DESIGN.md) for the accepted design direction and implementation requirements.
+
 ## The DUSK ecosystem
 
 | Project | Purpose |
