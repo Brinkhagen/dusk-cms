@@ -15,7 +15,16 @@ Public, milestone-based roadmap. No promised dates or unverified capabilities. W
 | M8 — Public beta / v1 | quality gates, documentation, security review, support policy | No unresolved critical issues; reproducible install, upgrade, restore and benchmarks; transparent limitations |
 | Future — Legacy / ecosystem | isolated Legacy, converter, advanced modules, commerce | Separately gated research and independent releases; verified compatibility per version |
 
-M0 status: documentation baseline established; environment setup, CI execution and repository settings still require verification. M1 is the next implementation milestone. No production release exists. Legacy experiments can run in parallel after the native interfaces and isolation design stabilize; they do not block a reliable native CMS.
+M0 status: documentation baseline established; the [first foundation CI run](https://github.com/Brinkhagen/dusk-cms/actions/runs/47212719455) passed all three jobs (documentation, PHP 8.5 and PHP 8.6). Codex environment setup and repository security settings still require verification. M1 is the next implementation milestone. No production release exists. Legacy experiments can run in parallel after the native interfaces and isolation design stabilize; they do not block a reliable native CMS.
+
+## Initial issue backlog
+
+- [#1 — Repository guardrails and Codex environment](https://github.com/Brinkhagen/dusk-cms/issues/1)
+- [#2 — Symfony kernel](https://github.com/Brinkhagen/dusk-cms/issues/2)
+- [#3 — Development services and DB matrix](https://github.com/Brinkhagen/dusk-cms/issues/3)
+- [#4 — React admin shell](https://github.com/Brinkhagen/dusk-cms/issues/4)
+- [#5 — Secure installer](https://github.com/Brinkhagen/dusk-cms/issues/5)
+- [#6 — Extension and Legacy isolation research](https://github.com/Brinkhagen/dusk-cms/issues/6)
 
 ## Prioritized M1 tasks
 

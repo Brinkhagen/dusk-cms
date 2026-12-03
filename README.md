@@ -4,6 +4,7 @@
 <p align="center"><strong>Free forever. Community-funded. Built for the future.</strong></p>
 <p align="center">
 <img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-171B29">
+<a href="https://github.com/Brinkhagen/dusk-cms/actions/workflows/foundation.yml"><img alt="Foundation checks" src="https://github.com/Brinkhagen/dusk-cms/actions/workflows/foundation.yml/badge.svg"></a>
 <img alt="Status: planning" src="https://img.shields.io/badge/status-planning-8B5CF6">
 <img alt="Funding: community funded" src="https://img.shields.io/badge/funding-community--funded-171B29">
 <img alt="Platform: self-hosted" src="https://img.shields.io/badge/platform-self--hosted-171B29">
@@ -54,7 +55,7 @@ PHP 8.5+ and Symfony 7.4 LTS, TypeScript/React, Twig, Doctrine DBAL and MariaDB/
 | [Security policy](SECURITY.md) | Responsible reporting |
 | [Funding](docs/funding.md) | Community funding plans |
 
-The repository currently contains documentation and initial development checks, including a standalone PHP runtime capability probe. It does not contain an installable CMS yet.
+The repository currently contains documentation and initial development checks, including a standalone PHP runtime capability probe. The [first foundation CI run](https://github.com/Brinkhagen/dusk-cms/actions/runs/47212719455) passed documentation checks and PHP 8.5/8.6 tests. These are foundation checks, not CMS, hosting or security certification. It does not contain an installable CMS yet. Track implementation in [GitHub Issues](https://github.com/Brinkhagen/dusk-cms/issues).
 
 ## Design and user experience
 
