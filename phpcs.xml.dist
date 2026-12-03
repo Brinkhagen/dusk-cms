@@ -8,6 +8,7 @@
     <file>tests/Unit</file>
     <file>tests/Database</file>
     <file>bin/migrate</file>
+    <file>bin/check-install-database</file>
     <file>migrations</file>
     <rule ref="PSR12"/>
 </ruleset>

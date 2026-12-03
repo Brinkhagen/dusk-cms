@@ -1,0 +1,40 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Installer\Infrastructure\DatabasePreflight;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+
+if (PHP_SAPI !== 'cli') {
+    exit(2);
+}
+if (($_SERVER['argc'] ?? null) !== 1) {
+    fwrite(STDERR, "Usage: php bin/check-install-database\n");
+    exit(2);
+}
+
+ini_set('zend.exception_ignore_args', '1');
+try {
+    require dirname(__DIR__) . '/vendor/autoload.php';
+
+    $failures = new DatabasePreflight()->failures(DatabaseConfig::fromEnvironment());
+} catch (Throwable) {
+    fwrite(STDERR, "Database preflight could not connect. Check the private DUSK_DB_* settings and database access.\n");
+    exit(1);
+}
+
+$messages = [
+    'unsupported_server' => 'The installer baseline requires MariaDB 11.4 or MySQL 8.4.',
+    'unsupported_collation' => 'Set the dedicated schema default collation to utf8mb4_unicode_ci.',
+    'prefix_in_use' => 'The selected table prefix is already in use. '
+        . 'Inspect the existing installation before proceeding.',
+];
+foreach ($failures as $failure) {
+    fwrite(STDERR, $messages[$failure] . PHP_EOL);
+}
+if ($failures !== []) {
+    exit(1);
+}
+
+fwrite(STDOUT, "Database server line, schema collation and empty table prefix verified.\n");

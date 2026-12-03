@@ -42,7 +42,13 @@ jobs:
       - name: Run schema and transaction tests on the selected database
         run: |
           docker compose -p dusk-ci --profile "$ENGINE" up -d --wait --wait-timeout 120
+          php bin/check-install-database
           php bin/migrate
+          if php bin/check-install-database >"$RUNNER_TEMP/dusk-db-preflight.log" 2>&1; then
+            exit 1
+          fi
+          grep -Fx 'The selected table prefix is already in use. Inspect the existing installation before proceeding.' \
+            "$RUNNER_TEMP/dusk-db-preflight.log"
           bash scripts/check-database.sh "$ENGINE"
       - name: Check liveness during a database outage and verify restart
         run: |
