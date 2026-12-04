@@ -12,7 +12,7 @@
         "symfony/console": "7.4.*",
         "symfony/dependency-injection": "7.4.*",
         "symfony/framework-bundle": "7.4.*",
-        "symfony/http-foundation": "7.4.*",
+        "symfony/http-foundation": "8.2.*",
         "symfony/http-kernel": "7.4.*",
         "symfony/lock": "7.4.*",
         "symfony/password-hasher": "7.4.*",
