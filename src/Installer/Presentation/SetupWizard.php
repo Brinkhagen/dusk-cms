@@ -28,7 +28,7 @@ final readonly class SetupWizard
         'Cache-Control' => 'no-store, private',
         'Content-Security-Policy' => "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
         'Content-Type' => 'text/html; charset=UTF-8',
-        'Referrer-Policy' => 'no-referrer',
+        'Referrer-Policy' => 'strict-origin',
         'X-Content-Type-Options' => 'nosniff',
         'X-Robots-Tag' => 'noindex',
     ];

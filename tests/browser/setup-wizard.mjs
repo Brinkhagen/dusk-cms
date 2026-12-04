@@ -1,0 +1,74 @@
+import { createServer } from 'node:https';
+import { request } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { chromium } from '@playwright/test';
+
+const fixture = JSON.parse(readFileSync(0, 'utf8'));
+const upstream = new URL(fixture.upstream);
+const origin = new URL(fixture.origin);
+
+const proxy = createServer({
+  key: readFileSync(fixture.key),
+  cert: readFileSync(fixture.certificate),
+}, (incoming, outgoing) => {
+  const backend = request({
+    hostname: upstream.hostname,
+    port: upstream.port,
+    path: incoming.url,
+    method: incoming.method,
+    headers: incoming.headers,
+  }, (response) => {
+    outgoing.writeHead(response.statusCode ?? 502, response.headers);
+    response.pipe(outgoing);
+  });
+  backend.on('error', () => {
+    outgoing.writeHead(502).end();
+  });
+  incoming.pipe(backend);
+});
+proxy.listen(Number(origin.port), origin.hostname);
+await once(proxy, 'listening');
+
+let browser;
+try {
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: [`--ignore-certificate-errors-spki-list=${fixture.pin}`],
+  });
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10000);
+  const url = new URL('/setup', origin).href;
+  const first = await page.goto(url);
+  if (first?.status() !== 200 || !await page.getByLabel('Setup token').isVisible()) {
+    throw new Error('The setup token form was unavailable.');
+  }
+  await page.getByLabel('Setup token').fill(fixture.token);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('group', { name: 'Database connection' }).waitFor();
+  await page.getByLabel('Host').fill('127.0.0.1');
+  await page.getByLabel('Port').fill(fixture.port);
+  await page.getByLabel('Database', { exact: true }).fill('dusk_test');
+  await page.getByLabel('Username').fill('dusk_test');
+  await page.getByLabel('Database password').fill('dusk-local-test-only');
+  await page.getByLabel('Table prefix').fill(fixture.prefix);
+  await page.getByLabel('Email').fill('owner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');
+  await page.getByRole('button', { name: 'Install DUSK' }).click();
+  await page.waitForURL(new URL('/admin/login', origin).href);
+  await page.getByLabel('Email').fill('owner@example.test');
+  await page.getByLabel('Password').fill('discardable-fixture-owner-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(new URL('/admin', origin).href);
+  await page.getByRole('heading', { name: 'Overview' }).waitFor();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.waitForURL(new URL('/admin/login', origin).href);
+  const admin = await page.goto(new URL('/admin', origin).href);
+  if (!admin?.url().endsWith('/admin/login')) throw new Error('The admin shell allowed access after logout.');
+  const replay = await page.goto(url);
+  if (replay?.status() !== 404) throw new Error('The completed installer still accepted requests.');
+  console.log('Chromium completed setup, owner login and logout over loopback TLS and verified that setup closed.');
+} finally {
+  await browser?.close();
+  proxy.close();
+}

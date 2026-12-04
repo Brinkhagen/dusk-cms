@@ -11,10 +11,14 @@ export DUSK_DB_NAME=dusk_test DUSK_DB_USER=dusk_test DUSK_DB_PASSWORD=dusk-local
 export DUSK_DB_PREFIX="dusk_wizard_$(php -r 'echo bin2hex(random_bytes(6));')_"
 unset DUSK_DB_TLS_CA
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+repository="$PWD"
 temporary="$(mktemp -d)"
 site="$temporary/site"
 address="127.0.0.1:${PORT:-3015}"
 origin="https://$address"
+if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
+  origin="https://127.0.0.1:${WIZARD_TLS_PORT:-3016}"
+fi
 server=''
 writable_directories=''
 
@@ -42,7 +46,7 @@ trap cleanup EXIT
 mkdir "$site"
 cp -a bin composer.json config migrations public src vendor "$site"
 cd "$site"
-mkdir -p -m 0700 var/setup/sessions
+mkdir -p -m 0700 var/setup/sessions var/identity/sessions var/identity/rate-limits
 cat >fixture.php <<'PHP'
 <?php
 declare(strict_types=1);
@@ -65,56 +69,72 @@ $templates = new Environment(
     ['strict_variables' => true, 'autoescape' => 'html'],
 );
 $origin = getenv('DUSK_FIXTURE_ORIGIN', true);
-if ($request->getPathInfo() !== '/setup' || !is_string($origin)) {
-    http_response_code(404);
+if ($request->getPathInfo() === '/setup' && is_string($origin)) {
+    new SetupWizard(__DIR__, $origin, $stack, $templates)($request)->send();
     return;
 }
-
-new SetupWizard(__DIR__, $origin, $stack, $templates)($request)->send();
+if (str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/build/admin/assets/')) {
+    return false;
+}
+require __DIR__ . '/public/index.php';
 PHP
 chmod -R a-w bin config migrations public src vendor
 chmod a-w .
 writable_directories=yes
-DUSK_FIXTURE_ORIGIN="$origin" php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
+env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
+  DUSK_FIXTURE_ORIGIN="$origin" DUSK_ADMIN_ORIGIN="$origin" php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
 server=$!
-url="http://$address/setup"
-touch "$temporary/cookies"
-request() {
-  curl --noproxy 127.0.0.1 --silent --show-error --max-time 10 --cookie "$temporary/cookies" \
-    --cookie-jar "$temporary/cookies" --dump-header "$temporary/headers" --output "$temporary/body" \
-    --write-out '%{http_code}' "$@" "$url"
-}
-csrf() {
-  sed -n 's/^.*name="csrf" value="\([^"]*\)".*$/\1/p' "$temporary/body"
-}
+if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
+  openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' \
+    -addext 'subjectAltName=IP:127.0.0.1' -keyout "$temporary/key.pem" -out "$temporary/certificate.pem" 2>/dev/null
+  pin="$(openssl x509 -in "$temporary/certificate.pem" -pubkey -noout | openssl pkey -pubin -outform der \
+    | openssl dgst -sha256 -binary | openssl base64 -A)"
+  token="$(php bin/issue-setup-token)"
+  printf '%s\n' "$token" | jq -Rn --arg origin "$origin" --arg upstream "http://$address" \
+    --arg key "$temporary/key.pem" --arg certificate "$temporary/certificate.pem" --arg pin "$pin" \
+    --arg port "$DUSK_DB_PORT" --arg prefix "$DUSK_DB_PREFIX" \
+    '{token:input,$origin,$upstream,$key,$certificate,$pin,$port,$prefix}' \
+    | node "$repository/tests/browser/setup-wizard.mjs"
+else
+  url="http://$address/setup"
+  touch "$temporary/cookies"
+  request() {
+    curl --noproxy 127.0.0.1 --silent --show-error --max-time 10 --cookie "$temporary/cookies" \
+      --cookie-jar "$temporary/cookies" --dump-header "$temporary/headers" --output "$temporary/body" \
+      --write-out '%{http_code}' "$@" "$url"
+  }
+  csrf() {
+    sed -n 's/^.*name="csrf" value="\([^"]*\)".*$/\1/p' "$temporary/body"
+  }
 
-[[ "$(request --retry 5 --retry-connrefused --retry-delay 1)" == 404 ]]
-! grep -qi '^Set-Cookie:' "$temporary/headers"
-token="$(php bin/issue-setup-token)"
-[[ "$(request)" == 200 ]]
-grep -q 'Enter the one-time setup token' "$temporary/body"
-grep -qi '^Set-Cookie: __Host-DuskSetup=.*secure; HttpOnly; SameSite=Strict' "$temporary/headers"
-activation="$(csrf)"
-[[ "$(request -H 'Origin: https://untrusted.example' --data-urlencode "csrf=$activation" \
-  --data-urlencode "token=$token")" == 403 ]]
-[[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$activation" --data-urlencode 'token=wrong')" == 403 ]]
-[[ "$(request)" == 200 ]]
-activation="$(csrf)"
-old_id="$(awk '$6 == "__Host-DuskSetup" { print $7 }' "$temporary/cookies")"
-[[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$activation" --data-urlencode "token=$token")" == 303 ]]
-new_id="$(awk '$6 == "__Host-DuskSetup" { print $7 }' "$temporary/cookies")"
-[[ -n "$old_id" && -n "$new_id" && "$old_id" != "$new_id" ]]
-[[ "$(request)" == 200 ]]
-grep -q 'First administrator' "$temporary/body"
-install="$(csrf)"
-[[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$install" --data-urlencode 'host=127.0.0.1' \
-  --data-urlencode "port=$DUSK_DB_PORT" --data-urlencode "database=$DUSK_DB_NAME" \
-  --data-urlencode "username=$DUSK_DB_USER" --data-urlencode "database_password=$DUSK_DB_PASSWORD" \
-  --data-urlencode "prefix=$DUSK_DB_PREFIX" --data-urlencode 'email=owner@example.test' \
-  --data-urlencode 'password=discardable-fixture-owner-password')" == 303 ]]
-grep -qi '^Location: /admin/login' "$temporary/headers"
-[[ "$(request)" == 404 ]]
-[[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$install")" == 404 ]]
+  [[ "$(request --retry 5 --retry-connrefused --retry-delay 1)" == 404 ]]
+  ! grep -qi '^Set-Cookie:' "$temporary/headers"
+  token="$(php bin/issue-setup-token)"
+  [[ "$(request)" == 200 ]]
+  grep -q 'Enter the one-time setup token' "$temporary/body"
+  grep -qi '^Set-Cookie: __Host-DuskSetup=.*secure; HttpOnly; SameSite=Strict' "$temporary/headers"
+  activation="$(csrf)"
+  [[ "$(request -H 'Origin: https://untrusted.example' --data-urlencode "csrf=$activation" \
+    --data-urlencode "token=$token")" == 403 ]]
+  [[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$activation" --data-urlencode 'token=wrong')" == 403 ]]
+  [[ "$(request)" == 200 ]]
+  activation="$(csrf)"
+  old_id="$(awk '$6 == "__Host-DuskSetup" { print $7 }' "$temporary/cookies")"
+  [[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$activation" --data-urlencode "token=$token")" == 303 ]]
+  new_id="$(awk '$6 == "__Host-DuskSetup" { print $7 }' "$temporary/cookies")"
+  [[ -n "$old_id" && -n "$new_id" && "$old_id" != "$new_id" ]]
+  [[ "$(request)" == 200 ]]
+  grep -q 'First administrator' "$temporary/body"
+  install="$(csrf)"
+  [[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$install" --data-urlencode 'host=127.0.0.1' \
+    --data-urlencode "port=$DUSK_DB_PORT" --data-urlencode "database=$DUSK_DB_NAME" \
+    --data-urlencode "username=$DUSK_DB_USER" --data-urlencode "database_password=$DUSK_DB_PASSWORD" \
+    --data-urlencode "prefix=$DUSK_DB_PREFIX" --data-urlencode 'email=owner@example.test' \
+    --data-urlencode 'password=discardable-fixture-owner-password')" == 303 ]]
+  grep -qi '^Location: /admin/login' "$temporary/headers"
+  [[ "$(request)" == 404 ]]
+  [[ "$(request -H "Origin: $origin" --data-urlencode "csrf=$install")" == 404 ]]
+fi
 env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
   php bin/check-installed
-printf 'Internal wizard authorized setup, rotated the session, installed the owner, and denied replay.\n'
+printf 'The internal wizard installed a verified owner and denied replay.\n'

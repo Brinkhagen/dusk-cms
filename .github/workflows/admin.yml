@@ -26,9 +26,17 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.5'
-          extensions: pdo_mysql, zip
+          extensions: ctype, dom, fileinfo, filter, intl, mbstring, openssl, pdo, pdo_mysql, session, sodium, xml, zip
           tools: composer:2.11.3
           coverage: none
+      - name: Exercise browser setup and owner access over loopback TLS
+        run: |
+          composer install --no-interaction --prefer-dist --no-dev
+          trap 'docker compose -p dusk-browser --profile mariadb --profile mysql down --volumes' EXIT
+          docker compose -p dusk-browser --profile mariadb --profile mysql up -d --wait --wait-timeout 120
+          export DUSK_WIZARD_BROWSER=1
+          bash scripts/check-setup-wizard.sh mariadb
+          bash scripts/check-setup-wizard.sh mysql
       - name: Verify the extracted developer package
         run: |
           bash scripts/build-developer-zip.sh
