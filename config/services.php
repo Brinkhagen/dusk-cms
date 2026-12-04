@@ -6,6 +6,7 @@ use Doctrine\DBAL\Connection;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -21,8 +22,12 @@ return static function (ContainerConfigurator $container): void {
     ]);
 
     $container->services()
+        ->set(DatabaseConfigFile::class)
+        ->args(['%kernel.project_dir%']);
+
+    $container->services()
         ->set(DatabaseConfig::class)
-        ->factory([DatabaseConfig::class, 'fromEnvironment']);
+        ->factory([service(DatabaseConfigFile::class), 'resolve']);
 
     $container->services()
         ->set(Connection::class)

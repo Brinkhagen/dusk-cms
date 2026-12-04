@@ -13,6 +13,7 @@ parameters:
         - bin/complete-setup
         - bin/recover-setup
         - bin/check-installed
+        - bin/save-database-config
         - migrations
     tmpDir: var/cache/phpstan
     excludePaths:

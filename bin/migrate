@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\MigrationRunner;
 
 if (PHP_SAPI !== 'cli') {
@@ -21,7 +21,7 @@ try {
     require dirname(__DIR__) . '/vendor/autoload.php';
 
     $applied = new MigrationRunner()->migrateRegistered(
-        DatabaseConfig::fromEnvironment(),
+        new DatabaseConfigFile(dirname(__DIR__))->resolve(),
         dirname(__DIR__) . '/migrations/versions.php',
     );
     printf("Migration history is ready. Applied versions: %d.\n", $applied);
