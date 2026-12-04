@@ -23,6 +23,8 @@ M1.2 verification for [#3](https://github.com/Brinkhagen/dusk-cms/issues/3) exer
 
 M1.3 adds the [#4](https://github.com/Brinkhagen/dusk-cms/issues/4) admin shell, appearance controls and static build. The shell does not yet expose site or account data. See the [admin verification commands](docs/development.md#administration-shell).
 
+M2 verification for [#5](https://github.com/Brinkhagen/dusk-cms/issues/5) includes read-only database preflight and the developer ZIP on Apache with mod_php and PHP-FPM. The fixtures verify trusted test TLS, reject spoofed forwarding headers and check that private files stay outside the served root. See the [installer acceptance criteria](docs/installer.md#evidence-required-before-exposing-setup) for the open authorization, owner creation and recovery gates.
+
 ## Initial issue backlog
 
 - [#1 — Repository guardrails and Codex environment](https://github.com/Brinkhagen/dusk-cms/issues/1)

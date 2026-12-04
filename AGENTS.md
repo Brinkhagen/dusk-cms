@@ -15,6 +15,12 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [DESIGN.md](D
 - Use current supported patch releases, lock dependencies, review license and maintenance risk, pin CI actions to verified commit SHAs and container images for reproducibility. No new dependency without a clear need. Do not copy upstream code without provenance and license review.
 - Do not invent test results, compatibility, benchmarks, releases, integrations or security guarantees. Report exact commands, outcomes, untested paths and blockers. Do not suppress failing tests, broaden permissions or disable security checks to make builds pass.
 
+## Roadmap execution
+
+- Start from the current origin/main and use a dedicated branch for each reviewable increment. Record what worked, what is still open, and the next dependency in the roadmap or relevant development guide.
+- When the owner authorizes autonomous merging, review the complete diff and require successful results for every required and relevant check on the current PR head. Use a protected squash merge and honor unresolved review threads. Continue from the resulting main revision. If a merge is blocked, continue with independent work and preserve the blocked PR.
+- License evidence, production deployment and public releases keep their existing owner approval gates.
+
 ## Architecture and engineering
 
 PHP 8.5+ / Symfony 7.4 LTS, Doctrine DBAL, MariaDB/MySQL, Twig; TypeScript strict / React / Vite / Tailwind semantic tokens. Public pages server-rendered, Node build-time only. Domain invariants in modules; application use cases call ports; infrastructure implements them. No global mutable hooks, cross-module table writes, ad hoc SQL concatenation or WordPress runtime dependency. Use strict_types, typed contracts, dependency injection, explicit authorization, prepared SQL, migrations and transactions. Keep functions small and names descriptive; comment reasons, not obvious syntax.
