@@ -13,8 +13,8 @@ trap 'rm -rf -- "$scratch"' EXIT
   umask 022
   python3 -m zipfile -e "$archive" "$scratch/site"
   mkdir "$scratch/site/var"
-  cp tests/hosting/web-probe.php "$scratch/site/public/__dusk_fixture_preflight.php"
-  cp tools/platform/requirements.php "$scratch/site/fixture-requirements.php"
+  install -m 0644 tests/hosting/web-probe.php "$scratch/site/public/__dusk_fixture_preflight.php"
+  install -m 0644 tools/platform/requirements.php "$scratch/site/fixture-requirements.php"
 )
 
 docker buildx build --progress plain --no-cache --output type=cacheonly \
