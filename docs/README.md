@@ -12,6 +12,7 @@ The engineering foundation is the source of truth. Product illustrations in the 
 | [Native extensions](extensions.md) | Plugin and theme contracts |
 | [DUSK Legacy](legacy.md) | Optional WordPress compatibility and migration |
 | [Deployment](deployment.md) | Installation and hosting requirements |
+| [Installer design](installer.md) | Setup authorization, preflight and recovery |
 | [Bundled capabilities](modules.md) | Free built-in security, performance, SEO and other modules |
 | [Marketplace](marketplace.md) | Future independent extension distribution and converter |
 | [Design system](../DESIGN.md) | UI, appearance modes and accessibility baseline |

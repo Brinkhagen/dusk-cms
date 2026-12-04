@@ -1,0 +1,35 @@
+# Installer design and verification
+
+Status: protocol proposal for [#5](https://github.com/Brinkhagen/dusk-cms/issues/5). The developer package has no installation endpoint.
+
+## Supported-host checks
+
+Before setup, exercise the actual web SAPI against the same PHP version, extension and Argon2id requirements as the CLI. Require HTTPS through a known server configuration. Forwarded headers are usable only from explicitly trusted proxies. Resolve the real configured document root and compare it with the package's public directory. Verify rewrite behavior and use a harmless fixture to detect accidental file exposure. A successful local path comparison alone does not establish that the web server has no aliases.
+
+Private storage must be outside the document root and writable by the PHP account. Probe private directory ownership, restrictive file creation, lock behavior and same-directory atomic rename. Reject symlinks in installer-owned paths. The executable tree must be protected from writes by the web account. Check memory and execution limits against measured setup operations before declaring a host supported. Report actionable configuration messages in the authorized setup context and generic failures in public responses.
+
+Use the existing DBAL connection policy. Check the supported engine/version, schema collation and account privileges in a disposable, dedicated schema. Set bounded timeouts. Abort on pre-existing or unknown schema state. A read-only connection check does not demonstrate migration permissions. Test migration and failure recovery on MariaDB and MySQL. Keep credentials and raw database errors out of responses and diagnostic logs.
+
+## Setup authorization and durable state
+
+1. An operator explicitly enables setup by placing a verifier for a high-entropy one-time secret in a private file through the hosting control plane. Setup starts disabled. Never put the secret in a URL, a release artifact or a public file.
+2. The browser sends the secret in a POST over HTTPS. Verify it in constant time against the configured verifier. Apply rate limits, uniform failure responses, no-store responses and strict same-origin checks. On success, rotate the Symfony session and issue a short-lived setup grant scoped to the enabled setup attempt. Use Symfony CSRF protection for every mutation and invalidate the grant on exit.
+3. Before any mutation, take a nonblocking exclusive lock on a stable private lock file and re-read state. Never remove the lock file during an attempt. Persist an in-progress state atomically before DDL. Keep durable phase data and staged secrets in private files with restrictive permissions. The database migration runner also takes its existing database advisory lock.
+4. Apply reviewed schema migrations. Treat DDL as potentially committed after any interruption. Create the first owner and mark database setup complete in one transaction, using a unique singleton row to prevent duplicate initial owners. Hash the owner password with the approved Symfony hasher.
+5. Atomically publish the validated private configuration and record completion before enabling normal administration. Consume the operator verifier and invalidate setup grants. Installed or ambiguous state always disables anonymous setup, even if a stale verifier still exists.
+6. Recover interrupted setup only through an operator-controlled procedure. Check schema migration history and ownership state before resuming the recorded attempt. Use a fresh verifier, and retain the original one-time ownership invariant. An incomplete attempt must never permit a fresh anonymous owner registration.
+
+The private completion state and database completion record must agree before the site handles authenticated traffic. Fail closed on missing, inconsistent, unreadable or corrupt state. Test file locking and rename on the target filesystem instead of assuming they are reliable on network storage.
+
+## Evidence required before exposing setup
+
+| Scenario | Expected handling |
+| --- | --- |
+| Missing or incorrect secret, expired grant, replay, cross-origin request | Setup disabled or request denied with no persisted changes |
+| No HTTPS, spoofed proxy headers, missing capabilities or unsafe root/storage | Unsupported-host result and no configuration or database writes |
+| Incorrect credentials, unsupported engine or insufficient schema privileges | Generic public error and scoped operator guidance |
+| Two concurrent submissions | One attempt holds the lock; no duplicate first owner |
+| Interrupt after staging, during DDL, or between DB commit and file publication | Public setup remains disabled until controlled recovery |
+| Successful installation with stale verifier or setup session | Setup remains disabled and the grant cannot be reused |
+
+The local Apache fixture exercises the package's public root, rewrites, static assets and web PHP requirements. The hosting preflight checks the actual request scheme, document root, private storage and write access to key application paths. The loopback HTTP run expects a TLS requirement even when a client supplies a forwarded header. PHP-FPM, Plesk, HTTPS setup, database preflight and interruption tests have separate acceptance criteria.
