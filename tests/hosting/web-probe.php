@@ -16,7 +16,7 @@ $missing = \Dusk\Platform\missingRequirements(
     get_loaded_extensions(),
     in_array('argon2id', password_algos(), true)
 );
-if (PHP_SAPI !== 'apache2handler' || $missing !== []) {
+if (!in_array(PHP_SAPI, ['apache2handler', 'fpm-fcgi'], true) || $missing !== []) {
     http_response_code(503);
 }
 

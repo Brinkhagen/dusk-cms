@@ -1,0 +1,13 @@
+FROM php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends apache2 curl libicu-dev libzip-dev openssl \
+    && docker-php-ext-install -j2 intl pdo_mysql zip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN --mount=type=bind,source=apache.conf,target=/etc/apache2/sites-available/000-default.conf \
+    --mount=type=bind,source=php-fpm.conf,target=/tmp/dusk-fpm.conf \
+    --mount=type=bind,source=verify-apache.sh,target=/tmp/verify-apache.sh \
+    --mount=type=bind,from=package,target=/srv/dusk \
+    --mount=type=tmpfs,target=/srv/dusk/var \
+    DUSK_FIXTURE_SAPI=fpm-fcgi bash /tmp/verify-apache.sh
