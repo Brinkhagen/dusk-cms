@@ -63,3 +63,8 @@ php -S 127.0.0.1:4173 -t public
 Open `http://127.0.0.1:4173/build/admin/index.html`. The built HTML, JavaScript and CSS live in `public/build/admin/` and require no Node.js runtime. Playwright starts its own PHP process, so stop any manually started server on that port before testing. In Cloud, set `CHROMIUM_PATH=/usr/bin/chromium` to use the installed Chromium.
 
 The shell contains one Overview screen. Its appearance preference uses local storage for this origin, defaults to System and applies CSS color-scheme changes automatically. Account-level preferences will follow identity. The shell serves no site data and performs no authenticated operations.
+
+
+## Roadmap workflow
+
+Use a dedicated branch based on the latest origin/main for each verified increment. Record the commands, actual results and outstanding checks in the pull request. When autonomous merging is authorized, review the diff and wait for every required and relevant check on its current head before a protected squash merge. Continue from the updated main branch. See [AGENTS.md](../AGENTS.md) for boundaries and release approvals.

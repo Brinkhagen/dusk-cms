@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Installer\Infrastructure\SetupAuthorization;
+
+if (PHP_SAPI !== 'cli' || ($_SERVER['argc'] ?? null) !== 1) {
+    exit(2);
+}
+
+try {
+    require dirname(__DIR__) . '/vendor/autoload.php';
+
+    $state = new SetupAuthorization(dirname(__DIR__) . '/var/setup');
+    fwrite(STDOUT, $state->issue() . PHP_EOL);
+} catch (Throwable) {
+    fwrite(STDERR, "Unable to issue a setup token. Check private storage permissions and existing setup state.\n");
+    exit(1);
+}
