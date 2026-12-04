@@ -35,7 +35,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
-          extensions: ctype, dom, mbstring, pdo_mysql, simplexml, tokenizer, xml, xmlwriter, zip
+          extensions: ctype, dom, fileinfo, filter, intl, mbstring, openssl, pdo, pdo_mysql, session, simplexml, sodium, tokenizer, xml, xmlwriter, zip
           tools: composer:2.11.3
           coverage: none
       - run: composer install --no-interaction --prefer-dist
@@ -50,6 +50,7 @@ jobs:
           grep -Fx 'The selected table prefix is already in use. Inspect the existing installation before proceeding.' \
             "$RUNNER_TEMP/dusk-db-preflight.log"
           bash scripts/check-database.sh "$ENGINE"
+          bash scripts/check-setup-wizard.sh "$ENGINE"
           bash scripts/check-setup-database-denial.sh "$ENGINE" dusk-ci
           bash scripts/check-admin-http.sh "$ENGINE"
       - name: Check liveness during a database outage and verify restart

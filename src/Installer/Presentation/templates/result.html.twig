@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DUSK setup</title>
+</head>
+<body>
+  <main>
+    <h1>Setup could not continue</h1>
+    {% if retry %}
+      <p>Check your input and return to setup.</p>
+      <p><a href="/setup">Return to setup</a></p>
+    {% else %}
+      <p>Contact the site operator for setup and recovery instructions.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

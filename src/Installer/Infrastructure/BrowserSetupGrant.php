@@ -34,7 +34,7 @@ final readonly class BrowserSetupGrant
         }
     }
 
-    /** Call only after all supported-host and database preflight checks pass. */
+    /** Check the host before activation and contact the database only after an authorized grant. */
     public function activate(
         Request $request,
         #[SensitiveParameter]
@@ -61,13 +61,24 @@ final readonly class BrowserSetupGrant
         return true;
     }
 
+    public function canInstall(Request $request): bool
+    {
+        return $request->isSecure() && $request->getSchemeAndHttpHost() === $this->origin
+            && $request->hasSession()
+            && $this->matchingAttempt($request->getSession()->get(self::SESSION_KEY)) !== null;
+    }
+
     public function takeMutation(Request $request, #[SensitiveParameter] string $csrfToken): ?string
     {
         if (!$this->accepts($request, self::INSTALL, $csrfToken)) {
             return null;
         }
 
-        $grant = $request->getSession()->remove(self::SESSION_KEY);
+        return $this->matchingAttempt($request->getSession()->remove(self::SESSION_KEY));
+    }
+
+    private function matchingAttempt(mixed $grant): ?string
+    {
         $attempt = $this->authorization->pendingAttempt();
         if (
             !is_array($grant) || !is_int($grant['expires'] ?? null) || $grant['expires'] < time()

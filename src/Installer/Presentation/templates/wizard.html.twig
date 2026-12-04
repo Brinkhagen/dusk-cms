@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up DUSK</title>
+</head>
+<body>
+  <main>
+    <h1>Set up DUSK</h1>
+    <form action="/setup" method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if install %}
+        <fieldset>
+          <legend>Database connection</legend>
+          <p>Use a local, dedicated MariaDB or MySQL database with an unused table prefix.</p>
+          <p><label>Host <input name="host" value="localhost" required maxlength="253"></label></p>
+          <p><label>Port <input name="port" value="3306" inputmode="numeric" pattern="[0-9]{1,5}" required></label></p>
+          <p><label>Database <input name="database" required maxlength="64"></label></p>
+          <p><label>Username <input name="username" required maxlength="128"></label></p>
+          <p><label>Database password <input type="password" name="database_password" autocomplete="off" required maxlength="1024"></label></p>
+          <p><label>Table prefix <input name="prefix" value="dusk_" required maxlength="32"></label></p>
+        </fieldset>
+        <fieldset>
+          <legend>First administrator</legend>
+          <p><label>Email <input type="email" name="email" autocomplete="username" required maxlength="254"></label></p>
+          <p><label>Password <input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="1024"></label></p>
+        </fieldset>
+        <button type="submit">Install DUSK</button>
+      {% else %}
+        <p>Enter the one-time setup token you prepared privately.</p>
+        <p><label>Setup token <input type="password" name="token" autocomplete="off" required minlength="64" maxlength="64"></label></p>
+        <button type="submit">Continue</button>
+      {% endif %}
+    </form>
+  </main>
+</body>
+</html>

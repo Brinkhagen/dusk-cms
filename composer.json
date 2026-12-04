@@ -21,7 +21,8 @@
         "symfony/security-bundle": "7.4.*",
         "symfony/security-csrf": "7.4.*",
         "symfony/security-http": "7.4.*",
-        "symfony/uid": "7.4.*"
+        "symfony/uid": "7.4.*",
+        "twig/twig": "^3.0"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.1",
@@ -64,7 +65,7 @@
         "sort-packages": true
     },
     "scripts": {
-        "analyse": "phpstan analyse --no-progress",
+        "analyse": "phpstan analyse --no-progress --memory-limit=512M",
         "lint": "phpcs",
         "test": "phpunit",
         "check": [
