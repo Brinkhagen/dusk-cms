@@ -16,7 +16,7 @@ REQUIRED = (
     "docs/codex-cloud.md", "docs/funding.md",
     "assets/branding/logo.svg", "assets/branding/banner.svg",
     "scripts/setup-dev.sh", "scripts/check-platform.php",
-    "tools/platform/requirements.php", "tests/platform-requirements.php",
+    "src/Shared/Infrastructure/Platform/RuntimeRequirements.php", "tests/platform-requirements.php",
     ".github/ISSUE_TEMPLATE/config.yml", ".github/pull_request_template.md",
 )
 

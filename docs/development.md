@@ -2,7 +2,7 @@
 
 ## Install and start
 
-Use PHP 8.5 or 8.6 with the repository's [CLI capabilities](../tools/platform/requirements.php), Composer 2, Node.js 24 LTS with npm, Python 3, Git and curl. Application CI uses Composer 2.11.3. Run these commands from the repository root.
+Use PHP 8.5 or 8.6 with the repository's [CLI capabilities](../src/Shared/Infrastructure/Platform/RuntimeRequirements.php), Composer 2, Node.js 24 LTS with npm, Python 3, Git and curl. Application CI uses Composer 2.11.3. Run these commands from the repository root.
 
 ```sh
 bash scripts/setup-dev.sh

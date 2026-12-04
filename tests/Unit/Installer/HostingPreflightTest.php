@@ -93,6 +93,7 @@ final class HostingPreflightTest extends TestCase
 
         chmod($file, 0400);
         self::assertSame([], $preflight->failures($request, $this->site . '/var'));
+        self::assertSame([], glob($this->site . '/var/.preflight-*'));
     }
 
     public function testRejectsNestedSymlinkInServedTree(): void

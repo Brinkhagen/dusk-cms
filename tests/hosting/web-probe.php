@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 use Dusk\Installer\Infrastructure\BrowserSetupSession;
 use Dusk\Installer\Infrastructure\HostingPreflight;
+use Dusk\Shared\Infrastructure\Platform\RuntimeRequirements;
 use Symfony\Component\HttpFoundation\Request;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
-require dirname(__DIR__) . '/fixture-requirements.php';
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-$missing = \Dusk\Platform\missingRequirements(
-    PHP_VERSION_ID,
-    get_loaded_extensions(),
-    in_array('argon2id', password_algos(), true)
-);
+$missing = RuntimeRequirements::current();
 if (!in_array(PHP_SAPI, ['apache2handler', 'fpm-fcgi'], true) || $missing !== []) {
     http_response_code(503);
 }
