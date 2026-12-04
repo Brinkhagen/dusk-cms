@@ -21,6 +21,7 @@ final readonly class BrowserSetupGrant
     public function __construct(
         private SetupAuthorization $authorization,
         private CsrfTokenManagerInterface $csrf,
+        private BrowserSetupRateLimit $rateLimit,
         private string $origin,
     ) {
         $parts = parse_url($origin);
@@ -84,6 +85,7 @@ final readonly class BrowserSetupGrant
             !$request->hasSession() || $request->getRealMethod() !== 'POST' || !$request->isSecure()
             || $request->getSchemeAndHttpHost() !== $this->origin
             || $request->headers->all('origin') !== [$this->origin]
+            || !$this->rateLimit->accepts($request)
             || !$this->csrf->isTokenValid(new CsrfToken($step, $token))
         ) {
             return false;

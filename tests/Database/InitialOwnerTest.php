@@ -6,6 +6,8 @@ namespace Dusk\Tests\Database;
 
 use Doctrine\DBAL\Connection;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
+use Dusk\Installer\Infrastructure\BrowserSetupGrant;
+use Dusk\Installer\Infrastructure\BrowserSetupRateLimit;
 use Dusk\Installer\Infrastructure\InitialOwner;
 use Dusk\Installer\Infrastructure\OperatorSetup;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
@@ -15,6 +17,12 @@ use Dusk\Shared\Infrastructure\Database\MigrationRunner;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Csrf\CsrfTokenManager;
+use Symfony\Component\Security\Csrf\TokenStorage\SessionTokenStorage;
 use Symfony\Component\Uid\Uuid;
 
 final class InitialOwnerTest extends TestCase
@@ -174,6 +182,30 @@ final class InitialOwnerTest extends TestCase
         $setup->recover($this->config);
         self::assertNull($authorization->pendingAttempt());
         self::assertSame('installed ' . $attempt, file_get_contents($directory . '/state'));
+    }
+
+    public function testBrowserGrantInstallsOnceAgainstTheRealDatabase(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $authorization = new SetupAuthorization($directory);
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        $origin = 'https://dusk.example';
+        $request = Request::create($origin . '/setup', 'POST', server: ['HTTP_ORIGIN' => $origin]);
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $requests = new RequestStack();
+        $requests->push($request);
+        $csrf = new CsrfTokenManager(null, new SessionTokenStorage($requests), 'dusk-setup');
+        $guard = new BrowserSetupGrant($authorization, $csrf, new BrowserSetupRateLimit($directory), $origin);
+        $activate = $csrf->getToken(BrowserSetupGrant::ACTIVATE)->getValue();
+        self::assertTrue($guard->activate($request, $authorization->issue(), $activate));
+        $install = $csrf->getToken(BrowserSetupGrant::INSTALL)->getValue();
+        $setup = new OperatorSetup($authorization, $registry);
+        $password = 'test-fixture-owner-long-password';
+
+        $setup->installFromBrowser($request, $guard, $this->config, $install, 'owner@example.test', $password);
+        self::assertTrue($setup->verifyInstalled($this->config));
+        $this->expectExceptionMessage('Setup authorization failed.');
+        $setup->installFromBrowser($request, $guard, $this->config, $install, 'second@example.test', $password);
     }
 
     private function clearFixture(): void
