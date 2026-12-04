@@ -22,6 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Symfony\Component\Security\Csrf\TokenStorage\SessionTokenStorage;
 use Symfony\Component\Uid\Uuid;
@@ -109,7 +110,10 @@ final class InitialOwnerTest extends TestCase
         self::assertIsString($stored['password_hash']);
         self::assertStringStartsWith('$argon2id$', $stored['password_hash']);
         self::assertTrue(password_verify($password, $stored['password_hash']));
-        self::assertSame($stored['public_id'], $credentials->verify($this->config, 'OWNER@example.test', $password));
+        self::assertSame(
+            $stored['public_id'],
+            $credentials->verify($this->config, 'OWNER@example.test', $password)?->getUserIdentifier(),
+        );
         self::assertNull($credentials->verify($this->config, 'owner@example.test', 'wrong-password'));
         self::assertNull($credentials->verify($this->config, 'unknown@example.test', $password));
 
@@ -243,6 +247,39 @@ final class InitialOwnerTest extends TestCase
         self::assertSame($attempt, $authorization->installedAttempt());
         self::assertNull($files->staged($attempt));
         self::assertEquals($this->config, $files->published());
+    }
+
+    public function testOwnerVerificationRehashesAndInvalidatesThePreviousCredentialVersion(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $session = $this->session ?? throw new RuntimeException('Fixture unavailable.');
+        $authorization = new SetupAuthorization($directory . '/var/setup');
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        $password = 'fixture-long-owner-password';
+        new OperatorSetup($authorization, $registry)->install(
+            $this->config,
+            $authorization->issue(),
+            'owner@example.test',
+            $password,
+        );
+        $identifier = $session->fetchOne('SELECT public_id FROM dusk_test_owner_users');
+        self::assertIsString($identifier);
+        $weak = password_hash($password, PASSWORD_ARGON2ID, ['memory_cost' => 8192, 'time_cost' => 2]);
+        $session->update('dusk_test_owner_users', ['password_hash' => $weak], ['public_id' => $identifier]);
+        $credentials = new OwnerCredentials($authorization);
+        $oldAccount = $credentials->current($this->config, $identifier);
+        self::assertNotNull($oldAccount);
+
+        $verified = $credentials->verify($this->config, 'owner@example.test', $password);
+        self::assertNotNull($verified);
+        $stored = $session->fetchOne('SELECT password_hash FROM dusk_test_owner_users');
+        self::assertIsString($stored);
+        self::assertFalse(new NativePasswordHasher(algorithm: PASSWORD_ARGON2ID)->needsRehash($stored));
+        self::assertTrue(password_verify($password, $stored));
+        self::assertFalse($oldAccount->isEqualTo($verified));
+        $current = $credentials->current($this->config, $identifier);
+        self::assertNotNull($current);
+        self::assertTrue($current->isEqualTo($verified));
     }
 
     private function clearFixture(): void

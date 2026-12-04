@@ -24,7 +24,7 @@ final readonly class OwnerCredentials
         #[SensitiveParameter] DatabaseConfig $config,
         #[SensitiveParameter] string $email,
         #[SensitiveParameter] string $password,
-    ): ?string {
+    ): ?OwnerAccount {
         if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) > 1024) {
             return null;
         }
@@ -35,41 +35,61 @@ final readonly class OwnerCredentials
         }
 
         $connection = DatabaseConnection::open($config);
+        $users = $config->table('users');
+        $owners = $config->table('installation_owner');
         try {
             $owner = $connection->fetchAssociative(
-                'SELECT account.public_id, account.password_hash FROM '
-                . $config->table('installation_owner') . ' ownership'
-                . ' INNER JOIN ' . $config->table('users') . ' account ON account.id = ownership.user_id'
+                "SELECT account.public_id, account.password_hash FROM $owners ownership"
+                . " INNER JOIN $users account ON account.id = ownership.user_id"
                 . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.email = ?',
                 [1, $attempt, strtolower($email)],
             );
+            $hash = $owner['password_hash'] ?? null;
+            $publicId = $owner['public_id'] ?? null;
+            $hasher = new NativePasswordHasher(algorithm: PASSWORD_ARGON2ID);
+            $valid = $hasher->verify(is_string($hash) ? $hash : self::DUMMY_HASH, $password);
+            if (!$valid || !is_string($hash) || !is_string($publicId)) {
+                return null;
+            }
+
+            if ($hasher->needsRehash($hash)) {
+                $replacement = $hasher->hash($password);
+                $changed = $connection->executeStatement(
+                    "UPDATE $users account JOIN $owners ownership ON account.id = ownership.user_id"
+                    . ' SET account.password_hash = ?'
+                    . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ?'
+                    . ' AND account.public_id = ? AND account.password_hash = ?',
+                    [$replacement, 1, $attempt, $publicId, $hash],
+                );
+                if ((int) $changed !== 1) {
+                    return null;
+                }
+                $hash = $replacement;
+            }
+
+            return new OwnerAccount($publicId, hash('sha256', $hash));
         } finally {
             $connection->close();
         }
-
-        $hash = $owner['password_hash'] ?? null;
-        $valid = new NativePasswordHasher(algorithm: PASSWORD_ARGON2ID)
-            ->verify(is_string($hash) ? $hash : self::DUMMY_HASH, $password);
-        $publicId = $owner['public_id'] ?? null;
-
-        return $valid && is_string($hash) && is_string($publicId) ? $publicId : null;
     }
 
-    public function isCurrent(#[SensitiveParameter] DatabaseConfig $config, string $publicId): bool
+    public function current(#[SensitiveParameter] DatabaseConfig $config, string $publicId): ?OwnerAccount
     {
         $attempt = $this->setup->installedAttempt();
         if ($attempt === null) {
-            return false;
+            return null;
         }
 
         $connection = DatabaseConnection::open($config);
         try {
-            return $connection->fetchOne(
-                'SELECT account.public_id FROM ' . $config->table('installation_owner') . ' ownership'
+            $hash = $connection->fetchOne(
+                'SELECT account.password_hash FROM ' . $config->table('installation_owner') . ' ownership'
                 . ' INNER JOIN ' . $config->table('users') . ' account ON account.id = ownership.user_id'
                 . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.public_id = ?',
                 [1, $attempt, $publicId],
-            ) === $publicId;
+            );
+
+            return is_string($hash) ? new OwnerAccount($publicId, hash('sha256', $hash)) : null;
         } finally {
             $connection->close();
         }
