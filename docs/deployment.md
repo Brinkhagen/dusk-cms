@@ -43,7 +43,9 @@ Run `bash scripts/check-developer-zip.sh dist/dusk-developer-<revision>.zip` to 
 
 On a disposable developer installation, create `var/setup` outside the public directory with mode 0700 and ownership matching the PHP setup account. Run `php bin/issue-setup-token` as that account from a private terminal. The token is printed once and expires in 15 minutes. Keep it out of logs, URLs and command arguments. Only its SHA-256 verifier is stored.
 
-The setup authorization service validates tokens in constant time and atomically consumes a successful claim under a nonblocking lock. It preserves an in-progress marker to disable new claims and issuance. Recover a stuck attempt through operator inspection, preserving both the marker and the stable lock file. This increment provides no HTTP setup route. Browser authorization, owner creation and recovery orchestration require separate verification.
+The setup authorization service validates tokens in constant time and atomically consumes a successful claim under a nonblocking lock. It preserves an in-progress marker to disable new claims and issuance. Recover a stuck attempt through operator inspection, preserving both the marker and the stable lock file. Complete a disposable CLI setup using `php bin/complete-setup < /private/path/setup-input.json`. Provide a JSON object with `token`, `email` and `password` string fields using a private input file or pipe. Supply the database settings through the private process environment. The command checks the database before mutation, consumes the token, applies the registered migrations and commits the owner transaction before recording installation locally.
+
+Use a dedicated unused table prefix. An interrupted attempt stays disabled until operator inspection of the private state, schema and ownership record. Preserve the marker even if the database transaction committed. This command verifies the shell-controlled setup path. Browser setup, outward-facing authentication and automated recovery have separate acceptance criteria.
 
 ## Local Apache hosting proof
 

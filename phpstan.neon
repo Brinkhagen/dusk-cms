@@ -10,6 +10,7 @@ parameters:
         - bin/migrate
         - bin/check-install-database
         - bin/issue-setup-token
+        - bin/complete-setup
         - migrations
     tmpDir: var/cache/phpstan
     excludePaths:

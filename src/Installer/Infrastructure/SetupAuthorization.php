@@ -19,7 +19,7 @@ final readonly class SetupAuthorization
     {
         return $this->locked(function (): string {
             $state = $this->read();
-            if ($state === 'in_progress' || (is_array($state) && $state['expires'] >= time())) {
+            if (is_string($state) || (is_array($state) && $state['expires'] >= time())) {
                 throw new RuntimeException('An installation attempt already exists.');
             }
 
@@ -49,6 +49,17 @@ final readonly class SetupAuthorization
             $this->write('in_progress');
 
             return true;
+        });
+    }
+
+    public function complete(): void
+    {
+        $this->locked(function (): void {
+            if ($this->read() !== 'in_progress') {
+                throw new RuntimeException('There is no setup attempt to complete.');
+            }
+
+            $this->write('installed');
         });
     }
 
@@ -91,7 +102,7 @@ final readonly class SetupAuthorization
         }
     }
 
-    /** @return array{verifier: string, expires: int}|'in_progress'|null */
+    /** @return array{verifier: string, expires: int}|'in_progress'|'installed'|null */
     private function read(): array|string|null
     {
         $path = $this->directory . '/state';
@@ -100,7 +111,7 @@ final readonly class SetupAuthorization
         }
 
         $data = @file_get_contents($path, false, null, 0, 256);
-        if ($data === 'in_progress') {
+        if ($data === 'in_progress' || $data === 'installed') {
             return $data;
         }
         if ($data === false || !preg_match('/\Aenabled ([a-f0-9]{64}) ([0-9]{1,12})\z/', $data, $matches)) {

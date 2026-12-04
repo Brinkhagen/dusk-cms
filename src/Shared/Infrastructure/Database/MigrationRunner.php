@@ -11,12 +11,39 @@ use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Metadata\AvailableMigration;
 use Doctrine\Migrations\MigratorConfiguration;
 use Doctrine\Migrations\Version\Direction;
+use Doctrine\Migrations\Version\MigrationFactory;
 use ReflectionClass;
 use RuntimeException;
 use SensitiveParameter;
 
 final class MigrationRunner
 {
+    public function migrateRegistered(
+        #[SensitiveParameter] DatabaseConfig $config,
+        string $registryPath,
+    ): int {
+        $registry = require $registryPath;
+        if (!is_array($registry)) {
+            throw new RuntimeException('Invalid migration registry.');
+        }
+
+        $versions = [];
+        foreach ($registry as $version => $checksum) {
+            if (
+                !is_string($version)
+                || !is_subclass_of($version, AbstractMigration::class)
+                || !is_string($checksum)
+                || !preg_match('/\A[a-f0-9]{64}\z/', $checksum)
+            ) {
+                throw new RuntimeException('Invalid migration version.');
+            }
+            $versions[$version] = $checksum;
+        }
+
+
+        return $this->migrate($config, $versions);
+    }
+
     /** @param array<class-string<AbstractMigration>, string> $versions */
     public function migrate(#[SensitiveParameter] DatabaseConfig $config, array $versions): int
     {
@@ -46,6 +73,14 @@ final class MigrationRunner
                     'all_or_nothing' => false,
                 ]),
                 new ExistingConnection($connection),
+            );
+            $factory->setDefinition(
+                MigrationFactory::class,
+                static fn (DependencyFactory $dependencies) => new ConfiguredMigrationFactory(
+                    $connection,
+                    $dependencies->getLogger(),
+                    $config,
+                ),
             );
             $factory->getMetadataStorage()->ensureInitialized();
             $status = $factory->getMigrationStatusCalculator();

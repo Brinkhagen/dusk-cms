@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Installer\Infrastructure\OperatorSetup;
+use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+
+if (PHP_SAPI !== 'cli' || ($_SERVER['argc'] ?? null) !== 1) {
+    exit(2);
+}
+
+date_default_timezone_set('UTC');
+ini_set('zend.exception_ignore_args', '1');
+
+try {
+    require dirname(__DIR__) . '/vendor/autoload.php';
+
+    $raw = stream_get_contents(STDIN, 8193);
+    if ($raw === false || strlen($raw) > 8192) {
+        throw new RuntimeException('Could not read setup input.');
+    }
+
+    $input = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+    if (
+        !is_array($input) || !is_string($input['token'] ?? null)
+        || !is_string($input['email'] ?? null) || !is_string($input['password'] ?? null)
+    ) {
+        throw new RuntimeException('Invalid setup input.');
+    }
+
+    new OperatorSetup(
+        new SetupAuthorization(dirname(__DIR__) . '/var/setup'),
+        dirname(__DIR__) . '/migrations/versions.php',
+    )->install(DatabaseConfig::fromEnvironment(), $input['token'], $input['email'], $input['password']);
+    fwrite(STDOUT, "Initial owner created.\n");
+} catch (Throwable) {
+    fwrite(STDERR, "Setup failed. Check preflight and the operator recovery instructions.\n");
+    exit(1);
+}

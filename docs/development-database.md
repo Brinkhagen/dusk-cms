@@ -31,7 +31,7 @@ The same environment settings configure the Symfony connection service and the m
 
 Use a separate, database-scoped migration account whenever the host permits it. The application account should have only the permissions required for runtime queries. Configure databases with `utf8mb4`, `utf8mb4_unicode_ci`, and InnoDB. The connection initializes the session to UTC and sets the compatible connection collation. Prefixes use 2 to 32 lowercase ASCII characters, starting with a letter, permitting digits and underscores, and ending with an underscore. Keep the prefix stable for an installation. The name helper enforces the 64-byte identifier limit.
 
-The command currently initializes the Doctrine version ledger. The first versioned DDL migration is a PHPUnit fixture. The application registry has zero migrations. See the [migration recovery rules](database.md#migrations-and-recovery) for locks, artifact checksums and incident handling. The HTTP liveness check is independent of database connectivity.
+The command initializes the Doctrine version ledger and applies the registered initial owner schema migration. The operator setup command runs the migrations itself on an unused prefix. Running migration ahead of operator setup will cause the unused-prefix check to fail. See the [migration recovery rules](database.md#migrations-and-recovery) for locks, artifact checksums and incident handling. The HTTP liveness check is independent of database connectivity.
 
 ## Run tests without Docker
 
