@@ -12,6 +12,7 @@
     <file>bin/issue-setup-token</file>
     <file>bin/complete-setup</file>
     <file>bin/recover-setup</file>
+    <file>bin/check-installed</file>
     <file>migrations</file>
     <rule ref="PSR12"/>
 </ruleset>
