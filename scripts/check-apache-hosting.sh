@@ -2,6 +2,11 @@
 set -euo pipefail
 
 archive="$(realpath "${1:?Pass the developer ZIP to verify.}")"
+case "${2:-mod-php}" in
+  mod-php) dockerfile=tests/hosting/Dockerfile ;;
+  fpm) dockerfile=tests/hosting/Dockerfile.fpm ;;
+  *) echo 'Expected mod-php or fpm.' >&2; exit 2 ;;
+esac
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 (cd "$(dirname "$archive")" && sha256sum --check "$(basename "$archive").sha256")
 
@@ -18,4 +23,4 @@ trap 'rm -rf -- "$scratch"' EXIT
 )
 
 docker buildx build --progress plain --no-cache --output type=cacheonly \
-  --build-context "package=$scratch/site" tests/hosting
+  --file "$dockerfile" --build-context "package=$scratch/site" tests/hosting
