@@ -40,15 +40,18 @@ expected='{"sapi":"%s","missing":[],"hostFailures":%s}'
 [[ "$("${request[@]}" "$https/health")" == '{"status":"ok"}' ]]
 [[ "$("${request[@]}" -H 'X-Forwarded-Proto: http' "$https$probe")" == "$(printf "$expected" "$sapi" '[]')" ]]
 headers="$(mktemp)"
-[[ "$("${request[@]}" --dump-header "$headers" "$https$probe?session=1")" == '{"session":"active"}' ]]
-cookie="$(grep -i '^Set-Cookie: __Host-DuskSetup=' "$headers")"
+unissued='aaaaaaaaaaaaaaaaaaaaaaaaaa'
+[[ "$("${request[@]}" --cookie "__Host-DuskSetup=$unissued" --dump-header "$headers" \
+  "$https$probe?session=1")" == '{"session":"active"}' ]]
+cookie="$(grep -i '^Set-Cookie: __Host-DuskSetup=' "$headers" | tr -d '\r')"
+if [[ "$cookie" == *"=$unissued;"* ]]; then exit 1; fi
 for attribute in 'path=/' 'secure' 'httponly' 'samesite=strict'; do
-  grep -qiE "(^|; )[[:space:]]*$attribute(;|?$)" <<< "$cookie"
+  grep -qiE "(^|; )[[:space:]]*$attribute(;|$)" <<< "$cookie"
 done
-! grep -qiE '(^|; )domain=' <<< "$cookie"
+if grep -qiE '(^|; )domain=' <<< "$cookie"; then exit 1; fi
 [[ "$(curl -sS --noproxy 127.0.0.1 --max-time 5 -H 'X-Forwarded-Proto: https' -D "$headers" \
   -o /dev/null -w '%{http_code}' "$http$probe?session=1")" == 403 ]]
-! grep -qi '^Set-Cookie:' "$headers"
+if grep -qi '^Set-Cookie:' "$headers"; then exit 1; fi
 rm "$headers"
 admin="$("${request[@]}" "$https/build/admin/index.html")"
 for extension in js css; do
