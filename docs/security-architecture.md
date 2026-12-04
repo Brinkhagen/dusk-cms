@@ -27,6 +27,10 @@ Status: accepted security requirements; controls must be implemented and verifie
 - Safe mode never loads arbitrary PHP/JS in the core privilege boundary. Trusted PHP plugins have the site's effective privileges; manifest permissions do NOT sandbox them. Legacy is off by default. True isolation requires OS/container process controls and scoped credentials; shared hosting may not provide these.
 - Keep error output generic in production, debug off, logs private, dependency versions locked and patches timely. Never weaken a failed security check to pass CI.
 
+## Initial identity boundary
+
+The owner credential verifier requires an installed private attempt and a matching ownership record before it can return an account UUID. It uses a prepared query and native Argon2id verification, including dummy work for an unknown account. Any future login route must add rate limiting, CSRF, secure cookie flags and session rotation. Login session issuance and account enrollment have separate acceptance criteria.
+
 ## Updates and package trust
 
 Use an established, reviewed signed-update design (evaluate TUF rather than inventing a protocol). Pin initial trust roots, verify signatures, package digest, length, expiry, version monotonicity and metadata consistency before extraction; separate offline root/recovery keys and online release roles, rotate and revoke keys, and protect against rollback/freeze. HTTPS alone or a digest fetched from the same compromised server is insufficient. Support verified offline bundles. No unsigned automatic installs; trusted developer overrides must be explicit, auditable and not silently weaken safe mode.
