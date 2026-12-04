@@ -35,6 +35,6 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: ctype, dom, fileinfo, filter, intl, mbstring, openssl, pdo, pdo_mysql, session, sodium, xml, zip
           coverage: none
-      - run: php -l tools/platform/requirements.php && php -l scripts/check-platform.php && php -l tests/platform-requirements.php
+      - run: php -l src/Shared/Infrastructure/Platform/RuntimeRequirements.php && php -l scripts/check-platform.php && php -l tests/platform-requirements.php
       - run: php tests/platform-requirements.php
       - run: php scripts/check-platform.php
