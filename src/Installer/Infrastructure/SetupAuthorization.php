@@ -53,6 +53,15 @@ final readonly class SetupAuthorization
         });
     }
 
+    public function isEnabled(): bool
+    {
+        return $this->locked(function (): bool {
+            $state = $this->read();
+
+            return is_array($state) && $state['expires'] >= time();
+        });
+    }
+
     public function pendingAttempt(): ?string
     {
         return $this->attemptForPhase('in_progress');

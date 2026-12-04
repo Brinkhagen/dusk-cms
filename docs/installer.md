@@ -45,3 +45,9 @@ The local Apache fixtures exercise the package through mod_php and Apache with P
 The internal browser setup path stages validated database settings with mode 0600 under the claimed setup attempt before running migrations. Runtime configuration ignores the staged file. The setup service publishes `var/setup/database.json` after the owner transaction commits and then records the installed state. Publication refuses to replace an existing configuration.
 
 After an interruption, preserve the setup state, its stable lock file and the matching staged configuration. The recovery command checks the staged database first and publishes its settings only after confirming the matching committed owner. It can finish publication if interrupted after linking the final pathname, or record completion if the final file was already published. If no matching owner committed or the files are inconsistent, recovery stops for operator inspection. Keep both paths private and use a local filesystem with hard-link support.
+
+## Internal setup wizard verification
+
+The server-rendered wizard uses the existing setup verifier, HTTPS and origin checks, private session, single-use CSRF tokens, database preflight, migration registry and owner transaction. It accepts local database connections in the current fixture. The application router has no installer route.
+
+Run `bash scripts/check-setup-wizard.sh mariadb` and `bash scripts/check-setup-wizard.sh mysql` as a non-root user against the disposable Compose databases. The temporary loopback-only router tests disabled setup, cross-origin rejection, an incorrect token, activation with session rotation, the migrated owner and private settings, and replay denial. It simulates the HTTPS indication supplied by a trusted web server. The separate Apache fixtures check real TLS and public-root isolation. Neither fixture substitutes for the full interactive workflow on representative hosting.
