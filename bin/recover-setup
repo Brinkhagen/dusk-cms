@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Dusk\Installer\Infrastructure\OperatorSetup;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
-use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 
 if (PHP_SAPI !== 'cli' || ($_SERVER['argc'] ?? null) !== 1) {
     exit(2);
@@ -18,7 +18,7 @@ try {
     new OperatorSetup(
         new SetupAuthorization(dirname(__DIR__) . '/var/setup'),
         dirname(__DIR__) . '/migrations/versions.php',
-    )->recover(DatabaseConfig::fromEnvironment());
+    )->recover(new DatabaseConfigFile(dirname(__DIR__))->resolve());
     fwrite(STDOUT, "Committed setup attempt recovered.\n");
 } catch (Throwable) {
     fwrite(STDERR, "Setup recovery refused. Preserve the setup state and inspect the database privately.\n");

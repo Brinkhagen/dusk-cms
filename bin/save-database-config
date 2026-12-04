@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Installer\Infrastructure\OperatorSetup;
+use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
+
+if (PHP_SAPI !== 'cli' || ($_SERVER['argc'] ?? null) !== 1) {
+    exit(2);
+}
+
+ini_set('zend.exception_ignore_args', '1');
+
+try {
+    $project = dirname(__DIR__);
+    require $project . '/vendor/autoload.php';
+
+    $config = DatabaseConfig::fromEnvironment();
+    $setup = new OperatorSetup(new SetupAuthorization($project . '/var/setup'), $project . '/migrations/versions.php');
+    if (!$setup->verifyInstalled($config)) {
+        throw new RuntimeException('A matching installation is required.');
+    }
+
+    new DatabaseConfigFile($project)->save($config);
+    fwrite(STDOUT, "Private database configuration written.\n");
+} catch (Throwable) {
+    fwrite(
+        STDERR,
+        "Database configuration could not be saved safely. Check installation state and file permissions.\n",
+    );
+    exit(1);
+}
