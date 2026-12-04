@@ -103,11 +103,11 @@ if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
     -addext 'subjectAltName=IP:127.0.0.1' -keyout "$temporary/key.pem" -out "$temporary/certificate.pem" 2>/dev/null
   pin="$(openssl x509 -in "$temporary/certificate.pem" -pubkey -noout | openssl pkey -pubin -outform der \
     | openssl dgst -sha256 -binary | openssl base64 -A)"
-  token="$(php bin/issue-setup-token)"
-  printf '%s\n' "$token" | jq -Rn --arg origin "$origin" --arg upstream "http://$address" \
+  jq -n --arg origin "$origin" --arg upstream "http://$address" \
     --arg key "$temporary/key.pem" --arg certificate "$temporary/certificate.pem" --arg pin "$pin" \
     --arg port "$DUSK_DB_PORT" --arg prefix "$DUSK_DB_PREFIX" \
-    '{token:input,$origin,$upstream,$key,$certificate,$pin,$port,$prefix}' \
+    --arg verifier "$repository/tools/installer/setup-verifier.html" --arg state "$site/var/setup/state" \
+    '{$origin,$upstream,$key,$certificate,$pin,$port,$prefix,$verifier,$state}' \
     | node "$repository/tests/browser/setup-wizard.mjs"
 else
   url="http://$address/setup"

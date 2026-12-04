@@ -1,6 +1,6 @@
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { chromium } from '@playwright/test';
 
@@ -36,6 +36,21 @@ try {
     executablePath: process.env.CHROMIUM_PATH,
     args: [`--ignore-certificate-errors-spki-list=${fixture.pin}`],
   });
+  const offline = await browser.newContext();
+  const verifierUrl = new URL('/offline-verifier-fixture', origin).href;
+  await offline.route(verifierUrl, (route) => route.fulfill({ path: fixture.verifier, contentType: 'text/html' }));
+  const verifier = await offline.newPage();
+  verifier.setDefaultTimeout(10000);
+  await verifier.goto(verifierUrl);
+  await offline.setOffline(true);
+  await verifier.getByRole('button', { name: 'Generate setup token' }).click();
+  const download = verifier.waitForEvent('download');
+  await verifier.getByRole('link', { name: 'Download verifier' }).click();
+  const path = await (await download).path();
+  const token = await verifier.getByLabel('Private setup token').inputValue();
+  writeFileSync(fixture.state, readFileSync(path), { flag: 'wx', mode: 0o600 });
+  await offline.close();
+
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
   const url = new URL('/setup', origin).href;
@@ -44,7 +59,7 @@ try {
     const reason = first?.headers()['x-dusk-fixture-preflight'] ?? '';
     throw new Error(`The setup token form was unavailable (HTTP ${first?.status()}, ${reason}).`);
   }
-  await page.getByLabel('Setup token').fill(fixture.token);
+  await page.getByLabel('Setup token').fill(token);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('group', { name: 'Database connection' }).waitFor();
   await page.getByLabel('Host').fill('127.0.0.1');
