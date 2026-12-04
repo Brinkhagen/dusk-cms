@@ -47,6 +47,12 @@ The setup authorization service validates tokens in constant time and atomically
 
 Use a dedicated unused table prefix. An interrupted attempt stays disabled. If the owner transaction committed before local completion, run `php bin/recover-setup` with the same private database configuration. It checks that the database ownership record matches the recorded attempt and finalizes only that attempt. If no matching owner transaction exists, preserve the marker and use operator inspection and a verified restoration procedure. This command verifies the shell-controlled setup path. Browser setup, outward-facing authentication and recovery before the owner transaction have separate acceptance criteria.
 
+## Prepare a verifier without a server shell
+
+Open the packaged `setup-verifier.html` on a trusted workstation. Use it without a network connection. Download `state.txt` and upload it as `var/setup/state` on a fresh instance, keeping the directory at mode 0700 and the uploaded file at mode 0600. Keep it outside `public/` and set ownership to the PHP setup account. Preserve any pre-existing state and lock files. Save the displayed token securely and use it within 15 minutes. Keep the workstation clock accurate.
+
+This prepares the verifier for the same setup state format used by the CLI. The browser installer has separate acceptance criteria. The verifier page ships outside the web root and never handles database settings or the owner password.
+
 ## Local Apache hosting proof
 
 Run `bash scripts/check-apache-hosting.sh dist/dusk-developer-<revision>.zip` with Docker. The default fixture runs Apache with mod_php inside the Docker build. Pass `fpm` as the second argument to run Apache with PHP-FPM over a Unix socket. Both use loopback inside the build and verify TLS with a short-lived fixture certificate. Both fixtures verify the public document root, Symfony fallback routing, compiled admin assets and PHP requirements through a temporary HTTP fixture. It saves no runtime image and removes the temporary package copy. The fixture never ships in the developer package.
