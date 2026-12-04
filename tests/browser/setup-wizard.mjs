@@ -41,7 +41,8 @@ try {
   const url = new URL('/setup', origin).href;
   const first = await page.goto(url);
   if (first?.status() !== 200 || !await page.getByLabel('Setup token').isVisible()) {
-    throw new Error('The setup token form was unavailable.');
+    const reason = first?.headers()['x-dusk-fixture-preflight'] ?? '';
+    throw new Error(`The setup token form was unavailable (HTTP ${first?.status()}, ${reason}).`);
   }
   await page.getByLabel('Setup token').fill(fixture.token);
   await page.getByRole('button', { name: 'Continue' }).click();

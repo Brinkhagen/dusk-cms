@@ -42,6 +42,14 @@ cleanup() {
   exit "$result"
 }
 trap cleanup EXIT
+report_failure() {
+  local line="$1" status=''
+  if [[ -f "$temporary/headers" ]]; then
+    status="$(awk 'NR == 1 || tolower($0) ~ /^x-dusk-fixture-preflight:/ { gsub(/\r/, ""); print }'       "$temporary/headers" | paste -sd ' ' -)"
+  fi
+  printf '::error file=scripts/check-setup-wizard.sh,line=%s::Setup fixture step failed. %s\n' "$line" "$status" >&2
+}
+trap 'report_failure "$LINENO"' ERR
 
 mkdir "$site"
 cp -a bin composer.json config migrations public src vendor "$site"
@@ -70,7 +78,13 @@ $templates = new Environment(
 );
 $origin = getenv('DUSK_FIXTURE_ORIGIN', true);
 if ($request->getPathInfo() === '/setup' && is_string($origin)) {
-    new SetupWizard(__DIR__, $origin, $stack, $templates)($request)->send();
+    $result = new SetupWizard(__DIR__, $origin, $stack, $templates)($request);
+    if ($result->getStatusCode() === 503) {
+        $failures = new \Dusk\Installer\Infrastructure\HostingPreflight(__DIR__)
+            ->failures($request, __DIR__ . '/var/setup');
+        $result->headers->set('X-Dusk-Fixture-Preflight', implode(',', $failures));
+    }
+    $result->send();
     return;
 }
 if (str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/build/admin/assets/')) {
@@ -108,7 +122,7 @@ else
   }
 
   [[ "$(request --retry 5 --retry-connrefused --retry-delay 1)" == 404 ]]
-  ! grep -qi '^Set-Cookie:' "$temporary/headers"
+  if grep -qi '^Set-Cookie:' "$temporary/headers"; then exit 1; fi
   token="$(php bin/issue-setup-token)"
   [[ "$(request)" == 200 ]]
   grep -q 'Enter the one-time setup token' "$temporary/body"
