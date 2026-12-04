@@ -12,6 +12,7 @@ use Dusk\Installer\Infrastructure\InitialOwner;
 use Dusk\Installer\Infrastructure\OperatorSetup;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Dusk\Shared\Infrastructure\Database\MigrationRunner;
 use PHPUnit\Framework\TestCase;
@@ -49,7 +50,7 @@ final class InitialOwnerTest extends TestCase
         $this->session = DatabaseConnection::open($this->config);
         $this->clearFixture();
         $directory = sys_get_temp_dir() . '/dusk-owner-' . bin2hex(random_bytes(10));
-        mkdir($directory, 0700);
+        mkdir($directory . '/var/setup', 0700, true);
         $this->directory = $directory;
     }
 
@@ -69,7 +70,7 @@ final class InitialOwnerTest extends TestCase
     {
         $session = $this->session ?? throw new RuntimeException('Fixture unavailable.');
         $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
-        $authorization = new SetupAuthorization($directory);
+        $authorization = new SetupAuthorization($directory . '/var/setup');
         $token = $authorization->issue();
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
         $setup = new OperatorSetup($authorization, $registry);
@@ -90,7 +91,7 @@ final class InitialOwnerTest extends TestCase
         self::assertTrue($setup->verifyInstalled($this->config));
         self::assertMatchesRegularExpression(
             '/^installed [a-f0-9]{64}$/',
-            (string) file_get_contents($directory . '/state'),
+            (string) file_get_contents($directory . '/var/setup/state'),
         );
         self::assertNull($authorization->claim($token));
         self::assertSame(0, new MigrationRunner()->migrateRegistered($this->config, $registry));
@@ -140,7 +141,7 @@ final class InitialOwnerTest extends TestCase
         $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
         $registry = $directory . '/invalid-registry.php';
         file_put_contents($registry, '<?php return null;');
-        $authorization = new SetupAuthorization($directory);
+        $authorization = new SetupAuthorization($directory . '/var/setup');
         $token = $authorization->issue();
 
         try {
@@ -165,7 +166,7 @@ final class InitialOwnerTest extends TestCase
     {
         $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
-        $authorization = new SetupAuthorization($directory);
+        $authorization = new SetupAuthorization($directory . '/var/setup');
         $attempt = $authorization->claim($authorization->issue());
         self::assertNotNull($attempt);
         new MigrationRunner()->migrateRegistered($this->config, $registry);
@@ -181,13 +182,13 @@ final class InitialOwnerTest extends TestCase
         new InitialOwner()->create($this->config, 'owner@example.test', 'fixture-long-password', $attempt);
         $setup->recover($this->config);
         self::assertNull($authorization->pendingAttempt());
-        self::assertSame('installed ' . $attempt, file_get_contents($directory . '/state'));
+        self::assertSame('installed ' . $attempt, file_get_contents($directory . '/var/setup/state'));
     }
 
     public function testBrowserGrantInstallsOnceAgainstTheRealDatabase(): void
     {
         $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
-        $authorization = new SetupAuthorization($directory);
+        $authorization = new SetupAuthorization($directory . '/var/setup');
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
         $origin = 'https://dusk.example';
         $request = Request::create($origin . '/setup', 'POST', server: ['HTTP_ORIGIN' => $origin]);
@@ -201,11 +202,47 @@ final class InitialOwnerTest extends TestCase
         $install = $csrf->getToken(BrowserSetupGrant::INSTALL)->getValue();
         $setup = new OperatorSetup($authorization, $registry);
         $password = 'test-fixture-owner-long-password';
+        $files = new DatabaseConfigFile($directory);
 
-        $setup->installFromBrowser($request, $guard, $this->config, $install, 'owner@example.test', $password);
+        $setup->installFromBrowser($request, $guard, $files, $this->config, $install, 'owner@example.test', $password);
         self::assertTrue($setup->verifyInstalled($this->config));
+        self::assertEquals($this->config, $files->published());
+        self::assertSame([], glob($directory . '/var/setup/database.pending.*.json'));
         $this->expectExceptionMessage('Setup authorization failed.');
-        $setup->installFromBrowser($request, $guard, $this->config, $install, 'second@example.test', $password);
+        $setup->installFromBrowser($request, $guard, $files, $this->config, $install, 'second@example.test', $password);
+    }
+
+    public function testRecoveryFinishesAnInterruptedPublication(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $authorization = new SetupAuthorization($directory . '/var/setup');
+        $attempt = $authorization->claim($authorization->issue());
+        self::assertNotNull($attempt);
+        $files = new DatabaseConfigFile($directory);
+        $files->stage($attempt, $this->config);
+        self::assertNull($files->published());
+
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        new MigrationRunner()->migrateRegistered($this->config, $registry);
+        $setup = new OperatorSetup($authorization, $registry);
+        try {
+            $setup->recover($files);
+            self::fail('Recovery was accepted before an owner was committed.');
+        } catch (RuntimeException $error) {
+            self::assertSame('No matching owner transaction was found.', $error->getMessage());
+        }
+        self::assertNull($files->published());
+        self::assertSame($attempt, $authorization->pendingAttempt());
+
+        new InitialOwner()->create($this->config, 'owner@example.test', 'fixture-long-password', $attempt);
+        self::assertTrue(link(
+            $directory . '/var/setup/database.pending.' . $attempt . '.json',
+            $directory . '/var/setup/database.json',
+        ));
+        $setup->recover($files);
+        self::assertSame($attempt, $authorization->installedAttempt());
+        self::assertNull($files->staged($attempt));
+        self::assertEquals($this->config, $files->published());
     }
 
     private function clearFixture(): void

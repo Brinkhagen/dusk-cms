@@ -39,3 +39,9 @@ The browser setup grant also applies a shared eight-attempt sliding window per r
 | Successful installation with stale verifier or setup session | Setup remains disabled and the grant cannot be reused |
 
 The local Apache fixtures exercise the package through mod_php and Apache with PHP-FPM over a Unix socket. Both check public-root isolation, rewrites, packaged assets, and PHP requirements. The HTTP probe rejects a spoofed HTTPS forwarding header. The HTTPS probe validates the fixture certificate and accepts the actual secure request even when a client supplies a contradictory forwarding header. Plesk, a real installer session, database write privileges and interruption tests have separate acceptance criteria.
+
+## Browser setup configuration recovery
+
+The internal browser setup path stages validated database settings with mode 0600 under the claimed setup attempt before running migrations. Runtime configuration ignores the staged file. The setup service publishes `var/setup/database.json` after the owner transaction commits and then records the installed state. Publication refuses to replace an existing configuration.
+
+After an interruption, preserve the setup state, its stable lock file and the matching staged configuration. The recovery command checks the staged database first and publishes its settings only after confirming the matching committed owner. It can finish publication if interrupted after linking the final pathname, or record completion if the final file was already published. If no matching owner committed or the files are inconsistent, recovery stops for operator inspection. Keep both paths private and use a local filesystem with hard-link support.
