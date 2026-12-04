@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Dusk\Installer\Infrastructure\BrowserSetupSession;
 use Dusk\Installer\Infrastructure\HostingPreflight;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -21,8 +22,20 @@ if (!in_array(PHP_SAPI, ['apache2handler', 'fpm-fcgi'], true) || $missing !== []
 }
 
 $site = dirname(__DIR__);
+$request = Request::createFromGlobals();
+if ($request->query->get('session') === '1') {
+    try {
+        $session = new BrowserSetupSession($site)->create($request);
+        $session->set('fixture', 'active');
+        echo '{"session":"active"}';
+    } catch (RuntimeException) {
+        http_response_code(403);
+    }
+    return;
+}
+
 $preflight = new HostingPreflight($site);
-$failures = $preflight->failures(Request::createFromGlobals(), $site . '/var');
+$failures = $preflight->failures($request, $site . '/var');
 
 echo json_encode([
     'sapi' => PHP_SAPI,
