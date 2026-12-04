@@ -1,4 +1,11 @@
 export const copy = {
+  signIn: 'Sign in',
+  signOut: 'Sign out',
+  email: 'Email',
+  password: 'Password',
+  signInFailed: 'Sign-in failed. Check your credentials and try again.',
+  signOutFailed: 'Sign-out failed. Try again.',
+
   brand: 'DUSK',
   administration: 'Administration',
   skip: 'Skip to content',

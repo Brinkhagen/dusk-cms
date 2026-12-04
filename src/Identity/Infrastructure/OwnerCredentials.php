@@ -54,4 +54,24 @@ final readonly class OwnerCredentials
 
         return $valid && is_string($hash) && is_string($publicId) ? $publicId : null;
     }
+
+    public function isCurrent(#[SensitiveParameter] DatabaseConfig $config, string $publicId): bool
+    {
+        $attempt = $this->setup->installedAttempt();
+        if ($attempt === null) {
+            return false;
+        }
+
+        $connection = DatabaseConnection::open($config);
+        try {
+            return $connection->fetchOne(
+                'SELECT account.public_id FROM ' . $config->table('installation_owner') . ' ownership'
+                . ' INNER JOIN ' . $config->table('users') . ' account ON account.id = ownership.user_id'
+                . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.public_id = ?',
+                [1, $attempt, $publicId],
+            ) === $publicId;
+        } finally {
+            $connection->close();
+        }
+    }
 }

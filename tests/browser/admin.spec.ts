@@ -59,3 +59,47 @@ test('moves and restores keyboard focus in the mobile drawer', async ({ page }) 
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('main')).toBeFocused();
 });
+
+test('signs the owner in and out through the session API', async ({ page }) => {
+  let authenticated = false;
+  await page.route(/\/admin(?:\/login)?$/, async (route) => {
+    const shell = await route.fetch({ url: new URL(admin, route.request().url()).href });
+    const body = (await shell.text()).replaceAll('./assets/', '/build/admin/assets/');
+    await route.fulfill({ response: shell, body });
+  });
+  await page.route(/\/admin\/(session|logout)$/, async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      await route.fulfill({ json: { csrf: authenticated ? 'logout-fixture' : 'login-fixture' } });
+      return;
+    }
+    const token = request.headers()['x-dusk-csrf'];
+    if (request.url().endsWith('/logout')) {
+      expect(token).toBe('logout-fixture');
+      authenticated = false;
+    } else {
+      expect(token).toBe('login-fixture');
+      const data = request.postDataJSON();
+      expect(data.email).toBe('owner@example.test');
+      if (data.password !== 'fixture-owner-password') {
+        await route.fulfill({ status: 401 });
+        return;
+      }
+      authenticated = true;
+    }
+    await route.fulfill({ status: 204 });
+  });
+
+  await page.goto('/admin/login');
+  await page.getByLabel('Email').fill('owner@example.test');
+  await page.getByLabel('Password').fill('wrong');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByLabel('Email').fill('owner@example.test');
+  await page.getByLabel('Password').fill('fixture-owner-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/admin\/login$/);
+  expect(authenticated).toBe(false);
+});

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
+use Dusk\Identity\Presentation\AdminController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
@@ -27,6 +28,11 @@ return static function (ContainerConfigurator $container): void {
         ->set(Connection::class)
         ->factory([DatabaseConnection::class, 'open'])
         ->args([service(DatabaseConfig::class)]);
+
+    $container->services()
+        ->set(AdminController::class)
+        ->args(['%kernel.project_dir%', service('request_stack')])
+        ->tag('controller.service_arguments');
 
     $container->services()
         ->set(HealthController::class)
