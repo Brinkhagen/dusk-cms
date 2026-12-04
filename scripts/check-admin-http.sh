@@ -97,6 +97,20 @@ grep -qi '^Cache-Control: .*no-store' "$temporary/headers"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
+php -r '
+  require "vendor/autoload.php";
+  $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
+  $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
+  $hash = password_hash("replacement-fixture-owner-password", PASSWORD_ARGON2ID);
+  $db->update($config->table("users"), ["password_hash" => $hash], ["email" => "owner@example.test"]);
+'
+[[ "$(request "$base/admin")" == 303 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+jq -e '.identity == null' "$temporary/body" >/dev/null
+csrf="$(jq -er .csrf "$temporary/body")"
+updated='{"email":"owner@example.test","password":"replacement-fixture-owner-password"}'
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$updated")" == 204 ]]
+cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "owner"' "$temporary/body" >/dev/null
 csrf="$(jq -er .csrf "$temporary/body")"
@@ -105,8 +119,8 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/authenticated-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
 [[ "$(request "$base/setup")" == 404 ]]
-for attempt in {1..5}; do
+for attempt in {1..4}; do
   [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 done
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]
-printf 'Admin HTTP login, CSRF/origin denial, request throttling, session rotation and logout passed.\n'
+printf 'Admin HTTP login, CSRF/origin denial, request throttling, password-change revocation, session rotation and logout passed.\n'
