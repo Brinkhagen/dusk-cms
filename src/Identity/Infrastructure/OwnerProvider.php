@@ -18,11 +18,7 @@ final readonly class OwnerProvider implements UserProviderInterface
 
     public function loadUserByIdentifier(string $identifier): OwnerAccount
     {
-        if (!$this->owner->isCurrent($this->database->resolve(), $identifier)) {
-            throw new UserNotFoundException();
-        }
-
-        return new OwnerAccount($identifier);
+        return $this->owner->current($this->database->resolve(), $identifier) ?? throw new UserNotFoundException();
     }
 
     public function refreshUser(UserInterface $user): OwnerAccount

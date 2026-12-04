@@ -65,7 +65,7 @@ final class OwnerAuthenticator extends AbstractAuthenticator
                 throw new AuthenticationException(code: 400);
             }
 
-            $id = $this->owner->verify($this->database->resolve(), $input['email'], $input['password']);
+            $account = $this->owner->verify($this->database->resolve(), $input['email'], $input['password']);
         } catch (AuthenticationException $failure) {
             throw $failure;
         } catch (JsonException) {
@@ -74,11 +74,14 @@ final class OwnerAuthenticator extends AbstractAuthenticator
             throw new AuthenticationException(code: 503);
         }
 
-        if ($id === null) {
+        if ($account === null) {
             throw new AuthenticationException(code: 401);
         }
 
-        return new SelfValidatingPassport(new UserBadge($id, static fn (string $id) => new OwnerAccount($id)));
+        return new SelfValidatingPassport(new UserBadge(
+            $account->getUserIdentifier(),
+            static fn () => $account,
+        ));
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): Response
