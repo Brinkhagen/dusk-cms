@@ -58,7 +58,7 @@ for extension in js css; do
   asset="$(grep -oE "\./assets/index-[A-Za-z0-9_-]+\.$extension" <<< "$admin")"
   "${request[@]}" "$https/build/admin/${asset#./}" > /dev/null
 done
-for path in /config/services.php /composer.lock /vendor/autoload.php /fixture-requirements.php /.env /.git/config; do
+for path in /setup /config/services.php /composer.lock /vendor/autoload.php /src/Shared/Infrastructure/Platform/RuntimeRequirements.php /.env /.git/config; do
   [[ "$(curl -sS --noproxy 127.0.0.1 --max-time 5 --cacert /tmp/dusk-fixture-tls/localhost.crt \
     -o /dev/null -w '%{http_code}' "$https$path")" == 404 ]]
 done

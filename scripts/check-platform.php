@@ -7,13 +7,9 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
-require __DIR__ . '/../tools/platform/requirements.php';
+require __DIR__ . '/../src/Shared/Infrastructure/Platform/RuntimeRequirements.php';
 
-$missing = \Dusk\Platform\missingRequirements(
-    PHP_VERSION_ID,
-    get_loaded_extensions(),
-    in_array('argon2id', password_algos(), true)
-);
+$missing = \Dusk\Shared\Infrastructure\Platform\RuntimeRequirements::current();
 
 if ($missing !== []) {
     foreach ($missing as $message) {
