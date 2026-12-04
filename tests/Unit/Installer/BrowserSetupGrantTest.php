@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Tests\Unit\Installer;
 
 use Dusk\Installer\Infrastructure\BrowserSetupGrant;
+use Dusk\Installer\Infrastructure\BrowserSetupRateLimit;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
@@ -38,7 +39,12 @@ final class BrowserSetupGrantTest extends TestCase
         $session = new Session(new MockArraySessionStorage());
         $requests = new RequestStack();
         $csrf = new CsrfTokenManager(null, new SessionTokenStorage($requests), 'dusk-setup');
-        $guard = new BrowserSetupGrant($authorization, $csrf, self::ORIGIN);
+        $guard = new BrowserSetupGrant(
+            $authorization,
+            $csrf,
+            new BrowserSetupRateLimit($this->directory),
+            self::ORIGIN,
+        );
 
         $valid = $this->request($session);
         $requests->push($valid);
@@ -62,6 +68,19 @@ final class BrowserSetupGrantTest extends TestCase
         self::assertNull($guard->takeMutation($valid, 'wrong-csrf-token'));
         self::assertSame($authorization->pendingAttempt(), $guard->takeMutation($valid, $install));
         self::assertNull($guard->takeMutation($valid, $install));
+    }
+
+    public function testThePerAddressLimitPersistsAcrossRequestsAndNormalizesIpv6(): void
+    {
+        $short = Request::create(self::ORIGIN, server: ['REMOTE_ADDR' => '2001:db8::1']);
+        $long = Request::create(self::ORIGIN, server: ['REMOTE_ADDR' => '2001:0db8:0:0:0:0:0:1']);
+        $other = Request::create(self::ORIGIN, server: ['REMOTE_ADDR' => '2001:db8::2']);
+        for ($count = 0; $count < 8; ++$count) {
+            self::assertTrue(new BrowserSetupRateLimit($this->directory)->accepts($short));
+        }
+
+        self::assertFalse(new BrowserSetupRateLimit($this->directory)->accepts($long));
+        self::assertTrue(new BrowserSetupRateLimit($this->directory)->accepts($other));
     }
 
     private function request(

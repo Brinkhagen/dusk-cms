@@ -9,6 +9,7 @@ use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Dusk\Shared\Infrastructure\Database\MigrationRunner;
 use RuntimeException;
 use SensitiveParameter;
+use Symfony\Component\HttpFoundation\Request;
 
 /** Coordinates the shell-only setup path. It must not be exposed as an HTTP controller. */
 final readonly class OperatorSetup
@@ -33,6 +34,36 @@ final readonly class OperatorSetup
             throw new RuntimeException('Setup authorization failed.');
         }
 
+        $this->installAttempt($config, $attempt, $email, $password);
+    }
+
+    /** Internal entry point for a browser grant. No HTTP route is registered here. */
+    public function installFromBrowser(
+        Request $request,
+        BrowserSetupGrant $grant,
+        #[SensitiveParameter] DatabaseConfig $config,
+        #[SensitiveParameter] string $csrfToken,
+        #[SensitiveParameter] string $email,
+        #[SensitiveParameter] string $password,
+    ): void {
+        InitialOwner::validate($email, $password);
+        $attempt = $grant->takeMutation($request, $csrfToken);
+        if ($attempt === null) {
+            throw new RuntimeException('Setup authorization failed.');
+        }
+        if (new DatabasePreflight()->failures($config) !== []) {
+            throw new RuntimeException('Database preflight failed.');
+        }
+
+        $this->installAttempt($config, $attempt, $email, $password);
+    }
+
+    private function installAttempt(
+        #[SensitiveParameter] DatabaseConfig $config,
+        string $attempt,
+        #[SensitiveParameter] string $email,
+        #[SensitiveParameter] string $password,
+    ): void {
         // Every failure after this point leaves a durable marker for explicit operator recovery.
         new MigrationRunner()->migrateRegistered($config, $this->registryPath);
         new InitialOwner()->create($config, $email, $password, $attempt);
