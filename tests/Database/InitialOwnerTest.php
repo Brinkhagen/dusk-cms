@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Tests\Database;
 
 use Doctrine\DBAL\Connection;
+use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Installer\Infrastructure\InitialOwner;
 use Dusk\Installer\Infrastructure\OperatorSetup;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
@@ -65,8 +66,10 @@ final class InitialOwnerTest extends TestCase
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
         $setup = new OperatorSetup($authorization, $registry);
         self::assertFalse($setup->verifyInstalled($this->config));
+        $credentials = new OwnerCredentials($authorization);
         $password = 'test-fixture-owner-long-password';
 
+        self::assertNull($credentials->verify($this->config, 'owner@example.test', $password));
         try {
             $setup->install($this->config, str_repeat('0', 64), 'owner@example.test', $password);
             self::fail('Setup accepted an invalid token.');
@@ -97,6 +100,9 @@ final class InitialOwnerTest extends TestCase
         self::assertIsString($stored['password_hash']);
         self::assertStringStartsWith('$argon2id$', $stored['password_hash']);
         self::assertTrue(password_verify($password, $stored['password_hash']));
+        self::assertSame($stored['public_id'], $credentials->verify($this->config, 'OWNER@example.test', $password));
+        self::assertNull($credentials->verify($this->config, 'owner@example.test', 'wrong-password'));
+        self::assertNull($credentials->verify($this->config, 'unknown@example.test', $password));
 
         try {
             new InitialOwner()->create(
@@ -118,6 +124,7 @@ final class InitialOwnerTest extends TestCase
             ['singleton_id' => 1],
         );
         self::assertFalse($setup->verifyInstalled($this->config));
+        self::assertNull($credentials->verify($this->config, 'owner@example.test', $password));
     }
 
     public function testAnInterruptedAttemptCannotIssueAnotherToken(): void
