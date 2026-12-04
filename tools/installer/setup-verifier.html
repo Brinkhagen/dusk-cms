@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IbqIyVRkKJxRJpvpipV63i2GBpoCXNKJmrAZ1Q98vbE='; base-uri 'none'; form-action 'none'">
+  <title>DUSK setup verifier</title>
+</head>
+<body>
+  <main>
+    <h1>Prepare DUSK setup offline</h1>
+    <p>Upload only the verifier to the private setup directory. Keep the token out of URLs and public files.</p>
+    <button id="generate" type="button">Generate setup token</button>
+    <p role="status" id="status"></p>
+    <p><label for="token">Private setup token</label>
+      <input id="token" readonly autocomplete="off" spellcheck="false"></p>
+    <a id="download" download="state.txt" hidden>Download verifier</a>
+  </main>
+  <script>
+const generate = document.querySelector('#generate');
+const token = document.querySelector('#token');
+const download = document.querySelector('#download');
+const status = document.querySelector('#status');
+let previousUrl;
+
+generate.addEventListener('click', async () => {
+    generate.disabled = true;
+    token.value = '';
+    download.hidden = true;
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+
+    try {
+        const toHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        const value = toHex(crypto.getRandomValues(new Uint8Array(32)));
+        const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+        const expiry = Math.floor(Date.now() / 1000) + 900;
+        previousUrl = URL.createObjectURL(new Blob(
+            ['enabled ' + toHex(new Uint8Array(hash)) + ' ' + expiry],
+            { type: 'text/plain' },
+        ));
+        token.value = value;
+        download.href = previousUrl;
+        download.hidden = false;
+        status.textContent = 'Verifier ready. The token expires in 15 minutes.';
+    } catch {
+        status.textContent = 'This browser could not generate a secure setup token.';
+    } finally {
+        generate.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

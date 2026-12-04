@@ -40,6 +40,7 @@ roots = ("bin", "config", "migrations", "public", "src", "vendor")
 files = [(path.relative_to(source).as_posix(), path)
          for root in roots for path in (source / root).rglob("*") if path.is_file()]
 files.extend((name, source / name) for name in ("LICENSE", "composer.json", "composer.lock"))
+files.append(("setup-verifier.html", source / "tools/installer/setup-verifier.html"))
 files.extend((f"licenses/frontend/{path.name}", path)
              for path in (Path(scratch) / "frontend-licenses").iterdir())
 
