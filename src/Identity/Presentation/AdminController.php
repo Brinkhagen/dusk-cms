@@ -7,10 +7,10 @@ namespace Dusk\Identity\Presentation;
 use Dusk\Identity\Infrastructure\AdminSession;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
-use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Http\PrivateHttpsSession;
 use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
-use Symfony\Component\HttpFoundation\Exception\JsonException;
+use JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,8 +25,11 @@ final readonly class AdminController
 {
     private const array HEADERS = ['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex'];
 
-    public function __construct(private string $project, private RequestStack $requests)
-    {
+    public function __construct(
+        private string $project,
+        private RequestStack $requests,
+        private DatabaseConfigFile $database,
+    ) {
     }
 
     public function __invoke(Request $request): Response
@@ -55,7 +58,7 @@ final readonly class AdminController
             return $this->error(404);
         }
 
-        $config = DatabaseConfig::fromEnvironment();
+        $config = $this->database->resolve();
         $session = new PrivateHttpsSession(
             $this->project . '/var/identity/sessions',
             '__Host-DuskAdmin',
@@ -83,16 +86,24 @@ final readonly class AdminController
                 if (!$this->consumeCsrf($request, $csrf, 'login')) {
                     return $this->error(403);
                 }
-                if ($request->getContentTypeFormat() !== 'json' || strlen($request->getContent()) > 8192) {
+                if ($request->getContentTypeFormat() !== 'json') {
+                    return $this->error(400);
+                }
+
+                $body = stream_get_contents($request->getContent(true), 8193);
+                if ($body === false || strlen($body) > 8192) {
                     return $this->error(400);
                 }
 
                 try {
-                    $input = $request->toArray();
+                    $input = json_decode($body, true, depth: 8, flags: JSON_THROW_ON_ERROR);
                 } catch (JsonException) {
                     return $this->error(400);
                 }
-                if (!is_string($input['email'] ?? null) || !is_string($input['password'] ?? null)) {
+                if (
+                    !is_array($input) || !is_string($input['email'] ?? null)
+                    || !is_string($input['password'] ?? null)
+                ) {
                     return $this->error(400);
                 }
 

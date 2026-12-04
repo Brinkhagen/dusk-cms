@@ -36,7 +36,7 @@ return static function (ContainerConfigurator $container): void {
 
     $container->services()
         ->set(AdminController::class)
-        ->args(['%kernel.project_dir%', service('request_stack')])
+        ->args(['%kernel.project_dir%', service('request_stack'), service(DatabaseConfigFile::class)])
         ->tag('controller.service_arguments');
 
     $container->services()

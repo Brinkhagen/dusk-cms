@@ -51,6 +51,7 @@ token="$(php bin/issue-setup-token)"
 printf '%s\n' "$token" | jq -Rn --arg password "$password" '{token:input,email:"owner@example.test",password:$password}' \
   | php bin/complete-setup
 installed=yes
+php bin/save-database-config
 
 # Only this loopback fixture simulates the HTTPS indication a trusted SAPI provides.
 cat >fixture.php <<'PHP'
@@ -58,7 +59,8 @@ cat >fixture.php <<'PHP'
 $_SERVER['HTTPS'] = 'on';
 require __DIR__ . '/public/index.php';
 PHP
-php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
+env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
+  php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
 server=$!
 base="http://$address"
 jar="$temporary/cookies"
