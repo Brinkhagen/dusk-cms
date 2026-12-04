@@ -50,6 +50,7 @@ jobs:
           grep -Fx 'The selected table prefix is already in use. Inspect the existing installation before proceeding.' \
             "$RUNNER_TEMP/dusk-db-preflight.log"
           bash scripts/check-database.sh "$ENGINE"
+          bash scripts/check-setup-database-denial.sh "$ENGINE" dusk-ci
           bash scripts/check-admin-http.sh "$ENGINE"
       - name: Check liveness during a database outage and verify restart
         run: |
