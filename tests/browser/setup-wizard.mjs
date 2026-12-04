@@ -77,6 +77,14 @@ try {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
   await page.getByRole('heading', { name: 'Overview' }).waitFor();
+  await page.getByRole('button', { name: 'Manage accounts' }).click();
+  await page.getByLabel('Email').fill('delegated-browser@example.test');
+  await page.getByLabel('Password').fill('disposable-delegated-password');
+  await page.getByRole('button', { name: 'Create administrator' }).click();
+  await page.getByText('Administrator created.', { exact: true }).waitFor();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Disable administrator delegated-browser@example.test' }).click();
+  await page.getByText('Administrator disabled.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(new URL('/admin/login', origin).href);
   const admin = await page.goto(new URL('/admin', origin).href);

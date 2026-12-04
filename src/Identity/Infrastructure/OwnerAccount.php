@@ -14,15 +14,17 @@ final class OwnerAccount implements UserInterface, EquatableInterface
     private readonly string $id;
 
     // Older serialized sessions have no version and must authenticate again.
+    private bool $owner = true;
     private ?string $credentialVersion = null;
 
-    public function __construct(string $id, string $credentialVersion)
+    public function __construct(string $id, string $credentialVersion, bool $owner = true)
     {
         if ($id === '') {
             throw new InvalidArgumentException('An owner identifier is required.');
         }
 
         $this->id = $id;
+        $this->owner = $owner;
         $this->credentialVersion = $credentialVersion;
     }
 
@@ -34,12 +36,12 @@ final class OwnerAccount implements UserInterface, EquatableInterface
     /** @return list<string> */
     public function getRoles(): array
     {
-        return ['ROLE_OWNER'];
+        return $this->owner ? ['ROLE_DUSK_ADMIN', 'ROLE_OWNER'] : ['ROLE_DUSK_ADMIN'];
     }
 
     public function isEqualTo(UserInterface $user): bool
     {
-        return $user instanceof self && $user->id === $this->id
+        return $user instanceof self && $user->id === $this->id && $user->owner === $this->owner
             && $this->credentialVersion !== null && $user->credentialVersion !== null
             && hash_equals($this->credentialVersion, $user->credentialVersion);
     }

@@ -36,12 +36,15 @@ final readonly class OwnerCredentials
 
         $connection = DatabaseConnection::open($config);
         $users = $config->table('users');
+        $access = $config->table('user_access');
         $owners = $config->table('installation_owner');
         try {
             $owner = $connection->fetchAssociative(
-                "SELECT account.public_id, account.password_hash FROM $owners ownership"
-                . " INNER JOIN $users account ON account.id = ownership.user_id"
-                . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.email = ?',
+                "SELECT account.public_id, account.password_hash, account.id = ownership.user_id AS is_owner"
+                . " FROM $owners ownership CROSS JOIN $users account"
+                . " LEFT JOIN $access delegated ON delegated.user_id = account.id"
+                . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.email = ?'
+                . ' AND (account.id = ownership.user_id OR delegated.enabled = 1)',
                 [1, $attempt, strtolower($email)],
             );
             $hash = $owner['password_hash'] ?? null;
@@ -55,10 +58,12 @@ final readonly class OwnerCredentials
             if ($hasher->needsRehash($hash)) {
                 $replacement = $hasher->hash($password);
                 $changed = $connection->executeStatement(
-                    "UPDATE $users account JOIN $owners ownership ON account.id = ownership.user_id"
+                    "UPDATE $users account CROSS JOIN $owners ownership"
+                    . " LEFT JOIN $access delegated ON delegated.user_id = account.id"
                     . ' SET account.password_hash = ?'
                     . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ?'
-                    . ' AND account.public_id = ? AND account.password_hash = ?',
+                    . ' AND account.public_id = ? AND account.password_hash = ?'
+                    . ' AND (account.id = ownership.user_id OR delegated.enabled = 1)',
                     [$replacement, 1, $attempt, $publicId, $hash],
                 );
                 if ((int) $changed !== 1) {
@@ -67,7 +72,8 @@ final readonly class OwnerCredentials
                 $hash = $replacement;
             }
 
-            return new OwnerAccount($publicId, hash('sha256', $hash));
+            $isOwner = in_array($owner['is_owner'] ?? null, [1, '1'], true);
+            return new OwnerAccount($publicId, hash('sha256', $hash), $isOwner);
         } finally {
             $connection->close();
         }
@@ -82,14 +88,20 @@ final readonly class OwnerCredentials
 
         $connection = DatabaseConnection::open($config);
         try {
-            $hash = $connection->fetchOne(
-                'SELECT account.password_hash FROM ' . $config->table('installation_owner') . ' ownership'
-                . ' INNER JOIN ' . $config->table('users') . ' account ON account.id = ownership.user_id'
-                . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.public_id = ?',
+            $row = $connection->fetchAssociative(
+                'SELECT account.password_hash, account.id = ownership.user_id AS is_owner FROM '
+                . $config->table('installation_owner') . ' ownership CROSS JOIN ' . $config->table('users') . ' account'
+                . ' LEFT JOIN ' . $config->table('user_access') . ' delegated ON delegated.user_id = account.id'
+                . ' WHERE ownership.singleton_id = ? AND ownership.attempt = ? AND account.public_id = ?'
+                . ' AND (account.id = ownership.user_id OR delegated.enabled = 1)',
                 [1, $attempt, $publicId],
             );
 
-            return is_string($hash) ? new OwnerAccount($publicId, hash('sha256', $hash)) : null;
+            $hash = $row['password_hash'] ?? null;
+
+            $isOwner = in_array($row['is_owner'] ?? null, [1, '1'], true);
+
+            return is_string($hash) ? new OwnerAccount($publicId, hash('sha256', $hash), $isOwner) : null;
         } finally {
             $connection->close();
         }
