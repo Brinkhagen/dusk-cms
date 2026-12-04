@@ -53,6 +53,12 @@ By default, the application and maintenance commands use private `DUSK_DB_*` pro
 
 On subsequent requests, omit the entire environment configuration to use the file. Partial environment configuration fails validation. Serve only `public/` and back up the private setup directory and database together. File publication requires a local filesystem with hard-link support. Continue using the environment configuration if the host cannot meet the filesystem requirements.
 
+## Prepare a verifier without a server shell
+
+Open the packaged `setup-verifier.html` on a trusted workstation. Use it without a network connection. Download `state.txt` and upload it as `var/setup/state` on a fresh instance, keeping the directory at mode 0700 and the uploaded file at mode 0600. Keep it outside `public/` and set ownership to the PHP setup account. Preserve any pre-existing state and lock files. Save the displayed token securely and use it within 15 minutes. Keep the workstation clock accurate.
+
+This prepares the verifier for the same setup state format used by the CLI. The browser installer has separate acceptance criteria. The verifier page ships outside the web root and never handles database settings or the owner password.
+
 ## Local Apache hosting proof
 
 Run `bash scripts/check-apache-hosting.sh dist/dusk-developer-<revision>.zip` with Docker. The default fixture runs Apache with mod_php inside the Docker build. Pass `fpm` as the second argument to run Apache with PHP-FPM over a Unix socket. Both use loopback inside the build and verify TLS with a short-lived fixture certificate. Both fixtures verify the public document root, Symfony fallback routing, compiled admin assets and PHP requirements through a temporary HTTP fixture. It saves no runtime image and removes the temporary package copy. The fixture never ships in the developer package.
