@@ -12,6 +12,7 @@ parameters:
         - bin/issue-setup-token
         - bin/complete-setup
         - bin/recover-setup
+        - bin/check-installed
         - migrations
     tmpDir: var/cache/phpstan
     excludePaths:

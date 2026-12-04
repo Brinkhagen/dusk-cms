@@ -58,3 +58,5 @@ This prepares the verifier for the same setup state format used by the CLI. The 
 Run `bash scripts/check-apache-hosting.sh dist/dusk-developer-<revision>.zip` with Docker. The default fixture runs Apache with mod_php inside the Docker build. Pass `fpm` as the second argument to run Apache with PHP-FPM over a Unix socket. Both use loopback inside the build and verify TLS with a short-lived fixture certificate. Both fixtures verify the public document root, Symfony fallback routing, compiled admin assets and PHP requirements through a temporary HTTP fixture. It saves no runtime image and removes the temporary package copy. The fixture never ships in the developer package.
 
 See the [installer design](installer.md) for the controls required before exposing setup, including verification on a representative Plesk host.
+
+After setup or recovery, use `php bin/check-installed` to verify that the private state and committed account refer to the same installation attempt. The command keeps database and filesystem diagnostics private.
