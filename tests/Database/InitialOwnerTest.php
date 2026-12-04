@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dusk\Tests\Database;
+
+use Doctrine\DBAL\Connection;
+use Dusk\Installer\Infrastructure\InitialOwner;
+use Dusk\Installer\Infrastructure\OperatorSetup;
+use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
+use Dusk\Shared\Infrastructure\Database\MigrationRunner;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Uid\Uuid;
+
+final class InitialOwnerTest extends TestCase
+{
+    private DatabaseConfig $config;
+    private ?Connection $session = null;
+    private ?string $directory = null;
+
+    protected function setUp(): void
+    {
+        $fixture = DatabaseConfig::fromEnvironment();
+        self::assertSame('dusk_test', $fixture->name);
+        self::assertSame('dusk_test', $fixture->user);
+        self::assertSame('127.0.0.1', $fixture->host);
+        self::assertContains(getenv('DUSK_DB_TEST_ENGINE', true), ['mariadb', 'mysql']);
+        $this->config = new DatabaseConfig(
+            $fixture->host,
+            $fixture->port,
+            $fixture->name,
+            $fixture->user,
+            $fixture->password,
+            'dusk_test_owner_',
+        );
+        $this->session = DatabaseConnection::open($this->config);
+        $this->clearFixture();
+        $directory = sys_get_temp_dir() . '/dusk-owner-' . bin2hex(random_bytes(10));
+        mkdir($directory, 0700);
+        $this->directory = $directory;
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            $this->clearFixture();
+        } finally {
+            $this->session?->close();
+            if ($this->directory !== null) {
+                new Filesystem()->remove($this->directory);
+            }
+        }
+    }
+
+    public function testCreatesOnlyOneOwnerAndRollsBackASecondAccount(): void
+    {
+        $session = $this->session ?? throw new RuntimeException('Fixture unavailable.');
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $authorization = new SetupAuthorization($directory);
+        $token = $authorization->issue();
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        $setup = new OperatorSetup($authorization, $registry);
+        $password = 'test-fixture-owner-long-password';
+
+        try {
+            $setup->install($this->config, str_repeat('0', 64), 'owner@example.test', $password);
+            self::fail('Setup accepted an invalid token.');
+        } catch (RuntimeException $error) {
+            self::assertSame('Setup authorization failed.', $error->getMessage());
+        }
+        self::assertFalse($session->createSchemaManager()->tablesExist(['dusk_test_owner_users']));
+
+        $setup->install($this->config, $token, 'Owner@EXAMPLE.test', $password);
+        self::assertMatchesRegularExpression(
+            '/^installed [a-f0-9]{64}$/',
+            (string) file_get_contents($directory . '/state'),
+        );
+        self::assertNull($authorization->claim($token));
+        self::assertSame(0, new MigrationRunner()->migrateRegistered($this->config, $registry));
+
+        $stored = $session->fetchAssociative(
+            'SELECT users.public_id, users.email, users.password_hash FROM dusk_test_owner_users users'
+            . ' JOIN dusk_test_owner_installation_owner owner ON owner.user_id = users.id'
+            . ' WHERE owner.singleton_id = ?',
+            [1],
+        );
+        self::assertIsArray($stored);
+        self::assertIsString($stored['public_id']);
+        self::assertInstanceOf(\Symfony\Component\Uid\UuidV7::class, Uuid::fromString($stored['public_id']));
+        self::assertSame('owner@example.test', $stored['email']);
+        self::assertIsString($stored['password_hash']);
+        self::assertStringStartsWith('$argon2id$', $stored['password_hash']);
+        self::assertTrue(password_verify($password, $stored['password_hash']));
+
+        try {
+            new InitialOwner()->create(
+                $this->config,
+                'second@example.test',
+                'second-fixture-long-password',
+                str_repeat('f', 64),
+            );
+            self::fail('A second initial owner was created.');
+        } catch (RuntimeException $error) {
+            self::assertSame('Could not create the initial owner.', $error->getMessage());
+        }
+
+        self::assertContains($session->fetchOne('SELECT COUNT(*) FROM dusk_test_owner_users'), [1, '1']);
+        self::assertContains($session->fetchOne('SELECT COUNT(*) FROM dusk_test_owner_installation_owner'), [1, '1']);
+    }
+
+    public function testAnInterruptedAttemptCannotIssueAnotherToken(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $registry = $directory . '/invalid-registry.php';
+        file_put_contents($registry, '<?php return null;');
+        $authorization = new SetupAuthorization($directory);
+        $token = $authorization->issue();
+
+        try {
+            new OperatorSetup($authorization, $registry)->install(
+                $this->config,
+                $token,
+                'owner@example.test',
+                'test-fixture-owner-long-password',
+            );
+            self::fail('An invalid registry did not interrupt setup.');
+        } catch (RuntimeException $error) {
+            self::assertSame('Invalid migration registry.', $error->getMessage());
+        }
+
+        self::assertNotNull($authorization->pendingAttempt());
+        self::assertNull($authorization->claim($token));
+        $this->expectExceptionMessage('An installation attempt already exists.');
+        $authorization->issue();
+    }
+
+    public function testRecoveryCompletesOnlyTheMatchingOwnerTransaction(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        $authorization = new SetupAuthorization($directory);
+        $attempt = $authorization->claim($authorization->issue());
+        self::assertNotNull($attempt);
+        new MigrationRunner()->migrateRegistered($this->config, $registry);
+        $setup = new OperatorSetup($authorization, $registry);
+
+        try {
+            $setup->recover($this->config);
+            self::fail('Recovery was accepted before an owner was committed.');
+        } catch (RuntimeException $error) {
+            self::assertSame('No matching owner transaction was found.', $error->getMessage());
+        }
+
+        new InitialOwner()->create($this->config, 'owner@example.test', 'fixture-long-password', $attempt);
+        $setup->recover($this->config);
+        self::assertNull($authorization->pendingAttempt());
+        self::assertSame('installed ' . $attempt, file_get_contents($directory . '/state'));
+    }
+
+    private function clearFixture(): void
+    {
+        $this->session?->executeStatement(
+            'DROP TABLE IF EXISTS dusk_test_owner_installation_owner, dusk_test_owner_users,'
+            . ' dusk_test_owner_schema_migrations',
+        );
+    }
+}

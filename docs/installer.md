@@ -1,6 +1,6 @@
 # Installer design and verification
 
-Status: protocol proposal for [#5](https://github.com/Brinkhagen/dusk-cms/issues/5). The developer package has no installation endpoint.
+Status: shell-controlled setup implemented and browser protocol proposed for [#5](https://github.com/Brinkhagen/dusk-cms/issues/5). The developer package has no installation endpoint.
 
 ## Supported-host checks
 
