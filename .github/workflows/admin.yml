@@ -37,3 +37,5 @@ jobs:
           bash scripts/check-developer-zip.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"
       - name: Prove the Apache hosting boundary
         run: bash scripts/check-apache-hosting.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"
+      - name: Prove the Apache and PHP-FPM boundary
+        run: bash scripts/check-apache-hosting.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip" fpm
