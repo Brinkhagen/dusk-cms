@@ -25,6 +25,8 @@ The browser grant service checks the actual HTTPS request and the configured ori
 
 Keep the route disabled until rate limiting, orchestration, and target-host acceptance checks are verified.
 
+The browser setup grant also applies a shared eight-attempt sliding window per resolved client address. Configure trusted proxies explicitly before treating client addresses as authoritative. The limiter stores its data and flock files in an operator-provisioned 0700 directory on a local filesystem. It refuses to proceed when writes fail. A valid grant can drive the same migration and owner transaction as the CLI. This private service still has no public route.
+
 ## Evidence required before exposing setup
 
 | Scenario | Expected handling |
