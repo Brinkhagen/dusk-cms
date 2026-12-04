@@ -88,6 +88,9 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$data")" == 204 ]]
 [[ "$(request "$base/admin")" == 200 ]]
 grep -Fq 'src="/build/admin/assets/index-fixture.js"' "$temporary/body"
+grep -qi "^Content-Security-Policy: .*script-src 'self'" "$temporary/headers"
+[[ "$(grep -ci '^Content-Security-Policy:' "$temporary/headers")" == 1 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/headers"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
@@ -98,4 +101,9 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin")" == 303 ]]
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/authenticated-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
-printf 'Admin HTTP login, origin/CSRF denial, protected shell, session rotation and logout passed.\n'
+[[ "$(request "$base/setup")" == 404 ]]
+for attempt in {1..5}; do
+  [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
+done
+[[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]
+printf 'Admin HTTP login, CSRF/origin denial, request throttling, session rotation and logout passed.\n'
