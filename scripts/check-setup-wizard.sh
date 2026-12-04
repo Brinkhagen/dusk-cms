@@ -54,7 +54,7 @@ trap 'report_failure "$LINENO"' ERR
 mkdir "$site"
 cp -a bin composer.json config migrations public src vendor "$site"
 cd "$site"
-mkdir -p -m 0700 var/setup/sessions var/identity/sessions var/identity/rate-limits
+mkdir -p -m 0700 var var/setup var/setup/sessions var/identity var/identity/sessions var/identity/rate-limits
 cat >fixture.php <<'PHP'
 <?php
 declare(strict_types=1);
