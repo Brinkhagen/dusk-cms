@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  mariadb) database_port="${DUSK_MARIADB_PORT:-3307}" ;;
+  mysql) database_port="${DUSK_MYSQL_PORT:-3308}" ;;
+  *) exit 2 ;;
+esac
+export DUSK_DB_HOST=127.0.0.1 DUSK_DB_PORT="$database_port"
+export DUSK_DB_NAME=dusk_test DUSK_DB_USER=dusk_test DUSK_DB_PASSWORD=dusk-local-test-only
+export DUSK_DB_PREFIX="dusk_http_$(php -r 'echo bin2hex(random_bytes(6));')_"
+address="127.0.0.1:${PORT:-3014}"
+export DUSK_ADMIN_ORIGIN="https://$address"
+export APP_ENV=prod
+unset DUSK_DB_TLS_CA
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+temporary="$(mktemp -d)"
+server=''
+installed=''
+cleanup() {
+  local result=$?
+  if [[ "$result" != 0 && -f "$temporary/headers" ]]; then sed -E "s/(__Host-DuskAdmin=)[^;]+/\1REDACTED/g" "$temporary/headers" >&2; fi
+  if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
+  if [[ "$result" != 0 && -f "$temporary/server.log" ]]; then cat "$temporary/server.log" >&2; fi
+  if [[ -n "$installed" ]]; then
+    cd "$temporary/site"
+    php -r '
+      require "vendor/autoload.php";
+      $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
+      $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
+      foreach (["installation_owner", "users", "schema_migrations"] as $table) {
+          $db->executeStatement("DROP TABLE " . $config->table($table));
+      }
+    ' || result=1
+  fi
+  rm -rf -- "$temporary"
+  exit "$result"
+}
+trap cleanup EXIT
+
+mkdir "$temporary/site"
+cp -a bin composer.json config migrations public src vendor "$temporary/site"
+cd "$temporary/site"
+mkdir -p -m 0700 var/setup var/identity/sessions var/identity/rate-limits
+mkdir -p public/build/admin
+printf '<!doctype html><title>DUSK admin fixture</title><script src="./assets/index-fixture.js"></script>' \
+  >public/build/admin/index.html
+
+password='discardable-admin-fixture-password'
+token="$(php bin/issue-setup-token)"
+printf '%s\n' "$token" | jq -Rn --arg password "$password" '{token:input,email:"owner@example.test",password:$password}' \
+  | php bin/complete-setup
+installed=yes
+php bin/save-database-config
+
+# Only this loopback fixture simulates the HTTPS indication a trusted SAPI provides.
+cat >fixture.php <<'PHP'
+<?php
+$_SERVER['HTTPS'] = 'on';
+require __DIR__ . '/public/index.php';
+PHP
+env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
+  php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
+server=$!
+base="http://$address"
+jar="$temporary/cookies"
+touch "$jar"
+request() {
+  curl --noproxy 127.0.0.1 --silent --show-error --max-time 10 --cookie "$jar" --cookie-jar "$jar" \
+    --dump-header "$temporary/headers" --output "$temporary/body" --write-out '%{http_code}' "$@"
+}
+login() {
+  request -X POST -H "Origin: ${2:-$DUSK_ADMIN_ORIGIN}" -H "X-Dusk-CSRF: $1" \
+    -H 'Content-Type: application/json' --data "$3" "$base/admin/session"
+}
+data="$(jq -cn --arg password "$password" '{email:"owner@example.test",password:$password}')"
+
+[[ "$(request --retry 5 --retry-connrefused --retry-delay 1 "$base/admin/session")" == 200 ]]
+grep -qi '^Set-Cookie: __Host-DuskAdmin=.*secure; HttpOnly; SameSite=Strict' "$temporary/headers"
+jq -e '.identity == null' "$temporary/body" >/dev/null
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(request "$base/admin/login")" == 200 ]]
+cp "$jar" "$temporary/pre-login-cookies"
+[[ "$(request "$base/admin")" == 303 ]]
+[[ "$(login "$csrf" 'https://other.example' "$data")" == 403 ]]
+[[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" '{"email":"owner@example.test","password":"wrong"}')" == 401 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$data")" == 204 ]]
+[[ "$(request "$base/admin")" == 200 ]]
+grep -Fq 'src="/build/admin/assets/index-fixture.js"' "$temporary/body"
+grep -qi "^Content-Security-Policy: .*script-src 'self'" "$temporary/headers"
+[[ "$(grep -ci '^Content-Security-Policy:' "$temporary/headers")" == 1 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/headers"
+cp "$jar" "$temporary/authenticated-cookies"
+[[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
+  --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+jq -e '.identity.role == "owner"' "$temporary/body" >/dev/null
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(request -X POST -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $csrf" "$base/admin/logout")" == 204 ]]
+[[ "$(request "$base/admin")" == 303 ]]
+[[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/authenticated-cookies" \
+  --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
+[[ "$(request "$base/setup")" == 404 ]]
+for attempt in {1..5}; do
+  [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
+done
+[[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]
+printf 'Admin HTTP login, CSRF/origin denial, request throttling, session rotation and logout passed.\n'
