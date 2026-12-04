@@ -42,7 +42,7 @@ fi
 [[ "$(request --head "$base/health")" == 200 ]]
 [[ "$(request --request POST "$base/health")" == 405 ]]
 grep -qi '^Allow: GET, HEAD' "$scratch/headers"
-for path in / /composer.json /config/services.php /vendor/autoload.php /.env /.git/config; do
+for path in / /composer.json /config/services.php /vendor/autoload.php /bin/complete-setup /var/setup/state /.env /.git/config; do
   [[ "$(request "$base$path")" == 404 ]]
   if grep -qiE 'No route found|RouterListener\.php|stack trace' "$scratch/body"; then
     exit 1
