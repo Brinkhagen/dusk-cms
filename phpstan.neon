@@ -9,6 +9,7 @@ parameters:
         - tests/Database
         - bin/migrate
         - bin/check-install-database
+        - bin/issue-setup-token
         - migrations
     tmpDir: var/cache/phpstan
     excludePaths:
