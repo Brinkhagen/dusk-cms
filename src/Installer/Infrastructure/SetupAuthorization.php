@@ -30,36 +30,46 @@ final readonly class SetupAuthorization
         });
     }
 
-    public function claim(#[SensitiveParameter] string $token): bool
+    public function claim(#[SensitiveParameter] string $token): ?string
     {
         if (!preg_match('/\A[a-f0-9]{64}\z/', $token)) {
-            return false;
+            return null;
         }
 
-        return $this->locked(function () use ($token): bool {
+        return $this->locked(function () use ($token): ?string {
             $state = $this->read();
             if (
                 !is_array($state)
                 || $state['expires'] < time()
                 || !hash_equals($state['verifier'], hash('sha256', $token))
             ) {
-                return false;
+                return null;
             }
 
-            $this->write('in_progress');
+            $attempt = bin2hex(random_bytes(32));
+            $this->write('in_progress ' . $attempt);
 
-            return true;
+            return $attempt;
         });
     }
 
-    public function complete(): void
+    public function pendingAttempt(): ?string
     {
-        $this->locked(function (): void {
-            if ($this->read() !== 'in_progress') {
-                throw new RuntimeException('There is no setup attempt to complete.');
+        return $this->locked(function (): ?string {
+            $state = $this->read();
+
+            return is_string($state) && str_starts_with($state, 'in_progress ') ? substr($state, 12) : null;
+        });
+    }
+
+    public function complete(string $attempt): void
+    {
+        $this->locked(function () use ($attempt): void {
+            if ($this->read() !== 'in_progress ' . $attempt) {
+                throw new RuntimeException('There is no matching setup attempt to complete.');
             }
 
-            $this->write('installed');
+            $this->write('installed ' . $attempt);
         });
     }
 
@@ -102,7 +112,7 @@ final readonly class SetupAuthorization
         }
     }
 
-    /** @return array{verifier: string, expires: int}|'in_progress'|'installed'|null */
+    /** @return array{verifier: string, expires: int}|string|null */
     private function read(): array|string|null
     {
         $path = $this->directory . '/state';
@@ -111,7 +121,7 @@ final readonly class SetupAuthorization
         }
 
         $data = @file_get_contents($path, false, null, 0, 256);
-        if ($data === 'in_progress' || $data === 'installed') {
+        if ($data !== false && preg_match('/\A(?:in_progress|installed) [a-f0-9]{64}\z/', $data)) {
             return $data;
         }
         if ($data === false || !preg_match('/\Aenabled ([a-f0-9]{64}) ([0-9]{1,12})\z/', $data, $matches)) {

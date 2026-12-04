@@ -33,6 +33,7 @@ final class Version20261204000100 extends PrefixedMigration
             CREATE TABLE IF NOT EXISTS $owner (
                 singleton_id TINYINT UNSIGNED NOT NULL PRIMARY KEY CHECK (singleton_id = 1),
                 user_id BIGINT UNSIGNED NOT NULL UNIQUE,
+                attempt CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES $users (id)
             ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             SQL);

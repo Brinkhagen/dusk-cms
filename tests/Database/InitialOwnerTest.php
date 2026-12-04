@@ -75,8 +75,11 @@ final class InitialOwnerTest extends TestCase
         self::assertFalse($session->createSchemaManager()->tablesExist(['dusk_test_owner_users']));
 
         $setup->install($this->config, $token, 'Owner@EXAMPLE.test', $password);
-        self::assertSame('installed', file_get_contents($directory . '/state'));
-        self::assertFalse($authorization->claim($token));
+        self::assertMatchesRegularExpression(
+            '/^installed [a-f0-9]{64}$/',
+            (string) file_get_contents($directory . '/state'),
+        );
+        self::assertNull($authorization->claim($token));
         self::assertSame(0, new MigrationRunner()->migrateRegistered($this->config, $registry));
 
         $stored = $session->fetchAssociative(
@@ -94,7 +97,12 @@ final class InitialOwnerTest extends TestCase
         self::assertTrue(password_verify($password, $stored['password_hash']));
 
         try {
-            new InitialOwner()->create($this->config, 'second@example.test', 'second-fixture-long-password');
+            new InitialOwner()->create(
+                $this->config,
+                'second@example.test',
+                'second-fixture-long-password',
+                str_repeat('f', 64),
+            );
             self::fail('A second initial owner was created.');
         } catch (RuntimeException $error) {
             self::assertSame('Could not create the initial owner.', $error->getMessage());
@@ -124,10 +132,33 @@ final class InitialOwnerTest extends TestCase
             self::assertSame('Invalid migration registry.', $error->getMessage());
         }
 
-        self::assertSame('in_progress', file_get_contents($directory . '/state'));
-        self::assertFalse($authorization->claim($token));
+        self::assertNotNull($authorization->pendingAttempt());
+        self::assertNull($authorization->claim($token));
         $this->expectExceptionMessage('An installation attempt already exists.');
         $authorization->issue();
+    }
+
+    public function testRecoveryCompletesOnlyTheMatchingOwnerTransaction(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Setup directory unavailable.');
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        $authorization = new SetupAuthorization($directory);
+        $attempt = $authorization->claim($authorization->issue());
+        self::assertNotNull($attempt);
+        new MigrationRunner()->migrateRegistered($this->config, $registry);
+        $setup = new OperatorSetup($authorization, $registry);
+
+        try {
+            $setup->recover($this->config);
+            self::fail('Recovery was accepted before an owner was committed.');
+        } catch (RuntimeException $error) {
+            self::assertSame('No matching owner transaction was found.', $error->getMessage());
+        }
+
+        new InitialOwner()->create($this->config, 'owner@example.test', 'fixture-long-password', $attempt);
+        $setup->recover($this->config);
+        self::assertNull($authorization->pendingAttempt());
+        self::assertSame('installed ' . $attempt, file_get_contents($directory . '/state'));
     }
 
     private function clearFixture(): void

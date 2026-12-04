@@ -32,18 +32,18 @@ final class SetupAuthorizationTest extends TestCase
     public function testWrongTokenDoesNotConsumeTheAuthorizedAttempt(): void
     {
         $setup = new SetupAuthorization($this->directory);
-        self::assertFalse($setup->claim(str_repeat('1', 64)));
+        self::assertNull($setup->claim(str_repeat('1', 64)));
         $token = $setup->issue();
-        self::assertFalse($setup->claim(str_repeat('1', 64)));
+        self::assertNull($setup->claim(str_repeat('1', 64)));
 
         $file = $this->directory . '/state';
         $stored = file_get_contents($file);
         self::assertIsString($stored);
         self::assertStringNotContainsString($token, $stored);
         self::assertSame(0600, (int) fileperms($file) & 0777);
-        self::assertTrue($setup->claim($token));
-        self::assertFalse($setup->claim($token));
-        self::assertSame('in_progress', file_get_contents($file));
+        self::assertNotNull($setup->claim($token));
+        self::assertNull($setup->claim($token));
+        self::assertMatchesRegularExpression('/^in_progress [a-f0-9]{64}$/', (string) file_get_contents($file));
 
         $this->expectException(RuntimeException::class);
         $setup->issue();
@@ -56,8 +56,8 @@ final class SetupAuthorizationTest extends TestCase
         file_put_contents($path, 'enabled ' . hash('sha256', $old) . ' 1');
         chmod($path, 0600);
         $setup = new SetupAuthorization($this->directory);
-        self::assertFalse($setup->claim($old));
-        self::assertTrue($setup->claim($setup->issue()));
+        self::assertNull($setup->claim($old));
+        self::assertNotNull($setup->claim($setup->issue()));
     }
 
     public function testConcurrentLockFailsWithoutReplacingState(): void
@@ -77,7 +77,7 @@ final class SetupAuthorizationTest extends TestCase
             fclose($lock);
         }
 
-        self::assertTrue($setup->claim($token));
+        self::assertNotNull($setup->claim($token));
     }
 
     public function testCorruptStateCannotBeReplaced(): void

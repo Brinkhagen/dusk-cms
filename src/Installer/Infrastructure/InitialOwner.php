@@ -23,6 +23,7 @@ final class InitialOwner
         string $email,
         #[SensitiveParameter]
         string $password,
+        string $attempt,
     ): string {
         self::validate($email, $password);
         $publicId = Uuid::v7()->toRfc4122();
@@ -30,7 +31,7 @@ final class InitialOwner
         $connection = DatabaseConnection::open($config);
         try {
             $connection->transactional(
-                static function (Connection $session) use ($config, $publicId, $email, $hash): void {
+                static function (Connection $session) use ($config, $publicId, $email, $hash, $attempt): void {
                     $session->executeStatement(
                         'INSERT INTO ' . $config->table('users')
                         . ' (public_id, email, password_hash, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))',
@@ -38,6 +39,7 @@ final class InitialOwner
                     );
                     $session->insert($config->table('installation_owner'), [
                         'singleton_id' => 1,
+                        'attempt' => $attempt,
                         'user_id' => $session->lastInsertId(),
                     ]);
                 },

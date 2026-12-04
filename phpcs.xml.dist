@@ -11,6 +11,7 @@
     <file>bin/check-install-database</file>
     <file>bin/issue-setup-token</file>
     <file>bin/complete-setup</file>
+    <file>bin/recover-setup</file>
     <file>migrations</file>
     <rule ref="PSR12"/>
 </ruleset>
