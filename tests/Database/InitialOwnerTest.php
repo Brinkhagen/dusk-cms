@@ -11,11 +11,15 @@ use Dusk\Installer\Infrastructure\BrowserSetupRateLimit;
 use Dusk\Installer\Infrastructure\InitialOwner;
 use Dusk\Installer\Infrastructure\OperatorSetup;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Installer\Migrations\Version20261204000100;
+use Doctrine\DBAL\Schema\Schema;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Dusk\Shared\Infrastructure\Database\MigrationRunner;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 use RuntimeException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
@@ -51,7 +55,8 @@ final class InitialOwnerTest extends TestCase
         $this->session = DatabaseConnection::open($this->config);
         $this->clearFixture();
         $directory = sys_get_temp_dir() . '/dusk-owner-' . bin2hex(random_bytes(10));
-        mkdir($directory . '/var/setup', 0700, true);
+        mkdir($directory . '/var', 0700, true);
+        mkdir($directory . '/var/setup', 0700);
         $this->directory = $directory;
     }
 
@@ -280,6 +285,98 @@ final class InitialOwnerTest extends TestCase
         $current = $credentials->current($this->config, $identifier);
         self::assertNotNull($current);
         self::assertTrue($current->isEqualTo($verified));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function preCommitPhases(): iterable
+    {
+        yield 'staged before migrations' => ['staged'];
+        yield 'first DDL statement committed without ledger' => ['partial'];
+        yield 'owner insert lost before transaction commit' => ['uncommitted'];
+    }
+
+    #[DataProvider('preCommitPhases')]
+    public function testPreCommitInterruptionKeepsSetupSealed(string $phase): void
+    {
+        $database = $this->session ?? throw new RuntimeException('Missing fixture connection.');
+        $directory = $this->directory ?? throw new RuntimeException('Missing fixture directory.');
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        $authorization = new SetupAuthorization($directory . '/var/setup');
+        $token = $authorization->issue();
+        $attempt = $authorization->claim($token);
+        self::assertNotNull($attempt);
+        $files = new DatabaseConfigFile($directory);
+        $files->stage($attempt, $this->config);
+
+        if ($phase === 'partial') {
+            $migration = new Version20261204000100($database, new NullLogger(), $this->config);
+            $migration->up(new Schema());
+            $database->executeStatement($migration->getSql()[0]->getStatement());
+            self::assertTrue($database->createSchemaManager()->tablesExist([$this->config->table('users')]));
+            self::assertFalse(
+                $database->createSchemaManager()->tablesExist([$this->config->table('schema_migrations')]),
+            );
+        }
+        if ($phase === 'uncommitted') {
+            new MigrationRunner()->migrateRegistered($this->config, $registry);
+            $interrupted = DatabaseConnection::open($this->config);
+            try {
+                $interrupted->beginTransaction();
+                $interrupted->insert($this->config->table('users'), [
+                    'public_id' => Uuid::v7()->toRfc4122(),
+                    'email' => 'interrupted@example.test',
+                    'password_hash' => password_hash('fixture-owner-password', PASSWORD_ARGON2ID),
+                    'created_at' => '2026-12-04 00:00:00',
+                ]);
+            } finally {
+                // A disconnected InnoDB session loses uncommitted account writes.
+                $interrupted->close();
+            }
+            self::assertContains(
+                $database->fetchOne('SELECT COUNT(*) FROM ' . $this->config->table('users')),
+                [0, '0'],
+            );
+        }
+
+        $setup = new OperatorSetup($authorization, $registry);
+        try {
+            $setup->recover($files);
+            self::fail('Recovery published configuration without a committed owner.');
+        } catch (RuntimeException $error) {
+            self::assertSame('No matching owner transaction was found.', $error->getMessage());
+        }
+        self::assertNull($files->published());
+        self::assertEquals($this->config, $files->staged($attempt));
+        self::assertSame($attempt, $authorization->pendingAttempt());
+        self::assertNull($authorization->claim($token));
+        self::assertFalse($setup->verifyInstalled($this->config));
+
+        if ($phase === 'partial') {
+            self::assertGreaterThan(0, new MigrationRunner()->migrateRegistered($this->config, $registry));
+            self::assertSame(0, new MigrationRunner()->migrateRegistered($this->config, $registry));
+            self::assertSame($attempt, $authorization->pendingAttempt());
+            self::assertNull($files->published());
+        }
+    }
+
+    public function testRecoveryAfterPublicationBeforeInstalledMarker(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Missing fixture directory.');
+        $authorization = new SetupAuthorization($directory . '/var/setup');
+        $attempt = $authorization->claim($authorization->issue());
+        self::assertNotNull($attempt);
+        $files = new DatabaseConfigFile($directory);
+        $files->stage($attempt, $this->config);
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        new MigrationRunner()->migrateRegistered($this->config, $registry);
+        new InitialOwner()->create($this->config, 'owner@example.test', 'fixture-long-password', $attempt);
+        $files->publish($attempt);
+        self::assertNull($files->staged($attempt));
+        $setup = new OperatorSetup($authorization, $registry);
+        self::assertFalse($setup->verifyInstalled($this->config));
+        $setup->recover($files);
+        self::assertTrue($setup->verifyInstalled($this->config));
+        self::assertSame($attempt, $authorization->installedAttempt());
     }
 
     private function clearFixture(): void
