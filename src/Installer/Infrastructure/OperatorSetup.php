@@ -46,20 +46,34 @@ final readonly class OperatorSetup
             throw new RuntimeException('There is no setup attempt to recover.');
         }
 
-        $connection = DatabaseConnection::open($config);
-        try {
-            $matched = $connection->fetchOne(
-                'SELECT 1 FROM ' . $config->table('installation_owner')
-                . ' WHERE singleton_id = ? AND attempt = ?',
-                [1, $attempt],
-            );
-            if (!in_array($matched, [1, '1'], true)) {
-                throw new RuntimeException('No matching owner transaction was found.');
-            }
-        } finally {
-            $connection->close();
+        if (!$this->hasCommittedOwner($config, $attempt)) {
+            throw new RuntimeException('No matching owner transaction was found.');
         }
 
         $this->authorization->complete($attempt);
+    }
+
+    public function verifyInstalled(#[SensitiveParameter] DatabaseConfig $config): bool
+    {
+        $attempt = $this->authorization->installedAttempt();
+
+        return $attempt !== null && $this->hasCommittedOwner($config, $attempt);
+    }
+
+    private function hasCommittedOwner(#[SensitiveParameter] DatabaseConfig $config, string $attempt): bool
+    {
+        $connection = DatabaseConnection::open($config);
+        try {
+            $stored = $connection->fetchOne(
+                'SELECT owner.attempt FROM ' . $config->table('installation_owner') . ' owner'
+                . ' INNER JOIN ' . $config->table('users') . ' account ON account.id = owner.user_id'
+                . ' WHERE owner.singleton_id = ?',
+                [1],
+            );
+
+            return is_string($stored) && hash_equals($attempt, $stored);
+        } finally {
+            $connection->close();
+        }
     }
 }

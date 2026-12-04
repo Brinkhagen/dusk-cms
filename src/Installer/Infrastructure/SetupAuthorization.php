@@ -55,10 +55,22 @@ final readonly class SetupAuthorization
 
     public function pendingAttempt(): ?string
     {
-        return $this->locked(function (): ?string {
-            $state = $this->read();
+        return $this->attemptForPhase('in_progress');
+    }
 
-            return is_string($state) && str_starts_with($state, 'in_progress ') ? substr($state, 12) : null;
+    public function installedAttempt(): ?string
+    {
+        return $this->attemptForPhase('installed');
+    }
+
+    /** @param 'in_progress'|'installed' $phase */
+    private function attemptForPhase(string $phase): ?string
+    {
+        return $this->locked(function () use ($phase): ?string {
+            $state = $this->read();
+            $prefix = $phase . ' ';
+
+            return is_string($state) && str_starts_with($state, $prefix) ? substr($state, strlen($prefix)) : null;
         });
     }
 

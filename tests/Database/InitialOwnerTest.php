@@ -64,6 +64,7 @@ final class InitialOwnerTest extends TestCase
         $token = $authorization->issue();
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
         $setup = new OperatorSetup($authorization, $registry);
+        self::assertFalse($setup->verifyInstalled($this->config));
         $password = 'test-fixture-owner-long-password';
 
         try {
@@ -75,6 +76,7 @@ final class InitialOwnerTest extends TestCase
         self::assertFalse($session->createSchemaManager()->tablesExist(['dusk_test_owner_users']));
 
         $setup->install($this->config, $token, 'Owner@EXAMPLE.test', $password);
+        self::assertTrue($setup->verifyInstalled($this->config));
         self::assertMatchesRegularExpression(
             '/^installed [a-f0-9]{64}$/',
             (string) file_get_contents($directory . '/state'),
@@ -110,6 +112,12 @@ final class InitialOwnerTest extends TestCase
 
         self::assertContains($session->fetchOne('SELECT COUNT(*) FROM dusk_test_owner_users'), [1, '1']);
         self::assertContains($session->fetchOne('SELECT COUNT(*) FROM dusk_test_owner_installation_owner'), [1, '1']);
+        $session->update(
+            'dusk_test_owner_installation_owner',
+            ['attempt' => str_repeat('f', 64)],
+            ['singleton_id' => 1],
+        );
+        self::assertFalse($setup->verifyInstalled($this->config));
     }
 
     public function testAnInterruptedAttemptCannotIssueAnotherToken(): void
