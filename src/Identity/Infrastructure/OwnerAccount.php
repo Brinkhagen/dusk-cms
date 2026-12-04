@@ -8,18 +8,22 @@ use InvalidArgumentException;
 use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
-final readonly class OwnerAccount implements UserInterface, EquatableInterface
+final class OwnerAccount implements UserInterface, EquatableInterface
 {
     /** @var non-empty-string */
-    private string $id;
+    private readonly string $id;
 
-    public function __construct(string $id, private string $credentialVersion)
+    // Older serialized sessions have no version and must authenticate again.
+    private ?string $credentialVersion = null;
+
+    public function __construct(string $id, string $credentialVersion)
     {
         if ($id === '') {
             throw new InvalidArgumentException('An owner identifier is required.');
         }
 
         $this->id = $id;
+        $this->credentialVersion = $credentialVersion;
     }
 
     public function getUserIdentifier(): string
@@ -35,7 +39,8 @@ final readonly class OwnerAccount implements UserInterface, EquatableInterface
 
     public function isEqualTo(UserInterface $user): bool
     {
-        return $user instanceof self && $user->id === $this->id && isset($this->credentialVersion)
+        return $user instanceof self && $user->id === $this->id
+            && $this->credentialVersion !== null && $user->credentialVersion !== null
             && hash_equals($this->credentialVersion, $user->credentialVersion);
     }
 
