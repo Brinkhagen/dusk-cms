@@ -18,7 +18,7 @@ try {
     new OperatorSetup(
         new SetupAuthorization(dirname(__DIR__) . '/var/setup'),
         dirname(__DIR__) . '/migrations/versions.php',
-    )->recover(new DatabaseConfigFile(dirname(__DIR__))->resolve());
+    )->recover(new DatabaseConfigFile(dirname(__DIR__)));
     fwrite(STDOUT, "Committed setup attempt recovered.\n");
 } catch (Throwable) {
     fwrite(STDERR, "Setup recovery refused. Preserve the setup state and inspect the database privately.\n");
