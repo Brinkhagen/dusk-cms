@@ -66,3 +66,5 @@ Run `bash scripts/check-apache-hosting.sh dist/dusk-developer-<revision>.zip` wi
 See the [installer design](installer.md) for the controls required before exposing setup, including verification on a representative Plesk host.
 
 After setup or recovery, use `php bin/check-installed` to verify that the private state and committed account refer to the same installation attempt. The command keeps database and filesystem diagnostics private.
+
+See the [disposable Plesk verification runbook](plesk-disposable-test.md) for the operator-controlled test at the development hostname.
