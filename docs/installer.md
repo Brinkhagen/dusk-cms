@@ -39,3 +39,17 @@ The browser setup grant also applies a shared eight-attempt sliding window per r
 | Successful installation with stale verifier or setup session | Setup remains disabled and the grant cannot be reused |
 
 The local Apache fixtures exercise the package through mod_php and Apache with PHP-FPM over a Unix socket. Both check public-root isolation, rewrites, packaged assets, and PHP requirements. The HTTP probe rejects a spoofed HTTPS forwarding header. The HTTPS probe validates the fixture certificate and accepts the actual secure request even when a client supplies a contradictory forwarding header. Plesk, a real installer session, database write privileges and interruption tests have separate acceptance criteria.
+
+## Installed owner access
+
+Set `DUSK_ADMIN_ORIGIN` to the exact HTTPS origin, including a non-default port if used, without a path or trailing slash. Provision `var/identity/sessions` and `var/identity/rate-limits` as private 0700 directories owned by the PHP user on a local filesystem. Keep them outside `public/` and retain the existing installation marker. Build or package the admin assets before serving `/admin`.
+
+The owner signs in at `/admin/login`. The Symfony Security firewall checks the installed owner and requires `ROLE_OWNER` before granting access to `/admin`. Login and logout require distinct, single-use CSRF tokens and the configured origin. The session ID rotates after login and logout, and the session expires after 30 minutes idle or eight hours from sign-in. Its host-only cookie is separate from the setup session. The static admin preview contains no installed account data.
+
+Run `bash scripts/check-admin-http.sh mariadb` and `bash scripts/check-admin-http.sh mysql` against the disposable development databases. The loopback test drives the Symfony HTTP kernel and simulates the HTTPS indication supplied by a trusted web server. The separate Apache fixtures provide the real TLS hosting checks. The browser test exercises the compiled sign-in and sign-out controls against intercepted responses. Multi-user authorization and the public installer remain gated by the M2 acceptance criteria.
+
+## Browser setup configuration recovery
+
+The internal browser setup path stages validated database settings with mode 0600 under the claimed setup attempt before running migrations. Runtime configuration ignores the staged file. The setup service publishes `var/setup/database.json` after the owner transaction commits and then records the installed state. Publication refuses to replace an existing configuration.
+
+After an interruption, preserve the setup state, its stable lock file and the matching staged configuration. The recovery command checks the staged database first and publishes its settings only after confirming the matching committed owner. It can finish publication if interrupted after linking the final pathname, or record completion if the final file was already published. If no matching owner committed or the files are inconsistent, recovery stops for operator inspection. Keep both paths private and use a local filesystem with hard-link support.

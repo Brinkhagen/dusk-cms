@@ -10,7 +10,7 @@ ini_set('log_errors', '1');
 ini_set('zend.exception_ignore_args', '1');
 header_remove('X-Powered-By');
 
-header('Content-Security-Policy: default-src \'none\'; frame-ancestors \'none\'; base-uri \'none\'');
+$defaultContentPolicy = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
@@ -26,6 +26,7 @@ try {
     // Bootstrap failures may occur before Symfony's error handler is available.
     error_log('DUSK request bootstrap failed (' . $failure::class . ').');
     http_response_code(500);
+    header('Content-Security-Policy: ' . $defaultContentPolicy);
     header('Content-Type: text/plain; charset=UTF-8');
     header('Cache-Control: no-store');
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'HEAD') {
@@ -35,5 +36,8 @@ try {
     return;
 }
 
+if (!$response->headers->has('Content-Security-Policy')) {
+    $response->headers->set('Content-Security-Policy', $defaultContentPolicy);
+}
 $response->send();
 $kernel->terminate($request, $response);
