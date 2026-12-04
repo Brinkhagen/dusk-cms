@@ -19,7 +19,7 @@ Use maintained dependencies and locked versions; review license, provenance, upd
 | Compatibility | Versioned SDK fixtures and differential Legacy tests |
 | Release | Clean ZIP installation without development tools, upgrade and rollback/recovery |
 
-Foundation CI runs the documentation checker and PHP capability probes. Application CI installs the Composer lock, runs PSR-12, PHPStan and PHPUnit, audits dependencies, and exercises the production front controller over HTTP on PHP 8.5 and 8.6. Database compatibility CI runs pinned MariaDB and MySQL containers on both PHP versions, checks migration and transaction behavior, and exercises HTTP liveness during a database outage. See the [development guide](development.md) for the equivalent local commands. Require a reviewed PR and passing relevant checks before merge. Use least-privilege pull_request workflows and keep release signing separate from untrusted builds.
+The required Application jobs fail if the reusable admin and hosting workflow fails, is cancelled or is skipped. Foundation CI runs the documentation checker and PHP capability probes. Application CI installs the Composer lock, runs PSR-12, PHPStan and PHPUnit, audits dependencies, and exercises the production front controller over HTTP on PHP 8.5 and 8.6. Database compatibility CI runs pinned MariaDB and MySQL containers on both PHP versions, checks migration and transaction behavior, and exercises HTTP liveness during a database outage. See the [development guide](development.md) for the equivalent local commands. Require a reviewed PR and passing relevant checks before merge. Use least-privilege pull_request workflows and keep release signing separate from untrusted builds.
 
 ## Benchmarks
 
