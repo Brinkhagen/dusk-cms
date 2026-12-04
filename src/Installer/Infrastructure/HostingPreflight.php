@@ -56,7 +56,53 @@ final readonly class HostingPreflight
             $failures[] = $codeFailure;
         }
 
+        if ($failures === [] && !$this->canWritePrivateFiles($storageDirectory)) {
+            $failures[] = 'unsafe_private_storage';
+        }
+
         return $failures;
+    }
+
+    private function canWritePrivateFiles(string $directory): bool
+    {
+        $path = $directory . '/.preflight-' . bin2hex(random_bytes(16));
+        $link = $path . '.link';
+        $renamed = $path . '.renamed';
+        $mask = umask(0077);
+        try {
+            $file = @fopen($path, 'x+b');
+        } finally {
+            umask($mask);
+        }
+        if ($file === false) {
+            return false;
+        }
+
+        $competingHandle = false;
+        try {
+            $competingHandle = @fopen($path, 'r+b');
+            $wouldBlock = 0;
+            $stat = fstat($file);
+            $verified = $stat !== false && ($stat['mode'] & 0177777) === 0100600
+                && fwrite($file, 'ok') === 2 && fflush($file) && fsync($file)
+                && flock($file, LOCK_EX | LOCK_NB) && $competingHandle !== false
+                && !flock($competingHandle, LOCK_EX | LOCK_NB, $wouldBlock) && $wouldBlock === 1
+                && @link($path, $link) && @rename($link, $renamed)
+                && @file_get_contents($renamed) === 'ok';
+        } finally {
+            if ($competingHandle !== false) {
+                fclose($competingHandle);
+            }
+            fclose($file);
+            $clean = @unlink($path);
+            foreach ([$link, $renamed] as $entry) {
+                if (is_file($entry) && !@unlink($entry)) {
+                    $clean = false;
+                }
+            }
+        }
+
+        return $verified && $clean;
     }
 
     /** @return 'writable_code'|'unsafe_code'|null */
