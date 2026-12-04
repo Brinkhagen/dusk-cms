@@ -1,3 +1,4 @@
+import { SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
 import { applyPreference, parsePreference, preferences, savePreference } from './appearance';
 import type { Preference } from './appearance';
@@ -72,6 +73,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
               </button>
               <span className="text-sm font-semibold">{copy.administration}</span>
             </div>
+            {location.pathname === '/admin' && <SignOut />}
             <label className="flex items-center gap-2 text-sm text-muted">
               {copy.appearance}
               <select className="control" value={preference} onChange={(event) => changeAppearance(event.target.value)}>

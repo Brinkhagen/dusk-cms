@@ -46,3 +46,5 @@ The M2 operator CLI creates an Argon2id-protected first owner on MariaDB 11.4 an
 6. Build a minimal distribution artifact and document repeatable local and Codex setup.
 
 Review each task in a separate PR. No production deployment until the gates above are satisfied.
+
+M2 owner access uses the completed installation marker, a verified database owner and a dedicated HTTPS session to protect the admin route. The database compatibility workflow exercises sign-in, session rotation and sign-out on both engines. Additional roles and representative browser installer acceptance are open.
