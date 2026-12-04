@@ -20,11 +20,20 @@ final class HostingPreflightTest extends TestCase
             $this->site . '/public',
             $this->site . '/public/uploads',
             $this->site . '/var',
+            $this->site . '/bin',
+            $this->site . '/config',
+            $this->site . '/migrations',
+            $this->site . '/src',
+            $this->site . '/vendor',
         ], 0700);
     }
 
     protected function tearDown(): void
     {
+        chmod($this->site, 0700);
+        foreach (['bin', 'config', 'migrations', 'public/uploads', 'public', 'src', 'vendor'] as $dir) {
+            chmod($this->site . '/' . $dir, 0700);
+        }
         (new Filesystem())->remove($this->site);
     }
 
@@ -70,6 +79,48 @@ final class HostingPreflightTest extends TestCase
             $this->request($this->site . '/public'),
             $this->site . '/linked',
         ));
+    }
+
+    public function testRejectsWritableNestedExecutableFile(): void
+    {
+        $file = $this->site . '/public/uploads/fixture.php';
+        file_put_contents($file, '<?php');
+        $this->makeCodeDirectoriesReadOnly();
+
+        $preflight = new HostingPreflight($this->site);
+        $request = $this->request($this->site . '/public');
+        self::assertContains('writable_code', $preflight->failures($request, $this->site . '/var'));
+
+        chmod($file, 0400);
+        self::assertSame([], $preflight->failures($request, $this->site . '/var'));
+    }
+
+    public function testRejectsNestedSymlinkInServedTree(): void
+    {
+        symlink($this->site . '/var', $this->site . '/public/uploads/link');
+        $this->makeCodeDirectoriesReadOnly();
+
+        self::assertContains('unsafe_code', (new HostingPreflight($this->site))->failures(
+            $this->request($this->site . '/public'),
+            $this->site . '/var',
+        ));
+    }
+
+    public function testRejectsPrivateStorageWithoutOwnerOnlyPermissions(): void
+    {
+        chmod($this->site . '/var', 0750);
+        self::assertContains('unsafe_private_storage', (new HostingPreflight($this->site))->failures(
+            $this->request($this->site . '/public'),
+            $this->site . '/var',
+        ));
+    }
+
+    private function makeCodeDirectoriesReadOnly(): void
+    {
+        foreach (['bin', 'config', 'migrations', 'public/uploads', 'public', 'src', 'vendor'] as $dir) {
+            chmod($this->site . '/' . $dir, 0500);
+        }
+        chmod($this->site, 0500);
     }
 
     private function request(string $documentRoot): Request

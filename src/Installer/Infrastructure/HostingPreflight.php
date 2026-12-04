@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Dusk\Installer\Infrastructure;
 
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Symfony\Component\HttpFoundation\Request;
+use UnexpectedValueException;
 
 final readonly class HostingPreflight
 {
@@ -13,7 +18,7 @@ final readonly class HostingPreflight
     }
 
     /**
-     * @return list<'https_required'|'invalid_document_root'|'unsafe_private_storage'|'writable_code'>
+     * @return list<'https_required'|'invalid_document_root'|'unsafe_private_storage'|'writable_code'|'unsafe_code'>
      */
     public function failures(Request $request, string $storageDirectory): array
     {
@@ -25,7 +30,10 @@ final readonly class HostingPreflight
         $expectedRoot = realpath($this->projectDirectory . '/public');
         $configuredRoot = $request->server->getString('DOCUMENT_ROOT');
         $documentRoot = $configuredRoot === '' ? false : realpath($configuredRoot);
-        if ($expectedRoot === false || $expectedRoot !== $documentRoot || !is_dir($expectedRoot)) {
+        if (
+            $expectedRoot === false || $expectedRoot !== $documentRoot
+            || !is_dir($expectedRoot) || is_link($this->projectDirectory . '/public')
+        ) {
             $failures[] = 'invalid_document_root';
         }
 
@@ -35,23 +43,59 @@ final readonly class HostingPreflight
             || $expectedRoot === false
             || $storage === $expectedRoot
             || str_starts_with($storage, $expectedRoot . DIRECTORY_SEPARATOR)
-            || is_link($storageDirectory)
+            || $storage !== $storageDirectory
             || !is_dir($storage)
             || !is_writable($storage)
+            || ((int) fileperms($storage) & 0777) !== 0700
         ) {
             $failures[] = 'unsafe_private_storage';
         }
 
-        if (
-            $expectedRoot !== false && (
-            is_writable($expectedRoot) || is_writable($expectedRoot . '/index.php')
-            || is_writable($this->projectDirectory . '/src') || is_writable($this->projectDirectory . '/vendor')
-            || is_writable($this->projectDirectory . '/config') || is_writable($this->projectDirectory)
-            )
-        ) {
-            $failures[] = 'writable_code';
+        $codeFailure = $this->codeFailure();
+        if ($codeFailure !== null) {
+            $failures[] = $codeFailure;
         }
 
         return $failures;
+    }
+
+    /** @return 'writable_code'|'unsafe_code'|null */
+    private function codeFailure(): ?string
+    {
+        if (is_writable($this->projectDirectory)) {
+            return 'writable_code';
+        }
+
+        foreach (['bin', 'config', 'migrations', 'public', 'src', 'vendor'] as $directory) {
+            $path = $this->projectDirectory . '/' . $directory;
+            if (is_link($path) || !is_dir($path) || !is_readable($path)) {
+                return 'unsafe_code';
+            }
+            if (is_writable($path)) {
+                return 'writable_code';
+            }
+
+            try {
+                $entries = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::SELF_FIRST,
+                );
+                foreach ($entries as $entry) {
+                    if (
+                        !$entry instanceof SplFileInfo || $entry->isLink() || !$entry->isReadable()
+                        || (!$entry->isDir() && !$entry->isFile())
+                    ) {
+                        return 'unsafe_code';
+                    }
+                    if ($entry->isWritable()) {
+                        return 'writable_code';
+                    }
+                }
+            } catch (UnexpectedValueException) {
+                return 'unsafe_code';
+            }
+        }
+
+        return null;
     }
 }
