@@ -44,3 +44,9 @@ Run `bash scripts/check-developer-zip.sh dist/dusk-developer-<revision>.zip` to 
 On a disposable developer installation, create `var/setup` outside the public directory with mode 0700 and ownership matching the PHP setup account. Run `php bin/issue-setup-token` as that account from a private terminal. The token is printed once and expires in 15 minutes. Keep it out of logs, URLs and command arguments. Only its SHA-256 verifier is stored.
 
 The setup authorization service validates tokens in constant time and atomically consumes a successful claim under a nonblocking lock. It preserves an in-progress marker to disable new claims and issuance. Recover a stuck attempt through operator inspection, preserving both the marker and the stable lock file. This increment provides no HTTP setup route. Browser authorization, owner creation and recovery orchestration require separate verification.
+
+## Local Apache hosting proof
+
+Run `bash scripts/check-apache-hosting.sh dist/dusk-developer-<revision>.zip` with Docker. The test runs Apache/mod_php inside the Docker build and uses loopback inside that build. It verifies the public document root, Symfony fallback routing, compiled admin assets and PHP requirements through a temporary HTTP fixture. It saves no runtime image and removes the temporary package copy. The fixture never ships in the developer package.
+
+This validates the Apache/mod_php layout only. See the [installer design](installer.md) for the controls required before exposing setup, including PHP-FPM and Plesk verification.

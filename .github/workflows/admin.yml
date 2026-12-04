@@ -35,3 +35,5 @@ jobs:
         run: |
           bash scripts/build-developer-zip.sh
           bash scripts/check-developer-zip.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"
+      - name: Prove the Apache hosting boundary
+        run: bash scripts/check-apache-hosting.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"
