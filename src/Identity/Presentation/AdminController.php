@@ -7,6 +7,7 @@ namespace Dusk\Identity\Presentation;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAccount;
+use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
 use InvalidArgumentException;
 use JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -48,6 +49,9 @@ final readonly class AdminController
     {
         $id = $this->currentAccount($request);
         $route = $request->attributes->get('_route');
+        if ($route === 'admin_password') {
+            return $id === null ? self::error(403) : $this->password($request, $id);
+        }
         if ($route === 'admin_accounts') {
             return $id === null || !$this->authorization->isGranted('ROLE_OWNER')
                 ? self::error(403)
@@ -126,18 +130,11 @@ final readonly class AdminController
             ], headers: self::HEADERS);
         }
 
-        $token = $request->headers->get('X-Dusk-CSRF', '');
-        if (!is_string($token) || !$this->csrf->isTokenValid(new CsrfToken('accounts', $token))) {
+        if (!$this->useMutationToken($request, 'accounts')) {
             return self::error(403);
         }
-        $this->csrf->removeToken('accounts');
-        $body = stream_get_contents($request->getContent(true), 8193);
-        if ($request->getContentTypeFormat() !== 'json' || $body === false || strlen($body) > 8192) {
-            return self::error(400);
-        }
-
         try {
-            $input = json_decode($body, true, depth: 4, flags: JSON_THROW_ON_ERROR);
+            $input = $this->readMutation($request);
             if (!is_array($input)) {
                 return self::error(400);
             }
@@ -161,6 +158,63 @@ final readonly class AdminController
         } catch (UniqueConstraintViolationException) {
             return self::error(409);
         }
+    }
+
+    private function password(Request $request, string $id): Response
+    {
+        if ($request->getRealMethod() !== 'POST') {
+            return new JsonResponse(['csrf' => $this->csrf->getToken('password')->getValue()], headers: self::HEADERS);
+        }
+        if (!$this->useMutationToken($request, 'password')) {
+            return self::error(403);
+        }
+        $limiter = new PrivateRequestRateLimit($this->project . '/var/identity/rate-limits', 'password');
+        if (!$limiter->accepts($request)) {
+            return self::error(429);
+        }
+        try {
+            $input = $this->readMutation($request);
+            if (
+                !is_array($input) || count($input) !== 2
+                || !is_string($input['current_password'] ?? null) || !is_string($input['password'] ?? null)
+            ) {
+                return self::error(400);
+            }
+            if (!$this->accounts->changePassword($id, $input['current_password'], $input['password'])) {
+                return self::error(403);
+            }
+        } catch (JsonException | InvalidArgumentException) {
+            return self::error(400);
+        }
+
+        $this->tokens->setToken(null);
+
+        return $request->getSession()->invalidate()
+            ? new Response(null, 204, self::HEADERS)
+            : self::error(503);
+    }
+
+    private function useMutationToken(Request $request, string $scope): bool
+    {
+        $token = $request->headers->get('X-Dusk-CSRF', '');
+        if (!is_string($token) || !$this->csrf->isTokenValid(new CsrfToken($scope, $token))) {
+            return false;
+        }
+        $this->csrf->removeToken($scope);
+
+        return true;
+    }
+
+    private function readMutation(Request $request): mixed
+    {
+        if ($request->getContentTypeFormat() !== 'json') {
+            return null;
+        }
+        $body = stream_get_contents($request->getContent(true), 8193);
+
+        return $body === false || strlen($body) > 8192
+            ? null
+            : json_decode($body, true, depth: 4, flags: JSON_THROW_ON_ERROR);
     }
 
     private function shell(): Response
