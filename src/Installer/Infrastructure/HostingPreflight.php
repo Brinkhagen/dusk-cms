@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dusk\Installer\Infrastructure;
 
+use Dusk\Shared\Infrastructure\Platform\RuntimeRequirements;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -18,11 +19,15 @@ final readonly class HostingPreflight
     }
 
     /**
-     * @return list<'https_required'|'invalid_document_root'|'unsafe_private_storage'|'writable_code'|'unsafe_code'>
+     * @return list<'https_required'|'invalid_document_root'|'unsafe_private_storage'
+     *     |'writable_code'|'unsafe_code'|'unsupported_runtime'>
      */
     public function failures(Request $request, string $storageDirectory): array
     {
         $failures = [];
+        if (RuntimeRequirements::current() !== []) {
+            $failures[] = 'unsupported_runtime';
+        }
         if (!$request->isSecure()) {
             $failures[] = 'https_required';
         }
