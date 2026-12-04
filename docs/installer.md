@@ -21,6 +21,8 @@ Use the existing DBAL connection policy. Check the supported engine/version, sch
 
 The private completion state and database completion record must agree before the site handles authenticated traffic. Fail closed on missing, inconsistent, unreadable or corrupt state. Test file locking and rename on the target filesystem instead of assuming they are reliable on network storage.
 
+The browser grant service checks the actual HTTPS request and the configured origin, rotates the session on activation, and consumes distinct Symfony CSRF tokens for activation and installation. Its five-minute grant can be used once against the matching pending attempt. Keep the route disabled until the secure cookie policy, rate limiting, orchestration, and target-host acceptance checks are verified.
+
 ## Evidence required before exposing setup
 
 | Scenario | Expected handling |
