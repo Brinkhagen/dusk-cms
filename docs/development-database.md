@@ -69,3 +69,5 @@ For MySQL, use the `mysql` profile and service and the `dusk-m12_mysql-data` vol
 With the development database settings exported, run `php bin/check-install-database` against an unused prefix. This read-only command verifies connectivity, the MariaDB 11.4/MySQL 8.4 server line, schema collation and that no visible table or view uses the selected prefix. It refuses to pass after the fixture migration creates that prefix. CI exercises both outcomes on both database engines.
 
 The command does not establish DDL privileges or reserve the prefix. A future installer needs explicit permission verification, a dedicated schema and serialization before migrations.
+
+Verify installer failure with a read-only database account by running `bash scripts/check-setup-database-denial.sh mariadb dusk-ci` against the disposable Compose project. Use `mysql` for the other profile. The test creates and removes a unique fixture account. It verifies that the read-only preflight succeeds, schema creation fails with a generic message, no tables are created, and the consumed attempt stays disabled. Use only a development or CI Compose project.
