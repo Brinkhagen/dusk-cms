@@ -20,6 +20,7 @@ server=''
 installed=''
 cleanup() {
   local result=$?
+  if [[ "$result" != 0 && -f "$temporary/headers" ]]; then sed -E "s/(__Host-DuskAdmin=)[^;]+/\1REDACTED/g" "$temporary/headers" >&2; fi
   if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
   if [[ "$result" != 0 && -f "$temporary/server.log" ]]; then cat "$temporary/server.log" >&2; fi
   if [[ -n "$installed" ]]; then

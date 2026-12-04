@@ -4,142 +4,95 @@ declare(strict_types=1);
 
 namespace Dusk\Identity\Presentation;
 
-use Dusk\Identity\Infrastructure\AdminSession;
-use Dusk\Identity\Infrastructure\OwnerCredentials;
-use Dusk\Installer\Infrastructure\SetupAuthorization;
-use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
-use Dusk\Shared\Infrastructure\Http\PrivateHttpsSession;
-use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
-use JsonException;
+use Dusk\Identity\Infrastructure\OwnerAccount;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
-use Symfony\Component\Security\Csrf\CsrfTokenManager;
-use Symfony\Component\Security\Csrf\TokenStorage\SessionTokenStorage;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Throwable;
 
 final readonly class AdminController
 {
-    private const array HEADERS = ['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex'];
+    public const array HEADERS = ['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex'];
+    public const int IDLE_SECONDS = 1800;
+    private const int ABSOLUTE_SECONDS = 28800;
 
     public function __construct(
         private string $project,
-        private RequestStack $requests,
-        private DatabaseConfigFile $database,
+        private TokenStorageInterface $tokens,
+        private AuthorizationCheckerInterface $authorization,
+        private CsrfTokenManagerInterface $csrf,
     ) {
     }
 
     public function __invoke(Request $request): Response
     {
-        $origin = getenv('DUSK_ADMIN_ORIGIN', true);
-        if (!$request->isSecure() || $origin !== $request->getSchemeAndHttpHost()) {
-            return $this->error(404);
-        }
-
-        $write = $request->getRealMethod() === 'POST';
-        if ($write && $request->headers->all('origin') !== [$origin]) {
-            return $this->error(403);
-        }
-
         try {
-            return $this->handle($request, $write);
+            return $this->handle($request);
         } catch (Throwable) {
-            return $this->error(503);
+            return self::error(503);
         }
     }
 
-    private function handle(Request $request, bool $write): Response
+    private function handle(Request $request): Response
     {
-        $setup = new SetupAuthorization($this->project . '/var/setup');
-        if ($setup->installedAttempt() === null) {
-            return $this->error(404);
-        }
-
-        $config = $this->database->resolve();
-        $session = new PrivateHttpsSession(
-            $this->project . '/var/identity/sessions',
-            '__Host-DuskAdmin',
-            AdminSession::IDLE_SECONDS,
-        )->create($request);
-        $request->setSession($session);
-        $identity = new AdminSession(new OwnerCredentials($setup));
-        $csrf = new CsrfTokenManager(null, new SessionTokenStorage($this->requests), 'dusk-admin/');
+        $id = $this->currentOwner($request);
         $route = $request->attributes->get('_route');
-
-        try {
-            if ($write) {
-                if ($route === 'admin_logout') {
-                    if (!$this->consumeCsrf($request, $csrf, 'logout')) {
-                        return $this->error(403);
-                    }
-
-                    return $session->invalidate() ? new Response(null, 204, self::HEADERS) : $this->error(503);
-                }
-
-                $limit = new PrivateRequestRateLimit($this->project . '/var/identity/rate-limits', 'admin_login');
-                if (!$limit->accepts($request)) {
-                    return $this->error(429);
-                }
-                if (!$this->consumeCsrf($request, $csrf, 'login')) {
-                    return $this->error(403);
-                }
-                if ($request->getContentTypeFormat() !== 'json') {
-                    return $this->error(400);
-                }
-
-                $body = stream_get_contents($request->getContent(true), 8193);
-                if ($body === false || strlen($body) > 8192) {
-                    return $this->error(400);
-                }
-
-                try {
-                    $input = json_decode($body, true, depth: 8, flags: JSON_THROW_ON_ERROR);
-                } catch (JsonException) {
-                    return $this->error(400);
-                }
-                if (
-                    !is_array($input) || !is_string($input['email'] ?? null)
-                    || !is_string($input['password'] ?? null)
-                ) {
-                    return $this->error(400);
-                }
-
-                return $identity->login($session, $config, $input['email'], $input['password'])
-                    ? new Response(null, 204, self::HEADERS)
-                    : $this->error(401);
+        if ($route === 'admin_logout') {
+            $value = $request->headers->get('X-Dusk-CSRF', '');
+            if ($id === null || !is_string($value) || !$this->csrf->isTokenValid(new CsrfToken('logout', $value))) {
+                return self::error(403);
             }
+            $this->tokens->setToken(null);
 
-            $id = $identity->current($session, $config);
-            if ($route === 'admin_shell') {
-                return $id === null ? new RedirectResponse('/admin/login', 303, self::HEADERS) : $this->shell();
-            }
-            if ($route === 'admin_login') {
-                return $id === null ? $this->shell() : new RedirectResponse('/admin', 303, self::HEADERS);
-            }
-
-            return new JsonResponse([
-                'identity' => $id === null ? null : ['id' => $id, 'role' => 'owner'],
-                'csrf' => $csrf->getToken($id === null ? 'login' : 'logout')->getValue(),
-            ], headers: self::HEADERS);
-        } finally {
-            if ($session->isStarted()) {
-                $session->save();
-            }
+            return $request->getSession()->invalidate()
+                ? new Response(null, 204, self::HEADERS)
+                : self::error(503);
         }
+        if ($route === 'admin_shell') {
+            return $id === null ? new RedirectResponse('/admin/login', 303, self::HEADERS) : $this->shell();
+        }
+        if ($route === 'admin_login') {
+            return $id === null ? $this->shell() : new RedirectResponse('/admin', 303, self::HEADERS);
+        }
+        if ($request->getRealMethod() !== 'GET' && $request->getRealMethod() !== 'HEAD') {
+            return self::error(403);
+        }
+
+        return new JsonResponse([
+            'identity' => $id === null ? null : ['id' => $id, 'role' => 'owner'],
+            'csrf' => $this->csrf->getToken($id === null ? 'login' : 'logout')->getValue(),
+        ], headers: self::HEADERS);
     }
 
-    private function consumeCsrf(Request $request, CsrfTokenManager $manager, string $step): bool
+    private function currentOwner(Request $request): ?string
     {
-        $value = $request->headers->get('X-Dusk-CSRF', '');
-        if (!is_string($value) || !$manager->isTokenValid(new CsrfToken($step, $value))) {
-            return false;
+        $token = $this->tokens->getToken();
+        $owner = $token?->getUser();
+        if ($token === null || !$owner instanceof OwnerAccount || !$this->authorization->isGranted('ROLE_OWNER')) {
+            return null;
         }
-        $manager->removeToken($step);
 
-        return true;
+        $started = $token->hasAttribute('started') ? $token->getAttribute('started') : null;
+        $seen = $token->hasAttribute('seen') ? $token->getAttribute('seen') : null;
+        $now = time();
+        if (
+            !is_int($started) || !is_int($seen) || $started > $seen || $seen > $now
+            || $now - $started >= self::ABSOLUTE_SECONDS || $now - $seen >= self::IDLE_SECONDS
+        ) {
+            $this->tokens->setToken(null);
+            $request->getSession()->invalidate();
+
+            return null;
+        }
+
+        $token->setAttribute('seen', $now);
+
+        return $owner->getUserIdentifier();
     }
 
     private function shell(): Response
@@ -147,7 +100,7 @@ final readonly class AdminController
         $path = $this->project . '/public/build/admin/index.html';
         $html = is_file($path) ? file_get_contents($path) : false;
 
-        return $html === false ? $this->error(503) : new Response(
+        return $html === false ? self::error(503) : new Response(
             str_replace('./assets/', '/build/admin/assets/', $html),
             headers: self::HEADERS + [
                 'Content-Type' => 'text/html; charset=UTF-8',
@@ -158,7 +111,7 @@ final readonly class AdminController
         );
     }
 
-    private function error(int $status): JsonResponse
+    public static function error(int $status): JsonResponse
     {
         return new JsonResponse(
             ['error' => Response::$statusTexts[$status] ?? 'Request failed'],

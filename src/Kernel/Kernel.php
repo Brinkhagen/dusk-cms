@@ -7,6 +7,7 @@ namespace Dusk\Kernel;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
+use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Component\HttpKernel\Kernel as SymfonyKernel;
 
 final class Kernel extends SymfonyKernel
@@ -22,9 +23,10 @@ final class Kernel extends SymfonyKernel
         parent::__construct($environment, $environment === 'dev');
     }
 
-    /** @return iterable<FrameworkBundle> */
+    /** @return iterable<FrameworkBundle|SecurityBundle> */
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
+        yield new SecurityBundle();
     }
 }

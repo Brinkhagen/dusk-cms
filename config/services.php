@@ -3,7 +3,12 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
+use Dusk\Identity\Infrastructure\OwnerAuthenticator;
+use Dusk\Identity\Infrastructure\OwnerCredentials;
+use Dusk\Identity\Infrastructure\OwnerProvider;
+use Dusk\Identity\Presentation\AdminBoundary;
 use Dusk\Identity\Presentation\AdminController;
+use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
@@ -19,6 +24,8 @@ return static function (ContainerConfigurator $container): void {
         'handle_all_throwables' => true,
         'php_errors' => ['log' => true],
         'router' => ['utf8' => true],
+        'session' => ['cookie_samesite' => 'strict', 'cookie_secure' => true, 'cookie_httponly' => true],
+        'csrf_protection' => true,
     ]);
 
     $container->services()
@@ -34,9 +41,55 @@ return static function (ContainerConfigurator $container): void {
         ->factory([DatabaseConnection::class, 'open'])
         ->args([service(DatabaseConfig::class)]);
 
+    $container->extension('security', [
+        // The owner authenticator checks that session invalidation succeeds before granting access.
+        'session_fixation_strategy' => 'none',
+        'providers' => ['installed_owner' => ['id' => OwnerProvider::class]],
+        'firewalls' => [
+            'admin' => [
+                'pattern' => '^/admin(?:/|$)',
+                'provider' => 'installed_owner',
+                'custom_authenticators' => [OwnerAuthenticator::class],
+                'lazy' => true,
+            ],
+        ],
+    ]);
+
+    $container->services()
+        ->set(SetupAuthorization::class)
+        ->args(['%kernel.project_dir%/var/setup']);
+
+    $container->services()
+        ->set(OwnerCredentials::class)
+        ->args([service(SetupAuthorization::class)]);
+
+    $container->services()
+        ->set(OwnerProvider::class)
+        ->args([service(OwnerCredentials::class), service(DatabaseConfigFile::class)]);
+
+    $container->services()
+        ->set(OwnerAuthenticator::class)
+        ->args([
+            service(OwnerCredentials::class),
+            service(DatabaseConfigFile::class),
+            service('security.csrf.token_manager'),
+            service('security.token_storage'),
+            '%kernel.project_dir%/var/identity/rate-limits',
+        ]);
+
+    $container->services()
+        ->set(AdminBoundary::class)
+        ->args(['%kernel.project_dir%', service(SetupAuthorization::class)])
+        ->tag('kernel.event_listener', ['event' => 'kernel.request', 'priority' => 16]);
+
     $container->services()
         ->set(AdminController::class)
-        ->args(['%kernel.project_dir%', service('request_stack'), service(DatabaseConfigFile::class)])
+        ->args([
+            '%kernel.project_dir%',
+            service('security.token_storage'),
+            service('security.authorization_checker'),
+            service('security.csrf.token_manager'),
+        ])
         ->tag('controller.service_arguments');
 
     $container->services()
