@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dusk\Identity\Presentation;
+
+use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Shared\Infrastructure\Http\PrivateHttpsSession;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Throwable;
+
+final readonly class AdminBoundary
+{
+    public function __construct(private string $project, private SetupAuthorization $setup)
+    {
+    }
+
+    public function __invoke(RequestEvent $event): void
+    {
+        $request = $event->getRequest();
+        $routes = ['admin_shell', 'admin_login', 'admin_session', 'admin_logout'];
+        if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
+            return;
+        }
+
+        $origin = getenv('DUSK_ADMIN_ORIGIN', true);
+        if (!$request->isSecure() || $origin !== $request->getSchemeAndHttpHost()) {
+            $event->setResponse(AdminController::error(404));
+
+            return;
+        }
+
+        if ($request->getRealMethod() === 'POST' && $request->headers->all('origin') !== [$origin]) {
+            $event->setResponse(AdminController::error(403));
+
+            return;
+        }
+
+        try {
+            if ($this->setup->installedAttempt() === null) {
+                $event->setResponse(AdminController::error(404));
+
+                return;
+            }
+
+            $request->setSession(new PrivateHttpsSession(
+                $this->project . '/var/identity/sessions',
+                '__Host-DuskAdmin',
+                AdminController::IDLE_SECONDS,
+            )->create($request));
+        } catch (Throwable) {
+            $event->setResponse(AdminController::error(503));
+        }
+    }
+}

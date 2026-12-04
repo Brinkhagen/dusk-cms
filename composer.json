@@ -18,7 +18,9 @@
         "symfony/password-hasher": "7.4.*",
         "symfony/rate-limiter": "7.4.*",
         "symfony/routing": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
         "symfony/security-csrf": "7.4.*",
+        "symfony/security-http": "7.4.*",
         "symfony/uid": "7.4.*",
         "twig/twig": "^3.0"
     },
@@ -29,14 +31,18 @@
     },
     "conflict": {
         "symfony/cache": "<7.4 || >=7.5",
+        "symfony/clock": "<7.4 || >=7.5",
         "symfony/error-handler": "<7.4 || >=7.5",
         "symfony/event-dispatcher": "<7.4 || >=7.5",
         "symfony/filesystem": "<7.4 || >=7.5",
         "symfony/finder": "<7.4 || >=7.5",
         "symfony/options-resolver": "<7.4 || >=7.5",
+        "symfony/property-access": "<7.4 || >=7.5",
+        "symfony/property-info": "<7.4 || >=7.5",
         "symfony/security-core": "<7.4 || >=7.5",
         "symfony/stopwatch": "<7.4 || >=7.5",
         "symfony/string": "<7.4 || >=7.5",
+        "symfony/type-info": "<7.4 || >=7.5",
         "symfony/var-dumper": "<7.4 || >=7.5",
         "symfony/var-exporter": "<7.4 || >=7.5"
     },

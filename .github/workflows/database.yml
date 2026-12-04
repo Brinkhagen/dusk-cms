@@ -51,6 +51,7 @@ jobs:
             "$RUNNER_TEMP/dusk-db-preflight.log"
           bash scripts/check-database.sh "$ENGINE"
           bash scripts/check-setup-wizard.sh "$ENGINE"
+          bash scripts/check-admin-http.sh "$ENGINE"
       - name: Check liveness during a database outage and verify restart
         run: |
           docker compose -p dusk-ci --profile "$ENGINE" stop "$ENGINE"
