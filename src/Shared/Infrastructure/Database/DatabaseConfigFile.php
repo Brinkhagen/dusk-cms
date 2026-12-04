@@ -24,13 +24,71 @@ final readonly class DatabaseConfigFile
             }
         }
 
-        return $this->read();
+        return $this->read($this->directory . '/database.json');
     }
 
     public function save(#[SensitiveParameter] DatabaseConfig $config): void
     {
+        $this->write($this->directory . '/database.json', $config);
+    }
+
+    public function stage(string $attempt, #[SensitiveParameter] DatabaseConfig $config): void
+    {
+        $path = $this->stagedPath($attempt);
+        if (@lstat($this->directory . '/database.json') !== false) {
+            throw new RuntimeException('An active database configuration already exists.');
+        }
+        $this->write($path, $config);
+    }
+
+    public function staged(string $attempt): ?DatabaseConfig
+    {
+        $path = $this->stagedPath($attempt);
         $this->checkDirectory();
+        clearstatcache(true, $path);
+        if (@lstat($path) === false) {
+            return null;
+        }
+
+        return $this->read($path, $this->directory . '/database.json');
+    }
+
+    public function published(): ?DatabaseConfig
+    {
+        $path = $this->directory . '/database.json';
+        $this->checkDirectory();
+        clearstatcache(true, $path);
+
+        return @lstat($path) === false ? null : $this->read($path);
+    }
+
+    public function publish(string $attempt): void
+    {
+        $source = $this->stagedPath($attempt);
         $target = $this->directory . '/database.json';
+        $this->read($source, $target);
+
+        // A crash between linking and unlinking can leave both names on the same inode.
+        if (!@link($source, $target) && !$this->isSameFile($source, $target)) {
+            throw new RuntimeException('Unable to publish staged database configuration.');
+        }
+        if (!@unlink($source)) {
+            throw new RuntimeException('Unable to remove the published configuration staging link.');
+        }
+    }
+
+    private function stagedPath(string $attempt): string
+    {
+        if (preg_match('/\A[a-f0-9]{64}\z/', $attempt) !== 1) {
+            throw new RuntimeException('Invalid database configuration setup attempt.');
+        }
+
+        return $this->directory . '/database.pending.' . $attempt . '.json';
+    }
+
+    private function write(string $target, #[SensitiveParameter] DatabaseConfig $config): void
+    {
+        $this->checkDirectory();
         $temporary = $this->directory . '/database.' . bin2hex(random_bytes(16));
         $serialized = json_encode([
             'host' => $config->host,
@@ -74,15 +132,17 @@ final readonly class DatabaseConfigFile
         }
     }
 
-    private function read(): DatabaseConfig
+    private function read(string $path, ?string $publishTarget = null): DatabaseConfig
     {
         $this->checkDirectory();
-        $path = $this->directory . '/database.json';
         clearstatcache(true, $path);
         $stat = @lstat($path);
         if (
             $stat === false || ($stat['mode'] & 0177777) !== 0100600
-            || $stat['uid'] !== fileowner($this->directory) || $stat['nlink'] !== 1 || $stat['size'] > 8192
+            || $stat['uid'] !== fileowner($this->directory) || $stat['size'] > 8192
+            || ($stat['nlink'] !== 1 && (
+                $stat['nlink'] !== 2 || $publishTarget === null || !$this->isSameFile($path, $publishTarget)
+            ))
         ) {
             throw new RuntimeException('Private database configuration is missing or unsafe.');
         }
@@ -112,6 +172,17 @@ final readonly class DatabaseConfigFile
             $data['prefix'],
             $data['tls_ca'],
         );
+    }
+
+    private function isSameFile(string $left, string $right): bool
+    {
+        clearstatcache(true, $left);
+        clearstatcache(true, $right);
+        $source = @lstat($left);
+        $target = @lstat($right);
+
+        return $source !== false && $target !== false
+            && $source['dev'] === $target['dev'] && $source['ino'] === $target['ino'];
     }
 
     private function checkDirectory(): void

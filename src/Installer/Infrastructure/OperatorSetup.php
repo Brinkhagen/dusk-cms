@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Installer\Infrastructure;
 
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Dusk\Shared\Infrastructure\Database\MigrationRunner;
 use RuntimeException;
@@ -41,6 +42,7 @@ final readonly class OperatorSetup
     public function installFromBrowser(
         Request $request,
         BrowserSetupGrant $grant,
+        DatabaseConfigFile $files,
         #[SensitiveParameter] DatabaseConfig $config,
         #[SensitiveParameter] string $csrfToken,
         #[SensitiveParameter] string $email,
@@ -55,7 +57,8 @@ final readonly class OperatorSetup
             throw new RuntimeException('Database preflight failed.');
         }
 
-        $this->installAttempt($config, $attempt, $email, $password);
+        $files->stage($attempt, $config);
+        $this->installAttempt($config, $attempt, $email, $password, $files);
     }
 
     private function installAttempt(
@@ -63,24 +66,33 @@ final readonly class OperatorSetup
         string $attempt,
         #[SensitiveParameter] string $email,
         #[SensitiveParameter] string $password,
+        ?DatabaseConfigFile $files = null,
     ): void {
         // Every failure after this point leaves a durable marker for explicit operator recovery.
         new MigrationRunner()->migrateRegistered($config, $this->registryPath);
         new InitialOwner()->create($config, $email, $password, $attempt);
+        $files?->publish($attempt);
         $this->authorization->complete($attempt);
     }
 
-    public function recover(#[SensitiveParameter] DatabaseConfig $config): void
+    public function recover(#[SensitiveParameter] DatabaseConfig|DatabaseConfigFile $configuration): void
     {
         $attempt = $this->authorization->pendingAttempt();
         if ($attempt === null) {
             throw new RuntimeException('There is no setup attempt to recover.');
         }
 
+        $staged = $configuration instanceof DatabaseConfigFile ? $configuration->staged($attempt) : null;
+        $config = $configuration instanceof DatabaseConfigFile
+            ? ($staged ?? $configuration->published() ?? $configuration->resolve())
+            : $configuration;
         if (!$this->hasCommittedOwner($config, $attempt)) {
             throw new RuntimeException('No matching owner transaction was found.');
         }
 
+        if ($staged !== null) {
+            $configuration->publish($attempt);
+        }
         $this->authorization->complete($attempt);
     }
 
