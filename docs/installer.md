@@ -21,7 +21,9 @@ Use the existing DBAL connection policy. Check the supported engine/version, sch
 
 The private completion state and database completion record must agree before the site handles authenticated traffic. Fail closed on missing, inconsistent, unreadable or corrupt state. Test file locking and rename on the target filesystem instead of assuming they are reliable on network storage.
 
-The browser grant service checks the actual HTTPS request and the configured origin, rotates the session on activation, and consumes distinct Symfony CSRF tokens for activation and installation. Its five-minute grant can be used once against the matching pending attempt. Keep the route disabled until the secure cookie policy, rate limiting, orchestration, and target-host acceptance checks are verified.
+The browser grant service checks the actual HTTPS request and the configured origin, rotates the session on activation, and consumes distinct Symfony CSRF tokens for activation and installation. Its five-minute grant can be used once against the matching pending attempt. The setup session uses a host-only __Host-DuskSetup cookie with Secure, HttpOnly and SameSite=Strict, accepts only cookies and uses private file storage under var/setup/sessions. The Apache fixtures check those attributes, rejection of an unissued session ID, and no cookie issuance over HTTP.
+
+Keep the route disabled until rate limiting, orchestration, and target-host acceptance checks are verified.
 
 The browser setup grant also applies a shared eight-attempt sliding window per resolved client address. Configure trusted proxies explicitly before treating client addresses as authoritative. The limiter stores its data and flock files in an operator-provisioned 0700 directory on a local filesystem. It refuses to proceed when writes fail. A valid grant can drive the same migration and owner transaction as the CLI. This private service still has no public route.
 
