@@ -1,3 +1,4 @@
+import { Accounts } from './Accounts';
 import { SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
 import { applyPreference, parsePreference, preferences, savePreference } from './appearance';
@@ -88,6 +89,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
               <h2 id="site-status" className="mb-2 text-xl font-semibold">{copy.emptyTitle}</h2>
               <p className="max-w-prose leading-relaxed text-muted">{copy.emptyDescription}</p>
             </section>
+            {location.pathname === '/admin' && <Accounts />}
           </main>
         </div>
       </div>
