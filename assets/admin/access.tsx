@@ -96,3 +96,59 @@ export function SignOut() {
     </div>
   );
 }
+
+export function ChangePassword() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const current = data.get('current_password');
+    const password = data.get('password');
+    if (typeof current !== 'string' || typeof password !== 'string') return;
+
+    setBusy(true);
+    setError(false);
+    try {
+      const session = await fetch('/admin/password', { cache: 'no-store' });
+      if (!session.ok) throw new Error();
+      const challenge: unknown = await session.json();
+      if (typeof challenge !== 'object' || challenge === null || !('csrf' in challenge) || typeof challenge.csrf !== 'string') {
+        throw new Error();
+      }
+      const result = await fetch('/admin/password', {
+        method: 'POST',
+        headers: { 'X-Dusk-CSRF': challenge.csrf, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_password: current, password }),
+      });
+      if (result.status !== 204) throw new Error();
+      location.replace('/admin/login');
+    } catch {
+      form.reset();
+      setError(true);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="mt-6 max-w-2xl rounded-xl border border-line bg-surface p-6">
+      <summary className="cursor-pointer font-semibold">{copy.changePassword}</summary>
+      <form className="mt-4 grid gap-3" action="/admin/password" method="post" onSubmit={(event) => void submit(event)}>
+        <label className="grid gap-1">
+          {copy.currentPassword}
+          <input className="control" type="password" name="current_password"
+            autoComplete="current-password" required maxLength={1024} />
+        </label>
+        <label className="grid gap-1">
+          {copy.newPassword}
+          <input className="control" type="password" name="password" autoComplete="new-password"
+            required minLength={12} maxLength={1024} />
+        </label>
+        {error && <p role="alert">{copy.passwordChangeFailed}</p>}
+        <button className="control justify-self-start" disabled={busy}>{copy.savePassword}</button>
+      </form>
+    </details>
+  );
+}

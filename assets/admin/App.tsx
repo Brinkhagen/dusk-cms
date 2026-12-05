@@ -1,5 +1,5 @@
 import { Accounts } from './Accounts';
-import { SignOut } from './access';
+import { ChangePassword, SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
 import { applyPreference, parsePreference, preferences, savePreference } from './appearance';
 import type { Preference } from './appearance';
@@ -90,6 +90,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
               <p className="max-w-prose leading-relaxed text-muted">{copy.emptyDescription}</p>
             </section>
             {location.pathname === '/admin' && <Accounts />}
+            {location.pathname === '/admin' && <ChangePassword />}
           </main>
         </div>
       </div>
