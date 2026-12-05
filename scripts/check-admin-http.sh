@@ -147,6 +147,27 @@ csrf="$(jq -er .csrf "$temporary/body")"
 jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/accounts")" == 403 ]]
 [[ "$(manage "$csrf" "{\"id\":\"$owner_id\"}")" == 403 ]]
+change_password() {
+  request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $1" \
+    -H 'Content-Type: application/json' --data "$2" "$base/admin/password"
+}
+[[ "$(request "$base/admin/password")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(change_password "$csrf" '{"current_password":"wrong","password":"new-fixture-delegated-password"}')" == 403 ]]
+[[ "$(request "$base/admin/password")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+injected="$(jq -cn --arg id "$owner_id" \
+  '{id:$id,current_password:"fixture-delegated-password",password:"new-fixture-delegated-password"}')"
+[[ "$(change_password "$csrf" "$injected")" == 400 ]]
+[[ "$(request "$base/admin/password")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(change_password "$csrf" \
+  '{"current_password":"fixture-delegated-password","password":"new-fixture-delegated-password"}')" == 204 ]]
+[[ "$(request "$base/admin")" == 303 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+account_data='{"email":"delegated@example.test","password":"new-fixture-delegated-password"}'
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$account_data")" == 204 ]]
 
 jar="$owner_jar"
 [[ "$(request "$base/admin/accounts")" == 200 ]]
@@ -165,8 +186,6 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/authenticated-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
 [[ "$(request "$base/setup")" == 404 ]]
-for attempt in {1..2}; do
-  [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
-done
+[[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]
 printf 'Admin HTTP login, CSRF/origin denial, request throttling, password-change revocation, session rotation and logout passed.\n'

@@ -1,6 +1,11 @@
 export const copy = {
   signIn: 'Sign in',
   signOut: 'Sign out',
+  changePassword: 'Change password',
+  currentPassword: 'Current password',
+  newPassword: 'New password',
+  savePassword: 'Save password and sign out',
+  passwordChangeFailed: 'Password change failed. Check your current password and the new password requirements.',
   email: 'Email',
   password: 'Password',
   signInFailed: 'Sign-in failed. Check your credentials and try again.',
