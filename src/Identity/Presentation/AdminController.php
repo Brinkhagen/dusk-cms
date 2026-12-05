@@ -6,7 +6,6 @@ namespace Dusk\Identity\Presentation;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Identity\Infrastructure\AccountManagement;
-use Dusk\Identity\Infrastructure\OwnerAccount;
 use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
 use InvalidArgumentException;
 use JsonException;
@@ -24,8 +23,6 @@ use Throwable;
 final readonly class AdminController
 {
     public const array HEADERS = ['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex'];
-    public const int IDLE_SECONDS = 1800;
-    private const int ABSOLUTE_SECONDS = 28800;
 
     public function __construct(
         private string $project,
@@ -33,6 +30,7 @@ final readonly class AdminController
         private AuthorizationCheckerInterface $authorization,
         private CsrfTokenManagerInterface $csrf,
         private AccountManagement $accounts,
+        private AdminSession $session,
     ) {
     }
 
@@ -47,7 +45,7 @@ final readonly class AdminController
 
     private function handle(Request $request): Response
     {
-        $id = $this->currentAccount($request);
+        $id = $this->session->currentAccount($request);
         $route = $request->attributes->get('_route');
         if ($route === 'admin_password') {
             return $id === null ? self::error(403) : $this->password($request, $id);
@@ -85,32 +83,6 @@ final readonly class AdminController
             ],
             'csrf' => $this->csrf->getToken($id === null ? 'login' : 'logout')->getValue(),
         ], headers: self::HEADERS);
-    }
-
-    private function currentAccount(Request $request): ?string
-    {
-        $token = $this->tokens->getToken();
-        $owner = $token?->getUser();
-        if ($token === null || !$owner instanceof OwnerAccount || !$this->authorization->isGranted('ROLE_DUSK_ADMIN')) {
-            return null;
-        }
-
-        $started = $token->hasAttribute('started') ? $token->getAttribute('started') : null;
-        $seen = $token->hasAttribute('seen') ? $token->getAttribute('seen') : null;
-        $now = time();
-        if (
-            !is_int($started) || !is_int($seen) || $started > $seen || $seen > $now
-            || $now - $started >= self::ABSOLUTE_SECONDS || $now - $seen >= self::IDLE_SECONDS
-        ) {
-            $this->tokens->setToken(null);
-            $request->getSession()->invalidate();
-
-            return null;
-        }
-
-        $token->setAttribute('seen', $now);
-
-        return $owner->getUserIdentifier();
     }
 
     private function manageAccounts(Request $request, string $actor): Response

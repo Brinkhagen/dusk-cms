@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
+use Dusk\Content\Infrastructure\Pages;
+use Dusk\Content\Presentation\AdminPagesController;
+use Dusk\Content\Presentation\PublicPageController;
 use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAuthenticator;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Identity\Infrastructure\OwnerProvider;
 use Dusk\Identity\Presentation\AdminBoundary;
 use Dusk\Identity\Presentation\AdminController;
+use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
@@ -88,6 +92,9 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(DatabaseConfigFile::class)]);
 
     $container->services()
+        ->set(AdminSession::class)
+        ->args([service('security.token_storage'), service('security.authorization_checker')]);
+    $container->services()
         ->set(AdminController::class)
         ->args([
             '%kernel.project_dir%',
@@ -95,7 +102,20 @@ return static function (ContainerConfigurator $container): void {
             service('security.authorization_checker'),
             service('security.csrf.token_manager'),
             service(AccountManagement::class),
+            service(AdminSession::class),
         ])
+        ->tag('controller.service_arguments');
+
+    $container->services()
+        ->set(Pages::class)
+        ->args([service(DatabaseConfigFile::class)]);
+    $container->services()
+        ->set(AdminPagesController::class)
+        ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Pages::class)])
+        ->tag('controller.service_arguments');
+    $container->services()
+        ->set(PublicPageController::class)
+        ->args([service(Pages::class)])
         ->tag('controller.service_arguments');
 
     $container->services()
