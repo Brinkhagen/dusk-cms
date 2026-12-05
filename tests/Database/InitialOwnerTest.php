@@ -415,7 +415,7 @@ final class InitialOwnerTest extends TestCase
         $authorization->complete($attempt);
 
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
-        self::assertSame(1, $runner->migrateRegistered($this->config, $registry));
+        self::assertSame(2, $runner->migrateRegistered($this->config, $registry));
         self::assertSame(0, $runner->migrateRegistered($this->config, $registry));
         self::assertSame($attempt, $authorization->installedAttempt());
         $account = new OwnerCredentials($authorization)->verify($this->config, 'owner@example.test', $password);
