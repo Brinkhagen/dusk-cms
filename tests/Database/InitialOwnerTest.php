@@ -328,14 +328,21 @@ final class InitialOwnerTest extends TestCase
                     'password_hash' => password_hash('fixture-owner-password', PASSWORD_ARGON2ID),
                     'created_at' => '2026-12-04 00:00:00',
                 ]);
+                $interrupted->insert($this->config->table('installation_owner'), [
+                    'singleton_id' => 1,
+                    'user_id' => $interrupted->lastInsertId(),
+                    'attempt' => $attempt,
+                ]);
             } finally {
                 // A disconnected InnoDB session loses uncommitted account writes.
                 $interrupted->close();
             }
-            self::assertContains(
-                $database->fetchOne('SELECT COUNT(*) FROM ' . $this->config->table('users')),
-                [0, '0'],
-            );
+            foreach (['users', 'installation_owner'] as $table) {
+                self::assertContains(
+                    $database->fetchOne('SELECT COUNT(*) FROM ' . $this->config->table($table)),
+                    [0, '0'],
+                );
+            }
         }
 
         $setup = new OperatorSetup($authorization, $registry);
@@ -359,7 +366,15 @@ final class InitialOwnerTest extends TestCase
         }
     }
 
-    public function testRecoveryAfterPublicationBeforeInstalledMarker(): void
+    /** @return iterable<string, array{bool}> */
+    public static function publicationPhases(): iterable
+    {
+        yield 'configuration still staged' => [false];
+        yield 'configuration already published' => [true];
+    }
+
+    #[DataProvider('publicationPhases')]
+    public function testRecoveryAfterOwnerCommitBeforeInstalledMarker(bool $published): void
     {
         $directory = $this->directory ?? throw new RuntimeException('Missing fixture directory.');
         $authorization = new SetupAuthorization($directory . '/var/setup');
@@ -370,13 +385,19 @@ final class InitialOwnerTest extends TestCase
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
         new MigrationRunner()->migrateRegistered($this->config, $registry);
         new InitialOwner()->create($this->config, 'owner@example.test', 'fixture-long-password', $attempt);
-        $files->publish($attempt);
-        self::assertNull($files->staged($attempt));
+        if ($published) {
+            $files->publish($attempt);
+            self::assertNull($files->staged($attempt));
+        } else {
+            self::assertNull($files->published());
+        }
         $setup = new OperatorSetup($authorization, $registry);
         self::assertFalse($setup->verifyInstalled($this->config));
         $setup->recover($files);
         self::assertTrue($setup->verifyInstalled($this->config));
         self::assertSame($attempt, $authorization->installedAttempt());
+        self::assertEquals($this->config, $files->published());
+        self::assertNull($files->staged($attempt));
     }
 
     public function testExistingInstallationUpgradesWithoutChangingItsOwner(): void
