@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dusk\Installer\Infrastructure;
 
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Dusk\Identity\Domain\AccountInput;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
@@ -116,6 +117,8 @@ final readonly class OperatorSetup
             );
 
             return is_string($stored) && hash_equals($attempt, $stored);
+        } catch (TableNotFoundException) {
+            return false;
         } finally {
             $connection->close();
         }
