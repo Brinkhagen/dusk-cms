@@ -65,3 +65,5 @@ Run `bash scripts/check-setup-wizard.sh mariadb` and `bash scripts/check-setup-w
 The fixtures retain the real private attempt and staged settings before DDL, after the first real migration statement commits without a ledger entry, and after a connection closes with an uncommitted account insert. In each case recovery refuses to publish the settings or mark the instance installed. The old token cannot claim a new attempt. The partial-DDL fixture also reruns the migration registry and proves a second run is a no-op.
 
 The post-commit fixtures recover both a pending hard-link publication and an already-published configuration before the final installation marker. These are controlled interruption states on the supported database engines. Reproduce the deployment-specific checkpoints on the representative host before enabling browser setup.
+
+The same matrix checks that adding the delegated-access schema preserves an existing installation's owner and that recovery refuses a committed owner whose attempt does not match the private state.

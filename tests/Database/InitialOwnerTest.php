@@ -379,6 +379,56 @@ final class InitialOwnerTest extends TestCase
         self::assertSame($attempt, $authorization->installedAttempt());
     }
 
+    public function testExistingInstallationUpgradesWithoutChangingItsOwner(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Missing fixture directory.');
+        $authorization = new SetupAuthorization($directory . '/var/setup');
+        $attempt = $authorization->claim($authorization->issue());
+        self::assertNotNull($attempt);
+        $runner = new MigrationRunner();
+        self::assertSame(1, $runner->migrate($this->config, [
+            Version20261204000100::class => '68f7df295e8dff6d607194e18a2c0e5499bfe1ab9b7b56253d6b3e988924f1a4',
+        ]));
+        $password = 'fixture-long-owner-password';
+        $id = new InitialOwner()->create($this->config, 'owner@example.test', $password, $attempt);
+        $authorization->complete($attempt);
+
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        self::assertSame(1, $runner->migrateRegistered($this->config, $registry));
+        self::assertSame(0, $runner->migrateRegistered($this->config, $registry));
+        self::assertSame($attempt, $authorization->installedAttempt());
+        $account = new OwnerCredentials($authorization)->verify($this->config, 'owner@example.test', $password);
+        self::assertSame($id, $account?->getUserIdentifier());
+        self::assertContains('ROLE_OWNER', $account->getRoles());
+    }
+
+    public function testRecoveryRejectsAnOwnerFromADifferentInstallationAttempt(): void
+    {
+        $directory = $this->directory ?? throw new RuntimeException('Missing fixture directory.');
+        $authorization = new SetupAuthorization($directory . '/var/setup');
+        $attempt = $authorization->claim($authorization->issue());
+        self::assertNotNull($attempt);
+        $files = new DatabaseConfigFile($directory);
+        $files->stage($attempt, $this->config);
+        $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
+        new MigrationRunner()->migrateRegistered($this->config, $registry);
+        new InitialOwner()->create(
+            $this->config,
+            'owner@example.test',
+            'fixture-long-password',
+            hash('sha256', $attempt),
+        );
+        try {
+            new OperatorSetup($authorization, $registry)->recover($files);
+            self::fail('Recovery published configuration for an unrelated installation attempt.');
+        } catch (RuntimeException $error) {
+            self::assertSame('No matching owner transaction was found.', $error->getMessage());
+        }
+        self::assertNull($files->published());
+        self::assertNull($authorization->installedAttempt());
+        self::assertSame($attempt, $authorization->pendingAttempt());
+    }
+
     private function clearFixture(): void
     {
         $this->session?->executeStatement(
