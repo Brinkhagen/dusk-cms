@@ -29,7 +29,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["user_access", "installation_owner", "users", "schema_migrations"] as $table) {
+      foreach (["audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
     ' || result=1
@@ -126,6 +126,21 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(manage "$csrf" '{"email":"delegated@example.test","password":"fixture-delegated-password","role":"owner"}')" == 400 ]]
 [[ "$(request "$base/admin/accounts")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
+rename_audit() {
+  php -r '
+    require "vendor/autoload.php";
+    $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
+    $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
+    $db->executeStatement("RENAME TABLE " . $config->table($argv[1]) . " TO " . $config->table($argv[2]));
+  ' -- "$1" "$2"
+}
+rename_audit audit_events audit_events_hold
+status="$(manage "$csrf" "$account_data")" || status=''
+rename_audit audit_events_hold audit_events
+[[ "$status" == 503 ]]
+[[ "$(request "$base/admin/accounts")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+# Reuse the same email to prove the failed mutation did not even leave an unassigned account.
 [[ "$(manage "$csrf" "$account_data")" == 201 ]]
 delegate_id="$(jq -er .id "$temporary/body")"
 [[ "$(manage "$csrf" "$account_data")" == 403 ]]
@@ -185,6 +200,21 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin")" == 303 ]]
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/authenticated-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
+audit="$(php -r '
+  require "vendor/autoload.php";
+  $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
+  $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
+  echo json_encode($db->fetchAllAssociative(
+      "SELECT event, actor, target, occurred_at FROM " . $config->table("audit_events") . " ORDER BY id"
+  ), JSON_THROW_ON_ERROR);
+')"
+jq -e --arg owner "$owner_id" --arg delegated "$delegate_id" '
+  map(del(.occurred_at)) == [
+    {event:"administrator.created",actor:$owner,target:$delegated},
+    {event:"account.password_changed",actor:$delegated,target:$delegated},
+    {event:"administrator.disabled",actor:$owner,target:$delegated}
+  ] and all(.[]; .occurred_at | type == "string")
+' <<<"$audit" >/dev/null
 [[ "$(request "$base/setup")" == 404 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Identity\Infrastructure;
 
 use Doctrine\DBAL\Connection;
+use Dusk\Audit\Infrastructure\AccountAudit;
 use Dusk\Identity\Domain\AccountInput;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
@@ -37,6 +38,7 @@ final readonly class AccountManagement
     }
 
     public function create(
+        string $actor,
         #[SensitiveParameter] string $email,
         #[SensitiveParameter] string $password,
     ): string {
@@ -46,7 +48,13 @@ final readonly class AccountManagement
         try {
             $hash = new NativePasswordHasher(algorithm: PASSWORD_ARGON2ID)->hash($password);
             $id = Uuid::v7()->toRfc4122();
-            $connection->transactional(static function (Connection $session) use ($config, $email, $hash, $id): void {
+            $connection->transactional(static function (Connection $session) use (
+                $config,
+                $email,
+                $hash,
+                $id,
+                $actor,
+            ): void {
                 $session->executeStatement(
                     'INSERT INTO ' . $config->table('users')
                     . ' (public_id, email, password_hash, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))',
@@ -55,6 +63,7 @@ final readonly class AccountManagement
                 $session->insert($config->table('user_access'), [
                     'user_id' => $session->lastInsertId(), 'enabled' => 1,
                 ]);
+                AccountAudit::record($session, $config, AccountAudit::CREATED, $actor, $id);
             });
 
             return $id;
@@ -91,30 +100,50 @@ final readonly class AccountManagement
                 return false;
             }
 
-            return (int) $connection->executeStatement(
-                "UPDATE $users account" . $active . ' SET account.password_hash = ?'
-                . ' WHERE account.public_id = ? AND account.password_hash = ?'
-                . ' AND (owner.user_id IS NOT NULL OR delegated.enabled = 1)',
-                [$hasher->hash($replacement), $id, $hash],
-            ) === 1;
+            $newHash = $hasher->hash($replacement);
+
+            return $connection->transactional(
+                static function (Connection $session) use ($config, $users, $active, $newHash, $id, $hash): bool {
+                    $changed = $session->executeStatement(
+                        "UPDATE $users account" . $active . ' SET account.password_hash = ?'
+                        . ' WHERE account.public_id = ? AND account.password_hash = ?'
+                        . ' AND (owner.user_id IS NOT NULL OR delegated.enabled = 1)',
+                        [$newHash, $id, $hash],
+                    );
+                    if ((int) $changed !== 1) {
+                        return false;
+                    }
+                    AccountAudit::record($session, $config, AccountAudit::PASSWORD_CHANGED, $id, $id);
+
+                    return true;
+                },
+            );
         } finally {
             $connection->close();
         }
     }
 
-    public function disable(string $id): bool
+    public function disable(string $actor, string $id): bool
     {
         $config = $this->database->resolve();
         $connection = DatabaseConnection::open($config);
         try {
-            return (int) $connection->executeStatement(
-                'UPDATE ' . $config->table('user_access')
-                . ' delegated JOIN ' . $config->table('users') . ' account ON account.id = delegated.user_id'
-                . ' LEFT JOIN ' . $config->table('installation_owner') . ' owner ON owner.user_id = account.id'
-                . ' SET delegated.enabled = 0'
-                . ' WHERE account.public_id = ? AND delegated.enabled = 1 AND owner.user_id IS NULL',
-                [$id],
-            ) === 1;
+            return $connection->transactional(static function (Connection $session) use ($config, $actor, $id): bool {
+                $changed = $session->executeStatement(
+                    'UPDATE ' . $config->table('user_access')
+                    . ' delegated JOIN ' . $config->table('users') . ' account ON account.id = delegated.user_id'
+                    . ' LEFT JOIN ' . $config->table('installation_owner') . ' owner ON owner.user_id = account.id'
+                    . ' SET delegated.enabled = 0'
+                    . ' WHERE account.public_id = ? AND delegated.enabled = 1 AND owner.user_id IS NULL',
+                    [$id],
+                );
+                if ((int) $changed !== 1) {
+                    return false;
+                }
+                AccountAudit::record($session, $config, AccountAudit::DISABLED, $actor, $id);
+
+                return true;
+            });
         } finally {
             $connection->close();
         }
