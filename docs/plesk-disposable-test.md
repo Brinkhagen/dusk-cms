@@ -1,6 +1,6 @@
 # Disposable Plesk verification at dev.duskcms.org
 
-This runbook prepares an operator-controlled M2 acceptance test. It requires a disposable Plesk subscription that is already authorized for this exact development hostname. Record the Plesk version, PHP handler, filesystem, PHP patch, database server version and package revision in the test report. Keep passwords, tokens, private keys, private paths and raw stack traces out of shared evidence.
+This runbook prepares an operator-controlled M2 acceptance test. Use an authorized disposable Plesk subscription or a development virtual host with its own code, PHP worker and database boundaries. Record the Plesk version, PHP handler, filesystem, PHP patch, database server version and package revision in the test report. Keep passwords, tokens, private keys, private paths and raw stack traces out of shared evidence.
 
 ## Access and isolation
 
@@ -54,3 +54,20 @@ The token command prints a private one-time token. Place it in a temporary JSON 
 Record HTTP statuses, redacted cookie attributes, code ownership and permission evidence, package checksum, migration history and each checkpoint outcome. A workstation check cannot substitute for verifying PHP-FPM on Plesk.
 
 The public installer stays disabled. A representative browser-installer test requires a reviewed restricted fixture and separate authorization for that test. This runbook does not add a route or upload any fixture. Retain the tester boundary until the operator removes the disposable subscription and its database.
+
+## M2 acceptance record for 2026-12-05
+
+The protected development virtual host accepted the developer ZIP from revision `72582f522de25ee0eac3622dc19ee6ac43c6a573`. The archive SHA-256 was `b7ced6420efae392baeaf6b87ef22315aa9c071a2e8eb9d8091c87a7c442c5bb`. The host ran Plesk Obsidian 18.0.82.5 on Ubuntu 24.04 with ext4, nginx in front of Apache, and PHP-FPM 8.5.13.
+
+The original subdomain shared the parent subscription's PHP identity. The test virtual host uses a dedicated PHP-FPM service with its own Unix account, a deployment-owned package outside the subscription's tree, and PHP-owned private state. Apache's `ProxyLockSocket` pins the test virtual host to the dedicated socket. The first activation was refused by the socket policy and restored the original development configuration. Activation passed with the per-site socket pin. The tester boundary combines an IP allowlist and HTTP Basic authentication for all CMS paths, including assets.
+
+| Area | Observed result |
+| --- | --- |
+| HTTPS, routing and assets | The authorized liveness endpoint returned HTTP 200 on the valid Let's Encrypt certificate. Requests outside the tester IP boundary returned 403 for health and static assets. Requests from an allowed IP without tester credentials returned 401. Direct access to the Apache backend returned 403. |
+| Setup and package isolation | `/setup` returned 404 without a setup cookie. Private paths returned 403 or 404. The PHP-FPM preflight verified read-only application code, private writable state, file locking, hard links and atomic rename. The pool had a 128 MiB memory limit, 8 MiB POST limit, 60-second PHP execution limit and 90-second FPM termination limit. |
+| Database and first owner | A dedicated MariaDB 11.4.14 process accepted only Unix socket connections. The operator CLI created the owner and verified the committed record against the private marker. The temporary migration account was removed. The runtime account has only SELECT, INSERT, UPDATE and DELETE on the test schema. |
+| Admin and sessions | Chromium signed in and out through the deployed React admin, then verified the anonymous redirect. HTTP checks covered cookie attributes, CSRF, origin checking, delegated administration, password rotation and session revocation. |
+| Recovery | The database suite ran as the dedicated PHP account against a separate schema on the same MariaDB service, using its Unix socket. It passed 18 tests and 214 assertions on both PHP 8.5.13 and 8.6.0, including pre-commit sealing and matching-owner recovery. The disposable fixture was removed. |
+| Internal browser installer | A separate loopback-only TLS fixture used the host's Apache, PHP-FPM 8.5.13 and the dedicated MariaDB service with a fresh schema. Chromium created the verifier offline, installed the owner, exercised account management and password rotation, signed out and verified setup closure. The temporary worker and schema were removed. |
+
+This evidence closes the representative-host gate for the protected M2 developer installation. The public application router has no installer route. The loopback fixture and the MariaDB/MySQL CI matrix do not establish support for arbitrary shared-hosting plans.
