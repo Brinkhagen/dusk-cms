@@ -415,7 +415,7 @@ final class InitialOwnerTest extends TestCase
         $authorization->complete($attempt);
 
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
-        self::assertSame(1, $runner->migrateRegistered($this->config, $registry));
+        self::assertSame(2, $runner->migrateRegistered($this->config, $registry));
         self::assertSame(0, $runner->migrateRegistered($this->config, $registry));
         self::assertSame($attempt, $authorization->installedAttempt());
         $account = new OwnerCredentials($authorization)->verify($this->config, 'owner@example.test', $password);
@@ -453,7 +453,8 @@ final class InitialOwnerTest extends TestCase
     private function clearFixture(): void
     {
         $this->session?->executeStatement(
-            'DROP TABLE IF EXISTS dusk_test_owner_user_access, dusk_test_owner_installation_owner,'
+            'DROP TABLE IF EXISTS dusk_test_owner_audit_events,'
+            . ' dusk_test_owner_user_access, dusk_test_owner_installation_owner,'
             . ' dusk_test_owner_users, dusk_test_owner_schema_migrations',
         );
     }

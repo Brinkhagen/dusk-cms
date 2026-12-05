@@ -55,7 +55,7 @@ final readonly class AdminController
         if ($route === 'admin_accounts') {
             return $id === null || !$this->authorization->isGranted('ROLE_OWNER')
                 ? self::error(403)
-                : $this->manageAccounts($request);
+                : $this->manageAccounts($request, $id);
         }
         if ($route === 'admin_logout') {
             $value = $request->headers->get('X-Dusk-CSRF', '');
@@ -113,7 +113,7 @@ final readonly class AdminController
         return $owner->getUserIdentifier();
     }
 
-    private function manageAccounts(Request $request): Response
+    private function manageAccounts(Request $request, string $actor): Response
     {
         if ($request->getRealMethod() === 'GET' || $request->getRealMethod() === 'HEAD') {
             $after = $request->query->get('after', '');
@@ -142,7 +142,7 @@ final readonly class AdminController
                 array_keys($input) === ['id'] && is_string($input['id'])
                 && Uuid::isValid($input['id'], Uuid::FORMAT_RFC_4122)
             ) {
-                return $this->accounts->disable($input['id'])
+                return $this->accounts->disable($actor, $input['id'])
                     ? new Response(null, 204, self::HEADERS)
                     : self::error(404);
             }
@@ -151,7 +151,7 @@ final readonly class AdminController
             }
 
             return new JsonResponse([
-                'id' => $this->accounts->create($input['email'], $input['password']),
+                'id' => $this->accounts->create($actor, $input['email'], $input['password']),
             ], 201, self::HEADERS);
         } catch (JsonException | InvalidArgumentException) {
             return self::error(400);
