@@ -45,3 +45,15 @@ jobs:
         run: bash scripts/check-apache-hosting.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"
       - name: Prove the Apache and PHP-FPM boundary
         run: bash scripts/check-apache-hosting.sh "dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip" fpm
+      - name: Audit locked production dependencies before distributing the developer ZIP
+        run: composer audit --locked --no-dev --abandoned=fail
+      - name: Upload the verified developer package
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dusk-developer-package
+          path: |
+            dist/dusk-developer-*.zip
+            dist/dusk-developer-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 7
