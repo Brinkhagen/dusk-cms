@@ -39,6 +39,12 @@ Stage packages outside executable directories, validate compatibility and depend
 
 ## Verification and release policy
 
+Operator diagnostics must use a fixed output schema or fixed result messages. For deployed database access use
+`php bin/check-database-access`. To inspect privilege scope, query only the required fields in
+`INFORMATION_SCHEMA.SCHEMA_PRIVILEGES`. Avoid account definitions, `SHOW GRANTS`, environment dumps,
+request headers and bodies, debug traces, and raw server logs in shared output. MariaDB can include password
+verifiers in grant statements. Treat verifiers as credentials and replace an exposed account before retesting.
+
 Maintain an ASVS mapping by requirement ID, owner, applicability and test evidence. Require negative permission tests, session/CSRF tests, injection/XSS tests, upload and archive edge cases, installer race tests, dependency scans, secret scanning, update signature/expiry/rollback tests, restore drills and manual review of high-risk changes. Third-party audits are a release goal, not a completed certification. A critical unresolved vulnerability, failing recovery test or unknown trust boundary blocks release. Publish advisories, patch supported releases, communicate affected versions and never release exploit details before coordinated mitigation.
 
 References: [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org/), [TUF](https://theupdateframework.io/).

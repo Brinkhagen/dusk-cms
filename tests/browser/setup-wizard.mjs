@@ -31,6 +31,7 @@ proxy.listen(Number(origin.port), origin.hostname);
 await once(proxy, 'listening');
 
 let browser;
+let step = 'offline verifier';
 try {
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -51,6 +52,7 @@ try {
   writeFileSync(fixture.state, readFileSync(path), { flag: 'wx', mode: 0o600 });
   await offline.close();
 
+  step = 'installer and owner login';
   const page = await browser.newPage();
   page.setDefaultTimeout(10000);
   const url = new URL('/setup', origin).href;
@@ -77,6 +79,7 @@ try {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
   await page.getByRole('heading', { name: 'Overview' }).waitFor();
+  step = 'initial draft and publication';
   await page.getByRole('button', { name: 'Manage pages' }).click();
   await page.getByLabel('Title', { exact: true }).fill('Browser fixture page');
   await page.getByLabel('URL slug').fill('browser-fixture-page');
@@ -92,7 +95,32 @@ try {
   await reader.goto(publicPage);
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   await reader.getByText('<strong>Fixture content</strong>', { exact: true }).waitFor();
+  step = 'opening the published page draft';
+  const openedDraft = page.waitForResponse((response) =>
+    response.request().method() === 'GET' && /\/admin\/pages\/[0-9a-f-]+$/.test(response.url()));
+  await page.getByRole('button', { name: 'Edit draft Browser fixture page' }).click();
+  const draftStatus = (await openedDraft).status();
+  if (draftStatus !== 200) {
+    step = `loading the draft (HTTP ${draftStatus})`;
+    throw new Error();
+  }
+  await page.getByRole('button', { name: 'Cancel', exact: true }).waitFor();
+  step = 'entering the edited draft';
+  await page.getByLabel('Title', { exact: true }).fill('Browser fixture revised');
+  await page.getByLabel('Body', { exact: true }).fill('Unpublished changes');
+  step = 'saving the edited draft';
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByText('Draft saved.', { exact: true }).waitFor();
+  step = 'reading the previous published revision';
+  await reader.reload();
+  await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
+  step = 'republishing the edited draft';
+  await page.getByRole('button', { name: 'Publish Browser fixture revised' }).click();
+  await page.getByText('Page published.', { exact: true }).waitFor();
+  await reader.reload();
+  await reader.getByRole('heading', { name: 'Browser fixture revised' }).waitFor();
   await reader.close();
+  step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();
   await page.getByLabel('Email').fill('delegated-browser@example.test');
   await page.getByLabel('Password', { exact: true }).fill('disposable-delegated-password');
@@ -112,11 +140,15 @@ try {
   await page.waitForURL(new URL('/admin', origin).href);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(new URL('/admin/login', origin).href);
+  step = 'post-logout and installer closure';
   const admin = await page.goto(new URL('/admin', origin).href);
   if (!admin?.url().endsWith('/admin/login')) throw new Error('The admin shell allowed access after logout.');
   const replay = await page.goto(url);
   if (replay?.status() !== 404) throw new Error('The completed installer still accepted requests.');
   console.log('Chromium completed setup, owner login and logout over loopback TLS and verified that setup closed.');
+} catch {
+  console.error(`Chromium fixture failed during ${step}.`);
+  process.exitCode = 1;
 } finally {
   await browser?.close();
   proxy.close();

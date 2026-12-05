@@ -20,9 +20,14 @@ server=''
 installed=''
 cleanup() {
   local result=$?
-  if [[ "$result" != 0 && -f "$temporary/headers" ]]; then sed -E "s/(__Host-DuskAdmin=)[^;]+/\1REDACTED/g" "$temporary/headers" >&2; fi
   if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
-  if [[ "$result" != 0 && -f "$temporary/server.log" ]]; then cat "$temporary/server.log" >&2; fi
+  if [[ "$result" != 0 ]]; then
+    status=''
+    if [[ -f "$temporary/headers" ]]; then
+      status="$(awk '/^HTTP\/[0-9.]+ [1-5][0-9][0-9]/ { print substr($2, 1, 3) }' "$temporary/headers" | tail -1)"
+    fi
+    printf 'Admin HTTP fixture failed (last HTTP status: %s).\n' "${status:-unavailable}" >&2
+  fi
   if [[ -n "$installed" ]]; then
     cd "$temporary/site"
     php -r '
@@ -54,6 +59,11 @@ printf '%s\n' "$token" | jq -Rn --arg password "$password" '{token:input,email:"
   | php bin/complete-setup
 installed=yes
 php bin/save-database-config
+[[ "$(php bin/check-database-access)" == 'Database connection and migration-ledger read access verified.' ]]
+if diagnostic="$(DUSK_DB_PASSWORD='invalid-diagnostic-fixture-password' php bin/check-database-access 2>&1)"; then
+  exit 1
+fi
+[[ "$diagnostic" == 'Database access could not be verified.' ]]
 
 # Only this loopback fixture simulates the HTTPS indication a trusted SAPI provides.
 cat >fixture.php <<'PHP'
@@ -126,6 +136,23 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "{\"revision\":\"$revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq '&lt;script&gt;draft marker&lt;/script&gt;' "$temporary/body"
+[[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(jq -er .draft.revision "$temporary/body")" == "$revision" ]]
+edit_data="$(jq -cn --arg revision "$revision" '{revision:$revision,title:"Updated draft",body:"Updated body"}')"
+[[ "$(page_mutation "$page_csrf" "$edit_data" "/admin/pages/$page_id")" == 204 ]]
+[[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+new_revision="$(jq -er .draft.revision "$temporary/body")"
+[[ "$new_revision" != "$revision" ]]
+[[ "$(page_mutation "$page_csrf" "$edit_data" "/admin/pages/$page_id")" == 409 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq '&lt;script&gt;draft marker&lt;/script&gt;' "$temporary/body"
+[[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$new_revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq 'Updated body' "$temporary/body"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]

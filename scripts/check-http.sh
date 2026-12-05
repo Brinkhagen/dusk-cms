@@ -16,7 +16,7 @@ cleanup() {
   kill "$server_pid" 2>/dev/null || true
   wait "$server_pid" 2>/dev/null || true
   if (( result != 0 )); then
-    cat "$scratch/server.log" >&2
+    printf '%s\n' 'Production HTTP fixture failed.' >&2
   fi
   rm -r -- "$scratch"
 }

@@ -54,7 +54,7 @@ final readonly class Pages
         });
     }
 
-    /** @return list<array{id: string, slug: string, revision: string, title: string, published: bool}> */
+    /** @return list<array{id: string, slug: string, revision: string, title: string, published: bool, pending: bool}> */
     public function list(string $before): array
     {
         $config = $this->configuration->resolve();
@@ -62,7 +62,9 @@ final readonly class Pages
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
         $rows = DatabaseConnection::open($config)->fetchAllAssociative(
-            "SELECT i.public_id id, t.slug, r.public_id revision, r.title, t.published_revision_id IS NOT NULL published
+            "SELECT i.public_id id, t.slug, r.public_id revision, r.title,
+                    t.published_revision_id IS NOT NULL published,
+                    COALESCE(t.published_revision_id <> t.draft_revision_id, 0) pending
              FROM $items i JOIN $translations t ON t.item_id = i.id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
              WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ?
@@ -76,7 +78,78 @@ final readonly class Pages
             'revision' => self::text($row['revision']),
             'title' => self::text($row['title']),
             'published' => (bool) $row['published'],
+            'pending' => (bool) $row['pending'],
         ], $rows);
+    }
+
+    /** @return array{slug: string, title: string, body: string, revision: string}|null */
+    public function draft(string $id): ?array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $row = DatabaseConnection::open($config)->fetchAssociative(
+            "SELECT t.slug, r.title, r.body, r.public_id revision
+             FROM $items i JOIN $translations t ON t.item_id = i.id
+             JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
+             WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ?",
+            ['page', $id, self::LOCALE],
+        );
+
+        return $row === false ? null : [
+            'slug' => self::text($row['slug']),
+            'title' => self::text($row['title']),
+            'body' => self::text($row['body']),
+            'revision' => self::text($row['revision']),
+        ];
+    }
+
+    /** Null denotes a missing page. False denotes a stale revision. */
+    public function edit(string $id, string $revision, string $title, string $body, string $actor): ?bool
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $database = DatabaseConnection::open($config);
+
+        return $database->transactional(static function (Connection $session) use (
+            $id,
+            $revision,
+            $title,
+            $body,
+            $actor,
+            $items,
+            $translations,
+            $revisions,
+        ): ?bool {
+            $current = $session->fetchAssociative(
+                "SELECT t.id, t.slug, r.public_id revision FROM $items i JOIN $translations t ON t.item_id = i.id
+                 JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
+                 WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? FOR UPDATE",
+                ['page', $id, self::LOCALE],
+            );
+            if ($current === false) {
+                return null;
+            }
+            if ($revision !== $current['revision']) {
+                return false;
+            }
+            $draft = new PageDraft(self::text($current['slug']), $title, $body);
+            $session->executeStatement(
+                "INSERT INTO $revisions (translation_id, public_id, author, title, body, created_at)
+                 VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6))",
+                [$current['id'], Uuid::v7()->toRfc4122(), $actor, $draft->title, $draft->body],
+            );
+            $session->update(
+                $translations,
+                ['draft_revision_id' => $session->lastInsertId()],
+                ['id' => $current['id']],
+            );
+
+            return true;
+        });
     }
 
     public function publish(string $id, string $revision): bool

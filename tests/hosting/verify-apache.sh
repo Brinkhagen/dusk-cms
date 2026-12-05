@@ -20,8 +20,7 @@ apache2ctl start
 cleanup() {
   local result=$?
   if (( result != 0 )); then
-    cat /tmp/dusk-apache-error.log >&2 || true
-    if [[ -f /tmp/dusk-fpm.log ]]; then cat /tmp/dusk-fpm.log >&2; fi
+    printf '%s\n' 'Apache hosting fixture failed.' >&2
   fi
   apache2ctl stop
   if [[ -f /tmp/dusk-fpm.pid ]]; then kill "$(cat /tmp/dusk-fpm.pid)"; fi
