@@ -47,4 +47,4 @@ The M2 operator CLI creates an Argon2id-protected first owner on MariaDB 11.4 an
 
 Review each task in a separate PR. No production deployment until the gates above are satisfied.
 
-M2 owner access uses the completed installation marker, a verified database owner and a dedicated HTTPS session to protect the admin route. The database compatibility workflow exercises sign-in, session rotation and sign-out on both engines. Additional roles and representative browser installer acceptance are open.
+M2 administration uses the completed installation marker and a dedicated HTTPS session. The installation owner manages delegated administrators. The database compatibility workflow verifies server-side separation between the two roles, rejects caller-supplied privilege changes, and checks session revocation on access removal. The remaining representative-host gate is tracked in the [disposable Plesk runbook](docs/plesk-disposable-test.md).

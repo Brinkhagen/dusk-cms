@@ -22,6 +22,7 @@ python3 -m zipfile -e "$archive" "$scratch/site"
 cd "$scratch/site"
 [[ -f public/index.php ]]
 [[ -f setup-verifier.html ]]
+[[ -f PLESK-TEST.md ]]
 for path in .git .env node_modules vendor/bin/phpunit; do
   [[ ! -e "$path" ]]
 done
@@ -38,7 +39,7 @@ for extension in js css; do
   asset="$(grep -oE "\./assets/index-[A-Za-z0-9_-]+\.$extension" <<< "$admin")"
   curl -fsS --max-time 5 "$base/build/admin/${asset#./}" > /dev/null
 done
-for path in /setup /config/services.php /composer.lock /vendor/autoload.php /setup-verifier.html /.env /.git/config; do
+for path in /setup /config/services.php /composer.lock /vendor/autoload.php /setup-verifier.html /PLESK-TEST.md /.env /.git/config; do
   [[ "$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "$base$path")" == 404 ]]
 done
 printf 'Packaged PHP health, admin assets and private-path isolation verified.\n'
