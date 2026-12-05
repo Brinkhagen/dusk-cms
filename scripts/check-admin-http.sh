@@ -29,7 +29,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["installation_owner", "users", "schema_migrations"] as $table) {
+      foreach (["user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
     ' || result=1
@@ -113,13 +113,59 @@ updated='{"email":"owner@example.test","password":"replacement-fixture-owner-pas
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "owner"' "$temporary/body" >/dev/null
+owner_id="$(jq -er .identity.id "$temporary/body")"
+manage() {
+  request -H "Origin: ${3:-$DUSK_ADMIN_ORIGIN}" -H "X-Dusk-CSRF: $1" \
+    -H 'Content-Type: application/json' --data "$2" "$base/admin/accounts"
+}
+account_data='{"email":"delegated@example.test","password":"fixture-delegated-password"}'
+[[ "$(request "$base/admin/accounts")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(manage "$csrf" "$account_data" 'https://other.example')" == 403 ]]
+[[ "$(manage wrong "$account_data")" == 403 ]]
+[[ "$(manage "$csrf" '{"email":"delegated@example.test","password":"fixture-delegated-password","role":"owner"}')" == 400 ]]
+[[ "$(request "$base/admin/accounts")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(manage "$csrf" "$account_data")" == 201 ]]
+delegate_id="$(jq -er .id "$temporary/body")"
+[[ "$(manage "$csrf" "$account_data")" == 403 ]]
+[[ "$(request "$base/admin/accounts")" == 200 ]]
+jq -e --arg id "$delegate_id" '.accounts | length == 1 and .[0].id == $id and (.[0] | has("password_hash") | not)' \
+  "$temporary/body" >/dev/null
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(manage "$csrf" "{\"id\":\"$owner_id\"}")" == 404 ]]
+
+owner_jar="$jar"
+jar="$temporary/delegate-cookies"
+touch "$jar"
+[[ "$(request "$base/admin/accounts")" == 403 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$account_data")" == 204 ]]
+[[ "$(request "$base/admin")" == 200 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
+[[ "$(request "$base/admin/accounts")" == 403 ]]
+[[ "$(manage "$csrf" "{\"id\":\"$owner_id\"}")" == 403 ]]
+
+jar="$owner_jar"
+[[ "$(request "$base/admin/accounts")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(manage "$csrf" "{\"id\":\"$delegate_id\"}")" == 204 ]]
+jar="$temporary/delegate-cookies"
+[[ "$(request "$base/admin")" == 303 ]]
+[[ "$(request "$base/admin/session")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$account_data")" == 401 ]]
+jar="$owner_jar"
+[[ "$(request "$base/admin/session")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request -X POST -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $csrf" "$base/admin/logout")" == 204 ]]
 [[ "$(request "$base/admin")" == 303 ]]
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/authenticated-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
 [[ "$(request "$base/setup")" == 404 ]]
-for attempt in {1..4}; do
+for attempt in {1..2}; do
   [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 done
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]

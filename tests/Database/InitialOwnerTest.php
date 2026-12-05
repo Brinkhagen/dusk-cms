@@ -285,8 +285,8 @@ final class InitialOwnerTest extends TestCase
     private function clearFixture(): void
     {
         $this->session?->executeStatement(
-            'DROP TABLE IF EXISTS dusk_test_owner_installation_owner, dusk_test_owner_users,'
-            . ' dusk_test_owner_schema_migrations',
+            'DROP TABLE IF EXISTS dusk_test_owner_user_access, dusk_test_owner_installation_owner,'
+            . ' dusk_test_owner_users, dusk_test_owner_schema_migrations',
         );
     }
 }

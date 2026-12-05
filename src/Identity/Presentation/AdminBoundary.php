@@ -18,7 +18,7 @@ final readonly class AdminBoundary
     public function __invoke(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        $routes = ['admin_shell', 'admin_login', 'admin_session', 'admin_logout'];
+        $routes = ['admin_shell', 'admin_login', 'admin_session', 'admin_logout', 'admin_accounts'];
         if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
             return;
         }
