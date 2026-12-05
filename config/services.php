@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
+use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAuthenticator;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Identity\Infrastructure\OwnerProvider;
@@ -83,12 +84,17 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_listener', ['event' => 'kernel.request', 'priority' => 16]);
 
     $container->services()
+        ->set(AccountManagement::class)
+        ->args([service(DatabaseConfigFile::class)]);
+
+    $container->services()
         ->set(AdminController::class)
         ->args([
             '%kernel.project_dir%',
             service('security.token_storage'),
             service('security.authorization_checker'),
             service('security.csrf.token_manager'),
+            service(AccountManagement::class),
         ])
         ->tag('controller.service_arguments');
 

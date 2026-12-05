@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
-use InvalidArgumentException;
+use Dusk\Identity\Domain\AccountInput;
 use RuntimeException;
 use SensitiveParameter;
 use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
@@ -25,7 +25,7 @@ final class InitialOwner
         string $password,
         string $attempt,
     ): string {
-        self::validate($email, $password);
+        AccountInput::validate($email, $password);
         $publicId = Uuid::v7()->toRfc4122();
         $hash = new NativePasswordHasher(algorithm: PASSWORD_ARGON2ID)->hash($password);
         $connection = DatabaseConnection::open($config);
@@ -51,20 +51,5 @@ final class InitialOwner
         }
 
         return $publicId;
-    }
-
-    public static function validate(
-        #[SensitiveParameter] string $email,
-        #[SensitiveParameter] string $password,
-    ): void {
-        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('A valid owner email is required.');
-        }
-        if (
-            strlen($password) > 1024 || !mb_check_encoding($password, 'UTF-8')
-            || mb_strlen($password, 'UTF-8') < 12 || str_contains($password, "\0")
-        ) {
-            throw new InvalidArgumentException('The owner password must have at least 12 UTF-8 characters.');
-        }
     }
 }

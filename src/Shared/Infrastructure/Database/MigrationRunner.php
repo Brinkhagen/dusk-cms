@@ -10,8 +10,10 @@ use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
 use Doctrine\Migrations\DependencyFactory;
 use Doctrine\Migrations\Metadata\AvailableMigration;
 use Doctrine\Migrations\MigratorConfiguration;
+use Doctrine\Migrations\Version\Comparator;
 use Doctrine\Migrations\Version\Direction;
 use Doctrine\Migrations\Version\MigrationFactory;
+use Doctrine\Migrations\Version\Version;
 use ReflectionClass;
 use RuntimeException;
 use SensitiveParameter;
@@ -82,6 +84,24 @@ final class MigrationRunner
                     $config,
                 ),
             );
+            $comparator = new class (array_keys($versions)) implements Comparator {
+                /** @var array<string, int> */
+                private readonly array $order;
+
+                /** @param list<string> $versions */
+                public function __construct(array $versions)
+                {
+                    $this->order = array_flip($versions);
+                }
+
+                public function compare(Version $a, Version $b): int
+                {
+                    $rank = ($this->order[(string) $a] ?? PHP_INT_MAX) <=> ($this->order[(string) $b] ?? PHP_INT_MAX);
+
+                    return $rank ?: strcmp((string) $a, (string) $b);
+                }
+            };
+            $factory->setDefinition(Comparator::class, static fn () => $comparator);
             $factory->getMetadataStorage()->ensureInitialized();
             $status = $factory->getMigrationStatusCalculator();
             if (count($status->getExecutedUnavailableMigrations()) !== 0) {

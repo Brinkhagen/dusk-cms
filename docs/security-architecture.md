@@ -44,3 +44,9 @@ Maintain an ASVS mapping by requirement ID, owner, applicability and test eviden
 References: [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org/), [TUF](https://theupdateframework.io/).
 
 Owner sign-in upgrades an outdated Argon2id hash after successful verification. The database update checks the previous hash and the current installation ownership record before replacing the hash. The Symfony session keeps a credential fingerprint and loses authorization when the stored hash changes. Active sessions therefore require a fresh sign-in after password replacement.
+
+## Delegated administration
+
+The installation owner remains bound to the private installation attempt and its singleton ownership record. An enabled delegated administrator can use the protected admin shell. Only the installation owner may list, create or disable delegated accounts. Account creation grants the administrator role implicitly and rejects caller-supplied role fields. Disabling an account is permanent through this interface. Session refresh checks the current account and credential fingerprint on every protected request. Account creation uses a transaction and case-normalized unique email addresses. Account mutations require the configured HTTPS origin and a single-use token scoped to account management.
+
+Before updating an existing developer installation, take a database backup and run the registered migrations before switching the web code. The migration registry is append-only and its declared order applies across module namespaces. No existing owner credentials are rewritten by the access migration.

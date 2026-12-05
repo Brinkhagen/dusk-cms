@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Dusk\Identity\Presentation;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAccount;
+use InvalidArgumentException;
+use JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,6 +17,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 final readonly class AdminController
@@ -26,6 +31,7 @@ final readonly class AdminController
         private TokenStorageInterface $tokens,
         private AuthorizationCheckerInterface $authorization,
         private CsrfTokenManagerInterface $csrf,
+        private AccountManagement $accounts,
     ) {
     }
 
@@ -40,8 +46,13 @@ final readonly class AdminController
 
     private function handle(Request $request): Response
     {
-        $id = $this->currentOwner($request);
+        $id = $this->currentAccount($request);
         $route = $request->attributes->get('_route');
+        if ($route === 'admin_accounts') {
+            return $id === null || !$this->authorization->isGranted('ROLE_OWNER')
+                ? self::error(403)
+                : $this->manageAccounts($request);
+        }
         if ($route === 'admin_logout') {
             $value = $request->headers->get('X-Dusk-CSRF', '');
             if ($id === null || !is_string($value) || !$this->csrf->isTokenValid(new CsrfToken('logout', $value))) {
@@ -64,16 +75,19 @@ final readonly class AdminController
         }
 
         return new JsonResponse([
-            'identity' => $id === null ? null : ['id' => $id, 'role' => 'owner'],
+            'identity' => $id === null ? null : [
+                'id' => $id,
+                'role' => $this->authorization->isGranted('ROLE_OWNER') ? 'owner' : 'administrator',
+            ],
             'csrf' => $this->csrf->getToken($id === null ? 'login' : 'logout')->getValue(),
         ], headers: self::HEADERS);
     }
 
-    private function currentOwner(Request $request): ?string
+    private function currentAccount(Request $request): ?string
     {
         $token = $this->tokens->getToken();
         $owner = $token?->getUser();
-        if ($token === null || !$owner instanceof OwnerAccount || !$this->authorization->isGranted('ROLE_OWNER')) {
+        if ($token === null || !$owner instanceof OwnerAccount || !$this->authorization->isGranted('ROLE_DUSK_ADMIN')) {
             return null;
         }
 
@@ -93,6 +107,60 @@ final readonly class AdminController
         $token->setAttribute('seen', $now);
 
         return $owner->getUserIdentifier();
+    }
+
+    private function manageAccounts(Request $request): Response
+    {
+        if ($request->getRealMethod() === 'GET' || $request->getRealMethod() === 'HEAD') {
+            $after = $request->query->get('after', '');
+            if ($after !== '' && !Uuid::isValid($after, Uuid::FORMAT_RFC_4122)) {
+                return self::error(400);
+            }
+            $rows = $this->accounts->list($after);
+            $page = array_slice($rows, 0, 50);
+
+            return new JsonResponse([
+                'accounts' => $page,
+                'next' => count($rows) > 50 ? $page[49]['id'] : null,
+                'csrf' => $this->csrf->getToken('accounts')->getValue(),
+            ], headers: self::HEADERS);
+        }
+
+        $token = $request->headers->get('X-Dusk-CSRF', '');
+        if (!is_string($token) || !$this->csrf->isTokenValid(new CsrfToken('accounts', $token))) {
+            return self::error(403);
+        }
+        $this->csrf->removeToken('accounts');
+        $body = stream_get_contents($request->getContent(true), 8193);
+        if ($request->getContentTypeFormat() !== 'json' || $body === false || strlen($body) > 8192) {
+            return self::error(400);
+        }
+
+        try {
+            $input = json_decode($body, true, depth: 4, flags: JSON_THROW_ON_ERROR);
+            if (!is_array($input)) {
+                return self::error(400);
+            }
+            if (
+                array_keys($input) === ['id'] && is_string($input['id'])
+                && Uuid::isValid($input['id'], Uuid::FORMAT_RFC_4122)
+            ) {
+                return $this->accounts->disable($input['id'])
+                    ? new Response(null, 204, self::HEADERS)
+                    : self::error(404);
+            }
+            if (count($input) !== 2 || !is_string($input['email'] ?? null) || !is_string($input['password'] ?? null)) {
+                return self::error(400);
+            }
+
+            return new JsonResponse([
+                'id' => $this->accounts->create($input['email'], $input['password']),
+            ], 201, self::HEADERS);
+        } catch (JsonException | InvalidArgumentException) {
+            return self::error(400);
+        } catch (UniqueConstraintViolationException) {
+            return self::error(409);
+        }
     }
 
     private function shell(): Response

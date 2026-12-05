@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Installer\Infrastructure;
 
 use Doctrine\DBAL\Exception\TableNotFoundException;
+use Dusk\Identity\Domain\AccountInput;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
@@ -26,7 +27,7 @@ final readonly class OperatorSetup
         #[SensitiveParameter] string $email,
         #[SensitiveParameter] string $password,
     ): void {
-        InitialOwner::validate($email, $password);
+        AccountInput::validate($email, $password);
         if (new DatabasePreflight()->failures($config) !== []) {
             throw new RuntimeException('Database preflight failed.');
         }
@@ -49,7 +50,7 @@ final readonly class OperatorSetup
         #[SensitiveParameter] string $email,
         #[SensitiveParameter] string $password,
     ): void {
-        InitialOwner::validate($email, $password);
+        AccountInput::validate($email, $password);
         $attempt = $grant->takeMutation($request, $csrfToken);
         if ($attempt === null) {
             throw new RuntimeException('Setup authorization failed.');
