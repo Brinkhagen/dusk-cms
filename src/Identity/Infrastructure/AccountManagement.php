@@ -63,6 +63,45 @@ final readonly class AccountManagement
         }
     }
 
+    public function changePassword(
+        string $id,
+        #[SensitiveParameter] string $current,
+        #[SensitiveParameter] string $replacement,
+    ): bool {
+        AccountInput::validatePassword($replacement);
+        if (strlen($current) > 1024) {
+            return false;
+        }
+
+        $config = $this->database->resolve();
+        $connection = DatabaseConnection::open($config);
+        $users = $config->table('users');
+        $owners = $config->table('installation_owner');
+        $access = $config->table('user_access');
+        $active = " LEFT JOIN $owners owner ON owner.user_id = account.id"
+            . " LEFT JOIN $access delegated ON delegated.user_id = account.id";
+        try {
+            $hash = $connection->fetchOne(
+                "SELECT account.password_hash FROM $users account" . $active
+                . ' WHERE account.public_id = ? AND (owner.user_id IS NOT NULL OR delegated.enabled = 1)',
+                [$id],
+            );
+            $hasher = new NativePasswordHasher(algorithm: PASSWORD_ARGON2ID);
+            if (!is_string($hash) || !$hasher->verify($hash, $current)) {
+                return false;
+            }
+
+            return (int) $connection->executeStatement(
+                "UPDATE $users account" . $active . ' SET account.password_hash = ?'
+                . ' WHERE account.public_id = ? AND account.password_hash = ?'
+                . ' AND (owner.user_id IS NOT NULL OR delegated.enabled = 1)',
+                [$hasher->hash($replacement), $id, $hash],
+            ) === 1;
+        } finally {
+            $connection->close();
+        }
+    }
+
     public function disable(string $id): bool
     {
         $config = $this->database->resolve();
