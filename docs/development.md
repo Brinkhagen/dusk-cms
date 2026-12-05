@@ -65,6 +65,14 @@ Open `http://127.0.0.1:4173/build/admin/index.html`. The built HTML, JavaScript 
 The shell contains one Overview screen. Its appearance preference uses local storage for this origin, defaults to System and applies CSS color-scheme changes automatically. Account-level preferences will follow identity. The shell serves no site data and performs no authenticated operations.
 
 
+## Page publishing prototype
+
+Sign in to the installed administration and open **Manage pages**. Enter a title, an unused lowercase URL slug and plain-text content. Saving creates a private draft. Publish it explicitly to serve its saved revision at `/pages/<slug>`. The public response renders HTML with escaped content and does not require an administration session. The prototype uses an English locale and a fixed pages URL scope.
+
+`GET /admin/pages` lists drafts and publications with a cursor and a mutation token. An authenticated administrator can create a draft with `POST /admin/pages` and publish its revision with `POST /admin/pages/<id>/publish`. Each mutation uses the existing HTTPS origin boundary and a single-use token scoped to publishing. A duplicate slug returns 409. A revision outside the requested page cannot be published through its identifier.
+
+The database workflow covers the draft boundary, publication, duplicate slugs, incorrect revisions, and HTML escaping on both engines. The loopback Chromium workflow creates and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
+
 ## Roadmap workflow
 
 Use a dedicated branch based on the latest origin/main for each verified increment. Record the commands, actual results and outstanding checks in the pull request. When autonomous merging is authorized, review the diff and wait for every required and relevant check on its current head before a protected squash merge. Continue from the updated main branch. See [AGENTS.md](../AGENTS.md) for boundaries and release approvals.

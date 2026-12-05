@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Dusk\Content\Infrastructure;
+
+use Doctrine\DBAL\Connection;
+use Dusk\Content\Domain\PageDraft;
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
+use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
+use UnexpectedValueException;
+use Symfony\Component\Uid\Uuid;
+
+final readonly class Pages
+{
+    private const string LOCALE = 'en';
+
+    public function __construct(private DatabaseConfigFile $configuration)
+    {
+    }
+
+    public function create(PageDraft $draft, string $actor): string
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $id = Uuid::v7()->toRfc4122();
+        $database = DatabaseConnection::open($config);
+
+        return $database->transactional(static function (Connection $session) use (
+            $draft,
+            $actor,
+            $id,
+            $items,
+            $translations,
+            $revisions,
+        ): string {
+            $session->executeStatement(
+                "INSERT INTO $items (public_id, content_type, author, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))",
+                [$id, 'page', $actor],
+            );
+            $item = $session->lastInsertId();
+            $session->insert($translations, ['item_id' => $item, 'locale' => self::LOCALE, 'slug' => $draft->slug]);
+            $translation = $session->lastInsertId();
+            $session->executeStatement(
+                "INSERT INTO $revisions (translation_id, public_id, author, title, body, created_at)
+                 VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6))",
+                [$translation, Uuid::v7()->toRfc4122(), $actor, $draft->title, $draft->body],
+            );
+            $session->update($translations, ['draft_revision_id' => $session->lastInsertId()], ['id' => $translation]);
+
+            return $id;
+        });
+    }
+
+    /** @return list<array{id: string, slug: string, revision: string, title: string, published: bool}> */
+    public function list(string $before): array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $rows = DatabaseConnection::open($config)->fetchAllAssociative(
+            "SELECT i.public_id id, t.slug, r.public_id revision, r.title, t.published_revision_id IS NOT NULL published
+             FROM $items i JOIN $translations t ON t.item_id = i.id
+             JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
+             WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ?
+             ORDER BY i.public_id DESC LIMIT 51",
+            ['page', self::LOCALE, $before === '' ? '~' : $before],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'id' => self::text($row['id']),
+            'slug' => self::text($row['slug']),
+            'revision' => self::text($row['revision']),
+            'title' => self::text($row['title']),
+            'published' => (bool) $row['published'],
+        ], $rows);
+    }
+
+    public function publish(string $id, string $revision): bool
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $database = DatabaseConnection::open($config);
+
+        return $database->transactional(static function (Connection $session) use (
+            $id,
+            $revision,
+            $items,
+            $translations,
+            $revisions,
+        ): bool {
+            $page = $session->fetchAssociative(
+                "SELECT t.id, t.draft_revision_id FROM $items i JOIN $translations t ON t.item_id = i.id
+                 JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
+                 WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? AND r.public_id = ? FOR UPDATE",
+                ['page', $id, self::LOCALE, $revision],
+            );
+            if ($page === false) {
+                return false;
+            }
+            $session->update(
+                $translations,
+                ['published_revision_id' => $page['draft_revision_id']],
+                ['id' => $page['id']],
+            );
+
+            return true;
+        });
+    }
+
+    /** @return array{title: string, body: string}|null */
+    public function published(string $slug): ?array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $row = DatabaseConnection::open($config)->fetchAssociative(
+            "SELECT r.title, r.body FROM $translations t JOIN $items i ON i.id = t.item_id
+             JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
+             WHERE i.content_type = ? AND t.locale = ? AND t.slug = ?",
+            ['page', self::LOCALE, $slug],
+        );
+
+        return $row === false ? null : ['title' => self::text($row['title']), 'body' => self::text($row['body'])];
+    }
+
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? $value : throw new UnexpectedValueException('Invalid content column.');
+    }
+}

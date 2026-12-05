@@ -18,7 +18,10 @@ final readonly class AdminBoundary
     public function __invoke(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        $routes = ['admin_shell', 'admin_login', 'admin_session', 'admin_logout', 'admin_accounts', 'admin_password'];
+        $routes = [
+            'admin_shell', 'admin_login', 'admin_session', 'admin_logout', 'admin_accounts', 'admin_password',
+            'admin_pages', 'admin_page_publish',
+        ];
         if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
             return;
         }
@@ -46,7 +49,7 @@ final readonly class AdminBoundary
             $request->setSession(new PrivateHttpsSession(
                 $this->project . '/var/identity/sessions',
                 '__Host-DuskAdmin',
-                AdminController::IDLE_SECONDS,
+                AdminSession::IDLE_SECONDS,
             )->create($request));
         } catch (Throwable) {
             $event->setResponse(AdminController::error(503));

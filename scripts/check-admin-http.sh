@@ -29,7 +29,8 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
+      foreach (["content_revisions", "content_translations", "content_items",
+          "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
     ' || result=1
@@ -83,6 +84,7 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin/login")" == 200 ]]
 cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin")" == 303 ]]
+[[ "$(request "$base/admin/pages")" == 403 ]]
 [[ "$(login "$csrf" 'https://other.example' "$data")" == 403 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 [[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" '{"email":"owner@example.test","password":"wrong"}')" == 401 ]]
@@ -94,6 +96,36 @@ grep -Fq 'src="/build/admin/assets/index-fixture.js"' "$temporary/body"
 grep -qi "^Content-Security-Policy: .*script-src 'self'" "$temporary/headers"
 [[ "$(grep -ci '^Content-Security-Policy:' "$temporary/headers")" == 1 ]]
 grep -qi '^Cache-Control: .*no-store' "$temporary/headers"
+
+page_mutation() {
+  request -H "Origin: ${4:-$DUSK_ADMIN_ORIGIN}" -H "X-Dusk-CSRF: $1" \
+    -H 'Content-Type: application/json' --data "$2" "$base$3"
+}
+page_data='{"slug":"fixture-page","title":"Fixture page","body":"<script>draft marker</script>"}'
+[[ "$(request "$base/pages/fixture-page")" == 404 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages https://other.example)" == 403 ]]
+[[ "$(page_mutation wrong "$page_data" /admin/pages)" == 403 ]]
+[[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 201 ]]
+page_id="$(jq -er .id "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 403 ]]
+[[ "$(request "$base/pages/fixture-page")" == 404 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+revision="$(jq -er --arg id "$page_id" '.pages[] | select(.id == $id and .published == false) | .revision' \
+  "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 409 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" '{"revision":"0194d3e2-7f03-7fff-8000-0123456789ab"}' \
+  "/admin/pages/$page_id/publish")" == 404 ]]
+[[ "$(request "$base/pages/fixture-page")" == 404 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq '&lt;script&gt;draft marker&lt;/script&gt;' "$temporary/body"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]

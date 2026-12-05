@@ -1,4 +1,5 @@
 import { Accounts } from './Accounts';
+import { Pages } from './Pages';
 import { ChangePassword, SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
 import { applyPreference, parsePreference, preferences, savePreference } from './appearance';
@@ -85,10 +86,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
 
           <main id="overview" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
             <h1 className="mb-6 text-3xl font-semibold tracking-tight">{copy.overview}</h1>
-            <section aria-labelledby="site-status" className="max-w-2xl rounded-xl border border-line bg-surface p-6 sm:p-8">
-              <h2 id="site-status" className="mb-2 text-xl font-semibold">{copy.emptyTitle}</h2>
-              <p className="max-w-prose leading-relaxed text-muted">{copy.emptyDescription}</p>
-            </section>
+            {location.pathname === '/admin' && <Pages />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ChangePassword />}
           </main>
