@@ -20,7 +20,7 @@ final readonly class AdminBoundary
         $request = $event->getRequest();
         $routes = [
             'admin_shell', 'admin_login', 'admin_session', 'admin_logout', 'admin_accounts', 'admin_password',
-            'admin_pages', 'admin_page_publish',
+            'admin_pages', 'admin_page_draft', 'admin_page_publish',
         ];
         if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
             return;

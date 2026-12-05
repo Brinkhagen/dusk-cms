@@ -10,8 +10,8 @@ cleanup() {
     kill "$server_pid" 2>/dev/null || true
     wait "$server_pid" 2>/dev/null || true
   fi
-  if (( result != 0 )) && [[ -f "$scratch/server.log" ]]; then
-    cat "$scratch/server.log" >&2
+  if (( result != 0 )); then
+    printf '%s\n' 'Developer ZIP verification failed.' >&2
   fi
   rm -rf -- "$scratch"
 }

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
+use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
+
+if (PHP_SAPI !== 'cli' || ($_SERVER['argc'] ?? null) !== 1) {
+    exit(2);
+}
+
+ini_set('zend.exception_ignore_args', '1');
+
+try {
+    require dirname(__DIR__) . '/vendor/autoload.php';
+
+    $config = new DatabaseConfigFile(dirname(__DIR__))->resolve();
+    $connection = DatabaseConnection::open($config);
+    try {
+        $table = $config->table('schema_migrations');
+        $connection->fetchOne("SELECT COUNT(*) FROM $table");
+    } finally {
+        $connection->close();
+    }
+
+    fwrite(STDOUT, "Database connection and migration-ledger read access verified.\n");
+    exit(0);
+} catch (Throwable) {
+    fwrite(STDERR, "Database access could not be verified.\n");
+    exit(1);
+}

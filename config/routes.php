@@ -16,6 +16,9 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_password', '/admin/password')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_logout', '/admin/logout')->controller(AdminController::class)->methods(['POST']);
     $routes->add('admin_pages', '/admin/pages')->controller(AdminPagesController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_page_draft', '/admin/pages/{id}')
+        ->controller(AdminPagesController::class)
+        ->methods(['GET', 'POST']);
     $routes->add('admin_page_publish', '/admin/pages/{id}/publish')
         ->controller(AdminPagesController::class)
         ->methods(['POST']);

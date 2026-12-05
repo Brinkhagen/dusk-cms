@@ -25,7 +25,7 @@ writable_directories=''
 cleanup() {
   local result=$?
   if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; fi
-  if [[ "$result" != 0 && -f "$temporary/server.log" ]]; then cat "$temporary/server.log" >&2; fi
+  if [[ "$result" != 0 ]]; then printf '%s\n' 'Setup wizard fixture failed.' >&2; fi
   if [[ -f "$site/var/setup/state" ]]; then
     cd "$site"
     php -r '

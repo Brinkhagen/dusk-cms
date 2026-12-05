@@ -38,7 +38,7 @@ final readonly class AdminPagesController
                 return AdminController::error(403);
             }
             if ($request->getRealMethod() !== 'POST') {
-                return $this->list($request);
+                return $id === null ? $this->list($request) : $this->draft($id);
             }
 
             $token = $request->headers->get('X-Dusk-CSRF', '');
@@ -58,7 +58,11 @@ final readonly class AdminPagesController
                 return AdminController::error(400);
             }
 
-            return $id === null ? $this->create($input, $actor) : $this->publish($input, $id);
+            return match ($request->attributes->get('_route')) {
+                'admin_page_draft' => $id === null ? AdminController::error(400) : $this->edit($input, $id, $actor),
+                'admin_page_publish' => $id === null ? AdminController::error(400) : $this->publish($input, $id),
+                default => $this->create($input, $actor),
+            };
         } catch (JsonException | InvalidArgumentException) {
             return AdminController::error(400);
         } catch (UniqueConstraintViolationException) {
@@ -66,6 +70,40 @@ final readonly class AdminPagesController
         } catch (Throwable) {
             return AdminController::error(503);
         }
+    }
+
+    private function draft(string $id): Response
+    {
+        if (!Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
+            return AdminController::error(400);
+        }
+        $draft = $this->pages->draft($id);
+
+        return $draft === null ? AdminController::error(404) : new JsonResponse([
+            'draft' => $draft,
+            'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
+        ], headers: AdminController::HEADERS);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function edit(array $input, string $id, string $actor): Response
+    {
+        $revision = $input['revision'] ?? null;
+        $title = $input['title'] ?? null;
+        $body = $input['body'] ?? null;
+        if (
+            !Uuid::isValid($id, Uuid::FORMAT_RFC_4122) || count($input) !== 3
+            || !is_string($revision) || !Uuid::isValid($revision, Uuid::FORMAT_RFC_4122)
+            || !is_string($title) || !is_string($body)
+        ) {
+            return AdminController::error(400);
+        }
+
+        return match ($this->pages->edit($id, $revision, $title, $body, $actor)) {
+            true => new Response(null, 204, AdminController::HEADERS),
+            false => AdminController::error(409),
+            null => AdminController::error(404),
+        };
     }
 
     private function list(Request $request): Response

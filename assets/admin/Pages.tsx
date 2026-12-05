@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
 
-type Page = { id: string; slug: string; revision: string; title: string; published: boolean };
+type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string };
+type Draft = { id: string; slug: string; title: string; body: string; revision: string };
 
 async function fetchPages(before?: string): Promise<Result> {
   const query = before ? `?before=${encodeURIComponent(before)}` : '';
@@ -14,6 +15,7 @@ async function fetchPages(before?: string): Promise<Result> {
 
 export function Pages() {
   const [result, setResult] = useState<Result | null>(null);
+  const [editing, setEditing] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -30,9 +32,26 @@ export function Pages() {
     }
   }
 
+  async function openDraft(id: string) {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const response = await fetch(`/admin/pages/${id}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const { draft, csrf } = await response.json() as { draft: Omit<Draft, 'id'>; csrf: string };
+      setEditing({ id, ...draft });
+      setResult((current) => current && { ...current, csrf });
+    } catch {
+      setError(copy.pageLoadError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string } | { revision: string },
+    input: { slug: string; title: string; body: string } | { revision: string; title?: string; body?: string },
     success: string,
     form?: HTMLFormElement,
   ) {
@@ -49,9 +68,11 @@ export function Pages() {
       });
       if (response.ok) {
         form?.reset();
+        if (form && editing) setEditing(null);
         setMessage(success);
       } else {
-        setError(response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
+        setError(response.status === 409 && editing ? copy.pageDraftConflict :
+          response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
       }
       setResult(await fetchPages());
     } catch {
@@ -68,6 +89,10 @@ export function Pages() {
     const slug = values.get('slug');
     const title = values.get('title');
     const body = values.get('body');
+    if (editing && typeof title === 'string' && typeof body === 'string') {
+      void submit(`/admin/pages/${editing.id}`, { revision: editing.revision, title, body }, copy.pageDraftSaved, form);
+      return;
+    }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
       void submit('/admin/pages', { slug, title, body }, copy.pageDraftSaved, form);
     }
@@ -82,35 +107,45 @@ export function Pages() {
       {!result && <button className="control justify-self-start" disabled={busy}
         onClick={() => void load()}>{copy.managePages}</button>}
       {result && <>
-        <form className="grid gap-3" method="post" action="/admin/pages" onSubmit={create}>
+        <form key={editing ? `${editing.id}:${editing.revision}` : 'new'} className="grid gap-3" method="post"
+          action={editing ? `/admin/pages/${editing.id}` : '/admin/pages'} onSubmit={create}>
           <label className="grid gap-1">
             {copy.pageTitle}
-            <input className="control" required name="title" maxLength={200} />
+            <input className="control" required name="title" maxLength={200} defaultValue={editing?.title} />
           </label>
-          <label className="grid gap-1">
+          {!editing && <label className="grid gap-1">
             {copy.pageSlug}
             <input className="control" required name="slug" maxLength={80}
               pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="page-slug-help" />
-          </label>
-          <p id="page-slug-help" className="text-sm text-muted">{copy.pageSlugHint}</p>
-          <label className="grid gap-1">
-            {copy.pageBody}
-            <textarea className="control min-h-32" name="body" maxLength={8000} />
-          </label>
-          <button className="control justify-self-start" disabled={busy}>{copy.savePageDraft}</button>
+          </label>}
+          {!editing && <p id="page-slug-help" className="text-sm text-muted">{copy.pageSlugHint}</p>}
+          <div className="grid gap-1">
+            <label htmlFor="page-draft-body">{copy.pageBody}</label>
+            <textarea id="page-draft-body" className="control min-h-32" name="body" maxLength={8000}
+              defaultValue={editing?.body} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="control" disabled={busy}>{copy.savePageDraft}</button>
+            {editing && <button className="control" type="button" disabled={busy}
+              onClick={() => { setEditing(null); setError(''); }}>{copy.cancelPageEdit}</button>}
+          </div>
         </form>
         {result.pages.length === 0 && <p>{copy.noPages}</p>}
         <ul className="grid gap-2">
           {result.pages.map((page) => <li key={page.id}
             className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
             <span className="min-w-0 wrap-anywhere font-semibold">{page.title}</span>
-            {page.published
-              ? <a className="control" href={`/pages/${encodeURIComponent(page.slug)}`}
-                aria-label={`${copy.viewPage} ${page.title}`}>{copy.viewPage}</a>
-              : <button className="control" type="button" disabled={busy}
+            <div className="flex flex-wrap gap-2">
+              <button className="control" type="button" disabled={busy}
+                aria-label={`${copy.editPage} ${page.title}`}
+                onClick={() => void openDraft(page.id)}>{copy.editPage}</button>
+              {page.published && <a className="control" href={`/pages/${encodeURIComponent(page.slug)}`}
+                aria-label={`${copy.viewPage} ${page.title}`}>{copy.viewPage}</a>}
+              {(!page.published || page.pending) && <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.publishPage} ${page.title}`}
                 onClick={() => void submit(`/admin/pages/${page.id}/publish`, { revision: page.revision },
                   copy.pagePublished)}>{copy.publishPage}</button>}
+            </div>
           </li>)}
         </ul>
         <div className="flex flex-wrap gap-2">
