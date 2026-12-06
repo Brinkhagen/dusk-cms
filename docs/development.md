@@ -75,6 +75,11 @@ Open **Revision history** to see saved titles, timestamps, and which versions ar
 
 Move a page to the trash to suspend its public URL. The slug stays reserved, and both draft and published revisions are retained. The trash view restores the prior publication at the same URL with any unpublished edits still pending. The trash action takes the last-read draft revision and the intended trash state. Editing, publishing and revision restoration are blocked while a page is in the trash.
 
+The **Posts** collection uses parallel administration routes under `/admin/posts` and the same draft,
+publication, revision and trash rules. Only published posts appear at `/posts` and `/posts/<slug>`.
+The prototype reserves each English slug across both collections. A page URL never resolves to a post and
+the administrative routes reject item IDs from the other collection.
+
 The database workflow covers the draft boundary, publication, duplicate slugs, stale edits and restores, and HTML escaping on both engines. The loopback Chromium workflow creates, edits, restores, and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
 
 ## Roadmap workflow

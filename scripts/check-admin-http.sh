@@ -196,6 +196,24 @@ untrash_data="$(jq -cn --arg revision "$trash_revision" '{revision:$revision,tra
 [[ "$(page_mutation "$page_csrf" "$untrash_data" "/admin/pages/$page_id/trash")" == 204 ]]
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
+[[ "$(request "$base/admin/posts")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+post_data='{"slug":"fixture-post","title":"Fixture post","body":"Published post body"}'
+[[ "$(page_mutation "$page_csrf" "$post_data" /admin/posts)" == 201 ]]
+post_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/posts/fixture-post")" == 404 ]]
+[[ "$(request "$base/posts")" == 200 ]]
+! grep -Fq 'Fixture post' "$temporary/body"
+[[ "$(request "$base/admin/pages/$post_id")" == 404 ]]
+[[ "$(request "$base/admin/posts/$post_id")" == 200 ]]
+post_revision="$(jq -er .draft.revision "$temporary/body")"
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$post_revision\"}" "/admin/posts/$post_id/publish")" == 204 ]]
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+grep -Fq 'Published post body' "$temporary/body"
+[[ "$(request "$base/pages/fixture-post")" == 404 ]]
+[[ "$(request "$base/posts")" == 200 ]]
+grep -Fq '<a href="/posts/fixture-post">Fixture post</a>' "$temporary/body"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
