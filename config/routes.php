@@ -6,6 +6,7 @@ use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Maintenance\Presentation\HealthController;
+use Dusk\Media\Presentation\AdminMediaController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routes): void {
@@ -15,6 +16,8 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_accounts', '/admin/accounts')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_password', '/admin/password')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_logout', '/admin/logout')->controller(AdminController::class)->methods(['POST']);
+    $routes->add('admin_media', '/admin/media')->controller(AdminMediaController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_media_image', '/admin/media/{id}')->controller(AdminMediaController::class)->methods(['GET']);
     foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {
         $adminPath = "/admin/$collection";
         $routes->add("admin_$collection", $adminPath)

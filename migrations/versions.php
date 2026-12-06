@@ -9,6 +9,7 @@ use Dusk\Content\Migrations\Version20261206000100;
 use Dusk\Content\Migrations\Version20261206000200;
 use Dusk\Identity\Migrations\Version20261204000200;
 use Dusk\Installer\Migrations\Version20261204000100;
+use Dusk\Media\Migrations\Version20261206000300;
 
 /** @var array<class-string<AbstractMigration>, string> $versions */
 $versions = [
@@ -18,6 +19,7 @@ $versions = [
     Version20261205000100::class => 'd9210a373aad431c6831258701a9d5b1f45b90ea42e88c4a7cbf7db27075a822',
     Version20261206000100::class => 'a38867daad28b9dcfb49770bc5b1dc2ff1502f3290aad9b59b19a43e2f19ff5a',
     Version20261206000200::class => 'c1fa2c0d3e4457d17b00d47893edcfe07ceb62c512351ad7bb46551a822d034f',
+    Version20261206000300::class => 'fdfe9c03fc794edf58c0143f4c8a8710d7e7292c945eecf474ec34be35170407',
 ];
 
 return $versions;

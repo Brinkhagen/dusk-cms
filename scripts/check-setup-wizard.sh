@@ -33,7 +33,7 @@ cleanup() {
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
       foreach (["content_revision_terms", "content_terms", "content_trash", "content_revisions", "content_translations",
-          "content_items",
+          "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE IF EXISTS " . $config->table($table));
       }

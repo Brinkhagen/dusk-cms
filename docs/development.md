@@ -85,6 +85,12 @@ Readers can follow the category and tag links or filter the index with `category
 the published revision only. Saving a new draft leaves the old classification visible until publication,
 and restoring a revision copies its classification along with its other fields.
 
+Open **Manage media** to upload and preview JPEG, PNG and WebP files up to 2 MiB.
+The library validates server-detected format and dimensions and writes the file to private storage under
+the application data directory. Previews require an administration session. No executable image format,
+uploaded filename, or client-provided MIME type is trusted. The library provisions its directory with the
+normal PHP worker permissions and does not require shell access.
+
 The database workflow covers the draft boundary, publication, duplicate slugs, stale edits and restores, and HTML escaping on both engines. The loopback Chromium workflow creates, edits, restores, and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
 
 ## Roadmap workflow

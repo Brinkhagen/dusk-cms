@@ -35,7 +35,7 @@ cleanup() {
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
       foreach (["content_revision_terms", "content_terms", "content_trash", "content_revisions", "content_translations",
-          "content_items",
+          "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
@@ -243,6 +243,25 @@ post_restore="$(jq -cn --arg revision "$post_updated_revision" --arg source "$po
 [[ "$(page_mutation "$page_csrf" "$post_restore" "/admin/posts/$post_id/revisions")" == 204 ]]
 [[ "$(request "$base/admin/posts/$post_id")" == 200 ]]
 jq -e '.draft.category == "news" and .draft.tags == ["release-notes","shared"]' "$temporary/body" >/dev/null
+printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPor/sEAAOfAgBYgAWiAAAAAElFTkSuQmCC' \
+  | base64 --decode >"$temporary/pixel.png"
+printf '%s\n' 'This is not an image.' >"$temporary/invalid.txt"
+[[ "$(request "$base/admin/media")" == 200 ]]
+media_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $media_csrf" \
+  -F "image=@$temporary/invalid.txt;type=image/png" "$base/admin/media")" == 400 ]]
+[[ "$(request "$base/admin/media")" == 200 ]]
+media_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $media_csrf" \
+  -F "image=@$temporary/pixel.png" -F 'alt=Fixture pixel' "$base/admin/media")" == 201 ]]
+media_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/admin/media/$media_id")" == 200 ]]
+grep -qi '^Content-Type: image/png' "$temporary/headers"
+grep -qi '^X-Content-Type-Options: nosniff' "$temporary/headers"
+cmp -s "$temporary/pixel.png" "$temporary/body"
+[[ "$(request "$base/var/media/$media_id.bin")" == 404 ]]
+[[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' \
+  "$base/admin/media/$media_id")" == 403 ]]
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
