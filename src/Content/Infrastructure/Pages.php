@@ -7,6 +7,7 @@ namespace Dusk\Content\Infrastructure;
 use Doctrine\DBAL\Connection;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
+use Dusk\Content\Domain\PostTerms;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use UnexpectedValueException;
@@ -20,7 +21,7 @@ final readonly class Pages
     {
     }
 
-    public function create(PageDraft $draft, string $actor, ContentKind $kind): string
+    public function create(PageDraft $draft, string $actor, ContentKind $kind, ?PostTerms $terms = null): string
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -30,9 +31,11 @@ final readonly class Pages
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
+            $config,
             $kind,
             $draft,
             $actor,
+            $terms,
             $id,
             $items,
             $translations,
@@ -50,7 +53,11 @@ final readonly class Pages
                  VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6))",
                 [$translation, Uuid::v7()->toRfc4122(), $actor, $draft->title, $draft->body],
             );
-            $session->update($translations, ['draft_revision_id' => $session->lastInsertId()], ['id' => $translation]);
+            $revision = $session->lastInsertId();
+            if ($terms !== null) {
+                RevisionTerms::assign($session, $config, $revision, $terms);
+            }
+            $session->update($translations, ['draft_revision_id' => $revision], ['id' => $translation]);
 
             return $id;
         });
@@ -87,26 +94,36 @@ final readonly class Pages
         ], $rows);
     }
 
-    /** @return array{slug: string, title: string, body: string, revision: string}|null */
+    /** @return array{slug: string, title: string, body: string, revision: string, category: string, tags: list<string>}|null */
     public function draft(string $id, ContentKind $kind): ?array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
-        $row = DatabaseConnection::open($config)->fetchAssociative(
-            "SELECT t.slug, r.title, r.body, r.public_id revision
+        $database = DatabaseConnection::open($config);
+        $row = $database->fetchAssociative(
+            "SELECT t.slug, r.id, r.title, r.body, r.public_id revision
              FROM $items i JOIN $translations t ON t.item_id = i.id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
              WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ?",
             [$kind->value, $id, self::LOCALE],
         );
 
-        return $row === false ? null : [
+        if ($row === false) {
+            return null;
+        }
+        $terms = $kind === ContentKind::Post
+            ? RevisionTerms::read($database, $config, $row['id'])
+            : new PostTerms('', '');
+
+        return [
             'slug' => self::text($row['slug']),
             'title' => self::text($row['title']),
             'body' => self::text($row['body']),
             'revision' => self::text($row['revision']),
+            'category' => $terms->category,
+            'tags' => $terms->tags,
         ];
     }
 
@@ -118,8 +135,9 @@ final readonly class Pages
         string $body,
         string $actor,
         ContentKind $kind,
+        ?PostTerms $terms = null,
     ): ?bool {
-        return $this->appendDraft($id, $revision, $actor, $kind, title: $title, body: $body);
+        return $this->appendDraft($id, $revision, $actor, $kind, title: $title, body: $body, terms: $terms);
     }
 
     /**
@@ -213,6 +231,7 @@ final readonly class Pages
         string $title = '',
         string $body = '',
         ?string $source = null,
+        ?PostTerms $terms = null,
     ): ?bool {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -222,12 +241,14 @@ final readonly class Pages
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
+            $config,
             $kind,
             $id,
             $revision,
             $title,
             $body,
             $source,
+            $terms,
             $actor,
             $items,
             $translations,
@@ -235,7 +256,8 @@ final readonly class Pages
             $trash,
         ): ?bool {
             $current = $session->fetchAssociative(
-                "SELECT t.id, t.slug, r.public_id revision FROM $items i JOIN $translations t ON t.item_id = i.id
+                "SELECT t.id, t.slug, r.id revision_id, r.public_id revision
+                 FROM $items i JOIN $translations t ON t.item_id = i.id
                  JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
                  WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? FOR UPDATE",
                 [$kind->value, $id, self::LOCALE],
@@ -249,9 +271,10 @@ final readonly class Pages
             if ($revision !== $current['revision']) {
                 return false;
             }
+            $termsSource = $current['revision_id'];
             if ($source !== null) {
                 $older = $session->fetchAssociative(
-                    "SELECT title, body FROM $revisions WHERE translation_id = ? AND public_id = ?",
+                    "SELECT id, title, body FROM $revisions WHERE translation_id = ? AND public_id = ?",
                     [$current['id'], $source],
                 );
                 if ($older === false) {
@@ -262,6 +285,7 @@ final readonly class Pages
                 }
                 $title = self::text($older['title']);
                 $body = self::text($older['body']);
+                $termsSource = $older['id'];
             }
             $draft = new PageDraft(self::text($current['slug']), $title, $body);
             $session->executeStatement(
@@ -269,11 +293,15 @@ final readonly class Pages
                  VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(6))",
                 [$current['id'], Uuid::v7()->toRfc4122(), $actor, $draft->title, $draft->body],
             );
-            $session->update(
-                $translations,
-                ['draft_revision_id' => $session->lastInsertId()],
-                ['id' => $current['id']],
-            );
+            $newRevision = $session->lastInsertId();
+            if ($kind === ContentKind::Post) {
+                if ($terms === null) {
+                    RevisionTerms::copy($session, $config, $termsSource, $newRevision);
+                } else {
+                    RevisionTerms::assign($session, $config, $newRevision, $terms);
+                }
+            }
+            $session->update($translations, ['draft_revision_id' => $newRevision], ['id' => $current['id']]);
 
             return true;
         });
@@ -316,7 +344,7 @@ final readonly class Pages
         });
     }
 
-    /** @return array{title: string, body: string}|null */
+    /** @return array{title: string, body: string, category: string, tags: list<string>}|null */
     public function published(string $slug, ContentKind $kind): ?array
     {
         $config = $this->configuration->resolve();
@@ -324,32 +352,56 @@ final readonly class Pages
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
         $trash = $config->table('content_trash');
-        $row = DatabaseConnection::open($config)->fetchAssociative(
-            "SELECT r.title, r.body FROM $translations t JOIN $items i ON i.id = t.item_id
+        $database = DatabaseConnection::open($config);
+        $row = $database->fetchAssociative(
+            "SELECT r.id, r.title, r.body FROM $translations t JOIN $items i ON i.id = t.item_id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
              LEFT JOIN $trash x ON x.translation_id = t.id
              WHERE i.content_type = ? AND t.locale = ? AND t.slug = ? AND x.translation_id IS NULL",
             [$kind->value, self::LOCALE, $slug],
         );
 
-        return $row === false ? null : ['title' => self::text($row['title']), 'body' => self::text($row['body'])];
+        if ($row === false) {
+            return null;
+        }
+        $terms = $kind === ContentKind::Post
+            ? RevisionTerms::read($database, $config, $row['id'])
+            : new PostTerms('', '');
+
+        return [
+            'title' => self::text($row['title']),
+            'body' => self::text($row['body']),
+            'category' => $terms->category,
+            'tags' => $terms->tags,
+        ];
     }
 
     /** @return list<array{id: string, slug: string, title: string}> */
-    public function publishedPosts(string $before): array
+    public function publishedPosts(string $before, string $category, string $tag): array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
         $trash = $config->table('content_trash');
+        $links = $config->table('content_revision_terms');
+        $terms = $config->table('content_terms');
         $rows = DatabaseConnection::open($config)->fetchAllAssociative(
             "SELECT i.public_id id, t.slug, r.title FROM $items i JOIN $translations t ON t.item_id = i.id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
              LEFT JOIN $trash x ON x.translation_id = t.id
              WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ? AND x.translation_id IS NULL
+             AND (? = 0 OR EXISTS (SELECT 1 FROM $links lc JOIN $terms tc ON tc.id = lc.term_id
+                  WHERE lc.revision_id = r.id AND tc.taxonomy = 'category'
+                    AND tc.slug = CONVERT(? USING ascii) COLLATE ascii_bin))
+             AND (? = 0 OR EXISTS (SELECT 1 FROM $links lt JOIN $terms tt ON tt.id = lt.term_id
+                  WHERE lt.revision_id = r.id AND tt.taxonomy = 'tag'
+                    AND tt.slug = CONVERT(? USING ascii) COLLATE ascii_bin))
              ORDER BY i.public_id DESC LIMIT 51",
-            [ContentKind::Post->value, self::LOCALE, $before === '' ? '~' : $before],
+            [
+                ContentKind::Post->value, self::LOCALE, $before === '' ? '~' : $before,
+                $category === '' ? 0 : 1, $category, $tag === '' ? 0 : 1, $tag,
+            ],
         );
 
         return array_map(static fn (array $row): array => [

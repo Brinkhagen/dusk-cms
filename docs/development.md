@@ -80,6 +80,11 @@ publication, revision and trash rules. Only published posts appear at `/posts` a
 The prototype reserves each English slug across both collections. A page URL never resolves to a post and
 the administrative routes reject item IDs from the other collection.
 
+A post revision can carry one category and up to eight tags. Enter lowercase slugs in the post editor.
+Readers can follow the category and tag links or filter the index with `category` and `tag`. Filters use
+the published revision only. Saving a new draft leaves the old classification visible until publication,
+and restoring a revision copies its classification along with its other fields.
+
 The database workflow covers the draft boundary, publication, duplicate slugs, stale edits and restores, and HTML escaping on both engines. The loopback Chromium workflow creates, edits, restores, and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
 
 ## Roadmap workflow

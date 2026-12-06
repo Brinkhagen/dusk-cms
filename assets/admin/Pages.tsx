@@ -4,7 +4,7 @@ import { copy } from './copy';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
-type Draft = { id: string; slug: string; title: string; body: string; revision: string };
+type Draft = { id: string; slug: string; title: string; body: string; revision: string; category: string; tags: string[] };
 type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
 type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
 type Collection = 'pages' | 'posts';
@@ -86,8 +86,8 @@ export function Pages() {
 
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string } |
-      { revision: string; title?: string; body?: string; source?: string; trashed?: boolean },
+    input: { slug: string; title: string; body: string; category?: string; tags?: string } |
+      { revision: string; title?: string; body?: string; source?: string; trashed?: boolean; category?: string; tags?: string },
     success: string,
     onSuccess?: () => void,
   ) {
@@ -133,13 +133,16 @@ export function Pages() {
     const slug = values.get('slug');
     const title = values.get('title');
     const body = values.get('body');
+    const category = values.get('category');
+    const tags = values.get('tags');
+    const terms = typeof category === 'string' && typeof tags === 'string' ? { category, tags } : {};
     if (editing && typeof title === 'string' && typeof body === 'string') {
-      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body }, copy.pageDraftSaved,
+      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, ...terms }, copy.pageDraftSaved,
         () => setEditing(null));
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit(adminPath, { slug, title, body }, copy.pageDraftSaved, () => form.reset());
+      void submit(adminPath, { slug, title, body, ...terms }, copy.pageDraftSaved, () => form.reset());
     }
   }
 
@@ -175,6 +178,20 @@ export function Pages() {
               pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="page-slug-help" />
           </label>}
           {!editing && <p id="page-slug-help" className="text-sm text-muted">{copy.pageSlugHint}</p>}
+          {collection === 'posts' && <fieldset className="grid gap-2">
+            <legend className="font-semibold">{copy.postClassification}</legend>
+            <label className="grid gap-1">
+              {copy.postCategory}
+              <input className="control" name="category" maxLength={64} defaultValue={editing?.category}
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="post-terms-help" />
+            </label>
+            <label className="grid gap-1">
+              {copy.postTags}
+              <input className="control" name="tags" maxLength={527} defaultValue={editing?.tags.join(', ')}
+                aria-describedby="post-terms-help" />
+            </label>
+            <p id="post-terms-help" className="text-sm text-muted">{copy.postTermsHint}</p>
+          </fieldset>}
           <div className="grid gap-1">
             <label htmlFor="page-draft-body">{copy.pageBody}</label>
             <textarea id="page-draft-body" className="control min-h-32" name="body" maxLength={8000}
