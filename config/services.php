@@ -15,6 +15,8 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Maintenance\Presentation\HealthController;
+use Dusk\Media\Infrastructure\MediaLibrary;
+use Dusk\Media\Presentation\AdminMediaController;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
@@ -118,6 +120,13 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(Pages::class)])
         ->tag('controller.service_arguments');
 
+    $container->services()
+        ->set(MediaLibrary::class)
+        ->args(['%kernel.project_dir%', service(DatabaseConfigFile::class)]);
+    $container->services()
+        ->set(AdminMediaController::class)
+        ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(MediaLibrary::class)])
+        ->tag('controller.service_arguments');
     $container->services()
         ->set(HealthController::class)
         ->tag('controller.service_arguments');

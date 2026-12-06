@@ -161,6 +161,17 @@ try {
   await reader.waitForURL(new URL('/posts?tag=release-notes', origin).href);
   await reader.getByRole('link', { name: 'Browser fixture post' }).waitFor();
   await reader.close();
+  step = 'upload and preview an authenticated library image';
+  await page.getByRole('button', { name: 'Manage media' }).click();
+  const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPor/sEAAOfAgBYgAWiAAAAAElFTkSuQmCC', 'base64');
+  await page.getByLabel('Image file').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: pixel });
+  await page.getByLabel('Alternative text').fill('Browser fixture pixel');
+  await page.getByRole('button', { name: 'Upload image' }).click();
+  await page.getByText('Image uploaded.', { exact: true }).waitFor();
+  const preview = page.getByRole('img', { name: 'Browser fixture pixel' });
+  await preview.waitFor();
+  await preview.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('img[alt="Browser fixture pixel"]')?.naturalWidth === 1);
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();
   await page.getByLabel('Email').fill('delegated-browser@example.test');
