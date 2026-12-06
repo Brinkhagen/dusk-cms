@@ -69,6 +69,7 @@ final readonly class AdminPagesController
                 'admin_page_revisions' => $id === null
                     ? AdminController::error(400)
                     : $this->restore($input, $id, $actor),
+                'admin_page_trash' => $id === null ? AdminController::error(400) : $this->trash($input, $id, $actor),
                 default => $this->create($input, $actor),
             };
         } catch (JsonException | InvalidArgumentException) {
@@ -161,10 +162,14 @@ final readonly class AdminPagesController
     private function list(Request $request): Response
     {
         $before = $request->query->all()['before'] ?? '';
-        if (!is_string($before) || ($before !== '' && !Uuid::isValid($before, Uuid::FORMAT_RFC_4122))) {
+        $trash = $request->query->all()['trash'] ?? '0';
+        if (
+            !is_string($before) || ($before !== '' && !Uuid::isValid($before, Uuid::FORMAT_RFC_4122))
+            || !in_array($trash, ['0', '1'], true)
+        ) {
             return AdminController::error(400);
         }
-        $rows = $this->pages->list($before);
+        $rows = $this->pages->list($before, $trash === '1');
         $page = array_slice($rows, 0, 50);
 
         return new JsonResponse([
@@ -172,6 +177,25 @@ final readonly class AdminPagesController
             'before' => count($rows) > 50 ? $page[49]['id'] : null,
             'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
         ], headers: AdminController::HEADERS);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function trash(array $input, string $id, string $actor): Response
+    {
+        $revision = $input['revision'] ?? null;
+        $trashed = $input['trashed'] ?? null;
+        if (
+            !Uuid::isValid($id, Uuid::FORMAT_RFC_4122) || count($input) !== 2
+            || !is_string($revision) || !Uuid::isValid($revision, Uuid::FORMAT_RFC_4122) || !is_bool($trashed)
+        ) {
+            return AdminController::error(400);
+        }
+
+        return match ($this->pages->setTrashed($id, $revision, $actor, $trashed)) {
+            true => new Response(null, 204, AdminController::HEADERS),
+            false => AdminController::error(409),
+            null => AdminController::error(404),
+        };
     }
 
     /** @param array<array-key, mixed> $input */

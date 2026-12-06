@@ -130,6 +130,16 @@ try {
   await page.getByText('Page published.', { exact: true }).waitFor();
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
+  step = 'trash and restore publication';
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Move to trash Browser fixture page' }).click();
+  await page.getByText('Page moved to the trash.', { exact: true }).waitFor();
+  if ((await reader.reload())?.status() !== 404) throw new Error();
+  await page.getByRole('button', { name: 'View trash', exact: true }).click();
+  await page.getByRole('button', { name: 'Restore page Browser fixture page' }).click();
+  await page.getByText('Page restored.', { exact: true }).waitFor();
+  await reader.reload();
+  await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   await reader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();

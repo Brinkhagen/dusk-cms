@@ -3,16 +3,17 @@ import type { FormEvent } from 'react';
 import { copy } from './copy';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
-type Result = { pages: Page[]; before: string | null; csrf: string; current?: string };
+type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
 type Draft = { id: string; slug: string; title: string; body: string; revision: string };
 type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
 type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
 
-async function fetchPages(before?: string): Promise<Result> {
-  const query = before ? `?before=${encodeURIComponent(before)}` : '';
-  const response = await fetch(`/admin/pages${query}`, { cache: 'no-store' });
+async function fetchPages(before?: string, trashed = false): Promise<Result> {
+  const query = new URLSearchParams({ trash: trashed ? '1' : '0' });
+  if (before) query.set('before', before);
+  const response = await fetch(`/admin/pages?${query}`, { cache: 'no-store' });
   if (!response.ok) throw new Error();
-  return { ...await response.json() as Result, current: before };
+  return { ...await response.json() as Result, current: before, trashed };
 }
 
 export function Pages() {
@@ -23,11 +24,11 @@ export function Pages() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  async function load(before?: string) {
+  async function load(before?: string, trashed = result?.trashed ?? false) {
     setBusy(true);
     setError('');
     try {
-      setResult(await fetchPages(before));
+      setResult(await fetchPages(before, trashed));
     } catch {
       setError(copy.pageLoadError);
     } finally {
@@ -72,7 +73,8 @@ export function Pages() {
 
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string } | { revision: string; title?: string; body?: string; source?: string },
+    input: { slug: string; title: string; body: string } |
+      { revision: string; title?: string; body?: string; source?: string; trashed?: boolean },
     success: string,
     onSuccess?: () => void,
   ) {
@@ -91,15 +93,24 @@ export function Pages() {
         onSuccess?.();
         setMessage(success);
       } else {
-        setError(response.status === 409 && (editing || 'source' in input) ? copy.pageDraftConflict :
+        setError(response.status === 409 && ('revision' in input) ? copy.pageDraftConflict :
           response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
       }
-      setResult(await fetchPages());
+      setResult(await fetchPages(undefined, result.trashed));
     } catch {
       setError(copy.pageLoadError);
     } finally {
       setBusy(false);
     }
+  }
+
+  function changeTrash(page: Page, trashed: boolean) {
+    if (trashed && !confirm(copy.confirmPageTrash)) return;
+    void submit(`/admin/pages/${page.id}/trash`, { revision: page.revision, trashed },
+      trashed ? copy.pageTrashed : copy.pageUntrashed, () => {
+        if (editing?.id === page.id) setEditing(null);
+        if (history?.page.id === page.id) setHistory(null);
+      });
   }
 
   function create(event: FormEvent<HTMLFormElement>) {
@@ -128,7 +139,12 @@ export function Pages() {
       {!result && <button className="control justify-self-start" disabled={busy}
         onClick={() => void load()}>{copy.managePages}</button>}
       {result && <>
-        <form key={editing ? `${editing.id}:${editing.revision}` : 'new'} className="grid gap-3" method="post"
+        <button type="button" className="control justify-self-start" disabled={busy} onClick={() => {
+          setEditing(null);
+          setHistory(null);
+          void load(undefined, !result.trashed);
+        }}>{result.trashed ? copy.activePages : copy.pageTrash}</button>
+        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : 'new'} className="grid gap-3" method="post"
           action={editing ? `/admin/pages/${editing.id}` : '/admin/pages'} onSubmit={create}>
           <label className="grid gap-1">
             {copy.pageTitle}
@@ -150,12 +166,15 @@ export function Pages() {
             {editing && <button className="control" type="button" disabled={busy}
               onClick={() => { setEditing(null); setError(''); }}>{copy.cancelPageEdit}</button>}
           </div>
-        </form>
-        {result.pages.length === 0 && <p>{copy.noPages}</p>}
+        </form>}
+        {result.pages.length === 0 && <p>{result.trashed ? copy.noTrashedPages : copy.noPages}</p>}
         <ul className="grid gap-2">
           {result.pages.map((page) => <li key={page.id}
             className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
             <span className="min-w-0 wrap-anywhere font-semibold">{page.title}</span>
+            {result.trashed ? <button className="control" type="button" disabled={busy}
+              aria-label={`${copy.untrashPage} ${page.title}`}
+              onClick={() => changeTrash(page, false)}>{copy.untrashPage}</button> :
             <div className="flex flex-wrap gap-2">
               <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.editPage} ${page.title}`}
@@ -169,7 +188,10 @@ export function Pages() {
                 aria-label={`${copy.publishPage} ${page.title}`}
                 onClick={() => void submit(`/admin/pages/${page.id}/publish`, { revision: page.revision },
                   copy.pagePublished)}>{copy.publishPage}</button>}
-            </div>
+              <button className="control" type="button" disabled={busy}
+                aria-label={`${copy.trashPage} ${page.title}`}
+                onClick={() => changeTrash(page, true)}>{copy.trashPage}</button>
+            </div>}
           </li>)}
         </ul>
         {history && <section aria-labelledby="page-revisions-title" className="grid gap-3 border-t border-line pt-4">

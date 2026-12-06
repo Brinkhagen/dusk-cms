@@ -55,19 +55,22 @@ final readonly class Pages
     }
 
     /** @return list<array{id: string, slug: string, revision: string, title: string, published: bool, pending: bool}> */
-    public function list(string $before): array
+    public function list(string $before, bool $trashed = false): array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
+        $visibility = $trashed ? 'IS NOT NULL' : 'IS NULL';
         $rows = DatabaseConnection::open($config)->fetchAllAssociative(
             "SELECT i.public_id id, t.slug, r.public_id revision, r.title,
                     t.published_revision_id IS NOT NULL published,
                     COALESCE(t.published_revision_id <> t.draft_revision_id, 0) pending
              FROM $items i JOIN $translations t ON t.item_id = i.id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
-             WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ?
+             LEFT JOIN $trash x ON x.translation_id = t.id
+             WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ? AND x.translation_id $visibility
              ORDER BY i.public_id DESC LIMIT 51",
             ['page', self::LOCALE, $before === '' ? '~' : $before],
         );
@@ -120,6 +123,51 @@ final readonly class Pages
         return $this->appendDraft($id, $expected, $actor, source: $source);
     }
 
+    /** Null denotes a missing page. False denotes a stale revision. */
+    public function setTrashed(string $id, string $expected, string $actor, bool $trashed): ?bool
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
+
+        return DatabaseConnection::open($config)->transactional(static function (Connection $session) use (
+            $id,
+            $expected,
+            $actor,
+            $trashed,
+            $items,
+            $translations,
+            $revisions,
+            $trash,
+        ): ?bool {
+            $current = $session->fetchAssociative(
+                "SELECT t.id, r.public_id revision FROM $items i JOIN $translations t ON t.item_id = i.id
+                 JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
+                 WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? FOR UPDATE",
+                ['page', $id, self::LOCALE],
+            );
+            if ($current === false) {
+                return null;
+            }
+            if ($current['revision'] !== $expected) {
+                return false;
+            }
+            $key = $current['id'];
+            if ($trashed && !self::isTrashed($session, $trash, $key)) {
+                $session->executeStatement(
+                    "INSERT INTO $trash (translation_id, actor, trashed_at) VALUES (?, ?, UTC_TIMESTAMP(6))",
+                    [$key, $actor],
+                );
+            } elseif (!$trashed) {
+                $session->delete($trash, ['translation_id' => $key]);
+            }
+
+            return true;
+        });
+    }
+
     /**
      * @return list<array{id: string, title: string, createdAt: string, draft: bool, published: bool}>
      */
@@ -160,6 +208,7 @@ final readonly class Pages
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
@@ -172,6 +221,7 @@ final readonly class Pages
             $items,
             $translations,
             $revisions,
+            $trash,
         ): ?bool {
             $current = $session->fetchAssociative(
                 "SELECT t.id, t.slug, r.public_id revision FROM $items i JOIN $translations t ON t.item_id = i.id
@@ -180,6 +230,9 @@ final readonly class Pages
                 ['page', $id, self::LOCALE],
             );
             if ($current === false) {
+                return null;
+            }
+            if (self::isTrashed($session, $trash, $current['id'])) {
                 return null;
             }
             if ($revision !== $current['revision']) {
@@ -221,6 +274,7 @@ final readonly class Pages
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
@@ -229,6 +283,7 @@ final readonly class Pages
             $items,
             $translations,
             $revisions,
+            $trash,
         ): bool {
             $page = $session->fetchAssociative(
                 "SELECT t.id, t.draft_revision_id FROM $items i JOIN $translations t ON t.item_id = i.id
@@ -236,7 +291,7 @@ final readonly class Pages
                  WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? AND r.public_id = ? FOR UPDATE",
                 ['page', $id, self::LOCALE, $revision],
             );
-            if ($page === false) {
+            if ($page === false || self::isTrashed($session, $trash, $page['id'])) {
                 return false;
             }
             $session->update(
@@ -256,14 +311,22 @@ final readonly class Pages
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
         $row = DatabaseConnection::open($config)->fetchAssociative(
             "SELECT r.title, r.body FROM $translations t JOIN $items i ON i.id = t.item_id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
-             WHERE i.content_type = ? AND t.locale = ? AND t.slug = ?",
+             LEFT JOIN $trash x ON x.translation_id = t.id
+             WHERE i.content_type = ? AND t.locale = ? AND t.slug = ? AND x.translation_id IS NULL",
             ['page', self::LOCALE, $slug],
         );
 
         return $row === false ? null : ['title' => self::text($row['title']), 'body' => self::text($row['body'])];
+    }
+
+    private static function isTrashed(Connection $session, string $trash, mixed $translation): bool
+    {
+        // The caller holds the translation lock shared by all page mutations.
+        return $session->fetchOne("SELECT 1 FROM $trash WHERE translation_id = ?", [$translation]) !== false;
     }
 
     private static function text(mixed $value): string

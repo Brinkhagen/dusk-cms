@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["content_revisions", "content_translations", "content_items",
+      foreach (["content_trash", "content_revisions", "content_translations", "content_items",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
@@ -180,6 +180,22 @@ jq -e '(.revisions | length) == 3' "$temporary/body" >/dev/null
 grep -Fq 'Updated body' "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 jq -e '.draft.title == "Fixture page"' "$temporary/body" >/dev/null
+trash_revision="$(jq -er .draft.revision "$temporary/body")"
+page_csrf="$(jq -er .csrf "$temporary/body")"
+trash_data="$(jq -cn --arg revision "$trash_revision" '{revision:$revision,trashed:true}')"
+[[ "$(page_mutation "$page_csrf" "$trash_data" "/admin/pages/$page_id/trash")" == 204 ]]
+[[ "$(request "$base/pages/fixture-page")" == 404 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+jq -e --arg id "$page_id" 'all(.pages[]; .id != $id)' "$temporary/body" >/dev/null
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$trash_revision\"}" "/admin/pages/$page_id/publish")" == 404 ]]
+[[ "$(request "$base/admin/pages?trash=1")" == 200 ]]
+jq -e --arg id "$page_id" 'any(.pages[]; .id == $id and .published and .pending)' "$temporary/body" >/dev/null
+page_csrf="$(jq -er .csrf "$temporary/body")"
+untrash_data="$(jq -cn --arg revision "$trash_revision" '{revision:$revision,trashed:false}')"
+[[ "$(page_mutation "$page_csrf" "$untrash_data" "/admin/pages/$page_id/trash")" == 204 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq 'Updated body' "$temporary/body"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
