@@ -7,6 +7,7 @@ namespace Dusk\Content\Presentation;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
+use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
@@ -142,6 +143,7 @@ final readonly class AdminPagesController
     /** @param array<array-key, mixed> $input */
     private function edit(array $input, string $id, string $actor, ContentKind $kind): Response
     {
+        $terms = $this->classification($input, $kind);
         $revision = $input['revision'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
@@ -153,7 +155,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind)) {
+        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
@@ -202,6 +204,7 @@ final readonly class AdminPagesController
     /** @param array<array-key, mixed> $input */
     private function create(array $input, string $actor, ContentKind $kind): Response
     {
+        $terms = $this->classification($input, $kind);
         $slug = $input['slug'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
@@ -210,8 +213,24 @@ final readonly class AdminPagesController
         }
 
         return new JsonResponse([
-            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind),
+            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind, $terms),
         ], 201, AdminController::HEADERS);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function classification(array &$input, ContentKind $kind): ?PostTerms
+    {
+        if (!array_key_exists('category', $input) && !array_key_exists('tags', $input)) {
+            return null;
+        }
+        $category = $input['category'] ?? null;
+        $tags = $input['tags'] ?? null;
+        if ($kind !== ContentKind::Post || !is_string($category) || !is_string($tags)) {
+            throw new InvalidArgumentException('Invalid post classification.');
+        }
+        unset($input['category'], $input['tags']);
+
+        return new PostTerms($category, $tags);
     }
 
     /** @param array<array-key, mixed> $input */

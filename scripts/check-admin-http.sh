@@ -34,7 +34,8 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["content_trash", "content_revisions", "content_translations", "content_items",
+      foreach (["content_revision_terms", "content_terms", "content_trash", "content_revisions", "content_translations",
+          "content_items",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
@@ -198,7 +199,7 @@ untrash_data="$(jq -cn --arg revision "$trash_revision" '{revision:$revision,tra
 grep -Fq 'Updated body' "$temporary/body"
 [[ "$(request "$base/admin/posts")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
-post_data='{"slug":"fixture-post","title":"Fixture post","body":"Published post body"}'
+post_data='{"slug":"fixture-post","title":"Fixture post","body":"Published post body","category":"news","tags":"release-notes, shared"}'
 [[ "$(page_mutation "$page_csrf" "$post_data" /admin/posts)" == 201 ]]
 post_id="$(jq -er .id "$temporary/body")"
 [[ "$(request "$base/posts/fixture-post")" == 404 ]]
@@ -211,9 +212,37 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "{\"revision\":\"$post_revision\"}" "/admin/posts/$post_id/publish")" == 204 ]]
 [[ "$(request "$base/posts/fixture-post")" == 200 ]]
 grep -Fq 'Published post body' "$temporary/body"
+grep -Fq 'href="/posts?tag=release-notes"' "$temporary/body"
 [[ "$(request "$base/pages/fixture-post")" == 404 ]]
 [[ "$(request "$base/posts")" == 200 ]]
 grep -Fq '<a href="/posts/fixture-post">Fixture post</a>' "$temporary/body"
+[[ "$(request "$base/posts?category=news&tag=shared")" == 200 ]]
+grep -Fq '<a href="/posts/fixture-post">Fixture post</a>' "$temporary/body"
+[[ "$(request "$base/admin/posts/$post_id")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+post_edit="$(jq -cn --arg revision "$post_revision" \
+  '{revision:$revision,title:"Revised post",body:"Draft update",category:"updates",tags:"shared"}')"
+[[ "$(page_mutation "$page_csrf" "$post_edit" "/admin/posts/$post_id")" == 204 ]]
+[[ "$(request "$base/posts?category=updates")" == 200 ]]
+! grep -Fq '/posts/fixture-post' "$temporary/body"
+[[ "$(request "$base/posts?category=news")" == 200 ]]
+grep -Fq '/posts/fixture-post' "$temporary/body"
+[[ "$(request "$base/admin/posts/$post_id")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+post_updated_revision="$(jq -er .draft.revision "$temporary/body")"
+jq -e '.draft.category == "updates" and .draft.tags == ["shared"]' "$temporary/body" >/dev/null
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$post_updated_revision\"}" "/admin/posts/$post_id/publish")" == 204 ]]
+[[ "$(request "$base/posts?category=news")" == 200 ]]
+! grep -Fq '/posts/fixture-post' "$temporary/body"
+[[ "$(request "$base/posts?category=updates&tag=shared")" == 200 ]]
+grep -Fq '<a href="/posts/fixture-post">Revised post</a>' "$temporary/body"
+[[ "$(request "$base/admin/posts/$post_id/revisions")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+post_restore="$(jq -cn --arg revision "$post_updated_revision" --arg source "$post_revision" \
+  '{revision:$revision,source:$source}')"
+[[ "$(page_mutation "$page_csrf" "$post_restore" "/admin/posts/$post_id/revisions")" == 204 ]]
+[[ "$(request "$base/admin/posts/$post_id")" == 200 ]]
+jq -e '.draft.category == "news" and .draft.tags == ["release-notes","shared"]' "$temporary/body" >/dev/null
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]

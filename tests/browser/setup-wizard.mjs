@@ -145,6 +145,8 @@ try {
   await page.getByLabel('Title', { exact: true }).fill('Browser fixture post');
   await page.getByLabel('URL slug').fill('browser-fixture-post');
   await page.getByLabel('Body', { exact: true }).fill('Post content');
+  await page.getByLabel('Category', { exact: true }).fill('news');
+  await page.getByLabel('Tags', { exact: true }).fill('release-notes, browser');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await page.getByText('Draft saved.', { exact: true }).waitFor();
   const postIndex = new URL('/posts', origin).href;
@@ -155,6 +157,9 @@ try {
   await reader.reload();
   await reader.getByRole('link', { name: 'Browser fixture post' }).click();
   await reader.getByRole('heading', { name: 'Browser fixture post' }).waitFor();
+  await reader.getByRole('link', { name: 'release-notes', exact: true }).click();
+  await reader.waitForURL(new URL('/posts?tag=release-notes', origin).href);
+  await reader.getByRole('link', { name: 'Browser fixture post' }).waitFor();
   await reader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();

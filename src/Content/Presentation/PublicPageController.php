@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Presentation;
 
 use Dusk\Content\Domain\ContentKind;
+use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -37,15 +38,26 @@ final readonly class PublicPageController
 
     private function posts(Request $request): Response
     {
-        $before = $request->query->all()['before'] ?? '';
-        if (!is_string($before) || ($before !== '' && !Uuid::isValid($before, Uuid::FORMAT_RFC_4122))) {
+        $query = $request->query->all();
+        $before = $query['before'] ?? '';
+        $category = $query['category'] ?? '';
+        $tag = $query['tag'] ?? '';
+        if (
+            !is_string($before) || ($before !== '' && !Uuid::isValid($before, Uuid::FORMAT_RFC_4122))
+            || !is_string($category) || ($category !== '' && !PostTerms::validSlug($category))
+            || !is_string($tag) || ($tag !== '' && !PostTerms::validSlug($tag))
+        ) {
             return new Response('Page not found', 404, ['Cache-Control' => 'no-store']);
         }
-        $posts = $this->pages->publishedPosts($before);
+        $posts = $this->pages->publishedPosts($before, $category, $tag);
 
         return $this->render('posts.html.twig', [
             'posts' => array_slice($posts, 0, 50),
-            'earlier' => count($posts) > 50 ? $posts[49]['id'] : null,
+            'category' => $category,
+            'tag' => $tag,
+            'earlier' => count($posts) > 50
+                ? http_build_query(['before' => $posts[49]['id'], 'category' => $category, 'tag' => $tag])
+                : null,
         ]);
     }
 

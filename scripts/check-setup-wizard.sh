@@ -32,7 +32,8 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["content_trash", "content_revisions", "content_translations", "content_items",
+      foreach (["content_revision_terms", "content_terms", "content_trash", "content_revisions", "content_translations",
+          "content_items",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE IF EXISTS " . $config->table($table));
       }
