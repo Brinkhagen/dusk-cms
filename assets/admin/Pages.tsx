@@ -7,28 +7,31 @@ type Result = { pages: Page[]; before: string | null; csrf: string; current?: st
 type Draft = { id: string; slug: string; title: string; body: string; revision: string };
 type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
 type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
+type Collection = 'pages' | 'posts';
 
-async function fetchPages(before?: string, trashed = false): Promise<Result> {
+async function fetchPages(collection: Collection, before?: string, trashed = false): Promise<Result> {
   const query = new URLSearchParams({ trash: trashed ? '1' : '0' });
   if (before) query.set('before', before);
-  const response = await fetch(`/admin/pages?${query}`, { cache: 'no-store' });
+  const response = await fetch(`/admin/${collection}?${query}`, { cache: 'no-store' });
   if (!response.ok) throw new Error();
   return { ...await response.json() as Result, current: before, trashed };
 }
 
 export function Pages() {
+  const [collection, setCollection] = useState<Collection>('pages');
   const [result, setResult] = useState<Result | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [history, setHistory] = useState<History | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const adminPath = `/admin/${collection}`;
 
-  async function load(before?: string, trashed = result?.trashed ?? false) {
+  async function load(before?: string, trashed = result?.trashed ?? false, target = collection) {
     setBusy(true);
     setError('');
     try {
-      setResult(await fetchPages(before, trashed));
+      setResult(await fetchPages(target, before, trashed));
     } catch {
       setError(copy.pageLoadError);
     } finally {
@@ -36,12 +39,22 @@ export function Pages() {
     }
   }
 
+  function chooseCollection(target: Collection) {
+    if (target === collection) return;
+    setCollection(target);
+    setResult(null);
+    setEditing(null);
+    setHistory(null);
+    setMessage('');
+    void load(undefined, false, target);
+  }
+
   async function openDraft(id: string) {
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const response = await fetch(`/admin/pages/${id}`, { cache: 'no-store' });
+      const response = await fetch(`${adminPath}/${id}`, { cache: 'no-store' });
       if (!response.ok) throw new Error();
       const { draft, csrf } = await response.json() as { draft: Omit<Draft, 'id'>; csrf: string };
       setEditing({ id, ...draft });
@@ -59,7 +72,7 @@ export function Pages() {
     setMessage('');
     try {
       const query = before ? `?before=${encodeURIComponent(before)}` : '';
-      const response = await fetch(`/admin/pages/${page.id}/revisions${query}`, { cache: 'no-store' });
+      const response = await fetch(`${adminPath}/${page.id}/revisions${query}`, { cache: 'no-store' });
       if (!response.ok) throw new Error();
       const { revisions, draft, before: next, csrf } = await response.json() as Omit<History, 'page'> & { csrf: string };
       setHistory({ page, revisions, draft, before: next, current: before });
@@ -96,7 +109,7 @@ export function Pages() {
         setError(response.status === 409 && ('revision' in input) ? copy.pageDraftConflict :
           response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
       }
-      setResult(await fetchPages(undefined, result.trashed));
+      setResult(await fetchPages(collection, undefined, result.trashed));
     } catch {
       setError(copy.pageLoadError);
     } finally {
@@ -106,7 +119,7 @@ export function Pages() {
 
   function changeTrash(page: Page, trashed: boolean) {
     if (trashed && !confirm(copy.confirmPageTrash)) return;
-    void submit(`/admin/pages/${page.id}/trash`, { revision: page.revision, trashed },
+    void submit(`${adminPath}/${page.id}/trash`, { revision: page.revision, trashed },
       trashed ? copy.pageTrashed : copy.pageUntrashed, () => {
         if (editing?.id === page.id) setEditing(null);
         if (history?.page.id === page.id) setHistory(null);
@@ -121,31 +134,37 @@ export function Pages() {
     const title = values.get('title');
     const body = values.get('body');
     if (editing && typeof title === 'string' && typeof body === 'string') {
-      void submit(`/admin/pages/${editing.id}`, { revision: editing.revision, title, body }, copy.pageDraftSaved,
+      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body }, copy.pageDraftSaved,
         () => setEditing(null));
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit('/admin/pages', { slug, title, body }, copy.pageDraftSaved, () => form.reset());
+      void submit(adminPath, { slug, title, body }, copy.pageDraftSaved, () => form.reset());
     }
   }
 
   return (
     <section aria-labelledby="pages-title" aria-busy={busy}
       className="mt-6 grid max-w-2xl gap-4 rounded-xl border border-line bg-surface p-6">
-      <h2 id="pages-title" className="text-xl font-semibold">{copy.pages}</h2>
+      <h2 id="pages-title" className="text-xl font-semibold">{copy.publishing}</h2>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="control" disabled={busy} aria-pressed={collection === 'pages'}
+          onClick={() => chooseCollection('pages')}>{copy.pages}</button>
+        <button type="button" className="control" disabled={busy} aria-pressed={collection === 'posts'}
+          onClick={() => chooseCollection('posts')}>{copy.posts}</button>
+      </div>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {!result && <button className="control justify-self-start" disabled={busy}
-        onClick={() => void load()}>{copy.managePages}</button>}
+        onClick={() => void load()}>{collection === 'pages' ? copy.managePages : copy.managePosts}</button>}
       {result && <>
         <button type="button" className="control justify-self-start" disabled={busy} onClick={() => {
           setEditing(null);
           setHistory(null);
           void load(undefined, !result.trashed);
-        }}>{result.trashed ? copy.activePages : copy.pageTrash}</button>
+        }}>{result.trashed ? copy.activeContent : copy.pageTrash}</button>
         {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : 'new'} className="grid gap-3" method="post"
-          action={editing ? `/admin/pages/${editing.id}` : '/admin/pages'} onSubmit={create}>
+          action={editing ? `${adminPath}/${editing.id}` : adminPath} onSubmit={create}>
           <label className="grid gap-1">
             {copy.pageTitle}
             <input className="control" required name="title" maxLength={200} defaultValue={editing?.title} />
@@ -167,7 +186,8 @@ export function Pages() {
               onClick={() => { setEditing(null); setError(''); }}>{copy.cancelPageEdit}</button>}
           </div>
         </form>}
-        {result.pages.length === 0 && <p>{result.trashed ? copy.noTrashedPages : copy.noPages}</p>}
+        {result.pages.length === 0 &&
+          <p>{result.trashed ? copy.noTrashedContent : collection === 'pages' ? copy.noPages : copy.noPosts}</p>}
         <ul className="grid gap-2">
           {result.pages.map((page) => <li key={page.id}
             className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
@@ -182,12 +202,12 @@ export function Pages() {
               <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.pageHistory} ${page.title}`}
                 onClick={() => void openHistory(page)}>{copy.pageHistory}</button>
-              {page.published && <a className="control" href={`/pages/${encodeURIComponent(page.slug)}`}
+              {page.published && <a className="control" href={`/${collection}/${encodeURIComponent(page.slug)}`}
                 aria-label={`${copy.viewPage} ${page.title}`}>{copy.viewPage}</a>}
               {(!page.published || page.pending) && <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.publishPage} ${page.title}`}
-                onClick={() => void submit(`/admin/pages/${page.id}/publish`, { revision: page.revision },
-                  copy.pagePublished)}>{copy.publishPage}</button>}
+                onClick={() => void submit(`${adminPath}/${page.id}/publish`, { revision: page.revision },
+                  collection === 'pages' ? copy.pagePublished : copy.postPublished)}>{copy.publishPage}</button>}
               <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.trashPage} ${page.title}`}
                 onClick={() => changeTrash(page, true)}>{copy.trashPage}</button>
@@ -212,7 +232,7 @@ export function Pages() {
                 aria-label={`${copy.restorePageRevision} ${revision.title}`}
                 onClick={() => {
                   if (confirm(copy.confirmPageRestore)) {
-                    void submit(`/admin/pages/${history.page.id}/revisions`,
+                    void submit(`${adminPath}/${history.page.id}/revisions`,
                       { revision: history.draft, source: revision.id }, copy.pageRevisionRestored, () => {
                         if (editing?.id === history.page.id) setEditing(null);
                         setHistory(null);

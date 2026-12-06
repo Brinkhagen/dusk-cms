@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Infrastructure;
 
 use Doctrine\DBAL\Connection;
+use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
@@ -19,7 +20,7 @@ final readonly class Pages
     {
     }
 
-    public function create(PageDraft $draft, string $actor): string
+    public function create(PageDraft $draft, string $actor, ContentKind $kind): string
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -29,6 +30,7 @@ final readonly class Pages
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
+            $kind,
             $draft,
             $actor,
             $id,
@@ -38,7 +40,7 @@ final readonly class Pages
         ): string {
             $session->executeStatement(
                 "INSERT INTO $items (public_id, content_type, author, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP(6))",
-                [$id, 'page', $actor],
+                [$id, $kind->value, $actor],
             );
             $item = $session->lastInsertId();
             $session->insert($translations, ['item_id' => $item, 'locale' => self::LOCALE, 'slug' => $draft->slug]);
@@ -55,7 +57,7 @@ final readonly class Pages
     }
 
     /** @return list<array{id: string, slug: string, revision: string, title: string, published: bool, pending: bool}> */
-    public function list(string $before, bool $trashed = false): array
+    public function list(string $before, bool $trashed, ContentKind $kind): array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -72,7 +74,7 @@ final readonly class Pages
              LEFT JOIN $trash x ON x.translation_id = t.id
              WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ? AND x.translation_id $visibility
              ORDER BY i.public_id DESC LIMIT 51",
-            ['page', self::LOCALE, $before === '' ? '~' : $before],
+            [$kind->value, self::LOCALE, $before === '' ? '~' : $before],
         );
 
         return array_map(static fn (array $row): array => [
@@ -86,7 +88,7 @@ final readonly class Pages
     }
 
     /** @return array{slug: string, title: string, body: string, revision: string}|null */
-    public function draft(string $id): ?array
+    public function draft(string $id, ContentKind $kind): ?array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -97,7 +99,7 @@ final readonly class Pages
              FROM $items i JOIN $translations t ON t.item_id = i.id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
              WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ?",
-            ['page', $id, self::LOCALE],
+            [$kind->value, $id, self::LOCALE],
         );
 
         return $row === false ? null : [
@@ -109,22 +111,28 @@ final readonly class Pages
     }
 
     /** Null denotes a missing page. False denotes a stale revision. */
-    public function edit(string $id, string $revision, string $title, string $body, string $actor): ?bool
-    {
-        return $this->appendDraft($id, $revision, $actor, title: $title, body: $body);
+    public function edit(
+        string $id,
+        string $revision,
+        string $title,
+        string $body,
+        string $actor,
+        ContentKind $kind,
+    ): ?bool {
+        return $this->appendDraft($id, $revision, $actor, $kind, title: $title, body: $body);
     }
 
     /**
      * Null denotes a missing page or a revision from outside the page.
      * False denotes a stale current draft.
      */
-    public function restore(string $id, string $expected, string $source, string $actor): ?bool
+    public function restore(string $id, string $expected, string $source, string $actor, ContentKind $kind): ?bool
     {
-        return $this->appendDraft($id, $expected, $actor, source: $source);
+        return $this->appendDraft($id, $expected, $actor, $kind, source: $source);
     }
 
     /** Null denotes a missing page. False denotes a stale revision. */
-    public function setTrashed(string $id, string $expected, string $actor, bool $trashed): ?bool
+    public function setTrashed(string $id, string $expected, string $actor, bool $trashed, ContentKind $kind): ?bool
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -133,6 +141,7 @@ final readonly class Pages
         $trash = $config->table('content_trash');
 
         return DatabaseConnection::open($config)->transactional(static function (Connection $session) use (
+            $kind,
             $id,
             $expected,
             $actor,
@@ -146,7 +155,7 @@ final readonly class Pages
                 "SELECT t.id, r.public_id revision FROM $items i JOIN $translations t ON t.item_id = i.id
                  JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
                  WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? FOR UPDATE",
-                ['page', $id, self::LOCALE],
+                [$kind->value, $id, self::LOCALE],
             );
             if ($current === false) {
                 return null;
@@ -171,7 +180,7 @@ final readonly class Pages
     /**
      * @return list<array{id: string, title: string, createdAt: string, draft: bool, published: bool}>
      */
-    public function history(string $id, string $before): array
+    public function history(string $id, string $before, ContentKind $kind): array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -184,7 +193,7 @@ final readonly class Pages
              JOIN $revisions r ON r.translation_id = t.id
              WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? AND r.public_id < ?
              ORDER BY r.public_id DESC LIMIT 51",
-            ['page', $id, self::LOCALE, $before === '' ? '~' : $before],
+            [$kind->value, $id, self::LOCALE, $before === '' ? '~' : $before],
         );
 
         return array_map(static fn (array $row): array => [
@@ -200,6 +209,7 @@ final readonly class Pages
         string $id,
         string $revision,
         string $actor,
+        ContentKind $kind,
         string $title = '',
         string $body = '',
         ?string $source = null,
@@ -212,6 +222,7 @@ final readonly class Pages
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
+            $kind,
             $id,
             $revision,
             $title,
@@ -227,7 +238,7 @@ final readonly class Pages
                 "SELECT t.id, t.slug, r.public_id revision FROM $items i JOIN $translations t ON t.item_id = i.id
                  JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
                  WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? FOR UPDATE",
-                ['page', $id, self::LOCALE],
+                [$kind->value, $id, self::LOCALE],
             );
             if ($current === false) {
                 return null;
@@ -268,7 +279,7 @@ final readonly class Pages
         });
     }
 
-    public function publish(string $id, string $revision): bool
+    public function publish(string $id, string $revision, ContentKind $kind): bool
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -278,6 +289,7 @@ final readonly class Pages
         $database = DatabaseConnection::open($config);
 
         return $database->transactional(static function (Connection $session) use (
+            $kind,
             $id,
             $revision,
             $items,
@@ -289,7 +301,7 @@ final readonly class Pages
                 "SELECT t.id, t.draft_revision_id FROM $items i JOIN $translations t ON t.item_id = i.id
                  JOIN $revisions r ON r.translation_id = t.id AND r.id = t.draft_revision_id
                  WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? AND r.public_id = ? FOR UPDATE",
-                ['page', $id, self::LOCALE, $revision],
+                [$kind->value, $id, self::LOCALE, $revision],
             );
             if ($page === false || self::isTrashed($session, $trash, $page['id'])) {
                 return false;
@@ -305,7 +317,7 @@ final readonly class Pages
     }
 
     /** @return array{title: string, body: string}|null */
-    public function published(string $slug): ?array
+    public function published(string $slug, ContentKind $kind): ?array
     {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -317,10 +329,34 @@ final readonly class Pages
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
              LEFT JOIN $trash x ON x.translation_id = t.id
              WHERE i.content_type = ? AND t.locale = ? AND t.slug = ? AND x.translation_id IS NULL",
-            ['page', self::LOCALE, $slug],
+            [$kind->value, self::LOCALE, $slug],
         );
 
         return $row === false ? null : ['title' => self::text($row['title']), 'body' => self::text($row['body'])];
+    }
+
+    /** @return list<array{id: string, slug: string, title: string}> */
+    public function publishedPosts(string $before): array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
+        $rows = DatabaseConnection::open($config)->fetchAllAssociative(
+            "SELECT i.public_id id, t.slug, r.title FROM $items i JOIN $translations t ON t.item_id = i.id
+             JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
+             LEFT JOIN $trash x ON x.translation_id = t.id
+             WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ? AND x.translation_id IS NULL
+             ORDER BY i.public_id DESC LIMIT 51",
+            [ContentKind::Post->value, self::LOCALE, $before === '' ? '~' : $before],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'id' => self::text($row['id']),
+            'slug' => self::text($row['slug']),
+            'title' => self::text($row['title']),
+        ], $rows);
     }
 
     private static function isTrashed(Connection $session, string $trash, mixed $translation): bool

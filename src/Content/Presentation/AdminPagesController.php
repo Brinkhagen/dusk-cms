@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Presentation;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Identity\Presentation\AdminController;
@@ -30,20 +31,20 @@ final readonly class AdminPagesController
     ) {
     }
 
-    public function __invoke(Request $request, ?string $id = null): Response
+    public function __invoke(Request $request, ContentKind $kind, ?string $id = null): Response
     {
         try {
             $actor = $this->session->currentAccount($request);
             if ($actor === null) {
                 return AdminController::error(403);
             }
-            $route = $request->attributes->get('_route');
+            $action = $request->attributes->get('action');
             if ($request->getRealMethod() !== 'POST') {
-                if ($route === 'admin_page_revisions' && $id !== null) {
-                    return $this->history($request, $id);
+                if ($action === 'revisions' && $id !== null) {
+                    return $this->history($request, $id, $kind);
                 }
 
-                return $id === null ? $this->list($request) : $this->draft($id);
+                return $id === null ? $this->list($request, $kind) : $this->draft($id, $kind);
             }
 
             $token = $request->headers->get('X-Dusk-CSRF', '');
@@ -63,14 +64,14 @@ final readonly class AdminPagesController
                 return AdminController::error(400);
             }
 
-            return match ($route) {
-                'admin_page_draft' => $id === null ? AdminController::error(400) : $this->edit($input, $id, $actor),
-                'admin_page_publish' => $id === null ? AdminController::error(400) : $this->publish($input, $id),
-                'admin_page_revisions' => $id === null
+            return match ($action) {
+                'draft' => $id === null ? AdminController::error(400) : $this->edit($input, $id, $actor, $kind),
+                'publish' => $id === null ? AdminController::error(400) : $this->publish($input, $id, $kind),
+                'revisions' => $id === null
                     ? AdminController::error(400)
-                    : $this->restore($input, $id, $actor),
-                'admin_page_trash' => $id === null ? AdminController::error(400) : $this->trash($input, $id, $actor),
-                default => $this->create($input, $actor),
+                    : $this->restore($input, $id, $actor, $kind),
+                'trash' => $id === null ? AdminController::error(400) : $this->trash($input, $id, $actor, $kind),
+                default => $this->create($input, $actor, $kind),
             };
         } catch (JsonException | InvalidArgumentException) {
             return AdminController::error(400);
@@ -81,7 +82,7 @@ final readonly class AdminPagesController
         }
     }
 
-    private function history(Request $request, string $id): Response
+    private function history(Request $request, string $id, ContentKind $kind): Response
     {
         $before = $request->query->all()['before'] ?? '';
         if (
@@ -90,11 +91,11 @@ final readonly class AdminPagesController
         ) {
             return AdminController::error(400);
         }
-        $current = $this->pages->draft($id);
+        $current = $this->pages->draft($id, $kind);
         if ($current === null) {
             return AdminController::error(404);
         }
-        $rows = $this->pages->history($id, $before);
+        $rows = $this->pages->history($id, $before, $kind);
         $page = array_slice($rows, 0, 50);
 
         return new JsonResponse([
@@ -106,7 +107,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function restore(array $input, string $id, string $actor): Response
+    private function restore(array $input, string $id, string $actor, ContentKind $kind): Response
     {
         $source = $input['source'] ?? null;
         $expected = $input['revision'] ?? null;
@@ -118,19 +119,19 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->restore($id, $expected, $source, $actor)) {
+        return match ($this->pages->restore($id, $expected, $source, $actor, $kind)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
         };
     }
 
-    private function draft(string $id): Response
+    private function draft(string $id, ContentKind $kind): Response
     {
         if (!Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
             return AdminController::error(400);
         }
-        $draft = $this->pages->draft($id);
+        $draft = $this->pages->draft($id, $kind);
 
         return $draft === null ? AdminController::error(404) : new JsonResponse([
             'draft' => $draft,
@@ -139,7 +140,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function edit(array $input, string $id, string $actor): Response
+    private function edit(array $input, string $id, string $actor, ContentKind $kind): Response
     {
         $revision = $input['revision'] ?? null;
         $title = $input['title'] ?? null;
@@ -152,14 +153,14 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->edit($id, $revision, $title, $body, $actor)) {
+        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
         };
     }
 
-    private function list(Request $request): Response
+    private function list(Request $request, ContentKind $kind): Response
     {
         $before = $request->query->all()['before'] ?? '';
         $trash = $request->query->all()['trash'] ?? '0';
@@ -169,7 +170,7 @@ final readonly class AdminPagesController
         ) {
             return AdminController::error(400);
         }
-        $rows = $this->pages->list($before, $trash === '1');
+        $rows = $this->pages->list($before, $trash === '1', $kind);
         $page = array_slice($rows, 0, 50);
 
         return new JsonResponse([
@@ -180,7 +181,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function trash(array $input, string $id, string $actor): Response
+    private function trash(array $input, string $id, string $actor, ContentKind $kind): Response
     {
         $revision = $input['revision'] ?? null;
         $trashed = $input['trashed'] ?? null;
@@ -191,7 +192,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->setTrashed($id, $revision, $actor, $trashed)) {
+        return match ($this->pages->setTrashed($id, $revision, $actor, $trashed, $kind)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
@@ -199,7 +200,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function create(array $input, string $actor): Response
+    private function create(array $input, string $actor, ContentKind $kind): Response
     {
         $slug = $input['slug'] ?? null;
         $title = $input['title'] ?? null;
@@ -209,12 +210,12 @@ final readonly class AdminPagesController
         }
 
         return new JsonResponse([
-            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor),
+            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind),
         ], 201, AdminController::HEADERS);
     }
 
     /** @param array<array-key, mixed> $input */
-    private function publish(array $input, string $id): Response
+    private function publish(array $input, string $id, ContentKind $kind): Response
     {
         $revision = $input['revision'] ?? null;
         if (
@@ -224,7 +225,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return $this->pages->publish($id, $revision)
+        return $this->pages->publish($id, $revision, $kind)
             ? new Response(null, 204, AdminController::HEADERS)
             : AdminController::error(404);
     }

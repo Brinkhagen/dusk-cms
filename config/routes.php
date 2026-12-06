@@ -15,22 +15,25 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_accounts', '/admin/accounts')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_password', '/admin/password')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_logout', '/admin/logout')->controller(AdminController::class)->methods(['POST']);
-    $routes->add('admin_pages', '/admin/pages')->controller(AdminPagesController::class)->methods(['GET', 'POST']);
-    $routes->add('admin_page_draft', '/admin/pages/{id}')
-        ->controller(AdminPagesController::class)
-        ->methods(['GET', 'POST']);
-    $routes->add('admin_page_revisions', '/admin/pages/{id}/revisions')
-        ->controller(AdminPagesController::class)
-        ->methods(['GET', 'POST']);
-    $routes->add('admin_page_trash', '/admin/pages/{id}/trash')
-        ->controller(AdminPagesController::class)
-        ->methods(['POST']);
-    $routes->add('admin_page_publish', '/admin/pages/{id}/publish')
-        ->controller(AdminPagesController::class)
-        ->methods(['POST']);
-    $routes->add('public_page', '/pages/{slug}')
+    foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {
+        $adminPath = "/admin/$collection";
+        $routes->add("admin_$collection", $adminPath)
+            ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'list'])
+            ->methods(['GET', 'POST']);
+        $actions = ['draft' => '', 'revisions' => '/revisions', 'trash' => '/trash', 'publish' => '/publish'];
+        foreach ($actions as $action => $suffix) {
+            $routes->add("admin_{$kind}_$action", $adminPath . '/{id}' . $suffix)
+                ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => $action])
+                ->methods(in_array($action, ['draft', 'revisions'], true) ? ['GET', 'POST'] : ['POST']);
+        }
+        $routes->add("public_$kind", "/$collection/{slug}")
+            ->controller(PublicPageController::class)->defaults(['kind' => $kind])
+            ->requirements(['slug' => '(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*'])
+            ->methods(['GET']);
+    }
+    $routes->add('public_posts', '/posts')
         ->controller(PublicPageController::class)
-        ->requirements(['slug' => '(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*'])
+        ->defaults(['kind' => 'post'])
         ->methods(['GET']);
     $routes->add('maintenance_health', '/health')
         ->controller(HealthController::class)
