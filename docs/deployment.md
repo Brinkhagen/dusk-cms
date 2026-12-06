@@ -24,6 +24,8 @@ The goal is comparable simplicity to WordPress, subject to safe hosting requirem
 
 ## Storage, updates and jobs
 
+The prebuilt package namespaces the Symfony cache by source revision. Replacing the code keeps private configuration and sessions available and builds the new cache in the existing writable private directory. Unpack each package with its manifest intact. This requires no shell action from the hosting customer.
+
 Use private writable data and public immutable asset directories. Store user media outside executable paths; serve safely via controlled responses or a non-executable asset host. Separate configuration secrets from source. Use database/filesystem cache by default; optional Redis adapter. Jobs support periodic cron where available and bounded request-safe work; expose pending work when cron is missing. Do not silently run long backups or downloads on ordinary page requests. Use leases, idempotency, bounded retries and observability.
 
 Updates verify signed metadata and package digests, lock maintenance, preflight resources and schema compatibility, verify backup/restore paths, stage and activate. Use safe atomic switches when supported and document manual signed update fallback. Shared hosting may require owner file-manager privileges to replace code; no unrestricted web-writable core as default. Distinguish application rollback from DB restore. Provide export/import, tested backup restoration and retention. Site functionality does not depend on marketplace availability.

@@ -23,6 +23,12 @@ cd "$scratch/site"
 [[ -f public/index.php ]]
 [[ -f setup-verifier.html ]]
 [[ -f PLESK-TEST.md ]]
+revision="$(sed -n 's/^Source revision: //p' PACKAGE.txt)"
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+php -r '
+  require "vendor/autoload.php";
+  exit(basename(new Dusk\Kernel\Kernel()->getCacheDir()) === $argv[1] ? 0 : 1);
+' -- "$revision"
 for path in .git .env node_modules vendor/bin/phpunit; do
   [[ ! -e "$path" ]]
 done

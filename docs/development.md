@@ -73,6 +73,8 @@ Sign in to the installed administration and open **Manage pages**. Enter a title
 
 Open **Revision history** to see saved titles, timestamps, and which versions are the current draft and publication. Restoring an earlier revision copies it to a new draft and preserves both the revision history and the current publication. The restoration endpoint verifies the last-read draft and that the source revision belongs to the selected page.
 
+Move a page to the trash to suspend its public URL. The slug stays reserved, and both draft and published revisions are retained. The trash view restores the prior publication at the same URL with any unpublished edits still pending. The trash action takes the last-read draft revision and the intended trash state. Editing, publishing and revision restoration are blocked while a page is in the trash.
+
 The database workflow covers the draft boundary, publication, duplicate slugs, stale edits and restores, and HTML escaping on both engines. The loopback Chromium workflow creates, edits, restores, and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
 
 ## Roadmap workflow

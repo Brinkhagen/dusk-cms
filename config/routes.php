@@ -22,6 +22,9 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_page_revisions', '/admin/pages/{id}/revisions')
         ->controller(AdminPagesController::class)
         ->methods(['GET', 'POST']);
+    $routes->add('admin_page_trash', '/admin/pages/{id}/trash')
+        ->controller(AdminPagesController::class)
+        ->methods(['POST']);
     $routes->add('admin_page_publish', '/admin/pages/{id}/publish')
         ->controller(AdminPagesController::class)
         ->methods(['POST']);

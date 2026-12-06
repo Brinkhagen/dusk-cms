@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Doctrine\Migrations\AbstractMigration;
 use Dusk\Audit\Migrations\Version20261204000300;
 use Dusk\Content\Migrations\Version20261205000100;
+use Dusk\Content\Migrations\Version20261206000100;
 use Dusk\Identity\Migrations\Version20261204000200;
 use Dusk\Installer\Migrations\Version20261204000100;
 
@@ -14,6 +15,7 @@ $versions = [
     Version20261204000200::class => '8cab90b36be63f270fdecd1de96f42ec799aeef6f63b8360cb3ab9dd06ac9e00',
     Version20261204000300::class => 'fd3fc1c78794e61db9a6f02388979a94354ff8fc4f350012d204608e4f925743',
     Version20261205000100::class => 'd9210a373aad431c6831258701a9d5b1f45b90ea42e88c4a7cbf7db27075a822',
+    Version20261206000100::class => 'a38867daad28b9dcfb49770bc5b1dc2ff1502f3290aad9b59b19a43e2f19ff5a',
 ];
 
 return $versions;
