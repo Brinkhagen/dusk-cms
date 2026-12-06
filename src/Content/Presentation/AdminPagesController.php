@@ -37,7 +37,12 @@ final readonly class AdminPagesController
             if ($actor === null) {
                 return AdminController::error(403);
             }
+            $route = $request->attributes->get('_route');
             if ($request->getRealMethod() !== 'POST') {
+                if ($route === 'admin_page_revisions' && $id !== null) {
+                    return $this->history($request, $id);
+                }
+
                 return $id === null ? $this->list($request) : $this->draft($id);
             }
 
@@ -58,9 +63,12 @@ final readonly class AdminPagesController
                 return AdminController::error(400);
             }
 
-            return match ($request->attributes->get('_route')) {
+            return match ($route) {
                 'admin_page_draft' => $id === null ? AdminController::error(400) : $this->edit($input, $id, $actor),
                 'admin_page_publish' => $id === null ? AdminController::error(400) : $this->publish($input, $id),
+                'admin_page_revisions' => $id === null
+                    ? AdminController::error(400)
+                    : $this->restore($input, $id, $actor),
                 default => $this->create($input, $actor),
             };
         } catch (JsonException | InvalidArgumentException) {
@@ -70,6 +78,50 @@ final readonly class AdminPagesController
         } catch (Throwable) {
             return AdminController::error(503);
         }
+    }
+
+    private function history(Request $request, string $id): Response
+    {
+        $before = $request->query->all()['before'] ?? '';
+        if (
+            !Uuid::isValid($id, Uuid::FORMAT_RFC_4122) || !is_string($before)
+            || ($before !== '' && !Uuid::isValid($before, Uuid::FORMAT_RFC_4122))
+        ) {
+            return AdminController::error(400);
+        }
+        $current = $this->pages->draft($id);
+        if ($current === null) {
+            return AdminController::error(404);
+        }
+        $rows = $this->pages->history($id, $before);
+        $page = array_slice($rows, 0, 50);
+
+        return new JsonResponse([
+            'revisions' => $page,
+            'draft' => $current['revision'],
+            'before' => count($rows) > 50 ? $page[49]['id'] : null,
+            'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
+        ], headers: AdminController::HEADERS);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function restore(array $input, string $id, string $actor): Response
+    {
+        $source = $input['source'] ?? null;
+        $expected = $input['revision'] ?? null;
+        if (
+            !Uuid::isValid($id, Uuid::FORMAT_RFC_4122) || count($input) !== 2
+            || !is_string($source) || !Uuid::isValid($source, Uuid::FORMAT_RFC_4122)
+            || !is_string($expected) || !Uuid::isValid($expected, Uuid::FORMAT_RFC_4122)
+        ) {
+            return AdminController::error(400);
+        }
+
+        return match ($this->pages->restore($id, $expected, $source, $actor)) {
+            true => new Response(null, 204, AdminController::HEADERS),
+            false => AdminController::error(409),
+            null => AdminController::error(404),
+        };
     }
 
     private function draft(string $id): Response

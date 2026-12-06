@@ -108,6 +108,54 @@ final readonly class Pages
     /** Null denotes a missing page. False denotes a stale revision. */
     public function edit(string $id, string $revision, string $title, string $body, string $actor): ?bool
     {
+        return $this->appendDraft($id, $revision, $actor, title: $title, body: $body);
+    }
+
+    /**
+     * Null denotes a missing page or a revision from outside the page.
+     * False denotes a stale current draft.
+     */
+    public function restore(string $id, string $expected, string $source, string $actor): ?bool
+    {
+        return $this->appendDraft($id, $expected, $actor, source: $source);
+    }
+
+    /**
+     * @return list<array{id: string, title: string, createdAt: string, draft: bool, published: bool}>
+     */
+    public function history(string $id, string $before): array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $rows = DatabaseConnection::open($config)->fetchAllAssociative(
+            "SELECT r.public_id id, r.title, r.created_at,
+                    r.id = t.draft_revision_id draft, COALESCE(r.id = t.published_revision_id, 0) published
+             FROM $items i JOIN $translations t ON t.item_id = i.id
+             JOIN $revisions r ON r.translation_id = t.id
+             WHERE i.content_type = ? AND i.public_id = ? AND t.locale = ? AND r.public_id < ?
+             ORDER BY r.public_id DESC LIMIT 51",
+            ['page', $id, self::LOCALE, $before === '' ? '~' : $before],
+        );
+
+        return array_map(static fn (array $row): array => [
+            'id' => self::text($row['id']),
+            'title' => self::text($row['title']),
+            'createdAt' => str_replace(' ', 'T', self::text($row['created_at'])) . 'Z',
+            'draft' => (bool) $row['draft'],
+            'published' => (bool) $row['published'],
+        ], $rows);
+    }
+
+    private function appendDraft(
+        string $id,
+        string $revision,
+        string $actor,
+        string $title = '',
+        string $body = '',
+        ?string $source = null,
+    ): ?bool {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
@@ -119,6 +167,7 @@ final readonly class Pages
             $revision,
             $title,
             $body,
+            $source,
             $actor,
             $items,
             $translations,
@@ -135,6 +184,20 @@ final readonly class Pages
             }
             if ($revision !== $current['revision']) {
                 return false;
+            }
+            if ($source !== null) {
+                $older = $session->fetchAssociative(
+                    "SELECT title, body FROM $revisions WHERE translation_id = ? AND public_id = ?",
+                    [$current['id'], $source],
+                );
+                if ($older === false) {
+                    return null;
+                }
+                if ($source === $revision) {
+                    return true;
+                }
+                $title = self::text($older['title']);
+                $body = self::text($older['body']);
             }
             $draft = new PageDraft(self::text($current['slug']), $title, $body);
             $session->executeStatement(

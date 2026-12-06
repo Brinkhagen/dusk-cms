@@ -153,6 +153,33 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "{\"revision\":\"$new_revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
+[[ "$(request "$base/admin/pages/$page_id/revisions")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+jq -e --arg old "$revision" --arg current "$new_revision" '
+  (.revisions | length) == 2 and
+  any(.revisions[]; .id == $old and (.draft | not)) and
+  any(.revisions[]; .id == $current and .draft and .published)' "$temporary/body" >/dev/null
+other_data='{"slug":"fixture-other","title":"Other page","body":"Other page body"}'
+[[ "$(page_mutation "$page_csrf" "$other_data" /admin/pages)" == 201 ]]
+other_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/admin/pages/$other_id")" == 200 ]]
+other_revision="$(jq -er .draft.revision "$temporary/body")"
+page_csrf="$(jq -er .csrf "$temporary/body")"
+other_restore="$(jq -cn --arg revision "$new_revision" --arg source "$other_revision" '{revision:$revision,source:$source}')"
+[[ "$(page_mutation "$page_csrf" "$other_restore" "/admin/pages/$page_id/revisions")" == 404 ]]
+[[ "$(request "$base/admin/pages/$page_id/revisions")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+restore_data="$(jq -cn --arg revision "$new_revision" --arg source "$revision" '{revision:$revision,source:$source}')"
+[[ "$(page_mutation "$page_csrf" "$restore_data" "/admin/pages/$page_id/revisions" https://other.example)" == 403 ]]
+[[ "$(page_mutation "$page_csrf" "$restore_data" "/admin/pages/$page_id/revisions")" == 204 ]]
+[[ "$(request "$base/admin/pages/$page_id/revisions")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+jq -e '(.revisions | length) == 3' "$temporary/body" >/dev/null
+[[ "$(page_mutation "$page_csrf" "$restore_data" "/admin/pages/$page_id/revisions")" == 409 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq 'Updated body' "$temporary/body"
+[[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
+jq -e '.draft.title == "Fixture page"' "$temporary/body" >/dev/null
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]
