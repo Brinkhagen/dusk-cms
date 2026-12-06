@@ -5,6 +5,8 @@ import { copy } from './copy';
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string };
 type Draft = { id: string; slug: string; title: string; body: string; revision: string };
+type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
+type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
 
 async function fetchPages(before?: string): Promise<Result> {
   const query = before ? `?before=${encodeURIComponent(before)}` : '';
@@ -16,6 +18,7 @@ async function fetchPages(before?: string): Promise<Result> {
 export function Pages() {
   const [result, setResult] = useState<Result | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [history, setHistory] = useState<History | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -49,11 +52,29 @@ export function Pages() {
     }
   }
 
+  async function openHistory(page: Page, before?: string) {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const query = before ? `?before=${encodeURIComponent(before)}` : '';
+      const response = await fetch(`/admin/pages/${page.id}/revisions${query}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const { revisions, draft, before: next, csrf } = await response.json() as Omit<History, 'page'> & { csrf: string };
+      setHistory({ page, revisions, draft, before: next, current: before });
+      setResult((current) => current && { ...current, csrf });
+    } catch {
+      setError(copy.pageLoadError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string } | { revision: string; title?: string; body?: string },
+    input: { slug: string; title: string; body: string } | { revision: string; title?: string; body?: string; source?: string },
     success: string,
-    form?: HTMLFormElement,
+    onSuccess?: () => void,
   ) {
     if (!result || busy) return;
     setBusy(true);
@@ -67,11 +88,10 @@ export function Pages() {
         body: JSON.stringify(input),
       });
       if (response.ok) {
-        form?.reset();
-        if (form && editing) setEditing(null);
+        onSuccess?.();
         setMessage(success);
       } else {
-        setError(response.status === 409 && editing ? copy.pageDraftConflict :
+        setError(response.status === 409 && (editing || 'source' in input) ? copy.pageDraftConflict :
           response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
       }
       setResult(await fetchPages());
@@ -90,11 +110,12 @@ export function Pages() {
     const title = values.get('title');
     const body = values.get('body');
     if (editing && typeof title === 'string' && typeof body === 'string') {
-      void submit(`/admin/pages/${editing.id}`, { revision: editing.revision, title, body }, copy.pageDraftSaved, form);
+      void submit(`/admin/pages/${editing.id}`, { revision: editing.revision, title, body }, copy.pageDraftSaved,
+        () => setEditing(null));
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit('/admin/pages', { slug, title, body }, copy.pageDraftSaved, form);
+      void submit('/admin/pages', { slug, title, body }, copy.pageDraftSaved, () => form.reset());
     }
   }
 
@@ -139,6 +160,9 @@ export function Pages() {
               <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.editPage} ${page.title}`}
                 onClick={() => void openDraft(page.id)}>{copy.editPage}</button>
+              <button className="control" type="button" disabled={busy}
+                aria-label={`${copy.pageHistory} ${page.title}`}
+                onClick={() => void openHistory(page)}>{copy.pageHistory}</button>
               {page.published && <a className="control" href={`/pages/${encodeURIComponent(page.slug)}`}
                 aria-label={`${copy.viewPage} ${page.title}`}>{copy.viewPage}</a>}
               {(!page.published || page.pending) && <button className="control" type="button" disabled={busy}
@@ -148,6 +172,40 @@ export function Pages() {
             </div>
           </li>)}
         </ul>
+        {history && <section aria-labelledby="page-revisions-title" className="grid gap-3 border-t border-line pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="page-revisions-title" className="font-semibold">{copy.pageHistory} · {history.page.title}</h3>
+            <button type="button" className="control" disabled={busy}
+              onClick={() => setHistory(null)}>{copy.closePageHistory}</button>
+          </div>
+          <ul className="grid gap-2">
+            {history.revisions.map((revision) => <li key={revision.id} className="grid gap-2 rounded-lg border border-line p-3">
+              <strong className="wrap-anywhere">{revision.title}</strong>
+              <time className="text-sm text-muted" dateTime={revision.createdAt}>
+                {new Date(revision.createdAt).toLocaleString()}
+              </time>
+              {revision.draft && <span>{copy.currentPageDraft}</span>}
+              {revision.published && <span>{copy.currentPagePublication}</span>}
+              {!revision.draft && <button type="button" className="control justify-self-start" disabled={busy}
+                aria-label={`${copy.restorePageRevision} ${revision.title}`}
+                onClick={() => {
+                  if (confirm(copy.confirmPageRestore)) {
+                    void submit(`/admin/pages/${history.page.id}/revisions`,
+                      { revision: history.draft, source: revision.id }, copy.pageRevisionRestored, () => {
+                        if (editing?.id === history.page.id) setEditing(null);
+                        setHistory(null);
+                      });
+                  }
+                }}>{copy.restorePageRevision}</button>}
+            </li>)}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            {history.current && <button type="button" className="control" disabled={busy}
+              onClick={() => void openHistory(history.page)}>{copy.firstPageRevisions}</button>}
+            {history.before && <button type="button" className="control" disabled={busy}
+              onClick={() => void openHistory(history.page, history.before ?? undefined)}>{copy.earlierPageRevisions}</button>}
+          </div>
+        </section>}
         <div className="flex flex-wrap gap-2">
           {(result.current || error) && <button type="button" className="control" disabled={busy}
             onClick={() => void load()}>{copy.firstPages}</button>}

@@ -119,6 +119,17 @@ try {
   await page.getByText('Page published.', { exact: true }).waitFor();
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture revised' }).waitFor();
+  step = 'restoring an earlier revision as a draft';
+  await page.getByRole('button', { name: 'Revision history Browser fixture revised' }).click();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Restore as draft Browser fixture page' }).click();
+  await page.getByText('Revision restored as a draft.', { exact: true }).waitFor();
+  await reader.reload();
+  await reader.getByRole('heading', { name: 'Browser fixture revised' }).waitFor();
+  await page.getByRole('button', { name: 'Publish Browser fixture page' }).click();
+  await page.getByText('Page published.', { exact: true }).waitFor();
+  await reader.reload();
+  await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   await reader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();

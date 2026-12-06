@@ -71,7 +71,9 @@ Sign in to the installed administration and open **Manage pages**. Enter a title
 
 `GET /admin/pages` lists drafts and publications with a cursor and a mutation token. An authenticated administrator can create a draft with `POST /admin/pages`, load and edit it at `/admin/pages/<id>`, and publish its revision with `POST /admin/pages/<id>/publish`. Editing appends a revision and requires the last-read draft revision. A stale edit or duplicate slug returns 409. A published page keeps its previous title and body until the new draft is explicitly published. Each mutation uses the existing HTTPS origin boundary and a single-use token scoped to publishing. A revision outside the requested page cannot be published through its identifier.
 
-The database workflow covers the draft boundary, publication, duplicate slugs, incorrect revisions, and HTML escaping on both engines. The loopback Chromium workflow creates and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
+Open **Revision history** to see saved titles, timestamps, and which versions are the current draft and publication. Restoring an earlier revision copies it to a new draft and preserves both the revision history and the current publication. The restoration endpoint verifies the last-read draft and that the source revision belongs to the selected page.
+
+The database workflow covers the draft boundary, publication, duplicate slugs, stale edits and restores, and HTML escaping on both engines. The loopback Chromium workflow creates, edits, restores, and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
 
 ## Roadmap workflow
 
