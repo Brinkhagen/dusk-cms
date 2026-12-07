@@ -8,6 +8,7 @@ use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
+use Dusk\Extension\Infrastructure\ReadingTimeState;
 use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,8 +18,12 @@ use Throwable;
 
 final readonly class PublicPageController
 {
-    public function __construct(private Pages $pages, private DefaultTheme $theme)
-    {
+    public function __construct(
+        private Pages $pages,
+        private DefaultTheme $theme,
+        private ReadingTimeState $readingTime,
+        private ReadingTimeExtension $readingTimeExtension,
+    ) {
     }
 
     public function __invoke(Request $request, ContentKind $kind, ?string $slug = null): Response
@@ -32,7 +37,7 @@ final readonly class PublicPageController
             if ($page === null) {
                 return new Response('Page not found', 404, ['Cache-Control' => 'no-store']);
             }
-            if ($kind === ContentKind::Post) {
+            if ($kind === ContentKind::Post && $this->readingTime->permitsRendering()) {
                 // Pass a presentation projection of the current publication, excluding media and metadata.
                 $text = [$page['body']];
                 foreach ($page['blocks'] as $block) {
@@ -40,7 +45,7 @@ final readonly class PublicPageController
                         $text[] = $block['value'];
                     }
                 }
-                $page['readingMinutes'] = new ReadingTimeExtension()->minutes($text);
+                $page['readingMinutes'] = $this->readingTimeExtension->minutes($text);
             }
 
             return $this->theme->render(ThemeView::Document, $page, $request->getPathInfo());

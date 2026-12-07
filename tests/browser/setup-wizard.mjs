@@ -173,6 +173,16 @@ try {
   await reader.getByRole('link', { name: 'Browser fixture post' }).click();
   await reader.getByRole('heading', { name: 'Browser fixture post' }).waitFor();
   await reader.getByText('1 min read', { exact: true }).waitFor();
+  step = 'disable and reactivate the bundled reading-time extension';
+  await page.getByRole('button', { name: 'Manage extensions' }).click();
+  await page.getByRole('button', { name: 'Disable reading time' }).click();
+  await page.getByRole('button', { name: 'Enable reading time' }).waitFor();
+  await reader.reload();
+  if (await reader.getByText('1 min read', { exact: true }).count() !== 0) throw new Error();
+  await page.getByRole('button', { name: 'Enable reading time' }).click();
+  await page.getByRole('button', { name: 'Disable reading time' }).waitFor();
+  await reader.reload();
+  await reader.getByText('1 min read', { exact: true }).waitFor();
   await reader.getByRole('link', { name: 'release-notes', exact: true }).click();
   await reader.waitForURL(new URL('/posts?tag=release-notes', origin).href);
   await reader.getByRole('link', { name: 'Browser fixture post' }).waitFor();

@@ -1,6 +1,7 @@
 import { Accounts } from './Accounts';
 import { MediaLibrary } from './MediaLibrary';
 import { Pages } from './Pages';
+import { ReadingTimeSettings } from './ReadingTimeSettings';
 import { SiteNavigation } from './SiteNavigation';
 import { ChangePassword, SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
@@ -91,6 +92,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <Pages />}
             {location.pathname === '/admin' && <MediaLibrary />}
             {location.pathname === '/admin' && <SiteNavigation />}
+            {location.pathname === '/admin' && <ReadingTimeSettings />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ChangePassword />}
           </main>

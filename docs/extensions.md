@@ -36,7 +36,9 @@ This first contract applies to the shipped default theme. Package installation, 
 
 The bundled reading-time extension renders an estimate on published posts. The public controller passes plain text already selected for the published response. The extension receives no database connection, draft content, user records, executable settings, or network client. Its local manifest must declare API level 1, the bundled identifier and exactly the published-text capability. A missing, malformed or expanded declaration withholds the contribution. The theme renders the numeric result as ordinary escaped markup.
 
-This reference verifies the bundled capability boundary. External package discovery, upload, lifecycle state, user-granted capabilities and signing are separate work.
+The installation owner can disable and re-enable the module in the administration. The server requires the normal HTTPS owner session and a one-time CSRF token. Revision checks reject stale saves. Changes are audited in the same transaction. The state migration preserves the previous enabled behavior. If the state is unavailable, published posts omit the estimate and stay readable.
+
+External package discovery, upload, lifecycle state, user-granted capabilities and signing are separate work.
 
 ## Compatibility and distribution
 

@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -240,6 +240,58 @@ jq -e '.draft.category == "updates" and .draft.tags == ["shared"]' "$temporary/b
 ! grep -Fq '/posts/fixture-post' "$temporary/body"
 [[ "$(request "$base/posts?category=updates&tag=shared")" == 200 ]]
 grep -Fq '<a href="/posts/fixture-post">Revised post</a>' "$temporary/body"
+extension_path=/admin/extensions/reading-time
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+grep -Fq '1 min read' "$temporary/body"
+[[ "$(request "$base$extension_path")" == 200 ]]
+extension_csrf="$(jq -er .csrf "$temporary/body")"
+jq -e '.enabled == true and .revision == 0' "$temporary/body" >/dev/null
+[[ "$(page_mutation "$extension_csrf" '{"enabled":false,"revision":0}' "$extension_path" https://other.example)" == 403 ]]
+[[ "$(page_mutation wrong '{"enabled":false,"revision":0}' "$extension_path")" == 403 ]]
+[[ "$(page_mutation "$extension_csrf" '{"enabled":false,"revision":0}' "$extension_path")" == 204 ]]
+[[ "$(page_mutation "$extension_csrf" '{"enabled":true,"revision":1}' "$extension_path")" == 403 ]]
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+! grep -Fq '1 min read' "$temporary/body"
+[[ "$(request "$base$extension_path")" == 200 ]]
+extension_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$extension_csrf" '{"enabled":true,"revision":0}' "$extension_path")" == 409 ]]
+[[ "$(request "$base$extension_path")" == 200 ]]
+extension_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$extension_csrf" '{"enabled":true,"revision":1}' "$extension_path")" == 204 ]]
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+grep -Fq '1 min read' "$temporary/body"
+php -r '
+  require "vendor/autoload.php";
+  $configuration = new Dusk\Shared\Infrastructure\Database\DatabaseConfigFile(getcwd());
+  $config = $configuration->resolve();
+  $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
+  $state = new Dusk\Extension\Infrastructure\ReadingTimeState($configuration);
+  $audit = $config->table("audit_events");
+  $paused = $config->table("audit_events_fixture_pause");
+  $db->executeStatement("RENAME TABLE " . $audit . " TO " . $paused);
+  $failed = false;
+  try {
+      $state->save(2, false, Symfony\Component\Uid\Uuid::v7()->toRfc4122());
+  } catch (Doctrine\DBAL\Exception\TableNotFoundException) {
+      $failed = true;
+  } finally {
+      $db->executeStatement("RENAME TABLE " . $paused . " TO " . $audit);
+  }
+  if (!$failed || $state->current() !== ["enabled" => true, "revision" => 2]) {
+      exit(1);
+  }
+  $table = $config->table("extension_state");
+  $paused = $config->table("extension_state_fixture_pause");
+  $db->executeStatement("RENAME TABLE " . $table . " TO " . $paused);
+  try {
+      $closed = !$state->permitsRendering();
+  } finally {
+      $db->executeStatement("RENAME TABLE " . $paused . " TO " . $table);
+  }
+  if (!$closed || !$state->permitsRendering()) {
+      exit(1);
+  }
+'
 [[ "$(request "$base/admin/posts/$post_id/revisions")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 post_restore="$(jq -cn --arg revision "$post_updated_revision" --arg source "$post_revision" \
@@ -373,6 +425,8 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin")" == 200 ]]
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
+[[ "$(request "$base$extension_path")" == 403 ]]
+[[ "$(page_mutation wrong '{"enabled":false,"revision":2}' "$extension_path")" == 403 ]]
 [[ "$(request "$base/admin/accounts")" == 403 ]]
 [[ "$(manage "$csrf" "{\"id\":\"$owner_id\"}")" == 403 ]]
 change_password() {
@@ -423,6 +477,8 @@ audit="$(php -r '
 ')"
 jq -e --arg owner "$owner_id" --arg delegated "$delegate_id" '
   map(del(.occurred_at)) == [
+    {event:"extension.disabled",actor:$owner,target:"brinkhagen.reading-time"},
+    {event:"extension.enabled",actor:$owner,target:"brinkhagen.reading-time"},
     {event:"administrator.created",actor:$owner,target:$delegated},
     {event:"account.password_changed",actor:$delegated,target:$delegated},
     {event:"administrator.disabled",actor:$owner,target:$delegated}

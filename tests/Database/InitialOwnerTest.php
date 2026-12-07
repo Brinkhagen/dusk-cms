@@ -415,7 +415,18 @@ final class InitialOwnerTest extends TestCase
         $authorization->complete($attempt);
 
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
-        self::assertSame(8, $runner->migrateRegistered($this->config, $registry));
+        $registeredVersions = require $registry;
+        self::assertIsArray($registeredVersions);
+        self::assertSame(count($registeredVersions) - 1, $runner->migrateRegistered($this->config, $registry));
+
+        $connection = $this->session ?? throw new RuntimeException('Fixture unavailable.');
+        $state = $connection->fetchAssociative(
+            'SELECT enabled, revision FROM ' . $this->config->table('extension_state') . ' WHERE extension_id = ?',
+            ['brinkhagen.reading-time'],
+        );
+        self::assertNotFalse($state);
+        self::assertContains($state['enabled'], [1, '1']);
+        self::assertContains($state['revision'], [0, '0']);
         self::assertSame(0, $runner->migrateRegistered($this->config, $registry));
         self::assertSame($attempt, $authorization->installedAttempt());
         $account = new OwnerCredentials($authorization)->verify($this->config, 'owner@example.test', $password);
@@ -453,7 +464,7 @@ final class InitialOwnerTest extends TestCase
     private function clearFixture(): void
     {
         $this->session?->executeStatement(
-            'DROP TABLE IF EXISTS dusk_test_owner_theme_navigation,'
+            'DROP TABLE IF EXISTS dusk_test_owner_extension_state, dusk_test_owner_theme_navigation,'
             . ' dusk_test_owner_content_revision_blocks, dusk_test_owner_media_assets,'
             . ' dusk_test_owner_content_revision_terms, dusk_test_owner_content_terms,'
             . ' dusk_test_owner_content_trash,'
