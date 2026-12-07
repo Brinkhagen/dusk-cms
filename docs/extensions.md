@@ -43,3 +43,22 @@ External package discovery, upload, lifecycle state, user-granted capabilities a
 ## Compatibility and distribution
 
 Use SemVer for public SDK/API contracts after stable v1; pre-1.0 changes are recorded and migration guides provided. Maintain golden fixtures and reference extensions, test lifecycle, dependency resolution, denied capabilities, rendering escapes, failure/recovery and backward compatibility. Core extensions and marketplace discovery must remain optional for offline sites. Package rights, publisher identity and security policy are defined in [marketplace.md](marketplace.md). No guarantee of third-party plugin compatibility or security from review alone.
+
+## Installing a restricted package
+
+The installation owner opens **Extension packages** and registers a ZIP containing exactly `dusk.json` and `LICENSE.txt` at its root. The upload is capped at 64 KiB. Entries are read with separate expanded-size limits, a compression allowlist, and checks for regular files and encryption. The server stores validated manifest fields, the license and the ZIP's SHA-256 digest in the private database. The archive is neither extracted nor retained as executable code. An archive that declares `trusted-php` receives a separate rejection. The package digest identifies the uploaded bytes. It does not authenticate the publisher.
+
+The reference manifest is [examples/restricted-notice/dusk.json](../examples/restricted-notice/dusk.json). Copy the repository's GPL text to `LICENSE.txt` and place that file and the manifest at the ZIP root. A desktop archive tool and the DUSK administration are sufficient. The CMS requires PHP's Zip extension, already part of the shared-hosting platform checks.
+
+| Manifest field | Restricted API 1 |
+| --- | --- |
+| `schema`, `kind` | `1` and `restricted` |
+| `id`, `name`, `version` | Namespaced ASCII identifier, readable name, and a stable three-component version |
+| `api`, `license` | Required host API version and declared license identifier |
+| `requires` | Map of other extension IDs to exact active versions. An empty map has no dependencies. |
+| `capabilities` | Exactly `["theme.public_notice"]` |
+| `notice` | Plain-text notice, up to 240 Unicode characters. The host renders it with Twig escaping. |
+
+Registration, installation and activation are separate operations. Activation requires a grant for this exact installed version and compatible active dependencies. Deactivation revokes the rendering capability and is blocked while another active package depends on the version. An inactive installed package can be uninstalled, leaving its registration for reinstall or explicit removal. To switch versions, install the new version, deactivate dependents and the old version, then activate the new one. The prior version can be restored by reversing those steps. The catalog serializes updates and writes the small public notice view and audit record in the same transaction. Public requests load that view without reading package licenses. Stale administration views receive a conflict and refresh. If the catalog is unavailable, the site omits optional notices. Dependency cycles and missing or incompatible transitive dependencies do not render any affected notices.
+
+Owner operations use the existing HTTPS session, same-origin check and one-time CSRF token. `GET /admin/extensions` returns the catalog revision, package metadata and a mutation token. `POST /admin/extensions` accepts multipart registration with `package` and `revision`, or a JSON lifecycle request containing `id`, `version`, `action`, `revision` and `grants`. Only activation accepts a nonempty grant list. These administration routes are an internal preview contract. Arbitrary external Twig, PHP, JavaScript, filesystem and network access require separate contracts and security review.

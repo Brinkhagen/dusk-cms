@@ -3,6 +3,7 @@ import { request } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { chromium } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
 
 const fixture = JSON.parse(readFileSync(0, 'utf8'));
 const upstream = new URL(fixture.upstream);
@@ -230,6 +231,63 @@ try {
   if (await menu.getByRole('link', { name: 'Browser fixture blocks' }).getAttribute('aria-current') !== 'page') {
     throw new Error();
   }
+  step = 'register, install, activate and remove a declarative package';
+  await page.getByRole('button', { name: 'Manage packages' }).click();
+  await page.getByLabel('Restricted extension ZIP').setInputFiles(fixture.extensionPackage);
+  const registration = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === '/admin/extensions' && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Register package' }).click();
+  const registrationStatus = (await registration).status();
+  if (registrationStatus !== 204) {
+    step = `register a declarative package (HTTP ${registrationStatus})`;
+    throw new Error();
+  }
+  await page.getByRole('heading', { name: 'DUSK Site Notice' }).waitFor();
+  const desktopViewport = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const colorScheme of ['light', 'dark']) {
+    step = `package management accessibility in ${colorScheme} mode`;
+    await page.emulateMedia({ colorScheme });
+    const violations = (await new AxeBuilder({ page }).setLegacyMode().include('section[aria-labelledby="extension-packages-title"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+    if (violations.length > 0) {
+      step += ` (${violations.map(({ id }) => id).join(', ')})`;
+      throw new Error();
+    }
+    const panelFits = await page.locator('section[aria-labelledby="extension-packages-title"]')
+      .evaluate((panel) => panel.scrollWidth <= panel.clientWidth);
+    if (!panelFits) {
+      step += ' (panel scrolls horizontally)';
+      throw new Error();
+    }
+  }
+  if (desktopViewport) await page.setViewportSize(desktopViewport);
+  await page.emulateMedia({ colorScheme: null });
+  const packages = page.getByRole('region', { name: 'Extension packages' });
+  step = 'install a registered package';
+  await packages.getByRole('button', { name: 'Install', exact: true }).click();
+  const activate = packages.getByRole('button', { name: 'Activate', exact: true });
+  await activate.waitFor();
+  if (await activate.isEnabled()) throw new Error();
+  await packages.getByRole('checkbox').check();
+  step = 'activate an installed package with a capability grant';
+  await activate.click();
+  const deactivate = packages.getByRole('button', { name: 'Deactivate', exact: true });
+  await deactivate.waitFor();
+  await blocksReader.reload();
+  await blocksReader.getByRole('complementary', { name: 'Site notice' })
+    .getByText('Example notice from a restricted DUSK extension.').waitFor();
+  step = 'deactivate, uninstall and remove a package';
+  await deactivate.click();
+  await packages.getByRole('button', { name: 'Uninstall', exact: true }).waitFor();
+  await blocksReader.reload();
+  if (await blocksReader.getByRole('complementary', { name: 'Site notice' }).count() !== 0) throw new Error();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await packages.getByRole('button', { name: 'Uninstall', exact: true }).click();
+  await packages.getByRole('button', { name: 'Remove registration' }).waitFor();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await packages.getByRole('button', { name: 'Remove registration' }).click();
+  await packages.getByText('No external packages registered.').waitFor();
   await blocksReader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();

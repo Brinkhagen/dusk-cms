@@ -83,3 +83,11 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .2em; }
 .entries li {
   margin-block: .45rem;
 }
+
+.extension-notice {
+  max-width: 72ch;
+  margin: 1rem auto;
+  padding: .75rem 1rem;
+  border: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}

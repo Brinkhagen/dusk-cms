@@ -1,4 +1,5 @@
 import { Accounts } from './Accounts';
+import { ExtensionPackages } from './ExtensionPackages';
 import { MediaLibrary } from './MediaLibrary';
 import { Pages } from './Pages';
 import { ReadingTimeSettings } from './ReadingTimeSettings';
@@ -93,6 +94,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <MediaLibrary />}
             {location.pathname === '/admin' && <SiteNavigation />}
             {location.pathname === '/admin' && <ReadingTimeSettings />}
+            {location.pathname === '/admin' && <ExtensionPackages />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ChangePassword />}
           </main>
