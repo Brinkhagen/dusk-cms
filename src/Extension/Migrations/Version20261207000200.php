@@ -21,10 +21,11 @@ final class Version20261207000200 extends PrefixedMigration
             CREATE TABLE IF NOT EXISTS $table (
                 id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
                 revision INT UNSIGNED NOT NULL,
-                packages MEDIUMTEXT NOT NULL
+                packages MEDIUMTEXT NOT NULL,
+                notices TEXT NOT NULL
             ) ENGINE=InnoDB
             SQL);
-        $this->addSql("INSERT INTO $table (id, revision, packages) VALUES (1, 0, '[]')
+        $this->addSql("INSERT INTO $table (id, revision, packages, notices) VALUES (1, 0, '[]', '[]')
             ON DUPLICATE KEY UPDATE id = 1");
     }
 

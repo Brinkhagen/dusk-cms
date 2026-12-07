@@ -39,9 +39,18 @@ final readonly class ExtensionRegistry
             $config = $this->configuration->resolve();
             $connection = DatabaseConnection::open($config);
             try {
-                [, $catalog] = $this->read($connection, $config->table('extension_catalog'));
+                $table = $config->table('extension_catalog');
+                $projection = $connection->fetchOne("SELECT notices FROM $table WHERE id = 1");
+                if (!is_string($projection) || strlen($projection) > 32768) {
+                    return [];
+                }
+                $notices = json_decode($projection, true, depth: 3, flags: JSON_THROW_ON_ERROR);
+                if (!is_array($notices) || !array_is_list($notices) || count($notices) > RestrictedCatalog::LIMIT) {
+                    return [];
+                }
+                $plain = array_filter($notices, static fn (mixed $value): bool => is_string($value));
 
-                return $catalog->notices();
+                return count($plain) === count($notices) ? array_values($plain) : [];
             } finally {
                 $connection->close();
             }
@@ -71,7 +80,14 @@ final readonly class ExtensionRegistry
                     return false;
                 }
                 $mutate($catalog);
-                $session->update($table, ['revision' => $revision + 1, 'packages' => $catalog->encode()], ['id' => 1]);
+                $session->update($table, [
+                    'revision' => $revision + 1,
+                    'packages' => $catalog->encode(),
+                    'notices' => json_encode(
+                        $catalog->notices(),
+                        JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                    ),
+                ], ['id' => 1]);
                 AuditLog::record($session, $config, $event, $actor, $target);
 
                 return true;
