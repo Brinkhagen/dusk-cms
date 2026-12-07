@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
+import { ContentBlocksEditor } from './ContentBlocksEditor';
+import type { ContentBlock } from './ContentBlocksEditor';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
-type Draft = { id: string; slug: string; title: string; body: string; revision: string; category: string; tags: string[] };
+type Draft = {
+  id: string; slug: string; title: string; body: string; revision: string;
+  category: string; tags: string[]; blocks: ContentBlock[];
+};
 type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
 type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
 type Collection = 'pages' | 'posts';
@@ -21,6 +26,7 @@ export function Pages() {
   const [collection, setCollection] = useState<Collection>('pages');
   const [result, setResult] = useState<Result | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [blocks, setBlocks] = useState<ContentBlock[]>([]);
   const [history, setHistory] = useState<History | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -44,6 +50,7 @@ export function Pages() {
     setCollection(target);
     setResult(null);
     setEditing(null);
+    setBlocks([]);
     setHistory(null);
     setMessage('');
     void load(undefined, false, target);
@@ -58,6 +65,7 @@ export function Pages() {
       if (!response.ok) throw new Error();
       const { draft, csrf } = await response.json() as { draft: Omit<Draft, 'id'>; csrf: string };
       setEditing({ id, ...draft });
+      setBlocks(draft.blocks.map(({ type, value }) => ({ type, value })));
       setResult((current) => current && { ...current, csrf });
     } catch {
       setError(copy.pageLoadError);
@@ -86,8 +94,9 @@ export function Pages() {
 
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string; category?: string; tags?: string } |
-      { revision: string; title?: string; body?: string; source?: string; trashed?: boolean; category?: string; tags?: string },
+    input: { slug: string; title: string; body: string; category?: string; tags?: string; blocks?: ContentBlock[] } |
+      { revision: string; title?: string; body?: string; source?: string; trashed?: boolean;
+        category?: string; tags?: string; blocks?: ContentBlock[] },
     success: string,
     onSuccess?: () => void,
   ) {
@@ -121,7 +130,7 @@ export function Pages() {
     if (trashed && !confirm(copy.confirmPageTrash)) return;
     void submit(`${adminPath}/${page.id}/trash`, { revision: page.revision, trashed },
       trashed ? copy.pageTrashed : copy.pageUntrashed, () => {
-        if (editing?.id === page.id) setEditing(null);
+        if (editing?.id === page.id) { setEditing(null); setBlocks([]); }
         if (history?.page.id === page.id) setHistory(null);
       });
   }
@@ -137,12 +146,15 @@ export function Pages() {
     const tags = values.get('tags');
     const terms = typeof category === 'string' && typeof tags === 'string' ? { category, tags } : {};
     if (editing && typeof title === 'string' && typeof body === 'string') {
-      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, ...terms }, copy.pageDraftSaved,
-        () => setEditing(null));
+      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, blocks, ...terms },
+        copy.pageDraftSaved, () => { setEditing(null); setBlocks([]); });
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit(adminPath, { slug, title, body, ...terms }, copy.pageDraftSaved, () => form.reset());
+      void submit(adminPath, { slug, title, body, blocks, ...terms }, copy.pageDraftSaved, () => {
+        form.reset();
+        setBlocks([]);
+      });
     }
   }
 
@@ -163,6 +175,7 @@ export function Pages() {
       {result && <>
         <button type="button" className="control justify-self-start" disabled={busy} onClick={() => {
           setEditing(null);
+          setBlocks([]);
           setHistory(null);
           void load(undefined, !result.trashed);
         }}>{result.trashed ? copy.activeContent : copy.pageTrash}</button>
@@ -197,10 +210,11 @@ export function Pages() {
             <textarea id="page-draft-body" className="control min-h-32" name="body" maxLength={8000}
               defaultValue={editing?.body} />
           </div>
+          <ContentBlocksEditor blocks={blocks} onChange={setBlocks} disabled={busy} />
           <div className="flex flex-wrap gap-2">
             <button className="control" disabled={busy}>{copy.savePageDraft}</button>
             {editing && <button className="control" type="button" disabled={busy}
-              onClick={() => { setEditing(null); setError(''); }}>{copy.cancelPageEdit}</button>}
+              onClick={() => { setEditing(null); setBlocks([]); setError(''); }}>{copy.cancelPageEdit}</button>}
           </div>
         </form>}
         {result.pages.length === 0 &&
@@ -251,7 +265,7 @@ export function Pages() {
                   if (confirm(copy.confirmPageRestore)) {
                     void submit(`${adminPath}/${history.page.id}/revisions`,
                       { revision: history.draft, source: revision.id }, copy.pageRevisionRestored, () => {
-                        if (editing?.id === history.page.id) setEditing(null);
+                        if (editing?.id === history.page.id) { setEditing(null); setBlocks([]); }
                         setHistory(null);
                       });
                   }

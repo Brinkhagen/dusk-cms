@@ -7,16 +7,15 @@ namespace Dusk\Content\Presentation;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
+use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 final readonly class PublicPageController
 {
-    public function __construct(private Pages $pages)
+    public function __construct(private Pages $pages, private DefaultTheme $theme)
     {
     }
 
@@ -24,15 +23,26 @@ final readonly class PublicPageController
     {
         try {
             if ($slug === null) {
-                return $this->posts($request);
+                return $kind === ContentKind::Post ? $this->posts($request) : $this->home();
             }
             $page = $this->pages->published($slug, $kind);
 
             return $page === null
                 ? new Response('Page not found', 404, ['Cache-Control' => 'no-store'])
-                : $this->render('page.html.twig', $page);
+                : $this->theme->render('page.html.twig', $page, $request->getPathInfo());
         } catch (Throwable) {
             return new Response('Page unavailable', 503, ['Cache-Control' => 'no-store']);
+        }
+    }
+
+    private function home(): Response
+    {
+        try {
+            $recent = $this->pages->publishedPosts('', '', '');
+
+            return $this->theme->render('home.html.twig', ['posts' => array_slice($recent, 0, 10)], '/');
+        } catch (Throwable) {
+            return new Response('Home unavailable', 404, ['Cache-Control' => 'no-store']);
         }
     }
 
@@ -51,27 +61,13 @@ final readonly class PublicPageController
         }
         $posts = $this->pages->publishedPosts($before, $category, $tag);
 
-        return $this->render('posts.html.twig', [
+        return $this->theme->render('posts.html.twig', [
             'posts' => array_slice($posts, 0, 50),
             'category' => $category,
             'tag' => $tag,
             'earlier' => count($posts) > 50
                 ? http_build_query(['before' => $posts[49]['id'], 'category' => $category, 'tag' => $tag])
                 : null,
-        ]);
-    }
-
-    /** @param array<string, mixed> $data */
-    private function render(string $template, array $data): Response
-    {
-        $twig = new Environment(
-            new FilesystemLoader(__DIR__ . '/templates'),
-            ['autoescape' => 'html', 'strict_variables' => true],
-        );
-
-        return new Response(
-            $twig->render($template, $data),
-            headers: ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'no-store'],
-        );
+        ], $request->getPathInfo());
     }
 }

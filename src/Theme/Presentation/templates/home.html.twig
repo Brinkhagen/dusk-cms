@@ -1,0 +1,13 @@
+{% extends 'layout.html.twig' %}
+{% block title %}Home{% endblock %}
+{% block main %}
+  <h1>Home</h1>
+  {% if posts %}
+    <h2>Recent posts</h2>
+    <ul class="entries">
+      {% for post in posts %}
+        <li><a href="/posts/{{ post.slug }}">{{ post.title }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="/styles/site.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="/"{% if currentPath == '/' %} aria-current="page"{% endif %}>Home</a></li>
+          <li><a href="/posts"{% if currentPath == '/posts' %} aria-current="page"{% endif %}>Posts</a></li>
+          {% for item in navigation %}
+            <li><a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    </header>
+    <main id="content">{% block main %}{% endblock %}</main>
+  </body>
+</html>

@@ -7,6 +7,8 @@ use Dusk\Content\Presentation\PublicPageController;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Presentation\AdminMediaController;
+use Dusk\Media\Presentation\PublicMediaController;
+use Dusk\Theme\Presentation\AdminNavigationController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routes): void {
@@ -18,6 +20,8 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_logout', '/admin/logout')->controller(AdminController::class)->methods(['POST']);
     $routes->add('admin_media', '/admin/media')->controller(AdminMediaController::class)->methods(['GET', 'POST']);
     $routes->add('admin_media_image', '/admin/media/{id}')->controller(AdminMediaController::class)->methods(['GET']);
+    $routes->add('admin_navigation', '/admin/navigation')
+        ->controller(AdminNavigationController::class)->methods(['GET', 'POST']);
     foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {
         $adminPath = "/admin/$collection";
         $routes->add("admin_$collection", $adminPath)
@@ -37,6 +41,9 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('public_posts', '/posts')
         ->controller(PublicPageController::class)
         ->defaults(['kind' => 'post'])
+        ->methods(['GET']);
+    $routes->add('public_media', '/media/{id}')->controller(PublicMediaController::class)->methods(['GET']);
+    $routes->add('public_home', '/')->controller(PublicPageController::class)->defaults(['kind' => 'page'])
         ->methods(['GET']);
     $routes->add('maintenance_health', '/health')
         ->controller(HealthController::class)

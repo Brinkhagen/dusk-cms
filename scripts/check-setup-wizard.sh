@@ -32,7 +32,8 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["content_revision_terms", "content_terms", "content_trash", "content_revisions", "content_translations",
+      foreach (["theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+          "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE IF EXISTS " . $config->table($table));
@@ -89,7 +90,11 @@ if ($request->getPathInfo() === '/setup' && is_string($origin)) {
     $result->send();
     return;
 }
-if (str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/build/admin/assets/')) {
+// Existing static files can be the SAPI script name, so Symfony's path info is not their URL.
+$assetPath = parse_url($request->getRequestUri(), PHP_URL_PATH);
+if (is_string($assetPath)
+    && (str_starts_with($assetPath, '/build/admin/assets/') || $assetPath === '/styles/site.css')
+) {
     return false;
 }
 require __DIR__ . '/public/index.php';

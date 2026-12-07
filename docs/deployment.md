@@ -12,6 +12,14 @@ Initial PHP capabilities: ctype, DOM/XML, fileinfo, filter, intl, mbstring, Open
 
 The [database guide](development-database.md#connect-and-migrate) describes current PHP connection settings. The migration CLI is an engineering tool for the scaffold. PHP-FPM and Plesk deployment and the non-shell installer flow still require validation.
 
+## Permanent live development
+
+`dev.duskcms.org` serves the verified development revision. The public frontend and the normal DUSK sign-in are reachable over HTTPS without a network allowlist or HTTP password prompt. The development virtual host uses a dedicated PHP-FPM worker and database. The site advertises `noindex`, and the application continues to return 404 for the installer. The development deployment policy is recorded in [AGENTS.md](../AGENTS.md#live-development-at-devduskcmsorg).
+
+For each deployment, build a developer ZIP from a reviewed Git revision and verify its digest and extracted HTTP behavior. Stage it outside the live document root and check that PHP can read the application code without being able to modify it. For schema changes, back up the development database and run the registered migrations using a temporary operator account. Keep the current release serving requests until the new package is ready. Carry the private runtime directory forward during the release switch and retain the prior package. Roll back the code on a failed health check when the schema is backward compatible. Keep database restoration separate and use it only after confirming the recovery point.
+
+Verify the public homepage, normal sign-in, core asset loading, anonymous denial of protected data, the locked installer and isolation of private paths after a release. Record the deployed commit, checksum and check results in the corresponding pull request. Hosting control panel and operator procedures on this dev host are separate from the shared-hosting product workflow.
+
 ## Install from release ZIP
 
 1. Download a verified release archive with production Composer dependencies, compiled admin assets, license notices and integrity metadata.

@@ -87,6 +87,31 @@ final readonly class MediaLibrary
         $config = $this->configuration->resolve();
         $assets = $config->table('media_assets');
         $mime = DatabaseConnection::open($config)->fetchOne("SELECT mime FROM $assets WHERE public_id = ?", [$id]);
+        return $this->locate($id, $mime);
+    }
+
+    /** @return array{path: string, mime: string}|null */
+    public function publishedImage(string $id): ?array
+    {
+        $config = $this->configuration->resolve();
+        $assets = $config->table('media_assets');
+        $blocks = $config->table('content_revision_blocks');
+        $translations = $config->table('content_translations');
+        $trash = $config->table('content_trash');
+        $mime = DatabaseConnection::open($config)->fetchOne(
+            "SELECT a.mime FROM $assets a JOIN $blocks b ON b.asset_id = a.id
+             JOIN $translations t ON t.published_revision_id = b.revision_id
+             LEFT JOIN $trash x ON x.translation_id = t.id
+             WHERE a.public_id = ? AND b.kind = 'image' AND x.translation_id IS NULL LIMIT 1",
+            [$id],
+        );
+
+        return $this->locate($id, $mime);
+    }
+
+    /** @return array{path: string, mime: string}|null */
+    private function locate(string $id, mixed $mime): ?array
+    {
         if (!is_string($mime) || !in_array($mime, self::TYPES, true)) {
             return null;
         }

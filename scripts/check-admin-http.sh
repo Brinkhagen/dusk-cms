@@ -34,7 +34,8 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["content_revision_terms", "content_terms", "content_trash", "content_revisions", "content_translations",
+      foreach (["theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+          "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
@@ -70,6 +71,9 @@ fi
 cat >fixture.php <<'PHP'
 <?php
 $_SERVER['HTTPS'] = 'on';
+if (($_SERVER['REQUEST_URI'] ?? '') === '/styles/site.css') {
+    return false;
+}
 require __DIR__ . '/public/index.php';
 PHP
 env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
@@ -262,6 +266,47 @@ cmp -s "$temporary/pixel.png" "$temporary/body"
 [[ "$(request "$base/var/media/$media_id.bin")" == 404 ]]
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' \
   "$base/admin/media/$media_id")" == 403 ]]
+[[ "$(request "$base/media/$media_id")" == 404 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+blocks_data="$(jq -cn --arg image "$media_id" '{slug:"fixture-blocks",title:"Composed page",body:"",blocks:[
+  {type:"heading",value:"Section title"},{type:"paragraph",value:"<b>Plain text</b>"},{type:"image",value:$image}
+]}')"
+[[ "$(page_mutation "$page_csrf" "$blocks_data" /admin/pages)" == 201 ]]
+blocks_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/media/$media_id")" == 404 ]]
+[[ "$(request "$base/admin/pages/$blocks_id")" == 200 ]]
+blocks_revision="$(jq -er .draft.revision "$temporary/body")"
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$blocks_revision\"}" "/admin/pages/$blocks_id/publish")" == 204 ]]
+[[ "$(request "$base/pages/fixture-blocks")" == 200 ]]
+grep -Fq '<h2>Section title</h2>' "$temporary/body"
+grep -Fq '&lt;b&gt;Plain text&lt;/b&gt;' "$temporary/body"
+grep -Fq "src=\"/media/$media_id\"" "$temporary/body"
+[[ "$(request "$base/media/$media_id")" == 200 ]]
+cmp -s "$temporary/pixel.png" "$temporary/body"
+[[ "$(request "$base/admin/pages/$blocks_id")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "{\"revision\":\"$blocks_revision\",\"trashed\":true}" \
+  "/admin/pages/$blocks_id/trash")" == 204 ]]
+[[ "$(request "$base/media/$media_id")" == 404 ]]
+[[ "$(request "$base/admin/navigation")" == 200 ]]
+nav_revision="$(jq -er .revision "$temporary/body")"
+page_csrf="$(jq -er .csrf "$temporary/body")"
+jq -e --arg id "$page_id" 'any(.choices[]; .id == $id and .url == "/pages/fixture-page")' "$temporary/body" >/dev/null
+nav_data="$(jq -cn --argjson revision "$nav_revision" --arg page "$page_id" --arg post "$post_id" \
+  '{revision:$revision,items:[$page,$post]}')"
+[[ "$(page_mutation "$page_csrf" "$nav_data" /admin/navigation)" == 204 ]]
+[[ "$(request "$base/admin/navigation")" == 200 ]]
+page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$page_csrf" "$nav_data" /admin/navigation)" == 409 ]]
+[[ "$(request "$base/")" == 200 ]]
+grep -Fq 'href="/pages/fixture-page"' "$temporary/body"
+grep -Fq 'href="/posts/fixture-post"' "$temporary/body"
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq 'href="/pages/fixture-page" aria-current="page"' "$temporary/body"
+[[ "$(request "$base/styles/site.css")" == 200 ]]
+grep -qi '^Content-Type: text/css' "$temporary/headers"
 cp "$jar" "$temporary/authenticated-cookies"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --cookie "$temporary/pre-login-cookies" \
   --output /dev/null --write-out '%{http_code}' "$base/admin")" == 303 ]]

@@ -17,6 +17,14 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [DESIGN.md](D
 - Preserve the standard shared-hosting installation path. End users must be able to install the prebuilt package without root, SSH, Composer or Node.js on the server. Plesk and privileged operator tooling are development-host concerns.
 - Use fixed safe diagnostic output. Keep passwords, verifiers, hashes, tokens, cookies, raw grant statements and private configuration out of tool output, shared logs and reports.
 
+## Live development at dev.duskcms.org
+
+- Keep `dev.duskcms.org` continuously reachable as the DUSK CMS live development environment. The main website `duskcms.org` and every other server project are outside this deployment scope.
+- Do not use client IP allowlists or require a VPN. Serve the frontend preview publicly and authenticate the dashboard through the normal DUSK login once the deployed security checks support that exposure. Keep any existing outer HTTP password only while a concrete security issue requires it, and remove it once that issue is resolved.
+- Keep the most recent verified revision online during development. Deploy verified increments directly to the development site and synchronize their source and verification evidence with GitHub. Avoid routine maintenance pages or network restrictions. Prepare and verify an update before switching code and preserve a rollback path.
+- Keep the public installer disabled until its explicit security release gate passes. Keep security-sensitive capabilities unexposed until their relevant authorization, failure and recovery checks pass. Use HTTPS, private state outside the document root, and the isolated development database. Keep credentials and recovery material out of GitHub and shared logs.
+- The development host's operator tooling is separate from product requirements. The standard customer workflow must still work on shared hosting without root, SSH or a command line.
+
 ## Roadmap execution
 
 - Start from the current origin/main and use a dedicated branch for each reviewable increment. Record what worked, what is still open, and the next dependency in the roadmap or relevant development guide.

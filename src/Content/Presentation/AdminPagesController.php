@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Presentation;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Domain\PostTerms;
@@ -56,8 +57,8 @@ final readonly class AdminPagesController
             if ($request->getContentTypeFormat() !== 'json') {
                 return AdminController::error(400);
             }
-            $body = stream_get_contents($request->getContent(true), 65537);
-            if ($body === false || strlen($body) > 65536) {
+            $body = stream_get_contents($request->getContent(true), 262145);
+            if ($body === false || strlen($body) > 262144) {
                 return AdminController::error(400);
             }
             $input = json_decode($body, true, depth: 4, flags: JSON_THROW_ON_ERROR);
@@ -144,6 +145,7 @@ final readonly class AdminPagesController
     private function edit(array $input, string $id, string $actor, ContentKind $kind): Response
     {
         $terms = $this->classification($input, $kind);
+        $blocks = $this->blocks($input);
         $revision = $input['revision'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
@@ -155,7 +157,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms)) {
+        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms, $blocks)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
@@ -205,6 +207,7 @@ final readonly class AdminPagesController
     private function create(array $input, string $actor, ContentKind $kind): Response
     {
         $terms = $this->classification($input, $kind);
+        $blocks = $this->blocks($input);
         $slug = $input['slug'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
@@ -213,8 +216,20 @@ final readonly class AdminPagesController
         }
 
         return new JsonResponse([
-            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind, $terms),
+            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind, $terms, $blocks),
         ], 201, AdminController::HEADERS);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function blocks(array &$input): ?ContentBlocks
+    {
+        if (!array_key_exists('blocks', $input)) {
+            return null;
+        }
+        $blocks = new ContentBlocks($input['blocks']);
+        unset($input['blocks']);
+
+        return $blocks;
     }
 
     /** @param array<array-key, mixed> $input */
