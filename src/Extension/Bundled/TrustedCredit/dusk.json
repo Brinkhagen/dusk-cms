@@ -1,0 +1,9 @@
+{
+    "schema": 1,
+    "id": "brinkhagen.trusted-credit",
+    "version": "1.0.0",
+    "kind": "trusted-php",
+    "api": 1,
+    "capabilities": ["theme.public_credit"],
+    "entry": "TrustedCredit.php"
+}

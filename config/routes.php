@@ -6,6 +6,7 @@ use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
 use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
+use Dusk\Extension\Presentation\AdminTrustedReferenceController;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Presentation\AdminMediaController;
@@ -26,6 +27,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminNavigationController::class)->methods(['GET', 'POST']);
     $routes->add('admin_extension_packages', '/admin/extensions')
         ->controller(AdminPackageController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_trusted_reference', '/admin/extensions/trusted-reference')
+        ->controller(AdminTrustedReferenceController::class)->methods(['GET', 'POST']);
     $routes->add('admin_reading_time', '/admin/extensions/reading-time')
         ->controller(AdminReadingTimeController::class)->methods(['GET', 'POST']);
     foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {

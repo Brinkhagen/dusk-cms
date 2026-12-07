@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -300,6 +300,39 @@ php -r '
       exit(1);
   }
 '
+trusted_path=/admin/extensions/trusted-reference
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+! grep -Fq 'DUSK trusted PHP reference extension' "$temporary/body"
+[[ "$(request "$base$trusted_path")" == 200 ]]
+trusted_csrf="$(jq -er .csrf "$temporary/body")"
+trusted_hash="$(jq -er .fingerprint "$temporary/body")"
+jq -e '.enabled == false and .revision == 0' "$temporary/body" >/dev/null
+unauthorized_build="$(jq -cn '{revision:0,approval:("a" * 64),acknowledged:true}')"
+approval="$(jq -cn --arg hash "$trusted_hash" '{revision:0,approval:$hash,acknowledged:true}')"
+[[ "$(page_mutation "$trusted_csrf" "$approval" "$trusted_path" https://other.example)" == 403 ]]
+[[ "$(page_mutation "$trusted_csrf" "$unauthorized_build" "$trusted_path")" == 409 ]]
+[[ "$(request "$base$trusted_path")" == 200 ]]
+trusted_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$trusted_csrf" "$approval" "$trusted_path")" == 204 ]]
+[[ "$(page_mutation "$trusted_csrf" "$approval" "$trusted_path")" == 403 ]]
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+grep -Fq 'DUSK trusted PHP reference extension' "$temporary/body"
+php -r '
+  require "vendor/autoload.php";
+  $configuration = new Dusk\Shared\Infrastructure\Database\DatabaseConfigFile(getcwd());
+  $config = $configuration->resolve();
+  $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
+  $table = $config->table("extension_trusted_reference");
+  $db->update($table, ["approved_digest" => str_repeat("0", 64)], ["id" => 1]);
+'
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+! grep -Fq 'DUSK trusted PHP reference extension' "$temporary/body"
+[[ "$(request "$base$trusted_path")" == 200 ]]
+jq -e '.enabled == false and .requiresApproval == true' "$temporary/body" >/dev/null
+trusted_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$trusted_csrf" '{"revision":1,"approval":null,"acknowledged":false}' "$trusted_path")" == 204 ]]
+[[ "$(request "$base/posts/fixture-post")" == 200 ]]
+! grep -Fq 'DUSK trusted PHP reference extension' "$temporary/body"
 [[ "$(request "$base/admin/posts/$post_id/revisions")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 post_restore="$(jq -cn --arg revision "$post_updated_revision" --arg source "$post_revision" \
@@ -433,6 +466,8 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin")" == 200 ]]
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
+[[ "$(request "$base$trusted_path")" == 403 ]]
+[[ "$(page_mutation wrong "$approval" "$trusted_path")" == 403 ]]
 [[ "$(request "$base/admin/extensions")" == 403 ]]
 [[ "$(page_mutation wrong "$package_request" /admin/extensions)" == 403 ]]
 [[ "$(request "$base$extension_path")" == 403 ]]
@@ -489,6 +524,8 @@ jq -e --arg owner "$owner_id" --arg delegated "$delegate_id" '
   map(del(.occurred_at)) == [
     {event:"extension.disabled",actor:$owner,target:"brinkhagen.reading-time"},
     {event:"extension.enabled",actor:$owner,target:"brinkhagen.reading-time"},
+    {event:"extension.trusted_approved",actor:$owner,target:"brinkhagen.trusted-credit"},
+    {event:"extension.trusted_disabled",actor:$owner,target:"brinkhagen.trusted-credit"},
     {event:"administrator.created",actor:$owner,target:$delegated},
     {event:"account.password_changed",actor:$delegated,target:$delegated},
     {event:"administrator.disabled",actor:$owner,target:$delegated}

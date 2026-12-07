@@ -58,7 +58,11 @@ final class RestrictedCatalog
         $manifest = $package['manifest'];
         $key = self::key($manifest->id, $manifest->version);
         if (
-            in_array($manifest->id, ['brinkhagen.reading-time', 'brinkhagen.default'], true)
+            in_array(
+                $manifest->id,
+                ['brinkhagen.reading-time', 'brinkhagen.default', 'brinkhagen.trusted-credit'],
+                true,
+            )
             || isset($this->packages[$key]) || count($this->packages) >= self::LIMIT
         ) {
             throw new DomainException('Package identifier or version is already reserved, or the catalog is full.');

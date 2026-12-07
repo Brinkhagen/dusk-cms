@@ -10,8 +10,10 @@ use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
 use Dusk\Extension\Infrastructure\ReadingTimeState;
 use Dusk\Extension\Infrastructure\RestrictedPackageReader;
+use Dusk\Extension\Infrastructure\TrustedReference;
 use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
+use Dusk\Extension\Presentation\AdminTrustedReferenceController;
 use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAuthenticator;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
@@ -130,7 +132,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(DatabaseConfigFile::class)]);
     $container->services()
         ->set(DefaultTheme::class)
-        ->args([service(Navigation::class), service(ExtensionRegistry::class)]);
+        ->args([service(Navigation::class), service(ExtensionRegistry::class), service(TrustedReference::class)]);
     $container->services()
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
@@ -155,6 +157,17 @@ return static function (ContainerConfigurator $container): void {
             service('security.csrf.token_manager'),
             service(ExtensionRegistry::class),
             service(RestrictedPackageReader::class),
+        ])
+        ->tag('controller.service_arguments');
+
+    $container->services()->set(TrustedReference::class)
+        ->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(AdminTrustedReferenceController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service('security.csrf.token_manager'),
+            service(TrustedReference::class),
         ])
         ->tag('controller.service_arguments');
 

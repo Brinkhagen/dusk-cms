@@ -4,6 +4,7 @@ import { MediaLibrary } from './MediaLibrary';
 import { Pages } from './Pages';
 import { ReadingTimeSettings } from './ReadingTimeSettings';
 import { SiteNavigation } from './SiteNavigation';
+import { TrustedReferenceSettings } from './TrustedReferenceSettings';
 import { ChangePassword, SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
 import { applyPreference, parsePreference, preferences, savePreference } from './appearance';
@@ -95,6 +96,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <SiteNavigation />}
             {location.pathname === '/admin' && <ReadingTimeSettings />}
             {location.pathname === '/admin' && <ExtensionPackages />}
+            {location.pathname === '/admin' && <TrustedReferenceSettings />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ChangePassword />}
           </main>
