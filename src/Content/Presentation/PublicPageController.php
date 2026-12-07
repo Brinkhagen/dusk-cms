@@ -7,6 +7,8 @@ namespace Dusk\Content\Presentation;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
+use Dusk\Extension\Infrastructure\ReadingTimeExtension;
+use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,9 +29,21 @@ final readonly class PublicPageController
             }
             $page = $this->pages->published($slug, $kind);
 
-            return $page === null
-                ? new Response('Page not found', 404, ['Cache-Control' => 'no-store'])
-                : $this->theme->render('page.html.twig', $page, $request->getPathInfo());
+            if ($page === null) {
+                return new Response('Page not found', 404, ['Cache-Control' => 'no-store']);
+            }
+            if ($kind === ContentKind::Post) {
+                // Pass a presentation projection of the current publication, excluding media and metadata.
+                $text = [$page['body']];
+                foreach ($page['blocks'] as $block) {
+                    if ($block['type'] === 'heading' || $block['type'] === 'paragraph') {
+                        $text[] = $block['value'];
+                    }
+                }
+                $page['readingMinutes'] = new ReadingTimeExtension()->minutes($text);
+            }
+
+            return $this->theme->render(ThemeView::Document, $page, $request->getPathInfo());
         } catch (Throwable) {
             return new Response('Page unavailable', 503, ['Cache-Control' => 'no-store']);
         }
@@ -40,7 +54,7 @@ final readonly class PublicPageController
         try {
             $recent = $this->pages->publishedPosts('', '', '');
 
-            return $this->theme->render('home.html.twig', ['posts' => array_slice($recent, 0, 10)], '/');
+            return $this->theme->render(ThemeView::Home, ['posts' => array_slice($recent, 0, 10)], '/');
         } catch (Throwable) {
             return new Response('Home unavailable', 404, ['Cache-Control' => 'no-store']);
         }
@@ -61,7 +75,7 @@ final readonly class PublicPageController
         }
         $posts = $this->pages->publishedPosts($before, $category, $tag);
 
-        return $this->theme->render('posts.html.twig', [
+        return $this->theme->render(ThemeView::Posts, [
             'posts' => array_slice($posts, 0, 50),
             'category' => $category,
             'tag' => $tag,

@@ -3,6 +3,9 @@
 {% block main %}
   <article>
     <h1>{{ title }}</h1>
+    {% if readingMinutes is defined and readingMinutes is not null %}
+      <p>{{ readingMinutes }} min read</p>
+    {% endif %}
     {% if body %}<p>{{ body | nl2br }}</p>{% endif %}
     {% for block in blocks %}
       {% if block.type == 'heading' %}
