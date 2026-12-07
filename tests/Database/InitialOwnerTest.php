@@ -425,8 +425,8 @@ final class InitialOwnerTest extends TestCase
             ['brinkhagen.reading-time'],
         );
         self::assertNotFalse($state);
-        self::assertSame(1, (int) $state['enabled']);
-        self::assertSame(0, (int) $state['revision']);
+        self::assertContains($state['enabled'], [1, '1']);
+        self::assertContains($state['revision'], [0, '0']);
         self::assertSame(0, $runner->migrateRegistered($this->config, $registry));
         self::assertSame($attempt, $authorization->installedAttempt());
         $account = new OwnerCredentials($authorization)->verify($this->config, 'owner@example.test', $password);
