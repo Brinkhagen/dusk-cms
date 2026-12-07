@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Infrastructure;
 
 use Doctrine\DBAL\Connection;
+use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Domain\PostTerms;
@@ -21,8 +22,13 @@ final readonly class Pages
     {
     }
 
-    public function create(PageDraft $draft, string $actor, ContentKind $kind, ?PostTerms $terms = null): string
-    {
+    public function create(
+        PageDraft $draft,
+        string $actor,
+        ContentKind $kind,
+        ?PostTerms $terms = null,
+        ?ContentBlocks $blocks = null,
+    ): string {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
@@ -36,6 +42,7 @@ final readonly class Pages
             $draft,
             $actor,
             $terms,
+            $blocks,
             $id,
             $items,
             $translations,
@@ -56,6 +63,9 @@ final readonly class Pages
             $revision = $session->lastInsertId();
             if ($terms !== null) {
                 RevisionTerms::assign($session, $config, $revision, $terms);
+            }
+            if ($blocks !== null) {
+                RevisionBlocks::assign($session, $config, $revision, $blocks);
             }
             $session->update($translations, ['draft_revision_id' => $revision], ['id' => $translation]);
 
@@ -94,7 +104,10 @@ final readonly class Pages
         ], $rows);
     }
 
-    /** @return array{slug: string, title: string, body: string, revision: string, category: string, tags: list<string>}|null */
+    /**
+     * @return array{slug: string, title: string, body: string, revision: string, category: string, tags: list<string>,
+     *     blocks: list<array{type: string, value: string, alt: string}>}|null
+     */
     public function draft(string $id, ContentKind $kind): ?array
     {
         $config = $this->configuration->resolve();
@@ -124,6 +137,7 @@ final readonly class Pages
             'revision' => self::text($row['revision']),
             'category' => $terms->category,
             'tags' => $terms->tags,
+            'blocks' => RevisionBlocks::read($database, $config, $row['id']),
         ];
     }
 
@@ -136,8 +150,18 @@ final readonly class Pages
         string $actor,
         ContentKind $kind,
         ?PostTerms $terms = null,
+        ?ContentBlocks $blocks = null,
     ): ?bool {
-        return $this->appendDraft($id, $revision, $actor, $kind, title: $title, body: $body, terms: $terms);
+        return $this->appendDraft(
+            $id,
+            $revision,
+            $actor,
+            $kind,
+            title: $title,
+            body: $body,
+            terms: $terms,
+            blocks: $blocks,
+        );
     }
 
     /**
@@ -232,6 +256,7 @@ final readonly class Pages
         string $body = '',
         ?string $source = null,
         ?PostTerms $terms = null,
+        ?ContentBlocks $blocks = null,
     ): ?bool {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -249,6 +274,7 @@ final readonly class Pages
             $body,
             $source,
             $terms,
+            $blocks,
             $actor,
             $items,
             $translations,
@@ -271,7 +297,7 @@ final readonly class Pages
             if ($revision !== $current['revision']) {
                 return false;
             }
-            $termsSource = $current['revision_id'];
+            $sourceRevision = $current['revision_id'];
             if ($source !== null) {
                 $older = $session->fetchAssociative(
                     "SELECT id, title, body FROM $revisions WHERE translation_id = ? AND public_id = ?",
@@ -285,7 +311,7 @@ final readonly class Pages
                 }
                 $title = self::text($older['title']);
                 $body = self::text($older['body']);
-                $termsSource = $older['id'];
+                $sourceRevision = $older['id'];
             }
             $draft = new PageDraft(self::text($current['slug']), $title, $body);
             $session->executeStatement(
@@ -296,10 +322,15 @@ final readonly class Pages
             $newRevision = $session->lastInsertId();
             if ($kind === ContentKind::Post) {
                 if ($terms === null) {
-                    RevisionTerms::copy($session, $config, $termsSource, $newRevision);
+                    RevisionTerms::copy($session, $config, $sourceRevision, $newRevision);
                 } else {
                     RevisionTerms::assign($session, $config, $newRevision, $terms);
                 }
+            }
+            if ($blocks === null) {
+                RevisionBlocks::copy($session, $config, $sourceRevision, $newRevision);
+            } else {
+                RevisionBlocks::assign($session, $config, $newRevision, $blocks);
             }
             $session->update($translations, ['draft_revision_id' => $newRevision], ['id' => $current['id']]);
 
@@ -344,7 +375,10 @@ final readonly class Pages
         });
     }
 
-    /** @return array{title: string, body: string, category: string, tags: list<string>}|null */
+    /**
+     * @return array{title: string, body: string, category: string, tags: list<string>,
+     *     blocks: list<array{type: string, value: string, alt: string}>}|null
+     */
     public function published(string $slug, ContentKind $kind): ?array
     {
         $config = $this->configuration->resolve();
@@ -373,6 +407,7 @@ final readonly class Pages
             'body' => self::text($row['body']),
             'category' => $terms->category,
             'tags' => $terms->tags,
+            'blocks' => RevisionBlocks::read($database, $config, $row['id']),
         ];
     }
 

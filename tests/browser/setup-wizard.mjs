@@ -58,9 +58,14 @@ try {
   const url = new URL('/setup', origin).href;
   const first = await page.goto(url);
   if (first?.status() !== 200 || !await page.getByLabel('Setup token').isVisible()) {
-    const reason = first?.headers()['x-dusk-fixture-preflight'] ?? '';
-    throw new Error(`The setup token form was unavailable (HTTP ${first?.status()}, ${reason}).`);
+    const raw = first?.headers()['x-dusk-fixture-preflight'] ?? '';
+    const preflight = raw.split(',').filter((result) =>
+      ['https_required', 'invalid_document_root', 'unsafe_private_storage',
+        'writable_code', 'unsafe_code', 'unsupported_runtime'].includes(result)).join(',');
+    step = `loading the setup form (HTTP ${first?.status() ?? 0}${preflight ? ', ' + preflight : ''})`;
+    throw new Error();
   }
+  step = 'activating setup with the offline verifier';
   await page.getByLabel('Setup token').fill(token);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('group', { name: 'Database connection' }).waitFor();
@@ -72,10 +77,12 @@ try {
   await page.getByLabel('Table prefix').fill(fixture.prefix);
   await page.getByLabel('Email').fill('owner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');
+  step = 'creating the first administrator';
   await page.getByRole('button', { name: 'Install DUSK' }).click();
   await page.waitForURL(new URL('/admin/login', origin).href);
   await page.getByLabel('Email').fill('owner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');
+  step = 'signing in to the installed administration';
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
   await page.getByRole('heading', { name: 'Overview' }).waitFor();
@@ -172,6 +179,39 @@ try {
   await preview.waitFor();
   await preview.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector('img[alt="Browser fixture pixel"]')?.naturalWidth === 1);
+  step = 'publish ordered blocks and the selected image';
+  await page.getByRole('button', { name: 'Pages', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Browser fixture blocks');
+  await page.getByLabel('URL slug').fill('browser-fixture-blocks');
+  await page.getByRole('button', { name: 'Add heading', exact: true }).click();
+  await page.getByLabel('Block heading').fill('Fixture section');
+  await page.getByRole('button', { name: 'Add image', exact: true }).click();
+  await page.getByLabel('Block image').selectOption({ label: 'Browser fixture pixel' });
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByText('Draft saved.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Publish Browser fixture blocks' }).click();
+  await page.getByText('Page published.', { exact: true }).waitFor();
+  const blocksReader = await browser.newPage();
+  await blocksReader.goto(new URL('/pages/browser-fixture-blocks', origin).href);
+  await blocksReader.getByRole('heading', { name: 'Fixture section' }).waitFor();
+  await blocksReader.waitForFunction(() => document.querySelector('img[alt="Browser fixture pixel"]')?.naturalWidth === 1);
+  step = 'save and follow an authored menu link';
+  await page.getByRole('button', { name: 'Manage navigation' }).click();
+  await page.getByLabel('Published destination').selectOption({ label: 'Browser fixture blocks · /pages/browser-fixture-blocks' });
+  await page.getByRole('button', { name: 'Add link', exact: true }).click();
+  await page.getByRole('button', { name: 'Save navigation' }).click();
+  await page.getByText('Navigation saved.', { exact: true }).waitFor();
+  const stylesheet = blocksReader.waitForResponse((response) =>
+    new URL(response.url()).pathname === '/styles/site.css' && response.status() === 200);
+  await blocksReader.goto(new URL('/', origin).href);
+  await stylesheet;
+  const menu = blocksReader.getByRole('navigation', { name: 'Primary navigation' });
+  await menu.getByRole('link', { name: 'Browser fixture blocks' }).click();
+  await blocksReader.getByRole('heading', { name: 'Browser fixture blocks' }).waitFor();
+  if (await menu.getByRole('link', { name: 'Browser fixture blocks' }).getAttribute('aria-current') !== 'page') {
+    throw new Error();
+  }
+  await blocksReader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();
   await page.getByLabel('Email').fill('delegated-browser@example.test');

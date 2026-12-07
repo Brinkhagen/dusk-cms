@@ -91,6 +91,17 @@ the application data directory. Previews require an administration session. No e
 uploaded filename, or client-provided MIME type is trusted. The library provisions its directory with the
 normal PHP worker permissions and does not require shell access.
 
+The page and post editor supports ordered heading, paragraph and image blocks in addition to the plain-text
+body used by earlier revisions. Images are selected from the private media library. The reader route serves
+an image only while at least one current, non-trashed publication references it. A draft can be edited or
+restored without making its images public. Text in blocks is escaped and the public template needs no JavaScript.
+
+Open **Manage navigation** to add and order up to sixteen published destinations in the default theme.
+The links use stable page and post permalinks. Moving an entry to the trash hides its menu link until restoration.
+The editor guards saved menus with a revision check. The default Twig layout includes primary navigation,
+a home view and a responsive local stylesheet shared by pages and posts. This is the built-in publishing
+theme. Third-party theme installation belongs to the extension milestone.
+
 The database workflow covers the draft boundary, publication, duplicate slugs, stale edits and restores, and HTML escaping on both engines. The loopback Chromium workflow creates, edits, restores, and publishes through the administration and verifies access in an independent browser context. Upgrade existing development installations with the registered migrations before starting the new application.
 
 ## Roadmap workflow

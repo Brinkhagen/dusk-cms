@@ -1,0 +1,28 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+  <article>
+    <h1>{{ title }}</h1>
+    {% if body %}<p>{{ body | nl2br }}</p>{% endif %}
+    {% for block in blocks %}
+      {% if block.type == 'heading' %}
+        <h2>{{ block.value }}</h2>
+      {% elseif block.type == 'paragraph' %}
+        <p>{{ block.value | nl2br }}</p>
+      {% elseif block.type == 'image' %}
+        <img src="/media/{{ block.value }}" alt="{{ block.alt }}" loading="lazy" decoding="async">
+      {% endif %}
+    {% endfor %}
+    {% if category or tags %}
+      <footer>
+        {% if category %}<p>Category: <a href="/posts?category={{ category }}">{{ category }}</a></p>{% endif %}
+        {% if tags %}
+          <p>Tags:</p>
+          <ul>
+            {% for tag in tags %}<li><a href="/posts?tag={{ tag }}">{{ tag }}</a></li>{% endfor %}
+          </ul>
+        {% endif %}
+      </footer>
+    {% endif %}
+  </article>
+{% endblock %}

@@ -17,9 +17,13 @@ use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Infrastructure\MediaLibrary;
 use Dusk\Media\Presentation\AdminMediaController;
+use Dusk\Media\Presentation\PublicMediaController;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
+use Dusk\Theme\Infrastructure\Navigation;
+use Dusk\Theme\Presentation\AdminNavigationController;
+use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -116,8 +120,18 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Pages::class)])
         ->tag('controller.service_arguments');
     $container->services()
+        ->set(Navigation::class)
+        ->args([service(DatabaseConfigFile::class)]);
+    $container->services()
+        ->set(DefaultTheme::class)
+        ->args([service(Navigation::class)]);
+    $container->services()
+        ->set(AdminNavigationController::class)
+        ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
+        ->tag('controller.service_arguments');
+    $container->services()
         ->set(PublicPageController::class)
-        ->args([service(Pages::class)])
+        ->args([service(Pages::class), service(DefaultTheme::class)])
         ->tag('controller.service_arguments');
 
     $container->services()
@@ -126,6 +140,10 @@ return static function (ContainerConfigurator $container): void {
     $container->services()
         ->set(AdminMediaController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(MediaLibrary::class)])
+        ->tag('controller.service_arguments');
+    $container->services()
+        ->set(PublicMediaController::class)
+        ->args([service(MediaLibrary::class)])
         ->tag('controller.service_arguments');
     $container->services()
         ->set(HealthController::class)
