@@ -35,7 +35,23 @@ M3 is complete as a developer preview. [PR #51](https://github.com/Brinkhagen/du
 
 [PR #55](https://github.com/Brinkhagen/dusk-cms/pull/55) adds separately authorized registration, installation, activation, deactivation and removal of restricted declarative packages. [PR #56](https://github.com/Brinkhagen/dusk-cms/pull/56) demonstrates explicit approval and revocation of a fixed, reviewed PHP entry shipped in the build. The restricted theme reference uses the same package lifecycle and restores the default palette on deactivation. See the [extension preview contracts](docs/extensions.md) for capability checks, compatibility and recovery.
 
-The external trusted PHP path uses independent publisher and reviewer signatures verified during offline release preparation. The owner approves the exact packaged content in the administration. See the [package and recovery contract](docs/extensions.md#reviewed-external-php-packages). M4 remains open pending full verification of this path and integration. Work on M5 follows milestone acceptance.
+## M4 completion and M5 entry
+
+M4 is complete as a developer preview. PRs [#55](https://github.com/Brinkhagen/dusk-cms/pull/55),
+[#56](https://github.com/Brinkhagen/dusk-cms/pull/56), [#57](https://github.com/Brinkhagen/dusk-cms/pull/57)
+and [#58](https://github.com/Brinkhagen/dusk-cms/pull/58) were integrated in order.
+
+| Acceptance criterion | Verified result |
+| --- | --- |
+| Manifest, registration and lifecycle | Restricted notice and theme ZIPs use a validated manifest and license. The administration registers, installs and activates compatible packages, and supports deactivation, uninstall and removal. Exact-version dependencies and explicit permissions fail closed. |
+| Plugin and theme references | The default Twig theme and reading-time reference remain available. The [SDK guide](docs/extensions.md) documents the external notice, palette and reviewed PHP references, host API compatibility, and the upgrade and recovery contracts. |
+| Trusted PHP opt-in | Offline release preparation verifies the complete package with independent publisher and reviewer signatures. Owner approval is tied to the exact staged fingerprint. The documented entry runs with full PHP-worker privileges. The web uploader rejects executable packages. |
+| Security and recovery | Tests reject invalid signatures and archive structure, changed staged contents, denied capabilities, incompatible equivalents, cross-origin mutations and token replay. Tests also cover previous-version recovery, safe handling of a throwing entry and explicit revocation. An upgrade from the prior development ZIP retained its active shipped-PHP approval and left external PHP inactive. |
+| Administration and hosting | The scoped extension panels passed light/dark Chromium accessibility and 390px layout checks. The [verified application workflow](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578027) exercised the panels and ZIP on Apache and PHP-FPM. The [database matrix](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578022) passed on MariaDB and MySQL across PHP 8.5 and 8.6. A prebuilt release on dev.duskcms.org passed public availability, login, owner boundary and installer closure checks. |
+
+M5 starts with DUSK Security. Security, caching and performance, SEO, backup and recovery, localization and
+import/export have separate acceptance checks. Central distribution, key rotation and marketplace work remain in M7.
+[Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.
 
