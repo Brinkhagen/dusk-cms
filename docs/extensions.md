@@ -26,6 +26,12 @@ Capability examples: content.read, content.write, media.read, settings.own, jobs
 
 Native themes declare metadata, engine/version compatibility, templates, regions, design tokens, assets and validated settings. Use Twig autoescape, sandbox allowlists, safe view models and no arbitrary PHP or global object access for standard themes. Treat custom JS as executable browser code; restrict admin injection, define separate trusted public scripts and CSP policy. Do not allow arbitrary raw HTML bypass. Template hierarchy starts with explicit route/content-type templates, then fallback. Prevent path traversal and cross-package template loading. Assets are scoped and versioned, not loaded globally. Content remains portable and independent of theme. Support preview, accessibility checks, safe fallback and switching without data loss.
 
+### Bundled default theme manifest
+
+The bundled default theme is the first reference for the theme contract. Its `src/Theme/Presentation/dusk.json` declares API level 1, an identifier, one local stylesheet and the three supported public view roles. The application resolves view roles to plain Twig filenames from the bundled template root. The host supplies the view model and navigation, escapes output and retains its same-origin content security policy. The manifest cannot register executable code, a remote stylesheet or a template path outside the bundled root.
+
+This first contract applies to the shipped default theme. Package installation, selection of external themes, third-party Twig, and trusted PHP lifecycle support require separate implementation and security checks.
+
 ## Compatibility and distribution
 
 Use SemVer for public SDK/API contracts after stable v1; pre-1.0 changes are recorded and migration guides provided. Maintain golden fixtures and reference extensions, test lifecycle, dependency resolution, denied capabilities, rendering escapes, failure/recovery and backward compatibility. Core extensions and marketplace discovery must remain optional for offline sites. Package rights, publisher identity and security policy are defined in [marketplace.md](marketplace.md). No guarantee of third-party plugin compatibility or security from review alone.

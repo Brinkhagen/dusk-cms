@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Dusk\Theme\Presentation;
 
+use Dusk\Theme\Domain\BundledThemeManifest;
+use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Infrastructure\Navigation;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
@@ -16,15 +19,25 @@ final readonly class DefaultTheme
     }
 
     /** @param array<string, mixed> $data */
-    public function render(string $template, array $data, string $path): Response
+    public function render(ThemeView $view, array $data, string $path): Response
     {
+        $manifestFile = __DIR__ . '/dusk.json';
+        $source = is_readable($manifestFile) ? file_get_contents($manifestFile, length: 4097) : false;
+        if ($source === false) {
+            throw new RuntimeException('The bundled theme manifest is unavailable.');
+        }
+        $manifest = BundledThemeManifest::fromJson($source);
         $twig = new Environment(
             new FilesystemLoader(__DIR__ . '/templates'),
             ['autoescape' => 'html', 'strict_variables' => true],
         );
 
         return new Response(
-            $twig->render($template, $data + ['navigation' => $this->navigation->menu(), 'currentPath' => $path]),
+            $twig->render($manifest->template($view), [
+                'stylesheet' => $manifest->stylesheet,
+                'navigation' => $this->navigation->menu(),
+                'currentPath' => $path,
+            ] + $data),
             headers: [
                 'Content-Type' => 'text/html; charset=UTF-8',
                 'Cache-Control' => 'no-store',

@@ -7,6 +7,7 @@ namespace Dusk\Content\Presentation;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
+use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -29,7 +30,7 @@ final readonly class PublicPageController
 
             return $page === null
                 ? new Response('Page not found', 404, ['Cache-Control' => 'no-store'])
-                : $this->theme->render('page.html.twig', $page, $request->getPathInfo());
+                : $this->theme->render(ThemeView::Document, $page, $request->getPathInfo());
         } catch (Throwable) {
             return new Response('Page unavailable', 503, ['Cache-Control' => 'no-store']);
         }
@@ -40,7 +41,7 @@ final readonly class PublicPageController
         try {
             $recent = $this->pages->publishedPosts('', '', '');
 
-            return $this->theme->render('home.html.twig', ['posts' => array_slice($recent, 0, 10)], '/');
+            return $this->theme->render(ThemeView::Home, ['posts' => array_slice($recent, 0, 10)], '/');
         } catch (Throwable) {
             return new Response('Home unavailable', 404, ['Cache-Control' => 'no-store']);
         }
@@ -61,7 +62,7 @@ final readonly class PublicPageController
         }
         $posts = $this->pages->publishedPosts($before, $category, $tag);
 
-        return $this->theme->render('posts.html.twig', [
+        return $this->theme->render(ThemeView::Posts, [
             'posts' => array_slice($posts, 0, 50),
             'category' => $category,
             'tag' => $tag,

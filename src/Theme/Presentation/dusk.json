@@ -1,0 +1,10 @@
+{
+    "api": 1,
+    "id": "brinkhagen.default",
+    "stylesheet": "/styles/site.css",
+    "views": {
+        "home": "home.html.twig",
+        "document": "page.html.twig",
+        "posts": "posts.html.twig"
+    }
+}
