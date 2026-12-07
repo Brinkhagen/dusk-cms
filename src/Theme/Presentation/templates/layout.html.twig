@@ -19,6 +19,9 @@
         </ul>
       </nav>
     </header>
+    {% for notice in extensionNotices %}
+      <aside class="extension-notice" aria-label="Site notice">{{ notice }}</aside>
+    {% endfor %}
     <main id="content">{% block main %}{% endblock %}</main>
   </body>
 </html>

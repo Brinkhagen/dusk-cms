@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -100,6 +100,7 @@ csrf="$(jq -er .csrf "$temporary/body")"
 cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin")" == 303 ]]
 [[ "$(request "$base/admin/pages")" == 403 ]]
+[[ "$(request "$base/admin/extensions")" == 403 ]]
 [[ "$(login "$csrf" 'https://other.example' "$data")" == 403 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 [[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" '{"email":"owner@example.test","password":"wrong"}')" == 401 ]]
@@ -116,6 +117,13 @@ page_mutation() {
   request -H "Origin: ${4:-$DUSK_ADMIN_ORIGIN}" -H "X-Dusk-CSRF: $1" \
     -H 'Content-Type: application/json' --data "$2" "$base$3"
 }
+[[ "$(request "$base/admin/extensions")" == 200 ]]
+package_csrf="$(jq -er .csrf "$temporary/body")"
+package_request='{"id":"fixture.notice","version":"1.0.0","action":"activate","revision":0,"grants":["theme.public_notice"]}'
+[[ "$(page_mutation "$package_csrf" "$package_request" /admin/extensions https://other.example)" == 403 ]]
+[[ "$(page_mutation wrong "$package_request" /admin/extensions)" == 403 ]]
+[[ "$(page_mutation "$package_csrf" "$package_request" /admin/extensions)" == 409 ]]
+[[ "$(page_mutation "$package_csrf" "$package_request" /admin/extensions)" == 403 ]]
 page_data='{"slug":"fixture-page","title":"Fixture page","body":"<script>draft marker</script>"}'
 [[ "$(request "$base/pages/fixture-page")" == 404 ]]
 [[ "$(request "$base/admin/pages")" == 200 ]]
@@ -425,6 +433,8 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin")" == 200 ]]
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
+[[ "$(request "$base/admin/extensions")" == 403 ]]
+[[ "$(page_mutation wrong "$package_request" /admin/extensions)" == 403 ]]
 [[ "$(request "$base$extension_path")" == 403 ]]
 [[ "$(page_mutation wrong '{"enabled":false,"revision":2}' "$extension_path")" == 403 ]]
 [[ "$(request "$base/admin/accounts")" == 403 ]]

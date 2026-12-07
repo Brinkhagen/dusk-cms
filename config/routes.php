@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Maintenance\Presentation\HealthController;
@@ -23,6 +24,8 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_media_image', '/admin/media/{id}')->controller(AdminMediaController::class)->methods(['GET']);
     $routes->add('admin_navigation', '/admin/navigation')
         ->controller(AdminNavigationController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_extension_packages', '/admin/extensions')
+        ->controller(AdminPackageController::class)->methods(['GET', 'POST']);
     $routes->add('admin_reading_time', '/admin/extensions/reading-time')
         ->controller(AdminReadingTimeController::class)->methods(['GET', 'POST']);
     foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {

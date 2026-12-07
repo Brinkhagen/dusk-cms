@@ -32,7 +32,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -110,11 +110,20 @@ if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
     -addext 'subjectAltName=IP:127.0.0.1' -keyout "$temporary/key.pem" -out "$temporary/certificate.pem" 2>/dev/null
   pin="$(openssl x509 -in "$temporary/certificate.pem" -pubkey -noout | openssl pkey -pubin -outform der \
     | openssl dgst -sha256 -binary | openssl base64 -A)"
+  php -r '
+    $archive = new ZipArchive();
+    if ($archive->open($argv[1], ZipArchive::CREATE | ZipArchive::EXCL) !== true
+        || !$archive->addFile($argv[2], "dusk.json") || !$archive->addFile($argv[3], "LICENSE.txt")
+        || !$archive->close()) {
+        exit(1);
+    }
+  ' "$temporary/restricted-notice.zip" "$repository/examples/restricted-notice/dusk.json" "$repository/LICENSE"
   jq -n --arg origin "$origin" --arg upstream "http://$address" \
     --arg key "$temporary/key.pem" --arg certificate "$temporary/certificate.pem" --arg pin "$pin" \
     --arg port "$DUSK_DB_PORT" --arg prefix "$DUSK_DB_PREFIX" \
     --arg verifier "$repository/tools/installer/setup-verifier.html" --arg state "$site/var/setup/state" \
-    '{$origin,$upstream,$key,$certificate,$pin,$port,$prefix,$verifier,$state}' \
+    --arg extensionPackage "$temporary/restricted-notice.zip" \
+    '{$origin,$upstream,$key,$certificate,$pin,$port,$prefix,$verifier,$state,$extensionPackage}' \
     | node "$repository/tests/browser/setup-wizard.mjs"
 else
   url="http://$address/setup"
