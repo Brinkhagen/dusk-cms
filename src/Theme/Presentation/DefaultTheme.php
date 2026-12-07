@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Theme\Presentation;
 
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
+use Dusk\Extension\Infrastructure\ReviewedPhpExtensions;
 use Dusk\Extension\Infrastructure\TrustedReference;
 use Dusk\Theme\Domain\BundledThemeManifest;
 use Dusk\Theme\Domain\ThemeView;
@@ -20,6 +21,7 @@ final readonly class DefaultTheme
         private Navigation $navigation,
         private ExtensionRegistry $extensions,
         private TrustedReference $trustedReference,
+        private ReviewedPhpExtensions $reviewedExtensions,
     ) {
     }
 
@@ -47,6 +49,7 @@ final readonly class DefaultTheme
                 'extensionNotices' => $appearance['notices'],
                 'themeProfile' => $appearance['profile']?->value,
                 'trustedCredit' => $this->trustedReference->credit(),
+                'reviewedCredits' => $this->reviewedExtensions->credits(),
             ] + $data),
             headers: [
                 'Content-Type' => 'text/html; charset=UTF-8',

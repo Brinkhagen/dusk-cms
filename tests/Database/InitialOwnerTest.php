@@ -464,7 +464,8 @@ final class InitialOwnerTest extends TestCase
     private function clearFixture(): void
     {
         $this->session?->executeStatement(
-            'DROP TABLE IF EXISTS dusk_test_owner_extension_trusted_reference, dusk_test_owner_extension_catalog,'
+            'DROP TABLE IF EXISTS dusk_test_owner_extension_reviewed_php, dusk_test_owner_extension_trusted_reference,'
+            . ' dusk_test_owner_extension_catalog,'
             . ' dusk_test_owner_extension_state,'
             . ' dusk_test_owner_theme_navigation,'
             . ' dusk_test_owner_content_revision_blocks, dusk_test_owner_media_assets,'

@@ -74,4 +74,93 @@ For an upgrade rollback to a revision predating theme packages, remove registere
 
 DUSK ships a reviewed PHP reference module with a manifest and fixed entry class. It is disabled by default. In **Trusted PHP reference**, the installation owner reviews the SHA-256 identifier for the exact shipped manifest and entry file and explicitly authorizes that build to run with the PHP worker's privileges. Authorization uses the normal HTTPS owner session and a single-use token. An update that changes either file invalidates the approval. Revocation and approval are audited in the same transaction as the state change.
 
-The reference runs in the application's process and shares the PHP worker's privileges. Its displayed capability describes the integration point and does not sandbox PHP. Only the fixed shipped entry is callable through this contract. The restricted ZIP uploader continues to reject archives claiming to be trusted PHP and never executes uploaded bytes. External trusted PHP needs its own independent review and deployment mechanism before it can enter that execution boundary.
+The reference runs in the application's process and shares the PHP worker's privileges. Its displayed capability describes the integration point and does not sandbox PHP. Only the fixed shipped entry is callable through this contract. The restricted ZIP uploader continues to reject archives claiming to be trusted PHP and never executes uploaded bytes. Externally authored PHP uses the independently reviewed release process below.
+
+
+## Reviewed external PHP packages
+
+DUSK exposes one versioned trusted PHP entry point in this preview. A publisher can submit the same package independently
+of a DUSK release. A separate reviewer inspects the exact archive, checks the publisher key and software license, and signs
+only those bytes. The release builder verifies both signatures offline. The installation owner approves the staged
+package version through **Reviewed external PHP packages**. The PHP worker has its usual database, filesystem and
+network permissions. Its declared capability identifies the hook. PHP is not sandboxed. The web application cannot run
+archives uploaded through the restricted package form.
+
+### Developer contract
+
+[The external credit reference](../examples/trusted-credit) contains the manifest and entry. Copy its applicable license
+text to `LICENSE.txt` and create an archive with exactly these three regular files at the root.
+
+| Field | Reviewed PHP API 1 |
+| --- | --- |
+| `schema`, `kind` | `1` and `trusted-php` |
+| `id`, `name`, `version` | Namespaced ASCII ID outside the reserved `brinkhagen` namespace, readable name, and a stable three-component version |
+| `api` | Required host API version. A different API remains inactive. |
+| `phpMin`, `phpMax` | Inclusive PHP version IDs, for example `80500` and `80699` |
+| `entry` | `extension.php` |
+| `capabilities` | Exactly `["theme.public_credit"]` |
+
+The entry returns a parameterless PHP closure which returns a single plain-text credit of up to 240 Unicode characters.
+The host invokes it on public theme rendering and escapes the result with Twig. The callback has no defined inputs and
+receives no service container or other API object. Keep it deterministic and free of side effects. An exception,
+invalid return or accidental direct output omits that contribution. API 1 has no package dependency resolution,
+autoloading from other packages, lifecycle PHP callback, or extension migration hook. Restricted packages have their
+own exact-version dependency contract. Use a new package version whenever code or any release file changes. The host
+compares host API and PHP compatibility and requires separate approval even when a publisher reuses a version number.
+
+### Independent signatures and offline staging
+
+Agree the publisher key and reviewer key over a channel independent of the submitted archive. Match their SHA-256
+fingerprints to the keys approved for this publisher and release. A key distributed in the package cannot establish
+its own identity. The reviewer must inspect the exact files and check provenance, license and compatibility. Use an
+isolated environment for executing unfamiliar code during review. A signature attests to the exact file and signer.
+
+Using Ed25519 detached signatures, sign these byte strings. The public keys are 32-byte raw keys represented as 64
+lowercase hex digits. Signatures are 64 bytes represented as 128 lowercase hex digits. The public key and signature
+files can have a trailing line break. The rest of the signed message after the prefix is binary.
+
+- Publisher message is ASCII `DUSK-Trusted-PHP-publisher-v1`, one LF byte, then the original ZIP bytes.
+- Reviewer message is ASCII `DUSK-Trusted-PHP-review-v1`, one LF byte, the publisher public key in lowercase hex,
+  one LF byte, then the same original ZIP bytes. This binds the review to the publisher.
+
+The release builder stages the verified package in a fresh extracted DUSK release. Use the reviewed checkout or the
+extracted release's stager on a trusted workstation or in a release build job.
+
+```sh
+php bin/stage-reviewed-extension reviewed.zip publisher.pub publisher.sig reviewer.pub reviewer.sig /path/to/extracted-release
+```
+
+The stager checks the two distinct signatures, the full ZIP SHA-256, three exact entry names, file types, compression,
+encryption and expanded byte counts before staging. The signed ZIP is read into a private snapshot. Only verified
+contents are published to the release's private source directory by an atomic rename. Failure leaves the existing
+release untouched. Keep the two signatures and original archive with the review record. The release carries hashes of
+all three files and the publisher and reviewer key fingerprints. At runtime DUSK validates the staged files again
+before enabling or invoking the entry point.
+
+Assemble the prebuilt release after staging, then use the hosting panel to deploy it outside the document root,
+exposing only `public/`. Keep the release code protected from normal web writes. The shared-hosting operator can
+deploy the prebuilt files and use the DUSK dashboard without SSH, Composer, Node.js or executing a command on
+the server. Independent distribution, automatic updates, key rotation and revocation services are M7 work.
+
+### Owner approval and recovery
+
+1. Deploy alongside the current package version and apply normal DUSK migrations. In the dashboard open
+   **Reviewed external PHP packages** and inspect identity, compatibility and the publisher, reviewer and archive
+   fingerprints. The package is inactive until its installation owner accepts the full-privilege warning.
+2. Approve the exact package fingerprint. A second version of the same publisher can replace it only with another
+   explicit approval. An incompatible package cannot replace the active version. A different publisher requires
+   revoking the old approval before accepting the new one. Stale requests and invalid permissions leave state unchanged.
+3. Revoke approval from the dashboard to stop future invocations. Approval can be revoked even if its deployed files were
+   removed. Missing or modified content is withheld. To return to an earlier version, keep the earlier verified package
+   staged and approve it explicitly. Remove unwanted package files with the next prepared release after revoking approval.
+4. If PHP interrupts public rendering, use the normal dashboard to revoke approval. The admin path does not invoke
+   package code. A host operator can also set `DUSK_DISABLE_EXTERNAL_TRUSTED=1` in the PHP process environment or deploy
+   a release that omits the package. Disabling only stops future invocation. If trusted code changed site data, restore a
+   verified backup and investigate on the host. Arbitrary process exits, hangs and data changes are outside the callback
+   error handling and cannot be isolated by this contract.
+
+The owner administration API is an internal preview endpoint at `/admin/extensions/reviewed-php`. GET returns the
+revision, session-scoped CSRF token, inventory and current approvals. POST accepts the revision, package ID, exact
+archive and approval digests, and a boolean acknowledgement. A revocation supplies null digests. Both operations
+require the owner session and expected HTTPS origin. Successful mutations are recorded in the existing audit log
+in the same transaction. The platform never accepts executable payloads through this endpoint.

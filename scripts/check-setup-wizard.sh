@@ -32,7 +32,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -99,6 +99,9 @@ if (is_string($assetPath)
 }
 require __DIR__ . '/public/index.php';
 PHP
+if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
+  php "$repository/tests/browser/stage-reviewed-fixture.php" "$site" "$temporary"
+fi
 chmod -R a-w bin config migrations public src vendor
 chmod a-w .
 writable_directories=yes

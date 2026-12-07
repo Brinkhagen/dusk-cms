@@ -327,6 +327,58 @@ try {
   await blocksReader.reload();
   if (await blocksReader.getByText('Rendered by the DUSK trusted PHP reference extension.').count() !== 0) throw new Error();
 
+  step = 'review external PHP packages without loading their code';
+  await page.getByRole('button', { name: 'Review external PHP packages' }).click();
+  const reviewed = page.getByRole('region', { name: 'Reviewed external PHP packages' });
+  const reviewedBaseline = reviewed.getByRole('listitem').filter({ hasText: 'Reviewed fixture · 1.0.0' });
+  const broken = reviewed.getByRole('listitem').filter({ hasText: 'Reviewed fixture · 2.0.0' });
+  const incompatible = reviewed.getByRole('listitem').filter({ hasText: 'Reviewed fixture · 3.0.0' });
+  const approveFirst = reviewedBaseline.getByRole('button', { name: 'Approve this package' });
+  await approveFirst.waitFor();
+  if (await approveFirst.isEnabled() || await incompatible.getByRole('checkbox').isEnabled()) throw new Error();
+  await blocksReader.reload();
+  const credit = blocksReader.getByText('<em>Reviewed fixture v1</em>', { exact: true });
+  if (await credit.count() !== 0) throw new Error();
+
+  step = 'reviewed PHP accessibility in light and dark mode';
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    const violations = (await new AxeBuilder({ page }).setLegacyMode().include('section[aria-labelledby="reviewed-php-title"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+    if (violations.length > 0) {
+      step += ` (${colorScheme}: ${violations.map(({ id }) => id).join(', ')})`;
+      throw new Error();
+    }
+    if (!await reviewed.evaluate((panel) => panel.scrollWidth <= panel.clientWidth)) throw new Error();
+  }
+  if (desktopViewport) await page.setViewportSize(desktopViewport);
+  await page.emulateMedia({ colorScheme: null });
+
+  step = 'approve the exact reviewed build and escape its public text';
+  await reviewedBaseline.getByRole('checkbox').check();
+  await approveFirst.click();
+  await reviewedBaseline.getByRole('button', { name: 'Revoke package approval' }).waitFor();
+  await blocksReader.reload();
+  await credit.waitFor();
+  if (await blocksReader.locator('em').filter({ hasText: 'Reviewed fixture v1' }).count() !== 0) throw new Error();
+
+  step = 'recover from a failed public contribution with an explicit version rollback';
+  const switchVersion = 'Approve and switch version';
+  await broken.getByRole('checkbox').check();
+  await broken.getByRole('button', { name: switchVersion }).click();
+  await broken.getByRole('button', { name: 'Revoke package approval' }).waitFor();
+  if ((await blocksReader.reload())?.status() !== 200 || await credit.count() !== 0) throw new Error();
+  await reviewedBaseline.getByRole('checkbox').check();
+  await reviewedBaseline.getByRole('button', { name: switchVersion }).click();
+  await reviewedBaseline.getByRole('button', { name: 'Revoke package approval' }).waitFor();
+  await blocksReader.reload();
+  await credit.waitFor();
+  await reviewedBaseline.getByRole('button', { name: 'Revoke package approval' }).click();
+  await approveFirst.waitFor();
+  await blocksReader.reload();
+  if (await credit.count() !== 0) throw new Error();
+
   await blocksReader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();

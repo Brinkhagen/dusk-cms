@@ -21,6 +21,16 @@ Accepted 2026-12-03 unless noted. Supersede decisions with rationale, alternativ
 
 Metronic 9.5.0 was evaluated for the separation of shell, components, navigation and appearance state. The reference checkout supplied no verified permission to redistribute its implementation with DUSK. The public shell uses the DUSK design specification and independently authored code. Runtime dependencies are React and React DOM (MIT). Tailwind is compiled at build time. Relative asset URLs let ordinary PHP hosts serve the output from the public directory.
 
+## M4 reviewed PHP distribution
+
+External trusted PHP enters the executable release tree only during offline preparation. The release builder verifies
+distinct publisher and reviewer Ed25519 signatures against keys obtained independently of the archive. The review
+signature binds the publisher key and all archive bytes. Runtime checks bind approval to the staged content and require
+a separate owner decision after a change. Putting moderation and trust configuration in the release build keeps the
+web uploader outside the executable boundary and lets an ordinary host run the prebuilt release. A staged package runs
+inside the PHP worker with full application privileges. The manual path does not define the M7 repository, key
+rotation, revocation, marketplace or automated update protocol.
+
 ## Decisions requiring evidence before implementation is frozen
 
 - Exact dependency versions/lockfiles, Node LTS, database minimums and supported PHP extensions.
