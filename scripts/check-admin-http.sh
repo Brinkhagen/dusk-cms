@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -100,6 +100,7 @@ csrf="$(jq -er .csrf "$temporary/body")"
 cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin")" == 303 ]]
 [[ "$(request "$base/admin/pages")" == 403 ]]
+[[ "$(request "$base/admin/extensions/reviewed-php")" == 403 ]]
 [[ "$(request "$base/admin/extensions")" == 403 ]]
 [[ "$(login "$csrf" 'https://other.example' "$data")" == 403 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
@@ -124,6 +125,14 @@ package_request='{"id":"fixture.notice","version":"1.0.0","action":"activate","r
 [[ "$(page_mutation wrong "$package_request" /admin/extensions)" == 403 ]]
 [[ "$(page_mutation "$package_csrf" "$package_request" /admin/extensions)" == 409 ]]
 [[ "$(page_mutation "$package_csrf" "$package_request" /admin/extensions)" == 403 ]]
+reviewed_path=/admin/extensions/reviewed-php
+[[ "$(request "$base$reviewed_path")" == 200 ]]
+reviewed_csrf="$(jq -er .csrf "$temporary/body")"
+jq -e '.packages == [] and .enabled == [] and .revision == 0' "$temporary/body" >/dev/null
+unreviewed="$(jq -cn '{id:"fixture.reviewed",revision:0,archive:("a" * 64),fingerprint:("b" * 64),acknowledged:true}')"
+[[ "$(page_mutation "$reviewed_csrf" "$unreviewed" "$reviewed_path" https://other.example)" == 403 ]]
+[[ "$(page_mutation "$reviewed_csrf" "$unreviewed" "$reviewed_path")" == 409 ]]
+[[ "$(page_mutation "$reviewed_csrf" "$unreviewed" "$reviewed_path")" == 403 ]]
 page_data='{"slug":"fixture-page","title":"Fixture page","body":"<script>draft marker</script>"}'
 [[ "$(request "$base/pages/fixture-page")" == 404 ]]
 [[ "$(request "$base/admin/pages")" == 200 ]]
@@ -467,6 +476,8 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(request "$base$trusted_path")" == 403 ]]
+[[ "$(request "$base$reviewed_path")" == 403 ]]
+[[ "$(page_mutation wrong "$unreviewed" "$reviewed_path")" == 403 ]]
 [[ "$(page_mutation wrong "$approval" "$trusted_path")" == 403 ]]
 [[ "$(request "$base/admin/extensions")" == 403 ]]
 [[ "$(page_mutation wrong "$package_request" /admin/extensions)" == 403 ]]

@@ -10,7 +10,10 @@ use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
 use Dusk\Extension\Infrastructure\ReadingTimeState;
 use Dusk\Extension\Infrastructure\RestrictedPackageReader;
+use Dusk\Extension\Infrastructure\ReviewedDeployment;
+use Dusk\Extension\Infrastructure\ReviewedPhpExtensions;
 use Dusk\Extension\Infrastructure\TrustedReference;
+use Dusk\Extension\Presentation\AdminReviewedPhpController;
 use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Extension\Presentation\AdminTrustedReferenceController;
@@ -132,7 +135,12 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(DatabaseConfigFile::class)]);
     $container->services()
         ->set(DefaultTheme::class)
-        ->args([service(Navigation::class), service(ExtensionRegistry::class), service(TrustedReference::class)]);
+        ->args([
+            service(Navigation::class),
+            service(ExtensionRegistry::class),
+            service(TrustedReference::class),
+            service(ReviewedPhpExtensions::class),
+        ]);
     $container->services()
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
@@ -159,6 +167,18 @@ return static function (ContainerConfigurator $container): void {
             service(RestrictedPackageReader::class),
         ])
         ->tag('controller.service_arguments');
+
+    $container->services()->set(ReviewedDeployment::class)
+        ->args(['%kernel.project_dir%/src/Extension/Reviewed']);
+    $container->services()->set(ReviewedPhpExtensions::class)
+        ->args([service(DatabaseConfigFile::class), service(ReviewedDeployment::class)]);
+    $container->services()->set(AdminReviewedPhpController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service('security.csrf.token_manager'),
+            service(ReviewedPhpExtensions::class),
+        ])->tag('controller.service_arguments');
 
     $container->services()->set(TrustedReference::class)
         ->args([service(DatabaseConfigFile::class)]);

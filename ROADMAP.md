@@ -35,7 +35,7 @@ M3 is complete as a developer preview. [PR #51](https://github.com/Brinkhagen/du
 
 [PR #55](https://github.com/Brinkhagen/dusk-cms/pull/55) adds separately authorized registration, installation, activation, deactivation and removal of restricted declarative packages. [PR #56](https://github.com/Brinkhagen/dusk-cms/pull/56) demonstrates explicit approval and revocation of a fixed, reviewed PHP entry shipped in the build. The restricted theme reference uses the same package lifecycle and restores the default palette on deactivation. See the [extension preview contracts](docs/extensions.md) for capability checks, compatibility and recovery.
 
-M4 remains open while the extension increments undergo review and integration into main. The trusted PHP path currently supports the shipped reference. Separately distributed trusted PHP needs a reviewed provenance and deployment process. Work on M5 follows milestone acceptance.
+The external trusted PHP path uses independent publisher and reviewer signatures verified during offline release preparation. The owner approves the exact packaged content in the administration. See the [package and recovery contract](docs/extensions.md#reviewed-external-php-packages). M4 remains open pending full verification of this path and integration. Work on M5 follows milestone acceptance.
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.
 

@@ -1,0 +1,12 @@
+{
+    "schema": 1,
+    "kind": "trusted-php",
+    "id": "example.trusted-credit",
+    "name": "Example PHP credit",
+    "version": "1.0.0",
+    "api": 1,
+    "phpMin": 80500,
+    "phpMax": 80699,
+    "entry": "extension.php",
+    "capabilities": ["theme.public_credit"]
+}

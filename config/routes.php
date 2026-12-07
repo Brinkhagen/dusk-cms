@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Extension\Presentation\AdminReviewedPhpController;
 use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Extension\Presentation\AdminTrustedReferenceController;
@@ -27,6 +28,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminNavigationController::class)->methods(['GET', 'POST']);
     $routes->add('admin_extension_packages', '/admin/extensions')
         ->controller(AdminPackageController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_reviewed_php', '/admin/extensions/reviewed-php')
+        ->controller(AdminReviewedPhpController::class)->methods(['GET', 'POST']);
     $routes->add('admin_trusted_reference', '/admin/extensions/trusted-reference')
         ->controller(AdminTrustedReferenceController::class)->methods(['GET', 'POST']);
     $routes->add('admin_reading_time', '/admin/extensions/reading-time')

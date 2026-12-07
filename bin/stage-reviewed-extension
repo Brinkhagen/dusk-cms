@@ -1,0 +1,83 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Extension\Domain\ReviewedPhpPackage;
+
+if (PHP_SAPI !== 'cli' || ($_SERVER['argc'] ?? null) !== 7) {
+    fwrite(STDERR, "Usage: php bin/stage-reviewed-extension ZIP PUBLISHER_KEY PUBLISHER_SIG REVIEW_KEY REVIEW_SIG RELEASE\n");
+    exit(2);
+}
+
+require dirname(__DIR__) . '/src/Extension/Domain/RestrictedManifest.php';
+require dirname(__DIR__) . '/src/Extension/Domain/ReviewedPhpPackage.php';
+
+try {
+    [, $zip, $publisherKey, $publisherSignature, $reviewKey, $reviewSignature, $release] = $_SERVER['argv'];
+    $metadata = static function (string $path): string {
+        $value = is_file($path) && !is_link($path) ? file_get_contents($path, length: 256) : false;
+        if ($value === false) {
+            throw new RuntimeException('Invalid signature input.');
+        }
+
+        return rtrim($value, "\r\n");
+    };
+    $package = new ReviewedPhpPackage()->verify(
+        $zip,
+        $metadata($publisherKey),
+        $metadata($publisherSignature),
+        $metadata($reviewKey),
+        $metadata($reviewSignature),
+    );
+    $release = realpath($release);
+    if ($release === false || !is_file($release . '/public/index.php') || !is_file($release . '/config/services.php')) {
+        throw new RuntimeException('Use an offline extracted DUSK release.');
+    }
+    $root = $release . '/src/Extension/Reviewed';
+    if (realpath(dirname($root)) !== dirname($root) || is_link($root)) {
+        throw new RuntimeException('Invalid release path.');
+    }
+    if (!is_dir($root) && !mkdir($root, 0755)) {
+        throw new RuntimeException('Could not create the review directory.');
+    }
+    $inventory = scandir($root);
+    if ($inventory === false || count($inventory) >= ReviewedPhpPackage::PACKAGE_LIMIT + 2) {
+        throw new RuntimeException('The release already has the maximum reviewed package count.');
+    }
+    $destination = $root . '/' . $package['archive'];
+    if (file_exists($destination) || is_link($destination)) {
+        throw new RuntimeException('This archive was already staged.');
+    }
+    $stage = $root . '/.staging-' . bin2hex(random_bytes(16));
+    if (!mkdir($stage, 0700)) {
+        throw new RuntimeException('Could not stage reviewed package.');
+    }
+    try {
+        $files = $package['files'];
+        unset($package['files']);
+        $package['hashes'] = array_map(static fn (string $content): string => hash('sha256', $content), $files);
+        $files['review.json'] = json_encode($package, JSON_THROW_ON_ERROR);
+        foreach ($files as $name => $content) {
+            if (file_put_contents($stage . '/' . $name, $content) !== strlen($content)) {
+                throw new RuntimeException('Could not stage verified file.');
+            }
+        }
+        if (!chmod($stage, 0755) || !rename($stage, $destination)) {
+            throw new RuntimeException('Could not publish reviewed package.');
+        }
+    } finally {
+        if (is_dir($stage)) {
+            foreach (['dusk.json', 'LICENSE.txt', 'extension.php', 'review.json'] as $name) {
+                if (is_file($stage . '/' . $name)) {
+                    unlink($stage . '/' . $name);
+                }
+            }
+            rmdir($stage);
+        }
+    }
+    fwrite(STDOUT, "Verified package staged for offline release deployment.\n");
+} catch (Throwable) {
+    fwrite(STDERR, "Reviewed package could not be staged. Check the release path, archive and independent signatures.\n");
+    exit(1);
+}

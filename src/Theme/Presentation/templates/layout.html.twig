@@ -23,6 +23,11 @@
       <aside class="extension-notice" aria-label="Site notice">{{ notice }}</aside>
     {% endfor %}
     <main id="content">{% block main %}{% endblock %}</main>
-    {% if trustedCredit %}<footer class="extension-notice">{{ trustedCredit }}</footer>{% endif %}
+    {% if trustedCredit or reviewedCredits %}
+      <footer>
+        {% if trustedCredit %}<p class="extension-notice">{{ trustedCredit }}</p>{% endif %}
+        {% for credit in reviewedCredits %}<p class="extension-notice">{{ credit }}</p>{% endfor %}
+      </footer>
+    {% endif %}
   </body>
 </html>

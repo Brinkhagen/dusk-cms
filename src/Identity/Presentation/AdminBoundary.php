@@ -23,7 +23,7 @@ final readonly class AdminBoundary
             'admin_pages', 'admin_page_draft', 'admin_page_publish', 'admin_page_revisions', 'admin_page_trash',
             'admin_posts', 'admin_post_draft', 'admin_post_publish', 'admin_post_revisions', 'admin_post_trash',
             'admin_media', 'admin_media_image', 'admin_navigation', 'admin_reading_time',
-            'admin_extension_packages', 'admin_trusted_reference',
+            'admin_extension_packages', 'admin_trusted_reference', 'admin_reviewed_php',
         ];
         if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
             return;
