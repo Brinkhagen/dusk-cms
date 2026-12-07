@@ -6,7 +6,7 @@
     <title>{% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{{ stylesheet }}">
   </head>
-  <body>
+  <body{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
     <a class="skip" href="#content">Skip to content</a>
     <header>
       <nav aria-label="Primary navigation">

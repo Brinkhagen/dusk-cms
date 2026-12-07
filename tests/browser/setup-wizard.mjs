@@ -288,6 +288,28 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await packages.getByRole('button', { name: 'Remove registration' }).click();
   await packages.getByText('No external packages registered.').waitFor();
+  step = 'install and activate a restricted public theme';
+  await page.getByLabel('Restricted extension ZIP').setInputFiles(fixture.themePackage);
+  await packages.getByRole('button', { name: 'Register package' }).click();
+  await packages.getByRole('heading', { name: 'Forest', exact: true }).waitFor();
+  await packages.getByRole('button', { name: 'Install', exact: true }).click();
+  step = 'grant the theme its public palette capability';
+  const allowTheme = packages.getByLabel('Allow this version to change the public site palette.');
+  await allowTheme.check();
+  await activate.click();
+  await deactivate.waitFor();
+  for (const [mode, expected] of [['light', 'rgb(245, 250, 244)'], ['dark', 'rgb(20, 30, 23)']]) {
+    step = `restricted theme palette in ${mode} mode`;
+    await blocksReader.emulateMedia({ colorScheme: mode });
+    await blocksReader.reload();
+    const body = blocksReader.locator('body[data-theme-profile="forest"]');
+    if (await body.evaluate((element) => getComputedStyle(element).backgroundColor) !== expected) throw new Error();
+  }
+  step = 'restore the default theme upon deactivation';
+  await deactivate.click();
+  await packages.getByRole('button', { name: 'Uninstall', exact: true }).waitFor();
+  await blocksReader.reload();
+  if (await blocksReader.locator('body').getAttribute('data-theme-profile') !== null) throw new Error();
   step = 'explicitly approve and revoke the shipped trusted PHP build';
   await page.getByRole('button', { name: 'Review trusted PHP reference' }).click();
   const trust = page.getByRole('region', { name: 'Trusted PHP reference' });

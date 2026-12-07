@@ -9,6 +9,7 @@ use Dusk\Audit\Infrastructure\AuditLog;
 use Dusk\Extension\Domain\RestrictedCatalog;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
+use Dusk\Theme\Domain\ThemeProfile;
 use RuntimeException;
 use Throwable;
 
@@ -32,30 +33,37 @@ final readonly class ExtensionRegistry
         }
     }
 
-    /** @return list<string> */
-    public function notices(): array
+    /** @return array{notices: list<string>, profile: ?ThemeProfile} */
+    public function publicAppearance(): array
     {
+        $fallback = ['notices' => [], 'profile' => null];
         try {
             $config = $this->configuration->resolve();
             $connection = DatabaseConnection::open($config);
             try {
                 $table = $config->table('extension_catalog');
-                $projection = $connection->fetchOne("SELECT notices FROM $table WHERE id = 1");
+                $row = $connection->fetchAssociative("SELECT notices, theme_profile FROM $table WHERE id = 1");
+                $projection = $row === false ? null : $row['notices'];
                 if (!is_string($projection) || strlen($projection) > 32768) {
-                    return [];
+                    return $fallback;
                 }
                 $notices = json_decode($projection, true, depth: 3, flags: JSON_THROW_ON_ERROR);
                 if (!is_array($notices) || !array_is_list($notices) || count($notices) > RestrictedCatalog::LIMIT) {
-                    return [];
+                    return $fallback;
                 }
                 $plain = array_filter($notices, static fn (mixed $value): bool => is_string($value));
 
-                return count($plain) === count($notices) ? array_values($plain) : [];
+                $profile = $row['theme_profile'] ?? null;
+
+                return [
+                    'notices' => count($plain) === count($notices) ? array_values($plain) : [],
+                    'profile' => is_string($profile) ? ThemeProfile::tryFrom($profile) : null,
+                ];
             } finally {
                 $connection->close();
             }
         } catch (Throwable) {
-            return [];
+            return $fallback;
         }
     }
 
@@ -83,6 +91,7 @@ final readonly class ExtensionRegistry
                 $session->update($table, [
                     'revision' => $revision + 1,
                     'packages' => $catalog->encode(),
+                    'theme_profile' => $catalog->themeProfile()?->value,
                     'notices' => json_encode(
                         $catalog->notices(),
                         JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,

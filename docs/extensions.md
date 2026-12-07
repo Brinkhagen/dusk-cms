@@ -30,7 +30,7 @@ Native themes declare metadata, engine/version compatibility, templates, regions
 
 The bundled default theme is the first reference for the theme contract. Its `src/Theme/Presentation/dusk.json` declares API level 1, an identifier, one local stylesheet and the three supported public view roles. The application resolves view roles to plain Twig filenames from the bundled template root. The host supplies the view model and navigation, escapes output and retains its same-origin content security policy. The manifest cannot register executable code, a remote stylesheet or a template path outside the bundled root.
 
-This first contract applies to the shipped default theme. Package installation, selection of external themes, third-party Twig, and trusted PHP lifecycle support require separate implementation and security checks.
+The default theme owns the templates and stylesheet. The restricted theme package contract below lets the installation owner select a public palette while preserving the page structure, navigation, and admin appearance.
 
 ### Restricted reference extension
 
@@ -38,7 +38,7 @@ The bundled reading-time extension renders an estimate on published posts. The p
 
 The installation owner can disable and re-enable the module in the administration. The server requires the normal HTTPS owner session and a one-time CSRF token. Revision checks reject stale saves. Changes are audited in the same transaction. The state migration preserves the previous enabled behavior. If the state is unavailable, published posts omit the estimate and stay readable.
 
-External package discovery, upload, lifecycle state, user-granted capabilities and signing are separate work.
+The external package contract below covers manual registration and lifecycle. Discovery and publisher signatures remain part of the distribution milestone.
 
 ## Compatibility and distribution
 
@@ -56,12 +56,19 @@ The reference manifest is [examples/restricted-notice/dusk.json](../examples/res
 | `id`, `name`, `version` | Namespaced ASCII identifier, readable name, and a stable three-component version |
 | `api`, `license` | Required host API version and declared license identifier |
 | `requires` | Map of other extension IDs to exact active versions. An empty map has no dependencies. |
-| `capabilities` | Exactly `["theme.public_notice"]` |
-| `notice` | Plain-text notice, up to 240 Unicode characters. The host renders it with Twig escaping. |
+| `capabilities` | Exactly `["theme.public_notice"]` or `["theme.appearance"]` |
+| `notice` | Required for `theme.public_notice`. Plain text, up to 240 Unicode characters, rendered with Twig escaping. |
+| `profile` | Required for `theme.appearance`. Selects the `forest` or `harbor` palette in the host stylesheet. |
 
 Registration, installation and activation are separate operations. Activation requires a grant for this exact installed version and compatible active dependencies. Deactivation revokes the rendering capability and is blocked while another active package depends on the version. An inactive installed package can be uninstalled, leaving its registration for reinstall or explicit removal. To switch versions, install the new version, deactivate dependents and the old version, then activate the new one. The prior version can be restored by reversing those steps. The catalog serializes updates and writes the small public notice view and audit record in the same transaction. Public requests load that view without reading package licenses. Stale administration views receive a conflict and refresh. If the catalog is unavailable, the site omits optional notices. Dependency cycles and missing or incompatible transitive dependencies do not render any affected notices.
 
 Owner operations use the existing HTTPS session, same-origin check and one-time CSRF token. `GET /admin/extensions` returns the catalog revision, package metadata and a mutation token. `POST /admin/extensions` accepts multipart registration with `package` and `revision`, or a JSON lifecycle request containing `id`, `version`, `action`, `revision` and `grants`. Only activation accepts a nonempty grant list. These administration routes are an internal preview contract. Arbitrary external Twig, PHP, JavaScript, filesystem and network access require separate contracts and security review.
+
+### Restricted theme reference
+
+[The Forest reference manifest](../examples/restricted-theme/dusk.json) uses the same ZIP layout and lifecycle as the notice. Activation requires an explicit `theme.appearance` grant and applies the palette to all public view roles. The palette responds to the browser's light or dark preference. At most one theme package is active. Deactivating it restores the default immediately, without changing content, navigation or admin appearance. A missing or invalid profile falls back to the default. A package can select a predefined profile and declare exact dependencies. The host owns the CSS, Twig, assets and layout.
+
+For an upgrade rollback to a revision predating theme packages, remove registered theme packages before switching code and keep the original ZIPs for re-registration. When the current version cannot start, use the pre-upgrade database backup together with its matching code and recover any later content separately.
 
 ## Trusted PHP reference
 

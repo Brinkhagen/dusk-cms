@@ -108,7 +108,11 @@ final readonly class AdminPackageController
             || !is_string($version = $input['version'] ?? null) || !RestrictedManifest::validVersion($version)
             || !is_string($action = $input['action'] ?? null)
             || !in_array($action, ['install', 'activate', 'deactivate', 'uninstall', 'remove'], true)
-            || !in_array($grants = $input['grants'] ?? null, [[], [RestrictedManifest::CAPABILITY]], true)
+            || !in_array(
+                $grants = $input['grants'] ?? null,
+                [[], [RestrictedManifest::CAPABILITY], [RestrictedManifest::THEME_CAPABILITY]],
+                true,
+            )
         ) {
             throw new InvalidArgumentException('Invalid extension lifecycle data.');
         }

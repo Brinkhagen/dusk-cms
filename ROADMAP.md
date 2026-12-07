@@ -31,7 +31,11 @@ The M2 operator CLI creates an Argon2id-protected first owner on MariaDB 11.4 an
 
 M3 is complete as a developer preview. [PR #51](https://github.com/Brinkhagen/dusk-cms/pull/51) delivered structured content, publish-scoped media, revision preservation, site navigation and the default Twig theme. Its [application checks](https://github.com/Brinkhagen/dusk-cms/actions/runs/47927708208) verified the installable ZIP, Apache with mod_php and PHP-FPM, and the Chromium publish and recovery flows on MariaDB 11.4 and MySQL 8.4. The [database matrix](https://github.com/Brinkhagen/dusk-cms/actions/runs/47927708145) passed for both engines on PHP 8.5 and 8.6. The public development host serves a verified preview. The public installer remains disabled.
 
-[PR #52](https://github.com/Brinkhagen/dusk-cms/pull/52) starts M4 with the manifest-driven bundled theme and the restricted reading-time reference extension. The extension host gives it a projection of already published text. M4 remains open for external package registration, lifecycle recovery and explicit trusted PHP opt-in.
+[PR #52](https://github.com/Brinkhagen/dusk-cms/pull/52) starts M4 with the manifest-driven bundled theme and the restricted reading-time reference extension. [PR #54](https://github.com/Brinkhagen/dusk-cms/pull/54) adds owner controls and recovery for that reference.
+
+[PR #55](https://github.com/Brinkhagen/dusk-cms/pull/55) adds separately authorized registration, installation, activation, deactivation and removal of restricted declarative packages. [PR #56](https://github.com/Brinkhagen/dusk-cms/pull/56) demonstrates explicit approval and revocation of a fixed, reviewed PHP entry shipped in the build. The restricted theme reference uses the same package lifecycle and restores the default palette on deactivation. See the [extension preview contracts](docs/extensions.md) for capability checks, compatibility and recovery.
+
+M4 remains open while the extension increments undergo review and integration into main. The trusted PHP path currently supports the shipped reference. Separately distributed trusted PHP needs a reviewed provenance and deployment process. Work on M5 follows milestone acceptance.
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.
 

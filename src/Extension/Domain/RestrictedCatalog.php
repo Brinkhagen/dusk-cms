@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Extension\Domain;
 
 use DomainException;
+use Dusk\Theme\Domain\ThemeProfile;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -85,7 +86,10 @@ final class RestrictedCatalog
             throw new DomainException('The action does not match the current extension state.');
         }
         if ($action === 'activate') {
-            if ($grants !== [RestrictedManifest::CAPABILITY] || $this->activationIssues($package['manifest']) !== []) {
+            if (
+                $grants !== [$package['manifest']->capability()]
+                || $this->activationIssues($package['manifest']) !== []
+            ) {
                 throw new DomainException('Activation requires compatible dependencies and explicit permission.');
             }
         } elseif ($grants !== []) {
@@ -119,13 +123,19 @@ final class RestrictedCatalog
     {
         $issues = $manifest->api === self::HOST_API ? [] : ['Unsupported host API version.'];
         $active = [];
+        $otherTheme = false;
         foreach ($this->packages as $entry) {
             if ($entry['state'] === 'active') {
-                $active[$entry['manifest']->id] = $entry['manifest']->version;
+                $other = $entry['manifest'];
+                $active[$other->id] = $other->version;
+                $otherTheme = $otherTheme || ($other->id !== $manifest->id && $other->profile !== null);
             }
         }
         if (isset($active[$manifest->id]) && $active[$manifest->id] !== $manifest->version) {
             $issues[] = 'Deactivate the active version first.';
+        }
+        if ($manifest->profile !== null && $otherTheme) {
+            $issues[] = 'Deactivate the active theme package first.';
         }
         $usable = $this->usableVersions();
         foreach ($manifest->dependencies as $id => $version) {
@@ -144,12 +154,30 @@ final class RestrictedCatalog
         $usable = $this->usableVersions();
         foreach ($this->packages as $package) {
             $manifest = $package['manifest'];
-            if (($usable[$manifest->id] ?? null) === $manifest->version) {
+            if ($manifest->notice !== null && ($usable[$manifest->id] ?? null) === $manifest->version) {
                 $notices[] = $manifest->notice;
             }
         }
 
         return $notices;
+    }
+
+    public function themeProfile(): ?ThemeProfile
+    {
+        $profile = null;
+        $usable = $this->usableVersions();
+        foreach ($this->packages as $package) {
+            $manifest = $package['manifest'];
+            if ($manifest->profile === null || ($usable[$manifest->id] ?? null) !== $manifest->version) {
+                continue;
+            }
+            if ($profile !== null) {
+                return null;
+            }
+            $profile = $manifest->profile;
+        }
+
+        return $profile;
     }
 
     /** @return array<string, string> */

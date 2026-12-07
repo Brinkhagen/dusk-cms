@@ -12,7 +12,8 @@ type Package = {
     api: number;
     license: string;
     capabilities: string[];
-    notice: string;
+    notice?: string;
+    profile?: 'forest' | 'harbor';
     requires: Record<string, string>;
   };
   state: State;
@@ -160,8 +161,10 @@ export function ExtensionPackages() {
                 <h3 className="font-semibold wrap-anywhere">{manifest.name}</h3>
                 <span>{stateLabels[entry.state]}</span>
               </div>
-              <p className="wrap-anywhere">{manifest.id} · {manifest.version} · {copy.extensionRestrictedKind}</p>
-              <p className="wrap-anywhere">{manifest.notice}</p>
+              <p className="wrap-anywhere">{manifest.id} · {manifest.version} · {manifest.profile ? copy.extensionThemeKind : copy.extensionRestrictedKind}</p>
+              <p className="wrap-anywhere">{manifest.profile
+                ? (manifest.profile === 'forest' ? copy.extensionForestProfile : copy.extensionHarborProfile)
+                : manifest.notice}</p>
               {entry.issues.length > 0 && <ul className="list-disc space-y-1 ps-5">
                 {entry.issues.map((issue) => <li key={issue}>{issue}</li>)}
               </ul>}
@@ -181,7 +184,7 @@ export function ExtensionPackages() {
               {entry.state === 'installed' && <label className="flex items-start gap-2">
                 <input type="checkbox" checked={grant === key} disabled={busy || entry.issues.length > 0}
                   onChange={(event) => setGrant(event.target.checked ? key : '')} />
-                <span>{copy.extensionAllowNotice}</span>
+                <span>{manifest.profile ? copy.extensionAllowTheme : copy.extensionAllowNotice}</span>
               </label>}
               <div className="flex flex-wrap gap-2">
                 {availableActions[entry.state].map((action) => <button key={action} type="button" className="control"

@@ -9,6 +9,7 @@ use Dusk\Extension\Domain\RestrictedCatalog;
 use Dusk\Extension\Domain\RestrictedManifest;
 use Dusk\Extension\Domain\TrustedPackageRequiresReview;
 use Dusk\Extension\Infrastructure\RestrictedPackageReader;
+use Dusk\Theme\Domain\ThemeProfile;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -144,6 +145,45 @@ final class RestrictedPackagesTest extends TestCase
         ]);
         self::assertSame([], $catalog->notices());
         $this->deny(static fn () => $catalog->register(self::version('brinkhagen.default', '1.0.0')));
+    }
+
+    public function testThemeActivationRequiresTheExactGrantAndCanRestoreTheDefault(): void
+    {
+        $catalog = new RestrictedCatalog();
+        $grants = [RestrictedManifest::THEME_CAPABILITY];
+        foreach (['forest', 'harbor'] as $profile) {
+            $id = 'example.' . $profile;
+            $package = self::version($id, '1.0.0');
+            $fields = $package['manifest']->fields();
+            unset($fields['notice']);
+            $fields['capabilities'] = $grants;
+            $fields['profile'] = $profile;
+            self::assertSame($id, self::read($fields));
+            $package['manifest'] = RestrictedManifest::fromFields($fields);
+            $catalog->register($package);
+            $catalog->change($id, '1.0.0', 'install', []);
+        }
+        $this->deny(static fn () => $catalog->change('example.forest', '1.0.0', 'activate', [
+            RestrictedManifest::CAPABILITY,
+        ]));
+        $catalog->change('example.forest', '1.0.0', 'activate', $grants);
+        self::assertSame(ThemeProfile::Forest, RestrictedCatalog::decode($catalog->encode())->themeProfile());
+        self::assertSame([], $catalog->notices());
+        $this->deny(static fn () => $catalog->change('example.harbor', '1.0.0', 'activate', $grants));
+        $catalog->change('example.forest', '1.0.0', 'deactivate', []);
+        self::assertNull($catalog->themeProfile());
+        $catalog->change('example.harbor', '1.0.0', 'activate', $grants);
+        self::assertSame(ThemeProfile::Harbor, $catalog->themeProfile());
+    }
+
+    public function testUnknownThemeProfileIsRejected(): void
+    {
+        $fields = self::version('example.theme', '1.0.0')['manifest']->fields();
+        unset($fields['notice']);
+        $fields['capabilities'] = [RestrictedManifest::THEME_CAPABILITY];
+        $fields['profile'] = '/external-theme.css';
+        $this->expectException(InvalidArgumentException::class);
+        RestrictedManifest::fromFields($fields);
     }
 
     private function deny(callable $action): void

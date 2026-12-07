@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Dusk\Extension\Domain;
 
+use Dusk\Theme\Domain\ThemeProfile;
 use InvalidArgumentException;
 
 final readonly class RestrictedManifest
 {
     public const string KIND = 'restricted';
     public const string CAPABILITY = 'theme.public_notice';
+    public const string THEME_CAPABILITY = 'theme.appearance';
 
     /** @param array<string, string> $dependencies */
     private function __construct(
@@ -19,7 +21,8 @@ final readonly class RestrictedManifest
         public int $api,
         public string $license,
         public array $dependencies,
-        public string $notice,
+        public ?string $notice,
+        public ?ThemeProfile $profile,
     ) {
     }
 
@@ -28,7 +31,6 @@ final readonly class RestrictedManifest
         if (
             !is_array($value) || count($value) !== 10
             || ($value['schema'] ?? null) !== 1 || ($value['kind'] ?? null) !== self::KIND
-            || ($value['capabilities'] ?? null) !== [self::CAPABILITY]
             || !is_string($id = $value['id'] ?? null) || !self::validId($id)
             || !is_string($name = $value['name'] ?? null) || !self::plainText($name, 80)
             || !is_string($version = $value['version'] ?? null) || !self::validVersion($version)
@@ -36,9 +38,19 @@ final readonly class RestrictedManifest
             || !is_string($license = $value['license'] ?? null)
             || preg_match('/\A[A-Za-z0-9][A-Za-z0-9.+-]{0,46}\z/', $license) !== 1
             || !is_array($dependencies = $value['requires'] ?? null) || count($dependencies) > 8
-            || !is_string($notice = $value['notice'] ?? null) || !self::plainText($notice, 240)
         ) {
             throw new InvalidArgumentException('Invalid restricted extension manifest.');
+        }
+
+        $capabilities = $value['capabilities'] ?? null;
+        $text = $value['notice'] ?? null;
+        $nameOfProfile = $value['profile'] ?? null;
+        $notice = $capabilities === [self::CAPABILITY] && is_string($text) && self::plainText($text, 240)
+            ? $text : null;
+        $profile = $capabilities === [self::THEME_CAPABILITY] && is_string($nameOfProfile)
+            ? ThemeProfile::tryFrom($nameOfProfile) : null;
+        if ($notice === null && $profile === null) {
+            throw new InvalidArgumentException('Invalid restricted extension contribution.');
         }
 
         $requires = [];
@@ -52,7 +64,12 @@ final readonly class RestrictedManifest
             $requires[$dependency] = $minimum;
         }
 
-        return new self($id, $name, $version, $api, $license, $requires, $notice);
+        return new self($id, $name, $version, $api, $license, $requires, $notice, $profile);
+    }
+
+    public function capability(): string
+    {
+        return $this->profile === null ? self::CAPABILITY : self::THEME_CAPABILITY;
     }
 
     public static function validId(string $id): bool
@@ -72,21 +89,21 @@ final readonly class RestrictedManifest
     }
 
     /** @return array{schema: int, kind: string, capabilities: list<string>, id: string, name: string,
-     *     version: string, api: int, license: string, requires: array<string, string>, notice: string}
+     *     version: string, api: int, license: string, requires: array<string, string>,
+     *     notice?: string, profile?: string}
      */
     public function fields(): array
     {
         return [
             'schema' => 1,
             'kind' => self::KIND,
-            'capabilities' => [self::CAPABILITY],
+            'capabilities' => [$this->capability()],
             'id' => $this->id,
             'name' => $this->name,
             'version' => $this->version,
             'api' => $this->api,
             'license' => $this->license,
             'requires' => $this->dependencies,
-            'notice' => $this->notice,
-        ];
+        ] + ($this->profile !== null ? ['profile' => $this->profile->value] : ['notice' => (string) $this->notice]);
     }
 }
