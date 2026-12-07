@@ -27,6 +27,8 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Maintenance\Infrastructure\ReleaseIntegrity;
+use Dusk\Maintenance\Presentation\AdminSecurityStatusController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Infrastructure\MediaLibrary;
 use Dusk\Media\Presentation\AdminMediaController;
@@ -164,6 +166,17 @@ return static function (ContainerConfigurator $container): void {
             service(AdminSession::class),
             service('security.authorization_checker'),
             service(RecentSecurityEvents::class),
+        ])->tag('controller.service_arguments');
+
+    $container->services()->set(ReleaseIntegrity::class)->args(['%kernel.project_dir%']);
+    $container->services()->set(AdminSecurityStatusController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service(RecentSecurityEvents::class),
+            service(ReleaseIntegrity::class),
+            '%kernel.project_dir%',
+            '%kernel.debug%',
         ])->tag('controller.service_arguments');
 
     $container->services()->set(ExtensionRegistry::class)

@@ -28,6 +28,8 @@ mkdir -p "$output_dir"
 python3 - "$scratch" "$archive" "$revision" "$(git show -s --format=%ct "$revision")" <<'PY'
 from datetime import datetime, timezone
 from pathlib import Path
+import hashlib
+import json
 import stat
 import sys
 import tempfile
@@ -55,11 +57,17 @@ with tempfile.NamedTemporaryFile(dir=Path(output).parent, suffix=".zip.tmp", del
     temporary = Path(handle.name)
 try:
     with zipfile.ZipFile(temporary, "w") as archive:
+        inventory = {}
         for name, path in sorted(files):
             if path.is_symlink():
                 raise SystemExit(f"Unexpected symlink in package: {name}")
             mode = 0o755 if name.startswith("bin/") else 0o644
-            archive.writestr(entry(name, mode), path.read_bytes(), zipfile.ZIP_DEFLATED)
+            data = path.read_bytes()
+            archive.writestr(entry(name, mode), data, zipfile.ZIP_DEFLATED)
+            if name not in ("setup-verifier.html", "PLESK-TEST.md"):
+                inventory[name] = [len(data), hashlib.sha256(data).hexdigest()]
+        manifest = json.dumps({"schema": 1, "files": inventory}, separators=(",", ":"), sort_keys=True)
+        archive.writestr(entry("RELEASE-INTEGRITY.json", 0o644), manifest, zipfile.ZIP_DEFLATED)
         provenance = (
             f"DUSK developer package\nSource revision: {revision}\n"
             f"Corresponding source: https://github.com/Brinkhagen/dusk-cms/tree/{revision}\n"

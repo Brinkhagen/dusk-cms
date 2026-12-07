@@ -29,3 +29,15 @@ events for account administration, password changes and extension lifecycle or a
 the existing append-only audit table and returns event types and UTC timestamps. Actor and target identifiers stay in
 the private audit table. The authenticated endpoint is owner-only and private, and reports unavailable audit storage
 without substituting sample events.
+
+
+The owner can also run live **Security status** checks for PHP capabilities, administration HTTPS, cookie policy,
+the private rate-limiter directory, document root, debug/error display and audit reads. Each result describes the
+individual check. The status view does not bypass host enforcement or change security settings.
+
+The developer ZIP carries a deterministic private inventory of packaged code, assets, dependencies and locks. The
+owner can compare it against the installation in the dashboard. The scan reports altered or missing listed files and
+unexpected entries under the public directory, uses bounded reads and leaves files untouched. A source checkout
+without an inventory reports unavailable. An installed inventory is a drift baseline, not a signature, malware scan or
+proof of clean provenance. Compare against a separately retained, verified release when investigating suspected tampering.
+A reviewed external PHP package continues to use its own staged integrity contract.
