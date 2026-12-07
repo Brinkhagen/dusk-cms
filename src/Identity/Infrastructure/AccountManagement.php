@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Identity\Infrastructure;
 
 use Doctrine\DBAL\Connection;
-use Dusk\Audit\Infrastructure\AccountAudit;
+use Dusk\Audit\Infrastructure\AuditLog;
 use Dusk\Identity\Domain\AccountInput;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
@@ -63,7 +63,7 @@ final readonly class AccountManagement
                 $session->insert($config->table('user_access'), [
                     'user_id' => $session->lastInsertId(), 'enabled' => 1,
                 ]);
-                AccountAudit::record($session, $config, AccountAudit::CREATED, $actor, $id);
+                AuditLog::record($session, $config, AuditLog::CREATED, $actor, $id);
             });
 
             return $id;
@@ -113,7 +113,7 @@ final readonly class AccountManagement
                     if ((int) $changed !== 1) {
                         return false;
                     }
-                    AccountAudit::record($session, $config, AccountAudit::PASSWORD_CHANGED, $id, $id);
+                    AuditLog::record($session, $config, AuditLog::PASSWORD_CHANGED, $id, $id);
 
                     return true;
                 },
@@ -140,7 +140,7 @@ final readonly class AccountManagement
                 if ((int) $changed !== 1) {
                     return false;
                 }
-                AccountAudit::record($session, $config, AccountAudit::DISABLED, $actor, $id);
+                AuditLog::record($session, $config, AuditLog::DISABLED, $actor, $id);
 
                 return true;
             });

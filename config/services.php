@@ -6,6 +6,9 @@ use Doctrine\DBAL\Connection;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Extension\Infrastructure\ReadingTimeExtension;
+use Dusk\Extension\Infrastructure\ReadingTimeState;
+use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAuthenticator;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
@@ -131,7 +134,26 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $container->services()
         ->set(PublicPageController::class)
-        ->args([service(Pages::class), service(DefaultTheme::class)])
+        ->args([
+            service(Pages::class),
+            service(DefaultTheme::class),
+            service(ReadingTimeState::class),
+            service(ReadingTimeExtension::class),
+        ])
+        ->tag('controller.service_arguments');
+
+    $container->services()->set(ReadingTimeExtension::class);
+    $container->services()
+        ->set(ReadingTimeState::class)
+        ->args([service(DatabaseConfigFile::class)]);
+    $container->services()
+        ->set(AdminReadingTimeController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service('security.csrf.token_manager'),
+            service(ReadingTimeState::class),
+        ])
         ->tag('controller.service_arguments');
 
     $container->services()

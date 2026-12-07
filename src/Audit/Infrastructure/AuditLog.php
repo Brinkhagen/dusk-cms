@@ -8,7 +8,7 @@ use Doctrine\DBAL\Connection;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use SensitiveParameter;
 
-final class AccountAudit
+final class AuditLog
 {
     public const string CREATED = 'administrator.created';
     public const string DISABLED = 'administrator.disabled';
