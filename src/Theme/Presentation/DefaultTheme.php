@@ -37,12 +37,15 @@ final readonly class DefaultTheme
             ['autoescape' => 'html', 'strict_variables' => true],
         );
 
+        $appearance = $this->extensions->publicAppearance();
+
         return new Response(
             $twig->render($manifest->template($view), [
                 'stylesheet' => $manifest->stylesheet,
                 'navigation' => $this->navigation->menu(),
                 'currentPath' => $path,
-                'extensionNotices' => $this->extensions->notices(),
+                'extensionNotices' => $appearance['notices'],
+                'themeProfile' => $appearance['profile']?->value,
                 'trustedCredit' => $this->trustedReference->credit(),
             ] + $data),
             headers: [

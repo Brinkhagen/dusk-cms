@@ -1,0 +1,12 @@
+{
+    "schema": 1,
+    "kind": "restricted",
+    "id": "example.forest",
+    "name": "Forest",
+    "version": "1.0.0",
+    "api": 1,
+    "license": "GPL-3.0-or-later",
+    "requires": {},
+    "capabilities": ["theme.appearance"],
+    "profile": "forest"
+}

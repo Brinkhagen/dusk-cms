@@ -91,3 +91,19 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: .2em; }
   border: 1px solid currentColor;
   overflow-wrap: anywhere;
 }
+
+body[data-theme-profile="forest"] {
+  --page: light-dark(#f5faf4, #141e17);
+  --surface: light-dark(#fff, #1d2b20);
+  --text: light-dark(#1d2d21, #e1efe3);
+  --accent: light-dark(#245734, #a9ddb6);
+  --rule: light-dark(#cbdccc, #455d4a);
+}
+
+body[data-theme-profile="harbor"] {
+  --page: light-dark(#f3f8fc, #111e2a);
+  --surface: light-dark(#fff, #1d2d3f);
+  --text: light-dark(#1a2e42, #e1edf9);
+  --accent: light-dark(#204f7e, #a6cef4);
+  --rule: light-dark(#cad9e8, #42596f);
+}
