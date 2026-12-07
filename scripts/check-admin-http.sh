@@ -100,6 +100,7 @@ csrf="$(jq -er .csrf "$temporary/body")"
 cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin")" == 303 ]]
 [[ "$(request "$base/admin/pages")" == 403 ]]
+[[ "$(request "$base/admin/security/activity")" == 403 ]]
 [[ "$(request "$base/admin/extensions/reviewed-php")" == 403 ]]
 [[ "$(request "$base/admin/extensions")" == 403 ]]
 [[ "$(login "$csrf" 'https://other.example' "$data")" == 403 ]]
@@ -476,6 +477,7 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/admin/session")" == 200 ]]
 jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(request "$base$trusted_path")" == 403 ]]
+[[ "$(request "$base/admin/security/activity")" == 403 ]]
 [[ "$(request "$base$reviewed_path")" == 403 ]]
 [[ "$(page_mutation wrong "$unreviewed" "$reviewed_path")" == 403 ]]
 [[ "$(page_mutation wrong "$approval" "$trusted_path")" == 403 ]]
@@ -517,6 +519,16 @@ jar="$temporary/delegate-cookies"
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$account_data")" == 401 ]]
 jar="$owner_jar"
+[[ "$(request "$base/admin/security/activity")" == 200 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/headers"
+jq -e '
+  (.events | map(.type))[:3] == ["administrator.disabled", "account.password_changed", "administrator.created"]
+  and all(.events[]; (keys == ["occurredAt", "type"]) and (.occurredAt | endswith("Z")))
+' "$temporary/body" >/dev/null
+rename_audit audit_events audit_events_hold
+activity_status="$(request "$base/admin/security/activity")" || activity_status=''
+rename_audit audit_events_hold audit_events
+[[ "$activity_status" == 503 ]]
 [[ "$(request "$base/admin/session")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request -X POST -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $csrf" "$base/admin/logout")" == 204 ]]

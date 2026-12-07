@@ -21,3 +21,11 @@ Status: planned scope. Basic protection cannot be disabled by removing optional 
 Security modules do not replace server TLS, host WAFs, OS patching or malware protection outside their visibility. Caching must not leak authenticated, personalized or draft content; invalidate correctly and benchmark. No module loads heavy assets or services unless needed. All share [DESIGN.md](../DESIGN.md) and the [extension contracts](extensions.md). Do not claim parity with commercial WordPress plugins until features and tests support it.
 
 Delivery priority: safe installer and publishing slice -> native extension/theme contracts -> basic bundled security/performance/SEO/backup capabilities -> builder and migration -> marketplace and optional Legacy experiments -> advanced modules and commerce. Implement only roadmap-scoped work, with tests and release criteria.
+
+## Security activity
+
+The installation owner can open **Security activity** in the administration. This shows up to 20 recent security audit
+events for account administration, password changes and extension lifecycle or approval changes. The dashboard reads
+the existing append-only audit table and returns event types and UTC timestamps. Actor and target identifiers stay in
+the private audit table. The authenticated endpoint is owner-only and private, and reports unavailable audit storage
+without substituting sample events.

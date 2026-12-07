@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Doctrine\DBAL\Connection;
+use Dusk\Audit\Infrastructure\RecentSecurityEvents;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
@@ -23,6 +24,7 @@ use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Identity\Infrastructure\OwnerProvider;
 use Dusk\Identity\Presentation\AdminBoundary;
 use Dusk\Identity\Presentation\AdminController;
+use Dusk\Identity\Presentation\AdminSecurityActivityController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Maintenance\Presentation\HealthController;
@@ -156,6 +158,14 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
 
     $container->services()->set(RestrictedPackageReader::class);
+    $container->services()->set(RecentSecurityEvents::class)->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(AdminSecurityActivityController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service(RecentSecurityEvents::class),
+        ])->tag('controller.service_arguments');
+
     $container->services()->set(ExtensionRegistry::class)
         ->args([service(DatabaseConfigFile::class)]);
     $container->services()->set(AdminPackageController::class)

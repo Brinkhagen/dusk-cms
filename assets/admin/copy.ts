@@ -110,6 +110,13 @@ export const copy = {
   extensionUninstall: 'Uninstall',
   extensionRemove: 'Remove registration',
   extensionConfirmRemoval: 'Remove this extension state?',
+  securityActivity: 'Security activity',
+  securityActivityOpen: 'View security activity',
+  securityActivityRefresh: 'Refresh activity',
+  securityActivityError: 'Security activity could not be loaded.',
+  securityActivityOwnerOnly: 'Only the installation owner can view security activity.',
+  securityActivityEmpty: 'No security events have been recorded.',
+  securityActivityLoaded: 'Recent security events shown: {count}.',
   reviewedTitle: 'Reviewed external PHP packages',
   reviewedDescription: 'Only packages prepared in a reviewed DUSK release appear here. Approved PHP runs with the site’s full PHP process privileges, including access to the database and secrets.',
   reviewedOpen: 'Review external PHP packages',
@@ -194,3 +201,22 @@ export const copy = {
   dark: 'Dark',
   system: 'System',
 };
+
+
+export const securityActivityLabels = {
+  'administrator.created': 'Administrator created',
+  'administrator.disabled': 'Administrator disabled',
+  'account.password_changed': 'Account password changed',
+  'extension.enabled': 'Bundled extension enabled',
+  'extension.disabled': 'Bundled extension disabled',
+  'extension.package_registered': 'Restricted package registered',
+  'extension.package_install': 'Restricted package installed',
+  'extension.package_activate': 'Restricted package activated',
+  'extension.package_deactivate': 'Restricted package deactivated',
+  'extension.package_uninstall': 'Restricted package uninstalled',
+  'extension.package_remove': 'Restricted package removed',
+  'extension.trusted_approved': 'Bundled PHP reference approved',
+  'extension.trusted_disabled': 'Bundled PHP reference disabled',
+  'extension.reviewed_approved': 'Reviewed external PHP package approved',
+  'extension.reviewed_disabled': 'Reviewed external PHP package disabled',
+} as const;
