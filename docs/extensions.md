@@ -32,6 +32,12 @@ The bundled default theme is the first reference for the theme contract. Its `sr
 
 This first contract applies to the shipped default theme. Package installation, selection of external themes, third-party Twig, and trusted PHP lifecycle support require separate implementation and security checks.
 
+### Restricted reference extension
+
+The bundled reading-time extension renders an estimate on published posts. The public controller passes plain text already selected for the published response. The extension receives no database connection, draft content, user records, executable settings, or network client. Its local manifest must declare API level 1, the bundled identifier and exactly the published-text capability. A missing, malformed or expanded declaration withholds the contribution. The theme renders the numeric result as ordinary escaped markup.
+
+This reference verifies the bundled capability boundary. External package discovery, upload, lifecycle state, user-granted capabilities and signing are separate work.
+
 ## Compatibility and distribution
 
 Use SemVer for public SDK/API contracts after stable v1; pre-1.0 changes are recorded and migration guides provided. Maintain golden fixtures and reference extensions, test lifecycle, dependency resolution, denied capabilities, rendering escapes, failure/recovery and backward compatibility. Core extensions and marketplace discovery must remain optional for offline sites. Package rights, publisher identity and security policy are defined in [marketplace.md](marketplace.md). No guarantee of third-party plugin compatibility or security from review alone.
