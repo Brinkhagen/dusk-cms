@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Theme\Presentation;
 
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
+use Dusk\Extension\Infrastructure\TrustedReference;
 use Dusk\Theme\Domain\BundledThemeManifest;
 use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Infrastructure\Navigation;
@@ -18,6 +19,7 @@ final readonly class DefaultTheme
     public function __construct(
         private Navigation $navigation,
         private ExtensionRegistry $extensions,
+        private TrustedReference $trustedReference,
     ) {
     }
 
@@ -41,6 +43,7 @@ final readonly class DefaultTheme
                 'navigation' => $this->navigation->menu(),
                 'currentPath' => $path,
                 'extensionNotices' => $this->extensions->notices(),
+                'trustedCredit' => $this->trustedReference->credit(),
             ] + $data),
             headers: [
                 'Content-Type' => 'text/html; charset=UTF-8',

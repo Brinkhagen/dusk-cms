@@ -288,6 +288,23 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await packages.getByRole('button', { name: 'Remove registration' }).click();
   await packages.getByText('No external packages registered.').waitFor();
+  step = 'explicitly approve and revoke the shipped trusted PHP build';
+  await page.getByRole('button', { name: 'Review trusted PHP reference' }).click();
+  const trust = page.getByRole('region', { name: 'Trusted PHP reference' });
+  const approve = trust.getByRole('button', { name: 'Approve and enable' });
+  await approve.waitFor();
+  if (await approve.isEnabled()) throw new Error();
+  await trust.getByRole('checkbox').check();
+  await approve.click();
+  const revoke = trust.getByRole('button', { name: 'Revoke approval and disable' });
+  await revoke.waitFor();
+  await blocksReader.reload();
+  await blocksReader.getByText('Rendered by the DUSK trusted PHP reference extension.').waitFor();
+  await revoke.click();
+  await approve.waitFor();
+  await blocksReader.reload();
+  if (await blocksReader.getByText('Rendered by the DUSK trusted PHP reference extension.').count() !== 0) throw new Error();
+
   await blocksReader.close();
   step = 'delegated accounts and password rotation';
   await page.getByRole('button', { name: 'Manage accounts' }).click();
