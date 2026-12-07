@@ -78,7 +78,15 @@ try {
   await page.getByLabel('Email').fill('owner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');
   step = 'creating the first administrator';
+  const installing = page.waitForResponse((response) =>
+    response.request().method() === 'POST' && response.url() === url);
   await page.getByRole('button', { name: 'Install DUSK' }).click();
+  const result = await installing;
+  if (result.status() !== 303) {
+    step = `creating the first administrator (HTTP ${result.status()})`;
+    throw new Error();
+  }
+  step = 'opening the installed administration login';
   await page.waitForURL(new URL('/admin/login', origin).href);
   await page.getByLabel('Email').fill('owner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');

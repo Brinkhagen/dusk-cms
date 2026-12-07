@@ -90,7 +90,11 @@ if ($request->getPathInfo() === '/setup' && is_string($origin)) {
     $result->send();
     return;
 }
-if (str_starts_with($request->getPathInfo(), '/build/admin/assets/') || $request->getPathInfo() === '/styles/site.css') {
+// Existing static files can be the SAPI script name, so Symfony's path info is not their URL.
+$assetPath = parse_url($request->getRequestUri(), PHP_URL_PATH);
+if (is_string($assetPath)
+    && (str_starts_with($assetPath, '/build/admin/assets/') || $assetPath === '/styles/site.css')
+) {
     return false;
 }
 require __DIR__ . '/public/index.php';
