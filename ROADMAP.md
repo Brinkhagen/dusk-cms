@@ -15,7 +15,7 @@ Public, milestone-based roadmap. No promised dates or unverified capabilities. W
 | M8 — Public beta / v1 | quality gates, documentation, security review, support policy | No unresolved critical issues; reproducible install, upgrade, restore and benchmarks; transparent limitations |
 | Future — Legacy / ecosystem | isolated Legacy, converter, advanced modules, commerce | Separately gated research and independent releases; verified compatibility per version |
 
-M0 status: documentation baseline established; the [first foundation CI run](https://github.com/Brinkhagen/dusk-cms/actions/runs/47212719455) passed all three jobs (documentation, PHP 8.5 and PHP 8.6). Codex environment setup and repository security settings still require verification. M1 is the next implementation milestone. No production release exists. Legacy experiments can run in parallel after the native interfaces and isolation design stabilize; they do not block a reliable native CMS.
+M0 status: documentation baseline established; the [first foundation CI run](https://github.com/Brinkhagen/dusk-cms/actions/runs/47212719455) passed all three jobs (documentation, PHP 8.5 and PHP 8.6). Codex environment setup and repository security settings still require verification. No production release exists. Legacy experiments can run in parallel after the native interfaces and isolation design stabilize; they do not block a reliable native CMS.
 
 M1.1 verification for [#2](https://github.com/Brinkhagen/dusk-cms/issues/2) passed in clean source copies on PHP 8.5.13 and 8.6.0. PHPUnit reported 6 tests and 27 assertions on each runtime. The production-only install returned HTTP 200 with `{"status":"ok"}` on both. See the [verification commands](docs/development.md#verification).
 
@@ -26,6 +26,14 @@ M1.3 adds the [#4](https://github.com/Brinkhagen/dusk-cms/issues/4) admin shell,
 M2 verification for [#5](https://github.com/Brinkhagen/dusk-cms/issues/5) includes read-only database preflight and the developer ZIP on Apache with mod_php and PHP-FPM. The fixtures verify trusted test TLS, reject spoofed forwarding headers and check that private files stay outside the served root. The [representative Plesk acceptance record](docs/plesk-disposable-test.md#m2-acceptance-record-for-2026-12-05) records the protected developer installation and opens M3.
 
 The M2 operator CLI creates an Argon2id-protected first owner on MariaDB 11.4 and MySQL 8.4. The database enforces a single initial owner and recovery reconciles only a committed transaction with the matching private attempt. Setup, replay denial, recovery and subsequent HTTP liveness were verified from clean source packages with production dependencies. The internal browser workflow uses the offline setup verifier, a one-time grant and private configuration staging. Local Chromium tests completed setup, owner sign-in and sign-out on both databases over loopback TLS. The public application router leaves setup disabled.
+
+## M3 completion and M4 entry
+
+M3 is complete as a developer preview. [PR #51](https://github.com/Brinkhagen/dusk-cms/pull/51) delivered structured content, publish-scoped media, revision preservation, site navigation and the default Twig theme. Its [application checks](https://github.com/Brinkhagen/dusk-cms/actions/runs/47927708208) verified the installable ZIP, Apache with mod_php and PHP-FPM, and the Chromium publish and recovery flows on MariaDB 11.4 and MySQL 8.4. The [database matrix](https://github.com/Brinkhagen/dusk-cms/actions/runs/47927708145) passed for both engines on PHP 8.5 and 8.6. The public development host serves a verified preview. The public installer remains disabled.
+
+[PR #52](https://github.com/Brinkhagen/dusk-cms/pull/52) starts M4 with the manifest-driven bundled theme and the restricted reading-time reference extension. The extension host gives it a projection of already published text. M4 remains open for external package registration, lifecycle recovery and explicit trusted PHP opt-in.
+
+**Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.
 
 ## Initial issue backlog
 
