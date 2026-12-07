@@ -415,7 +415,18 @@ final class InitialOwnerTest extends TestCase
         $authorization->complete($attempt);
 
         $registry = dirname(__DIR__, 2) . '/migrations/versions.php';
-        self::assertSame(8, $runner->migrateRegistered($this->config, $registry));
+        $registeredVersions = require $registry;
+        self::assertIsArray($registeredVersions);
+        self::assertSame(count($registeredVersions) - 1, $runner->migrateRegistered($this->config, $registry));
+
+        $connection = $this->session ?? throw new RuntimeException('Fixture unavailable.');
+        $state = $connection->fetchAssociative(
+            'SELECT enabled, revision FROM ' . $this->config->table('extension_state') . ' WHERE extension_id = ?',
+            ['brinkhagen.reading-time'],
+        );
+        self::assertNotFalse($state);
+        self::assertSame(1, (int) $state['enabled']);
+        self::assertSame(0, (int) $state['revision']);
         self::assertSame(0, $runner->migrateRegistered($this->config, $registry));
         self::assertSame($attempt, $authorization->installedAttempt());
         $account = new OwnerCredentials($authorization)->verify($this->config, 'owner@example.test', $password);
