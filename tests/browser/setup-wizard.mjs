@@ -389,6 +389,25 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Disable administrator delegated-browser@example.test' }).click();
   await page.getByText('Administrator disabled.', { exact: true }).waitFor();
+  step = 'read actual security audit events as the owner';
+  await page.getByRole('button', { name: 'View security activity' }).click();
+  const activity = page.getByRole('region', { name: 'Security activity' });
+  await activity.getByText('Administrator disabled', { exact: true }).waitFor();
+  await activity.getByText('Administrator created', { exact: true }).waitFor();
+  await page.setViewportSize({ width: 390, height: 900 });
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    const violations = (await new AxeBuilder({ page }).setLegacyMode()
+      .include('section[aria-labelledby="security-activity-title"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+    if (violations.length > 0) {
+      step += ` (${colorScheme}: ${violations.map(({ id }) => id).join(', ')})`;
+      throw new Error();
+    }
+    if (!await activity.evaluate((panel) => panel.scrollWidth <= panel.clientWidth)) throw new Error();
+  }
+  if (desktopViewport) await page.setViewportSize(desktopViewport);
+  await page.emulateMedia({ colorScheme: null });
   await page.getByText('Change password', { exact: true }).click();
   await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
   await page.getByLabel('New password').fill('discardable-replacement-owner-password');

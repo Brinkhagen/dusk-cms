@@ -3,6 +3,7 @@ import { ExtensionPackages } from './ExtensionPackages';
 import { MediaLibrary } from './MediaLibrary';
 import { Pages } from './Pages';
 import { ReadingTimeSettings } from './ReadingTimeSettings';
+import { SecurityActivity } from './SecurityActivity';
 import { SiteNavigation } from './SiteNavigation';
 import { ReviewedPhpSettings } from './ReviewedPhpSettings';
 import { TrustedReferenceSettings } from './TrustedReferenceSettings';
@@ -99,6 +100,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <ExtensionPackages />}
             {location.pathname === '/admin' && <TrustedReferenceSettings />}
             {location.pathname === '/admin' && <ReviewedPhpSettings />}
+            {location.pathname === '/admin' && <SecurityActivity />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ChangePassword />}
           </main>

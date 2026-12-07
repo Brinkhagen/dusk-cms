@@ -9,6 +9,7 @@ use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Extension\Presentation\AdminTrustedReferenceController;
 use Dusk\Identity\Presentation\AdminController;
+use Dusk\Identity\Presentation\AdminSecurityActivityController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Presentation\AdminMediaController;
 use Dusk\Media\Presentation\PublicMediaController;
@@ -22,6 +23,8 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_accounts', '/admin/accounts')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_password', '/admin/password')->controller(AdminController::class)->methods(['GET', 'POST']);
     $routes->add('admin_logout', '/admin/logout')->controller(AdminController::class)->methods(['POST']);
+    $routes->add('admin_security_activity', '/admin/security/activity')
+        ->controller(AdminSecurityActivityController::class)->methods(['GET']);
     $routes->add('admin_media', '/admin/media')->controller(AdminMediaController::class)->methods(['GET', 'POST']);
     $routes->add('admin_media_image', '/admin/media/{id}')->controller(AdminMediaController::class)->methods(['GET']);
     $routes->add('admin_navigation', '/admin/navigation')
