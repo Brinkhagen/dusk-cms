@@ -77,7 +77,7 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/styles/site.css') {
 require __DIR__ . '/public/index.php';
 PHP
 env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
-  DUSK_ALLOW_INDEXING=1 DUSK_PUBLIC_ORIGIN="$DUSK_ADMIN_ORIGIN" php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
+  DUSK_ALLOW_INDEXING=1 DUSK_PUBLIC_ORIGIN="$DUSK_ADMIN_ORIGIN"   DUSK_PUBLIC_REVALIDATION=1 DUSK_MEASURE_PUBLIC_REQUESTS=1 php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
 server=$!
 base="http://$address"
 jar="$temporary/cookies"
@@ -172,6 +172,20 @@ grep -Fq "$(printf 'rel="canonical" href="%s/pages/fixture-page"' "$DUSK_ADMIN_O
 grep -qi '^X-Robots-Tag: index, follow' "$temporary/headers"
 [[ "$(request "$base/sitemap.xml")" == 200 ]]
 grep -Fq "<loc>$DUSK_ADMIN_ORIGIN/pages/fixture-page</loc>" "$temporary/body"
+public_page="$base/pages/fixture-page"
+anonymous() {
+  curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --dump-header "$temporary/public-headers"     --output "$temporary/public-body" --write-out '%{http_code}' "$@" "$public_page"
+}
+[[ "$(anonymous)" == 200 ]]
+grep -qi '^Cache-Control: .*must-revalidate.*private' "$temporary/public-headers"
+grep -Eiq '^Server-Timing: dusk;dur=[0-9]+\.[0-9]{2}' "$temporary/public-headers"
+validator="$(awk 'tolower($1) == "etag:" {sub(/\r$/, "", $2); print $2}' "$temporary/public-headers")"
+[[ -n "$validator" && "$(anonymous -H "If-None-Match: $validator")" == 304 ]]
+[[ "$(anonymous -H "If-None-Match: $validator" -H 'Cookie: fixture=private')" == 200 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/public-headers"
+! grep -qi '^ETag:' "$temporary/public-headers"
+[[ "$(anonymous -H "If-None-Match: $validator" -H 'Authorization: Bearer synthetic-fixture')" == 200 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/public-headers"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(jq -er .draft.revision "$temporary/body")" == "$revision" ]]
@@ -192,6 +206,8 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
 grep -Fq '<title>Hidden draft metadata</title>' "$temporary/body"
+[[ "$(anonymous -H "If-None-Match: $validator")" == 200 ]]
+grep -Fq '<title>Hidden draft metadata</title>' "$temporary/public-body"
 grep -qi '^X-Robots-Tag: noindex, follow' "$temporary/headers"
 [[ "$(request "$base/sitemap.xml")" == 200 ]]
 ! grep -Fq '/pages/fixture-page' "$temporary/body"

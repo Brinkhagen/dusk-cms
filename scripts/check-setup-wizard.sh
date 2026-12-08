@@ -56,6 +56,7 @@ trap 'report_failure "$LINENO"' ERR
 
 mkdir "$site"
 cp -a bin composer.json config migrations public src vendor "$site"
+if [[ -f PACKAGE.txt ]]; then cp PACKAGE.txt "$site/"; fi
 cd "$site"
 mkdir -p -m 0700 var var/setup var/setup/sessions var/identity var/identity/sessions var/identity/rate-limits
 cat >fixture.php <<'PHP'
@@ -130,6 +131,10 @@ if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
     --arg extensionPackage "$temporary/restricted-notice.zip" --arg themePackage "$temporary/restricted-theme.zip" \
     '{$origin,$upstream,$key,$certificate,$pin,$port,$prefix,$verifier,$state,$extensionPackage,$themePackage}' \
     | node "$repository/tests/browser/setup-wizard.mjs"
+  if [[ -f PACKAGE.txt ]]; then
+    revision="$(sed -n 's/^Source revision: //p' PACKAGE.txt)"
+    [[ -d "var/cache/prod/$revision/twig" ]]
+  fi
 else
   url="http://$address/setup"
   touch "$temporary/cookies"

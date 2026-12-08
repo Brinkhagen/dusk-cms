@@ -13,6 +13,7 @@ use Dusk\Theme\Infrastructure\Navigation;
 use Dusk\Theme\Infrastructure\SiteIdentity;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
+use Twig\Cache\FilesystemCache;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
@@ -24,6 +25,7 @@ final readonly class DefaultTheme
         private TrustedReference $trustedReference,
         private ReviewedPhpExtensions $reviewedExtensions,
         private SiteIdentity $identity,
+        private string $cacheDirectory,
     ) {
     }
 
@@ -36,9 +38,13 @@ final readonly class DefaultTheme
             throw new RuntimeException('The bundled theme manifest is unavailable.');
         }
         $manifest = BundledThemeManifest::fromJson($source);
+        // A packaged release has an immutable source revision in its cache directory.
+        $cache = preg_match('/\A[0-9a-f]{40}\z/', basename($this->cacheDirectory)) === 1
+            ? new FilesystemCache($this->cacheDirectory . '/twig', FilesystemCache::FORCE_BYTECODE_INVALIDATION)
+            : false;
         $twig = new Environment(
             new FilesystemLoader(__DIR__ . '/templates'),
-            ['autoescape' => 'html', 'strict_variables' => true],
+            ['autoescape' => 'html', 'strict_variables' => true, 'cache' => $cache],
         );
 
         $appearance = $this->extensions->publicAppearance();
