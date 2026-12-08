@@ -7,6 +7,7 @@ namespace Dusk\Content\Presentation;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
+use Dusk\Content\Domain\ContentLanguage;
 use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Domain\PostTerms;
@@ -15,6 +16,7 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
 use InvalidArgumentException;
 use JsonException;
+use OutOfBoundsException;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,23 +44,28 @@ final readonly class AdminPagesController
             if ($actor === null) {
                 return AdminController::error(403);
             }
+            $locale = $request->query->all()['locale'] ?? ContentLanguage::English->value;
+            $language = is_string($locale) ? ContentLanguage::tryFrom($locale) : null;
+            if ($language === null) {
+                return AdminController::error(400);
+            }
             $action = $request->attributes->get('action');
             if ($request->getRealMethod() !== 'POST') {
                 if ($action === 'export' && $id !== null) {
-                    return $this->export($id, $kind);
+                    return $this->export($id, $kind, $language);
                 }
                 if ($action === 'revisions' && $id !== null) {
-                    return $this->history($request, $id, $kind);
+                    return $this->history($request, $id, $kind, $language);
                 }
 
-                return $id === null ? $this->list($request, $kind) : $this->draft($id, $kind);
+                return $id === null ? $this->list($request, $kind, $language) : $this->draft($id, $kind, $language);
             }
 
             $token = $request->headers->get('X-Dusk-CSRF', '');
-            if (!$this->csrf->isTokenValid(new CsrfToken(self::SCOPE, $token ?? ''))) {
+            if (!$this->csrf->isTokenValid(new CsrfToken(self::SCOPE . ':' . $language->value, $token ?? ''))) {
                 return AdminController::error(403);
             }
-            $this->csrf->removeToken(self::SCOPE);
+            $this->csrf->removeToken(self::SCOPE . ':' . $language->value);
             if ($request->getContentTypeFormat() !== 'json') {
                 return AdminController::error(400);
             }
@@ -72,17 +79,25 @@ final readonly class AdminPagesController
             }
 
             return match ($action) {
-                'import' => $this->import($input, $actor, $kind),
-                'draft' => $id === null ? AdminController::error(400) : $this->edit($input, $id, $actor, $kind),
-                'publish' => $id === null ? AdminController::error(400) : $this->publish($input, $id, $kind),
+                'import' => $this->import($input, $actor, $kind, $language),
+                'draft' => $id === null
+                    ? AdminController::error(400)
+                    : $this->edit($input, $id, $actor, $kind, $language),
+                'publish' => $id === null
+                    ? AdminController::error(400)
+                    : $this->publish($input, $id, $kind, $language),
                 'revisions' => $id === null
                     ? AdminController::error(400)
-                    : $this->restore($input, $id, $actor, $kind),
-                'trash' => $id === null ? AdminController::error(400) : $this->trash($input, $id, $actor, $kind),
-                default => $this->create($input, $actor, $kind),
+                    : $this->restore($input, $id, $actor, $kind, $language),
+                'trash' => $id === null
+                    ? AdminController::error(400)
+                    : $this->trash($input, $id, $actor, $kind, $language),
+                default => $this->create($input, $actor, $kind, $language),
             };
         } catch (JsonException | InvalidArgumentException) {
             return AdminController::error(400);
+        } catch (OutOfBoundsException) {
+            return AdminController::error(404);
         } catch (UniqueConstraintViolationException) {
             return AdminController::error(409);
         } catch (Throwable) {
@@ -90,12 +105,12 @@ final readonly class AdminPagesController
         }
     }
 
-    private function export(string $id, ContentKind $kind): Response
+    private function export(string $id, ContentKind $kind, ContentLanguage $language): Response
     {
         if (!Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
             return AdminController::error(400);
         }
-        $draft = $this->pages->draft($id, $kind);
+        $draft = $this->pages->draft($id, $kind, $language);
         if ($draft === null) {
             return AdminController::error(404);
         }
@@ -125,7 +140,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function import(array $input, string $actor, ContentKind $kind): Response
+    private function import(array $input, string $actor, ContentKind $kind, ContentLanguage $language): Response
     {
         if (
             count($input) !== 2 || !is_string($target = $input['slug'] ?? null)
@@ -158,11 +173,11 @@ final readonly class AdminPagesController
         $draft = $source->slug === $target ? $source : new PageDraft($target, $source->title, $source->body);
 
         return new JsonResponse([
-            'id' => $this->pages->create($draft, $actor, $kind, $terms, $blocks, $seo),
+            'id' => $this->pages->create($draft, $actor, $kind, $terms, $blocks, $seo, $language),
         ], 201, AdminController::HEADERS);
     }
 
-    private function history(Request $request, string $id, ContentKind $kind): Response
+    private function history(Request $request, string $id, ContentKind $kind, ContentLanguage $language): Response
     {
         $before = $request->query->all()['before'] ?? '';
         if (
@@ -171,24 +186,29 @@ final readonly class AdminPagesController
         ) {
             return AdminController::error(400);
         }
-        $current = $this->pages->draft($id, $kind);
+        $current = $this->pages->draft($id, $kind, $language);
         if ($current === null) {
             return AdminController::error(404);
         }
-        $rows = $this->pages->history($id, $before, $kind);
+        $rows = $this->pages->history($id, $before, $kind, $language);
         $page = array_slice($rows, 0, 50);
 
         return new JsonResponse([
             'revisions' => $page,
             'draft' => $current['revision'],
             'before' => count($rows) > 50 ? $page[49]['id'] : null,
-            'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
+            'csrf' => $this->csrf->getToken(self::SCOPE . ':' . $language->value)->getValue(),
         ], headers: AdminController::HEADERS);
     }
 
     /** @param array<array-key, mixed> $input */
-    private function restore(array $input, string $id, string $actor, ContentKind $kind): Response
-    {
+    private function restore(
+        array $input,
+        string $id,
+        string $actor,
+        ContentKind $kind,
+        ContentLanguage $language,
+    ): Response {
         $source = $input['source'] ?? null;
         $expected = $input['revision'] ?? null;
         if (
@@ -199,29 +219,34 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->restore($id, $expected, $source, $actor, $kind)) {
+        return match ($this->pages->restore($id, $expected, $source, $actor, $kind, $language)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
         };
     }
 
-    private function draft(string $id, ContentKind $kind): Response
+    private function draft(string $id, ContentKind $kind, ContentLanguage $language): Response
     {
         if (!Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
             return AdminController::error(400);
         }
-        $draft = $this->pages->draft($id, $kind);
+        $draft = $this->pages->draft($id, $kind, $language);
 
         return $draft === null ? AdminController::error(404) : new JsonResponse([
             'draft' => $draft,
-            'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
+            'csrf' => $this->csrf->getToken(self::SCOPE . ':' . $language->value)->getValue(),
         ], headers: AdminController::HEADERS);
     }
 
     /** @param array<array-key, mixed> $input */
-    private function edit(array $input, string $id, string $actor, ContentKind $kind): Response
-    {
+    private function edit(
+        array $input,
+        string $id,
+        string $actor,
+        ContentKind $kind,
+        ContentLanguage $language,
+    ): Response {
         $terms = $this->classification($input, $kind);
         $blocks = $this->blocks($input);
         $seo = $this->seo($input);
@@ -236,14 +261,16 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms, $blocks, $seo)) {
+        $updated = $this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms, $blocks, $seo, $language);
+
+        return match ($updated) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
         };
     }
 
-    private function list(Request $request, ContentKind $kind): Response
+    private function list(Request $request, ContentKind $kind, ContentLanguage $language): Response
     {
         $before = $request->query->all()['before'] ?? '';
         $trash = $request->query->all()['trash'] ?? '0';
@@ -253,19 +280,24 @@ final readonly class AdminPagesController
         ) {
             return AdminController::error(400);
         }
-        $rows = $this->pages->list($before, $trash === '1', $kind);
+        $rows = $this->pages->list($before, $trash === '1', $kind, $language);
         $page = array_slice($rows, 0, 50);
 
         return new JsonResponse([
             'pages' => $page,
             'before' => count($rows) > 50 ? $page[49]['id'] : null,
-            'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
+            'csrf' => $this->csrf->getToken(self::SCOPE . ':' . $language->value)->getValue(),
         ], headers: AdminController::HEADERS);
     }
 
     /** @param array<array-key, mixed> $input */
-    private function trash(array $input, string $id, string $actor, ContentKind $kind): Response
-    {
+    private function trash(
+        array $input,
+        string $id,
+        string $actor,
+        ContentKind $kind,
+        ContentLanguage $language,
+    ): Response {
         $revision = $input['revision'] ?? null;
         $trashed = $input['trashed'] ?? null;
         if (
@@ -275,7 +307,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->setTrashed($id, $revision, $actor, $trashed, $kind)) {
+        return match ($this->pages->setTrashed($id, $revision, $actor, $trashed, $kind, $language)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
@@ -283,7 +315,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function create(array $input, string $actor, ContentKind $kind): Response
+    private function create(array $input, string $actor, ContentKind $kind, ContentLanguage $language): Response
     {
         $terms = $this->classification($input, $kind);
         $blocks = $this->blocks($input);
@@ -291,12 +323,27 @@ final readonly class AdminPagesController
         $slug = $input['slug'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
-        if (count($input) !== 3 || !is_string($slug) || !is_string($title) || !is_string($body)) {
+        $translationOf = $input['translationOf'] ?? null;
+        unset($input['translationOf']);
+        if (
+            count($input) !== 3 || !is_string($slug) || !is_string($title) || !is_string($body)
+            || ($translationOf !== null
+                && (!is_string($translationOf) || !Uuid::isValid($translationOf, Uuid::FORMAT_RFC_4122)))
+        ) {
             return AdminController::error(400);
         }
 
         return new JsonResponse([
-            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind, $terms, $blocks, $seo),
+            'id' => $this->pages->create(
+                new PageDraft($slug, $title, $body),
+                $actor,
+                $kind,
+                $terms,
+                $blocks,
+                $seo,
+                $language,
+                $translationOf,
+            ),
         ], 201, AdminController::HEADERS);
     }
 
@@ -341,7 +388,7 @@ final readonly class AdminPagesController
     }
 
     /** @param array<array-key, mixed> $input */
-    private function publish(array $input, string $id, ContentKind $kind): Response
+    private function publish(array $input, string $id, ContentKind $kind, ContentLanguage $language): Response
     {
         $revision = $input['revision'] ?? null;
         if (
@@ -351,7 +398,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return $this->pages->publish($id, $revision, $kind)
+        return $this->pages->publish($id, $revision, $kind, $language)
             ? new Response(null, 204, AdminController::HEADERS)
             : AdminController::error(404);
     }

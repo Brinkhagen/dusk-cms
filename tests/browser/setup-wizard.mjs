@@ -121,7 +121,7 @@ try {
   }
   step = 'opening the published page draft';
   const openedDraft = page.waitForResponse((response) =>
-    response.request().method() === 'GET' && /\/admin\/pages\/[0-9a-f-]+$/.test(response.url()));
+    response.request().method() === 'GET' && /\/admin\/pages\/[0-9a-f-]+$/.test(new URL(response.url()).pathname));
   await page.getByRole('button', { name: 'Edit draft Browser fixture page' }).click();
   const draftStatus = (await openedDraft).status();
   if (draftStatus !== 200) {
@@ -564,6 +564,25 @@ try {
   await page.getByText('This session', { exact: true }).waitFor();
   if (await page.getByRole('button', { name: /Sign out session/ }).count() !== 0) throw new Error();
   await page.getByText('Active sessions', { exact: true }).click();
+  step = 'publish and switch between linked English and German posts';
+  await page.getByRole('button', { name: 'Add translation for Cover fixture article', exact: true }).click();
+  const languagePicker = page.getByRole('combobox', { name: 'Content language', exact: true });
+  if (await languagePicker.inputValue() !== 'de') throw new Error();
+  const germanTitle = 'Veröffentlichungsrichtlinien und Wiederherstellungsmöglichkeiten für deutschsprachige Inhalte';
+  await page.getByLabel('Title', { exact: true }).fill(germanTitle);
+  await page.getByLabel('URL slug', { exact: false }).fill('deutscher-beitrag');
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await page.getByRole('button', { name: `Publish ${germanTitle}`, exact: true }).click();
+  await page.getByText('Post published.', { exact: true }).waitFor();
+  await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
+  await publicTheme.getByRole('link', { name: 'Deutsch', exact: true }).click();
+  await publicTheme.getByRole('heading', { name: germanTitle, exact: true }).waitFor();
+  if (await publicTheme.locator('html').getAttribute('lang') !== 'de') throw new Error();
+  await publicTheme.setViewportSize({ width: 320, height: 900 });
+  if (!await publicTheme.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
+  await publicTheme.getByRole('link', { name: 'English', exact: true }).click();
+  await publicTheme.getByRole('heading', { name: 'Cover fixture article', exact: true }).waitFor();
+  await languagePicker.selectOption('en');
   await gallery.getByRole('button', { name: 'Configure DUSK Studio', exact: true }).click();
   await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
   await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();

@@ -192,6 +192,47 @@ grep -Fq "$(printf 'rel="canonical" href="%s/pages/fixture-page"' "$DUSK_ADMIN_O
 grep -qi '^X-Robots-Tag: index, follow' "$temporary/headers"
 [[ "$(request "$base/sitemap.xml")" == 200 ]]
 grep -Fq "<loc>$DUSK_ADMIN_ORIGIN/pages/fixture-page</loc>" "$temporary/body"
+[[ "$(request "$base/admin/pages?locale[]=de")" == 400 ]]
+[[ "$(request "$base/admin/pages?locale=fr")" == 400 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+english_csrf="$(jq -er .csrf "$temporary/body")"
+german_data="$(jq -cn --arg id "$page_id" \
+  '{translationOf:$id,slug:"beispielseite",title:"Ausführliche Beispielseite",body:"Deutscher Inhalt"}')"
+[[ "$(page_mutation "$english_csrf" "$german_data" '/admin/pages?locale=de')" == 403 ]]
+[[ "$(request "$base/admin/pages?locale=de")" == 200 ]]
+german_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$german_csrf" "$german_data" '/admin/pages?locale=de')" == 201 ]]
+[[ "$(jq -er .id "$temporary/body")" == "$page_id" ]]
+[[ "$(request "$base/de/pages/beispielseite")" == 404 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+! grep -Fq 'hreflang="de"' "$temporary/body"
+[[ "$(request "$base/admin/pages/$page_id?locale=de")" == 200 ]]
+german_csrf="$(jq -er .csrf "$temporary/body")"
+german_revision="$(jq -er .draft.revision "$temporary/body")"
+[[ "$(page_mutation "$german_csrf" "$german_data" '/admin/pages?locale=de')" == 409 ]]
+[[ "$(request "$base/admin/pages/$page_id?locale=de")" == 200 ]]
+german_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$german_csrf" "{\"revision\":\"$revision\"}" "/admin/pages/$page_id/publish?locale=de")" == 404 ]]
+[[ "$(request "$base/admin/pages/$page_id?locale=de")" == 200 ]]
+german_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$german_csrf" "{\"revision\":\"$german_revision\"}" "/admin/pages/$page_id/publish?locale=de")" == 204 ]]
+[[ "$(request "$base/de/pages/beispielseite")" == 200 ]]
+grep -Fq '<html lang="de">' "$temporary/body"
+grep -Fq "rel=\"canonical\" href=\"$DUSK_ADMIN_ORIGIN/de/pages/beispielseite\"" "$temporary/body"
+grep -Fq 'href="/pages/fixture-page" lang="en">English</a>' "$temporary/body"
+grep -Fq 'Deutscher Inhalt' "$temporary/body"
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq 'href="/de/pages/beispielseite" lang="de">Deutsch</a>' "$temporary/body"
+[[ "$(request "$base/pages/beispielseite")" == 404 ]]
+[[ "$(request "$base/sitemap.xml")" == 200 ]]
+grep -Fq "<loc>$DUSK_ADMIN_ORIGIN/de/pages/beispielseite</loc>" "$temporary/body"
+[[ "$(request "$base/admin/pages/$page_id?locale=de")" == 200 ]]
+german_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$german_csrf" "{\"revision\":\"$german_revision\",\"trashed\":true}" \
+    "/admin/pages/$page_id/trash?locale=de")" == 204 ]]
+[[ "$(request "$base/de/pages/beispielseite")" == 404 ]]
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+! grep -Fq 'hreflang="de"' "$temporary/body"
 public_page="$base/pages/fixture-page"
 anonymous() {
   curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --dump-header "$temporary/public-headers"     --output "$temporary/public-body" --write-out '%{http_code}' "$@" "$public_page"

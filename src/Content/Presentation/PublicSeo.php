@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Presentation;
 
 use Dusk\Content\Domain\ContentKind;
+use Dusk\Content\Domain\ContentLanguage;
 use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Infrastructure\Pages;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,14 +18,24 @@ final readonly class PublicSeo
     {
     }
 
-    /** @return array{canonical: ?string, title: string, description: string, index: bool, article: bool, schema: string} */
-    public function metadata(string $path, string $title, SeoFields $fields, bool $article, bool $listVariant): array
-    {
+    /**
+     * @return array{canonical: ?string, alternate: ?string, title: string, description: string, index: bool,
+     *     article: bool, schema: string}
+     */
+    public function metadata(
+        string $path,
+        string $title,
+        SeoFields $fields,
+        bool $article,
+        bool $listVariant,
+        ?string $alternatePath = null,
+    ): array {
         $origin = $this->origin();
         $canonical = $origin === null || $listVariant ? null : $origin . $path;
 
         return [
             'canonical' => $canonical,
+            'alternate' => $canonical !== null && $alternatePath !== null ? $origin . $alternatePath : null,
             'title' => $fields->title === '' ? $title : $fields->title,
             'description' => $fields->description,
             'index' => $origin !== null && $this->indexingEnabled() && $fields->index && !$listVariant,
@@ -51,12 +62,13 @@ final readonly class PublicSeo
             $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                 . "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n";
             if ($allow) {
-                foreach (['/', '/posts'] as $path) {
+                foreach (['/', '/posts', '/de/', '/de/posts'] as $path) {
                     $xml .= $this->location($origin . $path);
                 }
-                foreach ($this->pages->indexablePublications() as ['slug' => $slug, 'kind' => $kind]) {
-                    $prefix = ContentKind::from($kind) === ContentKind::Post ? '/posts/' : '/pages/';
-                    $xml .= $this->location($origin . $prefix . rawurlencode($slug));
+                foreach ($this->pages->indexablePublications() as $publication) {
+                    $language = ContentLanguage::from($publication['locale']);
+                    $path = $language->documentPath(ContentKind::from($publication['kind']), $publication['slug']);
+                    $xml .= $this->location($origin . $path);
                 }
             }
 

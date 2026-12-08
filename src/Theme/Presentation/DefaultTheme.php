@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dusk\Theme\Presentation;
 
+use Dusk\Content\Domain\ContentLanguage;
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReviewedPhpExtensions;
 use Dusk\Extension\Infrastructure\TrustedReference;
@@ -33,8 +34,13 @@ final readonly class DefaultTheme
     }
 
     /** @param array<string, mixed> $data */
-    public function render(ThemeView $view, array $data, string $path, ?StandardTheme $preview = null): Response
-    {
+    public function render(
+        ThemeView $view,
+        array $data,
+        string $path,
+        ?StandardTheme $preview = null,
+        ContentLanguage $language = ContentLanguage::English,
+    ): Response {
         $manifestFile = __DIR__ . '/dusk.json';
         $source = is_readable($manifestFile) ? file_get_contents($manifestFile, length: 4097) : false;
         if ($source === false) {
@@ -68,7 +74,11 @@ final readonly class DefaultTheme
                 'siteAppearance' => $siteAppearance,
                 'standardTheme' => $theme->value,
                 'profileStylesheet' => $profileStylesheet,
-                'navigation' => $this->navigation->menu(),
+                'navigation' => $this->navigation->menu($language),
+                'locale' => $language->value,
+                'homePath' => $language->prefix() . '/',
+                'postsPath' => $language->prefix() . '/posts',
+                'labels' => $this->labels($language),
                 'currentPath' => $path,
                 'extensionNotices' => $appearance['notices'],
                 'themeProfile' => $appearance['profile']?->value,
@@ -83,5 +93,23 @@ final readonly class DefaultTheme
                     . " frame-ancestors 'none'; base-uri 'none'",
             ],
         );
+    }
+
+    /** @return array<string, string> */
+    private function labels(ContentLanguage $language): array
+    {
+        return $language === ContentLanguage::German ? [
+            'home' => 'Startseite', 'posts' => 'Beiträge', 'skip' => 'Zum Inhalt springen',
+            'navigation' => 'Hauptnavigation', 'notice' => 'Hinweis zur Website', 'recent' => 'Neueste Beiträge',
+            'category' => 'Kategorie', 'tag' => 'Schlagwort', 'tags' => 'Schlagwörter', 'all' => 'Alle Beiträge',
+            'none' => 'Es wurden noch keine Beiträge veröffentlicht.', 'older' => 'Ältere Beiträge',
+            'reading' => 'Min. Lesezeit', 'alternate' => 'English',
+        ] : [
+            'home' => 'Home', 'posts' => 'Posts', 'skip' => 'Skip to content',
+            'navigation' => 'Primary navigation', 'notice' => 'Site notice', 'recent' => 'Recent posts',
+            'category' => 'Category', 'tag' => 'Tag', 'tags' => 'Tags', 'all' => 'All posts',
+            'none' => 'No posts have been published.', 'older' => 'Older posts',
+            'reading' => 'min read', 'alternate' => 'Deutsch',
+        ];
     }
 }
