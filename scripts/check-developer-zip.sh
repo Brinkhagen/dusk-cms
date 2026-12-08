@@ -26,6 +26,10 @@ cd "$scratch/site"
 for stylesheet in site horizon studio journal; do
   [[ -f "public/styles/$stylesheet.css" ]]
 done
+for profile in horizon studio journal; do
+  [[ -f "src/Theme/Presentation/templates/$profile/home.html.twig" ]]
+  [[ -f "src/Theme/Presentation/templates/$profile/posts.html.twig" ]]
+done
 revision="$(sed -n 's/^Source revision: //p' PACKAGE.txt)"
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 php -r '

@@ -506,6 +506,11 @@ try {
   await themeReader.getByRole('img', { name: 'Browser fixture pixel' }).waitFor();
   await themeReader.getByRole('link', { name: 'Cover fixture article' }).click();
   await themeReader.locator('.story-cover img').waitFor();
+  const coverMeta = await themeReader.locator('meta[property="og:image"]').getAttribute('content');
+  if (!coverMeta || new URL(coverMeta).origin !== origin.origin || !new URL(coverMeta).pathname.startsWith('/media/')
+    || await themeReader.locator('meta[property="og:image:alt"]').getAttribute('content') !== 'Browser fixture pixel') {
+    throw new Error();
+  }
   await themeReader.getByRole('heading', { name: 'First authored section' }).waitFor();
   if (await themeReader.getByRole('img', { name: 'Browser fixture pixel' }).count() !== 1) throw new Error();
   const themeFindings = (await new AxeBuilder({ page: themeReader }).setLegacyMode()
@@ -562,6 +567,12 @@ try {
     if (new URL(request.url()).origin !== origin.origin) foreignThemeRequest = true;
   });
   const publicTheme = await browser.newPage();
+  const views = {
+    default: { home: '.home-editorial', archive: '.post-cards' },
+    horizon: { home: '.horizon-intro', archive: '.horizon-stories' },
+    studio: { home: '.studio-intro', archive: '.studio-grid' },
+    journal: { home: '.journal-edition-grid', archive: '.journal-stories' },
+  };
   for (const [id, label, style] of [
     ['default', 'DUSK Default 2027', 'site'],
     ['horizon', 'DUSK Horizon', 'horizon'],
@@ -582,6 +593,7 @@ try {
     const root = previewPage.locator(`body[data-standard-theme="brinkhagen.${id}"]`);
     step = `verify the ${label} public projection`;
     await root.waitFor();
+    await root.locator(views[id].home).waitFor();
     await previewPage.getByRole('link', { name: 'Cover fixture article', exact: true }).waitFor();
     if (await previewPage.getByText('Portable post', { exact: true }).count() !== 0) throw new Error();
     for (const width of [320, 390, 768, 1440, 1920]) {
@@ -634,6 +646,7 @@ try {
   if (await publicTheme.locator('html').getAttribute('lang') !== 'de') throw new Error();
   await publicTheme.setViewportSize({ width: 320, height: 900 });
   if (!await publicTheme.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
+  await publicTheme.locator('.mobile-navigation summary').press('Enter');
   await publicTheme.getByRole('link', { name: 'English', exact: true }).click();
   await publicTheme.getByRole('heading', { name: 'Cover fixture article', exact: true }).waitFor();
   await languagePicker.selectOption('en');
@@ -687,7 +700,10 @@ try {
     await touchPage.goto(new URL('/de/', origin).href);
     await touchPage.locator(`body[data-standard-theme="brinkhagen.${id}"]`).waitFor();
     step = `open ${label} article using touch navigation`;
-    await touchPage.getByRole('link', { name: 'Beiträge', exact: true }).tap();
+    await touchPage.locator('.mobile-navigation summary').tap();
+    await touchPage.locator('.mobile-navigation').getByRole('link', { name: 'Beiträge', exact: true }).tap();
+    step = `verify the ${label} archive and open its article`;
+    await touchPage.locator(views[id].archive).waitFor();
     await touchPage.getByRole('link', { name: germanTitle, exact: true }).tap();
     await touchPage.getByRole('heading', { name: germanTitle, exact: true }).waitFor();
     await touchPage.setViewportSize({ width: 768, height: 900 });
@@ -696,18 +712,22 @@ try {
       document.body.style.zoom = '2';
       return document.documentElement.scrollWidth <= window.innerWidth;
     })) throw new Error();
+    const missing = await touchPage.goto(new URL('/de/posts/nonexistent-browser-fixture', origin).href);
+    if (missing?.status() !== 404 || missing.headers()['cache-control']?.includes('no-store') !== true) throw new Error();
+    await touchPage.getByRole('heading', { name: 'Seite nicht gefunden', exact: true }).waitFor();
     await touchPage.setViewportSize({ width: 390, height: 900 });
     if (!evidenceDirectory) continue;
     for (const [screen, path, width] of [
       ['home', '/', 1440], ['archive', '/posts', 768], ['article', '/de/posts/deutscher-beitrag', 390],
       ['covered-article', '/posts/cover-fixture', 1440], ['empty', '/de/posts?category=fixture-empty', 390],
-      ['mobile-home', '/', 390],
+      ['mobile-home', '/', 390], ['not-found', '/de/posts/nonexistent-browser-fixture', 390],
     ]) {
       await touchPage.setViewportSize({ width, height: 900 });
       for (const mode of ['light', 'dark']) {
         await touchPage.emulateMedia({ colorScheme: mode });
         const response = await touchPage.goto(new URL(path, origin).href);
-        if (response?.status() !== 200) throw new Error();
+        if (response?.status() !== (screen === 'not-found' ? 404 : 200)) throw new Error();
+        if (screen === 'mobile-home') await touchPage.locator('.mobile-navigation summary').tap();
         await touchPage.screenshot({
           path: join(evidenceDirectory, `${id}-${screen}-${width}-${mode}.png`), fullPage: true,
         });
@@ -747,6 +767,10 @@ try {
   await identity.getByRole('textbox', { name: 'Website name', exact: true }).fill('After backup');
   await identity.getByRole('button', { name: 'Save website appearance', exact: true }).click();
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Move to trash Cover fixture article', exact: true }).click();
+  await page.getByText('Page moved to the trash.', { exact: true }).waitFor();
+  if ((await publicTheme.goto(new URL('/posts/cover-fixture', origin).href))?.status() !== 404) throw new Error();
   step = 'confirm the changed public identity before opening recovery';
   await publicTheme.goto(new URL('/', origin).href);
   await publicTheme.getByRole('link', { name: 'After backup', exact: true }).waitFor();

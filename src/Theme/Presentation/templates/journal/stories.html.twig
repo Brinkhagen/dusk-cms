@@ -1,0 +1,11 @@
+<ul class="journal-stories">
+  {% for post in posts %}
+    <li>
+      {% if post.category %}
+        <a class="journal-topic" href="{{ postsPath }}?category={{ post.category }}">{{ post.category }}</a>
+      {% endif %}
+      <a class="journal-story-link" href="{{ postsPath }}/{{ post.slug }}">{{ post.title }}</a>
+      {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>

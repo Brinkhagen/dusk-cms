@@ -1,0 +1,17 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ labels.home }}{% endblock %}
+{% block main %}
+  <header class="studio-intro page-intro">
+    <h1>{{ siteAppearance.name }}</h1>
+    {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+    {% if navigation %}<a href="{{ navigation[0].url }}">{{ navigation[0].title }}</a>{% endif %}
+  </header>
+  {% if posts %}
+    <section class="studio-projects" aria-labelledby="latest-posts">
+      <h2 id="latest-posts">{{ labels.projects }}</h2>
+      {% include 'studio/projects.html.twig' with {posts: posts, postsPath: postsPath, archive: false} only %}
+    </section>
+  {% else %}
+    <p class="home-empty">{{ labels.none }}</p>
+  {% endif %}
+{% endblock %}

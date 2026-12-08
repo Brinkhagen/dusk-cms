@@ -1,0 +1,35 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ labels.home }}{% endblock %}
+{% block main %}
+  <header class="journal-intro page-intro">
+    <h1>{{ siteAppearance.name }}</h1>
+    {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+  </header>
+  {% if posts %}
+    {% set lead = posts|first %}
+    {% set secondary = posts|slice(1) %}
+    <section class="journal-edition" aria-labelledby="latest-posts">
+      <h2 id="latest-posts">{{ labels.recent }}</h2>
+      <div class="journal-edition-grid">
+        <article class="journal-lead">
+          {% if lead.cover %}{% include 'post-cover.html.twig' with {cover: lead.cover, lazy: false} only %}{% endif %}
+          <div>
+            {% if lead.category %}
+              <a class="journal-topic" href="{{ postsPath }}?category={{ lead.category }}">{{ lead.category }}</a>
+            {% endif %}
+            <h3><a href="{{ postsPath }}/{{ lead.slug }}">{{ lead.title }}</a></h3>
+            {% if lead.summary %}<p>{{ lead.summary }}</p>{% endif %}
+          </div>
+        </article>
+        {% if secondary %}
+          <aside class="journal-briefs" aria-labelledby="journal-briefs-title">
+            <h3 id="journal-briefs-title">{{ labels.moreStories }}</h3>
+            {% include 'journal/stories.html.twig' with {posts: secondary, postsPath: postsPath} only %}
+          </aside>
+        {% endif %}
+      </div>
+    </section>
+  {% else %}
+    <p class="home-empty">{{ labels.none }}</p>
+  {% endif %}
+{% endblock %}

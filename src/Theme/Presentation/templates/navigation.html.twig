@@ -1,0 +1,12 @@
+<nav class="{{ navigationClass }}" aria-label="{{ labels.navigation }}">
+  <ul>
+    <li><a href="{{ homePath }}"{% if currentPath == homePath %} aria-current="page"{% endif %}>{{ labels.home }}</a></li>
+    <li><a href="{{ postsPath }}"{% if currentPath == postsPath %} aria-current="page"{% endif %}>{{ labels.posts }}</a></li>
+    {% for item in navigation %}
+      <li><a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+    {% endfor %}
+    {% if alternatePath is defined and alternatePath %}
+      <li><a href="{{ alternatePath }}" lang="{{ locale == 'en' ? 'de' : 'en' }}">{{ labels.alternate }}</a></li>
+    {% endif %}
+  </ul>
+</nav>

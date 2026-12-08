@@ -1,0 +1,8 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ message }}{% endblock %}
+{% block main %}
+  <header class="page-intro error-intro">
+    <h1>{{ message }}</h1>
+    <p><a href="{{ homePath }}">{{ labels.home }}</a></p>
+  </header>
+{% endblock %}

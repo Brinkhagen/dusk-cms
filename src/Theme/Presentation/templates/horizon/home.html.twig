@@ -1,0 +1,41 @@
+{% extends 'layout.html.twig' %}
+{% block title %}{{ labels.home }}{% endblock %}
+{% block main %}
+  {% set feature = posts|filter(post => post.cover)|first %}
+  <header class="horizon-intro page-intro">
+    <div>
+      <h1>{{ siteAppearance.name }}</h1>
+      {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+      {% if navigation %}
+        <a class="horizon-action" href="{{ navigation[0].url }}">{{ navigation[0].title }}</a>
+      {% elseif posts %}
+        <a class="horizon-action" href="{{ postsPath }}">{{ labels.posts }}</a>
+      {% endif %}
+    </div>
+    {% if feature %}
+      <figure>
+        {% include 'post-cover.html.twig' with {cover: feature.cover, lazy: false} only %}
+        <figcaption><a href="{{ postsPath }}/{{ feature.slug }}">{{ feature.title }}</a></figcaption>
+      </figure>
+    {% endif %}
+  </header>
+  {% if navigation|length > 1 %}
+    <section class="horizon-directory" aria-labelledby="horizon-directory-title">
+      <h2 id="horizon-directory-title">{{ labels.explore }}</h2>
+      <ul>
+        {% for item in navigation|slice(1) %}
+          <li><a href="{{ item.url }}">{{ item.title }} <span aria-hidden="true">↗</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% set stories = posts|filter(post => not feature or post.id != feature.id) %}
+  {% if stories %}
+    <section aria-labelledby="latest-posts">
+      <h2 id="latest-posts">{{ labels.recent }}</h2>
+      {% include 'horizon/stories.html.twig' with {posts: stories, postsPath: postsPath, archive: false} only %}
+    </section>
+  {% elseif not feature %}
+    <p class="home-empty">{{ labels.none }}</p>
+  {% endif %}
+{% endblock %}

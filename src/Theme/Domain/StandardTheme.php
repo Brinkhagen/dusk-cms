@@ -21,6 +21,21 @@ enum StandardTheme: string
         };
     }
 
+    public function view(ThemeView $view): ?string
+    {
+        if ($view === ThemeView::Document) {
+            return null;
+        }
+        $folder = match ($this) {
+            self::Default => null,
+            self::Horizon => 'horizon',
+            self::Studio => 'studio',
+            self::Journal => 'journal',
+        };
+
+        return $folder === null ? null : $folder . '/' . $view->value . '.html.twig';
+    }
+
     /** @return array{mode: string, palette: string, layout: string} */
     public function defaults(): array
     {

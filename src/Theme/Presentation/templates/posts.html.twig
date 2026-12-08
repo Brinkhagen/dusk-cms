@@ -8,7 +8,9 @@
     </p>
   {% endif %}
   {% if posts %}
-    {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
+    <section aria-label="{{ labels.posts }}">
+      {% block results %}{% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}{% endblock %}
+    </section>
   {% else %}
     <p>{{ labels.none }}</p>
   {% endif %}

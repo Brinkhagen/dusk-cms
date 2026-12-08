@@ -62,11 +62,7 @@ final readonly class PublicPageController
             $page = $this->pages->published($slug, $kind, $language);
 
             if ($page === null) {
-                return new Response(
-                    $language === ContentLanguage::German ? 'Seite nicht gefunden' : 'Page not found',
-                    404,
-                    ['Cache-Control' => 'no-store'],
-                );
+                return $this->error($language, 404);
             }
             if ($kind === ContentKind::Post && $this->readingTime->permitsRendering()) {
                 // Pass a presentation projection of the current publication, excluding media and metadata.
@@ -82,6 +78,9 @@ final readonly class PublicPageController
             $path = $language->documentPath($kind, $slug);
             $page['alternatePath'] = $page['alternateSlug'] === null
                 ? null : $language->other()->documentPath($kind, $page['alternateSlug']);
+            $cover = $kind === ContentKind::Post
+                ? array_find($page['blocks'], static fn (array $block): bool => $block['type'] === 'image')
+                : null;
             $page['metadata'] = $this->seo->metadata(
                 $path,
                 $page['title'],
@@ -89,41 +88,35 @@ final readonly class PublicPageController
                 $kind === ContentKind::Post,
                 false,
                 $page['alternatePath'],
+                $cover['value'] ?? null,
+                $cover['alt'] ?? '',
             );
             unset($page['seo'], $page['alternateSlug']);
 
             return $this->theme->render(ThemeView::Document, $page, $path, language: $language, cacheHtml: $cache);
         } catch (Throwable) {
-            $message = $language === ContentLanguage::German ? 'Seite nicht verfügbar' : 'Page unavailable';
-
-            return new Response($message, 503, ['Cache-Control' => 'no-store']);
+            return $this->error($language, 503);
         }
     }
 
     private function home(ContentLanguage $language, bool $cache): Response
     {
-        try {
-            $recent = $this->pages->publishedPosts('', '', '', $language);
-            $path = $language->prefix() . '/';
-            $alternatePath = $language->other()->prefix() . '/';
+        $recent = $this->pages->publishedPosts('', '', '', $language);
+        $path = $language->prefix() . '/';
+        $alternatePath = $language->other()->prefix() . '/';
 
-            return $this->theme->render(ThemeView::Home, [
-                'posts' => array_slice($recent, 0, 10),
-                'metadata' => $this->seo->metadata(
-                    $path,
-                    $language === ContentLanguage::German ? 'Startseite' : 'Home',
-                    new SeoFields(),
-                    false,
-                    false,
-                    $alternatePath,
-                ),
-                'alternatePath' => $alternatePath,
-            ], $path, language: $language, cacheHtml: $cache);
-        } catch (Throwable) {
-            $message = $language === ContentLanguage::German ? 'Startseite nicht verfügbar' : 'Home unavailable';
-
-            return new Response($message, 404, ['Cache-Control' => 'no-store']);
-        }
+        return $this->theme->render(ThemeView::Home, [
+            'posts' => array_slice($recent, 0, 10),
+            'metadata' => $this->seo->metadata(
+                $path,
+                $language === ContentLanguage::German ? 'Startseite' : 'Home',
+                new SeoFields(),
+                false,
+                false,
+                $alternatePath,
+            ),
+            'alternatePath' => $alternatePath,
+        ], $path, language: $language, cacheHtml: $cache);
     }
 
     private function posts(Request $request, ContentLanguage $language, bool $cache): Response
@@ -137,9 +130,7 @@ final readonly class PublicPageController
             || !is_string($category) || ($category !== '' && !PostTerms::validSlug($category))
             || !is_string($tag) || ($tag !== '' && !PostTerms::validSlug($tag))
         ) {
-            $message = $language === ContentLanguage::German ? 'Seite nicht gefunden' : 'Page not found';
-
-            return new Response($message, 404, ['Cache-Control' => 'no-store']);
+            return $this->error($language, 404);
         }
         $posts = $this->pages->publishedPosts($before, $category, $tag, $language);
         $alternatePath = $language->other()->prefix() . '/posts';
@@ -161,5 +152,31 @@ final readonly class PublicPageController
                 ? http_build_query(['before' => $posts[49]['id'], 'category' => $category, 'tag' => $tag])
                 : null,
         ], $request->getPathInfo(), language: $language, cacheHtml: $cache);
+    }
+
+    private function error(ContentLanguage $language, int $status): Response
+    {
+        $message = match ([$language, $status]) {
+            [ContentLanguage::German, 404] => 'Seite nicht gefunden',
+            [ContentLanguage::German, 503] => 'Seite nicht verfügbar',
+            [ContentLanguage::English, 404] => 'Page not found',
+            default => 'Page unavailable',
+        };
+
+        try {
+            return $this->theme->render(
+                ThemeView::Document,
+                ['message' => $message],
+                '',
+                language: $language,
+                status: $status,
+            );
+        } catch (Throwable) {
+            return new Response($message, $status, [
+                'Cache-Control' => 'no-store',
+                'X-Robots-Tag' => 'noindex',
+                'Content-Type' => 'text/plain; charset=UTF-8',
+            ]);
+        }
     }
 }

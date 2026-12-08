@@ -45,20 +45,6 @@
   letter-spacing: -.075em;
 }
 
-[data-standard-theme="brinkhagen.studio"] .post-card {
-  border-width: 0 0 1px;
-  border-radius: 0;
-  background: transparent;
-}
-
-[data-standard-theme="brinkhagen.studio"] .post-card img {
-  aspect-ratio: 4 / 3;
-}
-
-[data-standard-theme="brinkhagen.studio"] .post-card a {
-  padding-inline: .35rem;
-}
-
 [data-standard-theme="brinkhagen.studio"] .site-footer {
   background: var(--page);
   border-block-start: .3rem solid var(--text);
@@ -73,18 +59,22 @@
   font-size: clamp(1.7rem, 4vw, 3.2rem);
 }
 
-.studio-projects .post-card:not(:has(img)) {
-  justify-content: center;
-  min-block-size: 7rem;
-  background: var(--surface);
-}
+.studio-intro { display: grid; align-items: end; gap: 1rem 2rem; }
+.studio-intro p { margin: 0; max-inline-size: 35ch; }
+.studio-intro a { justify-self: start; }
 
-.studio-projects .post-card:not(:has(img)) a {
-  padding-inline: clamp(1.2rem, 3vw, 2.4rem);
-}
+.studio-grid { display: grid; gap: clamp(1rem, 4vw, 2.5rem); list-style: none; padding: 0; }
+.studio-grid li { min-width: 0; border-block-end: 1px solid var(--rule); }
+.studio-grid a { display: block; color: var(--text); text-decoration-thickness: .075em; text-underline-offset: .15em; }
+.studio-grid :is(h2,h3) { margin: .7rem 0 1.1rem; font: bold clamp(1.4rem, 4vw, 2.15rem)/1.13 var(--display); overflow-wrap: anywhere; }
+.studio-grid img { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.studio-grid .studio-text article { min-block-size: 8rem; padding: 1.2rem; background: var(--surface); }
+.studio-grid p { max-width: 45ch; overflow-wrap: anywhere; }
 
-@media (min-width: 62rem) {
-  [data-layout="grid"] .studio-projects .post-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+@media (min-width: 54rem) {
+  .studio-intro { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
+  .studio-intro a { grid-column: 2; }
+  [data-layout="grid"] .studio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-layout="grid"] .studio-grid .studio-visual:first-child { grid-column: span 2; }
+  [data-layout="grid"] .studio-grid .studio-visual:first-child img { aspect-ratio: 16 / 9; }
 }
