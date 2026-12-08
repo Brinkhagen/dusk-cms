@@ -1,3 +1,4 @@
+import { AdminLanguagePicker } from './AdminLanguagePicker';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
@@ -68,6 +69,7 @@ export function SignIn() {
         {error && <p role="alert">{copy.signInFailed}</p>}
         <button className="control" disabled={busy}>{copy.signIn}</button>
       </form>
+      <AdminLanguagePicker />
     </main>
   );
 }

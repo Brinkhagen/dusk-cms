@@ -50,12 +50,21 @@ and [#58](https://github.com/Brinkhagen/dusk-cms/pull/58) were integrated in ord
 | Security and recovery | Tests reject invalid signatures and archive structure, changed staged contents, denied capabilities, incompatible equivalents, cross-origin mutations and token replay. Tests also cover previous-version recovery, safe handling of a throwing entry and explicit revocation. An upgrade from the prior development ZIP retained its active shipped-PHP approval and left external PHP inactive. |
 | Administration and hosting | The scoped extension panels passed light/dark Chromium accessibility and 390px layout checks. The [verified application workflow](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578027) exercised the panels and ZIP on Apache and PHP-FPM. The [database matrix](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578022) passed on MariaDB and MySQL across PHP 8.5 and 8.6. A prebuilt release on dev.duskcms.org passed public availability, login, owner boundary and installer closure checks. |
 
-M5 is in progress. DUSK Security starts with the owner audit view in [PR #60](https://github.com/Brinkhagen/dusk-cms/pull/60)
-and extends it with runtime status and release file comparison. Close M5 only after real login/session safeguards
-and notifications, public cache isolation/invalidation and measurements, revision-aware SEO, tested backup/restore and
-retention, German/English administration and content localization, and a validated portable import/export roundtrip.
-Record any hosting-specific scheduling limits in the verification results. Central distribution, key rotation and marketplace
-work remain in M7.
+M5 is in progress. #62–#66 integrated revision-aware SEO, Default 2027, public response revalidation,
+native text draft transfer and the German/English administration. The following acceptance work remains open.
+
+| Area | Remaining acceptance work |
+| --- | --- |
+| Security | Validate session management in #78, operational notifications and owner-facing security controls. |
+| Performance | Provide configurable caching and measurements with private-content exclusion and invalidation evidence. |
+| SEO | Verify the behavior for localized public content and the release hosting profiles. |
+| Backup | Add private file and database backups, integrity, browser recovery, retention and supported-profile scheduling. |
+| Internationalization | Add published content translations and verify remaining localization of system and error flows. |
+| Transfer | Add portable media and settings, validation reports and recovery across an actual transfer. |
+| Themes | Review the bundled gallery in #77 and complete the linked per-theme acceptance matrix. |
+
+Record hosting-specific limits in the verification results. Central distribution, key rotation and the marketplace
+remain in M7.
 
 ### Standard theme collection
 

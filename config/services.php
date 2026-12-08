@@ -7,6 +7,7 @@ use Dusk\Audit\Infrastructure\RecentSecurityEvents;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Content\Presentation\PublicResponsePerformance;
 use Dusk\Content\Presentation\PublicSeo;
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
@@ -38,7 +39,9 @@ use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Dusk\Theme\Infrastructure\Navigation;
+use Dusk\Theme\Infrastructure\SiteIdentity;
 use Dusk\Theme\Presentation\AdminNavigationController;
+use Dusk\Theme\Presentation\AdminSiteIdentityController;
 use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -138,6 +141,15 @@ return static function (ContainerConfigurator $container): void {
     $container->services()
         ->set(Navigation::class)
         ->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(SiteIdentity::class)->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(AdminSiteIdentityController::class)->args([
+        service(AdminSession::class),
+        service('security.authorization_checker'),
+        service('security.csrf.token_manager'),
+        service(SiteIdentity::class),
+        service(MediaLibrary::class),
+    ])->tag('controller.service_arguments');
+
     $container->services()
         ->set(DefaultTheme::class)
         ->args([
@@ -145,11 +157,14 @@ return static function (ContainerConfigurator $container): void {
             service(ExtensionRegistry::class),
             service(TrustedReference::class),
             service(ReviewedPhpExtensions::class),
+            service(SiteIdentity::class),
+            '%kernel.cache_dir%',
         ]);
     $container->services()
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
         ->tag('controller.service_arguments');
+    $container->services()->set(PublicResponsePerformance::class);
     $container->services()->set(PublicSeo::class)->args([service(Pages::class)])
         ->tag('controller.service_arguments');
     $container->services()
@@ -160,6 +175,7 @@ return static function (ContainerConfigurator $container): void {
             service(ReadingTimeState::class),
             service(ReadingTimeExtension::class),
             service(PublicSeo::class),
+            service(PublicResponsePerformance::class),
         ])
         ->tag('controller.service_arguments');
 
@@ -241,7 +257,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $container->services()
         ->set(PublicMediaController::class)
-        ->args([service(MediaLibrary::class)])
+        ->args([service(MediaLibrary::class), service(SiteIdentity::class)])
         ->tag('controller.service_arguments');
     $container->services()
         ->set(HealthController::class)

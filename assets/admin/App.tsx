@@ -1,3 +1,4 @@
+import { AdminLanguagePicker } from './AdminLanguagePicker';
 import { Accounts } from './Accounts';
 import { ExtensionPackages } from './ExtensionPackages';
 import { MediaLibrary } from './MediaLibrary';
@@ -5,6 +6,7 @@ import { Pages } from './Pages';
 import { ReadingTimeSettings } from './ReadingTimeSettings';
 import { SecurityActivity } from './SecurityActivity';
 import { SecurityStatus } from './SecurityStatus';
+import { SiteIdentity } from './SiteIdentity';
 import { SiteNavigation } from './SiteNavigation';
 import { ReviewedPhpSettings } from './ReviewedPhpSettings';
 import { TrustedReferenceSettings } from './TrustedReferenceSettings';
@@ -84,6 +86,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
               <span className="text-sm font-semibold">{copy.administration}</span>
             </div>
             {location.pathname === '/admin' && <SignOut />}
+            <AdminLanguagePicker />
             <label className="flex items-center gap-2 text-sm text-muted">
               {copy.appearance}
               <select className="control" value={preference} onChange={(event) => changeAppearance(event.target.value)}>
@@ -97,6 +100,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <Pages />}
             {location.pathname === '/admin' && <MediaLibrary />}
             {location.pathname === '/admin' && <SiteNavigation />}
+            {location.pathname === '/admin' && <SiteIdentity />}
             {location.pathname === '/admin' && <ReadingTimeSettings />}
             {location.pathname === '/admin' && <ExtensionPackages />}
             {location.pathname === '/admin' && <TrustedReferenceSettings />}

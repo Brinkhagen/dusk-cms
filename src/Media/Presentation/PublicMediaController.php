@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Media\Presentation;
 
 use Dusk\Media\Infrastructure\MediaLibrary;
+use Dusk\Theme\Infrastructure\SiteIdentity;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
@@ -12,14 +13,18 @@ use Throwable;
 
 final readonly class PublicMediaController
 {
-    public function __construct(private MediaLibrary $library)
+    public function __construct(private MediaLibrary $library, private SiteIdentity $identity)
     {
     }
 
-    public function __invoke(string $id): Response
+    public function __invoke(?string $id = null): Response
     {
         try {
-            $file = Uuid::isValid($id, Uuid::FORMAT_RFC_4122) ? $this->library->publishedImage($id) : null;
+            $logo = $id === null ? $this->identity->appearance()->logo : null;
+            $file = $logo === null ? null : $this->library->image($logo);
+            if ($id !== null && Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
+                $file = $this->library->publishedImage($id);
+            }
             if ($file === null) {
                 return new Response('Image not found', 404, ['Cache-Control' => 'no-store']);
             }

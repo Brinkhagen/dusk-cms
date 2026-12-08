@@ -423,6 +423,77 @@ try {
   }
   if (desktopViewport) await page.setViewportSize(desktopViewport);
   await page.emulateMedia({ colorScheme: null });
+  step = 'configure the native theme and verify its published identity';
+  await page.getByRole('button', { name: 'Manage website appearance' }).click();
+  const identity = page.getByRole('region', { name: 'Website appearance' });
+  step = 'open owner website identity form';
+  await identity.getByRole('textbox', { name: 'Website name', exact: true }).fill('Fixture Studio');
+  await identity.getByRole('textbox', { name: 'Tagline', exact: true }).fill('A website built with DUSK');
+  step = 'choose the existing native logo';
+  const logo = await identity.getByRole('option', { name: /Browser fixture pixel/ }).getAttribute('value');
+  if (!logo) throw new Error();
+  await identity.getByRole('combobox', { name: 'Logo', exact: true }).selectOption(logo);
+  step = 'choose native appearance settings';
+  await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
+  await identity.getByRole('combobox', { name: 'Default palette', exact: true }).selectOption('copper');
+  await identity.getByRole('combobox', { name: 'Post listing layout', exact: true }).selectOption('list');
+  step = 'save the native appearance settings';
+  const saveIdentity = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === '/admin/site-identity' && response.request().method() === 'POST');
+  await identity.getByRole('button', { name: 'Save website appearance' }).click();
+  const identityStatus = (await saveIdentity).status();
+  if (identityStatus !== 204) {
+    step += ` (HTTP ${identityStatus})`;
+    throw new Error();
+  }
+  await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+
+  step = 'publish a native featured image on a post';
+  await page.getByRole('button', { name: 'Posts', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Cover fixture article');
+  await page.getByLabel('URL slug').fill('cover-fixture');
+  await page.getByRole('button', { name: 'Add heading', exact: true }).click();
+  await page.getByLabel('Block heading').fill('First authored section');
+  await page.getByRole('button', { name: 'Add image', exact: true }).click();
+  await page.getByLabel('Block image').selectOption(logo);
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByRole('button', { name: 'Publish Cover fixture article' }).click();
+  await page.getByText('Post published.', { exact: true }).waitFor();
+  const themeReader = await browser.newPage({ viewport: { width: 390, height: 900 }, colorScheme: 'light' });
+  await themeReader.goto(new URL('/posts', origin).href);
+  await themeReader.getByRole('link', { name: 'Fixture Studio' }).waitFor();
+  await themeReader.locator('img[src="/site-logo"]').waitFor();
+  const themedBody = themeReader.locator('body[data-appearance="dark"][data-layout="list"]');
+  if (await themedBody.evaluate((body) => getComputedStyle(body).colorScheme) !== 'dark') throw new Error();
+  await themeReader.getByRole('img', { name: 'Browser fixture pixel' }).waitFor();
+  await themeReader.getByRole('link', { name: 'Cover fixture article' }).click();
+  await themeReader.locator('.story-cover img').waitFor();
+  await themeReader.getByRole('heading', { name: 'First authored section' }).waitFor();
+  if (await themeReader.getByRole('img', { name: 'Browser fixture pixel' }).count() !== 1) throw new Error();
+  const themeFindings = (await new AxeBuilder({ page: themeReader }).setLegacyMode()
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+  if (themeFindings.length > 0) {
+    step += ` (${themeFindings.map(({ id }) => id).join(', ')})`;
+    throw new Error();
+  }
+  if (!await themeReader.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
+  await themeReader.close();
+  step = 'import and export a native text draft through the browser';
+  await page.getByText('Native content transfer', { exact: true }).click();
+  const nativeTransfer = {
+    format: 'dusk-content', schema: 1, kind: 'post', slug: 'portable-source', title: 'Portable post',
+    body: 'Portable text', blocks: [{ type: 'heading', value: 'A native heading' }],
+    category: 'news', tags: ['fixtures'], seo: { title: 'Portable SEO', description: '', index: false },
+  };
+  await page.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
+    name: 'dusk-content.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(nativeTransfer)),
+  });
+  await page.getByLabel('New content slug', { exact: true }).fill('portable-draft');
+  await page.getByRole('button', { name: 'Import as draft', exact: true }).click();
+  await page.getByText('Content imported as a draft.', { exact: true }).waitFor();
+  const transferDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export draft Portable post', exact: true }).click();
+  if ((await transferDownload).suggestedFilename() !== 'dusk-content.json') throw new Error();
   await page.getByText('Change password', { exact: true }).click();
   await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
   await page.getByLabel('New password').fill('discardable-replacement-owner-password');
@@ -432,8 +503,27 @@ try {
   await page.getByLabel('Password', { exact: true }).fill('discardable-replacement-owner-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
+  step = 'switch an active dashboard to German and read localized security status';
+  await page.getByRole('combobox', { name: 'Administration language', exact: true }).selectOption('de');
+  await page.getByRole('button', { name: 'Switch language', exact: true }).click();
+  await page.getByRole('heading', { name: 'Übersicht', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Systemprüfungen ausführen', exact: true }).click();
+  await page.getByText('Erforderliche PHP-Funktionen', { exact: true }).waitFor();
+  await page.getByRole('region', { name: 'Sicherheitsstatus' }).getByText('Bestanden', { exact: true }).first().waitFor();
+  await page.getByRole('combobox', { name: 'Sprache der Administration', exact: true }).selectOption('en');
+  await page.getByRole('button', { name: 'Sprache wechseln', exact: true }).click();
+  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(new URL('/admin/login', origin).href);
+  step = 'switch to German and back on the actual administration login';
+  await page.getByRole('combobox', { name: 'Administration language', exact: true }).selectOption('de');
+  await page.getByRole('button', { name: 'Switch language', exact: true }).click();
+  await page.getByRole('heading', { name: 'Anmelden', exact: true }).waitFor();
+  if (await page.locator('html').getAttribute('lang') !== 'de') throw new Error();
+  await page.getByRole('combobox', { name: 'Sprache der Administration', exact: true }).selectOption('en');
+  await page.getByRole('button', { name: 'Sprache wechseln', exact: true }).click();
+  await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor();
+  if (await page.locator('html').getAttribute('lang') !== 'en') throw new Error();
   step = 'post-logout and installer closure';
   const admin = await page.goto(new URL('/admin', origin).href);
   if (!admin?.url().endsWith('/admin/login')) throw new Error('The admin shell allowed access after logout.');

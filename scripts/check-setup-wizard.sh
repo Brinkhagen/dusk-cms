@@ -32,7 +32,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -56,6 +56,7 @@ trap 'report_failure "$LINENO"' ERR
 
 mkdir "$site"
 cp -a bin composer.json config migrations public src vendor "$site"
+if [[ -f PACKAGE.txt ]]; then cp PACKAGE.txt "$site/"; fi
 cd "$site"
 mkdir -p -m 0700 var var/setup var/setup/sessions var/identity var/identity/sessions var/identity/rate-limits
 cat >fixture.php <<'PHP'
@@ -130,6 +131,10 @@ if [[ "${DUSK_WIZARD_BROWSER:-}" == 1 ]]; then
     --arg extensionPackage "$temporary/restricted-notice.zip" --arg themePackage "$temporary/restricted-theme.zip" \
     '{$origin,$upstream,$key,$certificate,$pin,$port,$prefix,$verifier,$state,$extensionPackage,$themePackage}' \
     | node "$repository/tests/browser/setup-wizard.mjs"
+  if [[ -f PACKAGE.txt ]]; then
+    revision="$(sed -n 's/^Source revision: //p' PACKAGE.txt)"
+    [[ -d "var/cache/prod/$revision/twig" ]]
+  fi
 else
   url="http://$address/setup"
   touch "$temporary/cookies"

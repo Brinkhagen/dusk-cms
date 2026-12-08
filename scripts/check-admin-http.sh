@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -77,7 +77,7 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/styles/site.css') {
 require __DIR__ . '/public/index.php';
 PHP
 env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
-  DUSK_ALLOW_INDEXING=1 DUSK_PUBLIC_ORIGIN="$DUSK_ADMIN_ORIGIN" php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
+  DUSK_ALLOW_INDEXING=1 DUSK_PUBLIC_ORIGIN="$DUSK_ADMIN_ORIGIN"   DUSK_PUBLIC_REVALIDATION=1 DUSK_MEASURE_PUBLIC_REQUESTS=1 php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
 server=$!
 base="http://$address"
 jar="$temporary/cookies"
@@ -103,6 +103,7 @@ cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
+[[ "$(request "$base/admin/site-identity")" == 403 ]]
 [[ "$(request "$base/admin/extensions/reviewed-php")" == 403 ]]
 [[ "$(request "$base/admin/extensions")" == 403 ]]
 [[ "$(login "$csrf" 'https://other.example' "$data")" == 403 ]]
@@ -145,6 +146,24 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 201 ]]
 page_id="$(jq -er .id "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 403 ]]
+[[ "$(request "$base/admin/pages/$page_id/export")" == 200 ]]
+grep -qi '^Content-Disposition: attachment' "$temporary/headers"
+jq -e '.format == "dusk-content" and .kind == "page" and .seo.title == "First search title"'   "$temporary/body" >/dev/null
+transfer="$(jq -c '{slug:"fixture-copy", transfer:.}' "$temporary/body")"
+[[ "$(request "$base/admin/pages")" == 200 ]]
+transfer_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$transfer_csrf" "$transfer" /admin/pages/import https://other.example)" == 403 ]]
+[[ "$(page_mutation "$transfer_csrf" "$transfer" /admin/pages/import)" == 201 ]]
+copy_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/pages/fixture-copy")" == 404 ]]
+[[ "$(request "$base/admin/pages/$copy_id")" == 200 ]]
+jq -e '.draft.slug == "fixture-copy" and .draft.seo.title == "First search title"' "$temporary/body" >/dev/null
+transfer_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$transfer_csrf" "$transfer" /admin/pages/import)" == 409 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+transfer_csrf="$(jq -er .csrf "$temporary/body")"
+invalid_transfer="$(jq -c '.slug = "bad-copy" | .transfer.kind = "post"' <<< "$transfer")"
+[[ "$(page_mutation "$transfer_csrf" "$invalid_transfer" /admin/pages/import)" == 400 ]]
 [[ "$(request "$base/pages/fixture-page")" == 404 ]]
 [[ "$(request "$base/robots.txt")" == 200 ]]
 grep -Fxq "Sitemap: $DUSK_ADMIN_ORIGIN/sitemap.xml" "$temporary/body"
@@ -171,6 +190,20 @@ grep -Fq "$(printf 'rel="canonical" href="%s/pages/fixture-page"' "$DUSK_ADMIN_O
 grep -qi '^X-Robots-Tag: index, follow' "$temporary/headers"
 [[ "$(request "$base/sitemap.xml")" == 200 ]]
 grep -Fq "<loc>$DUSK_ADMIN_ORIGIN/pages/fixture-page</loc>" "$temporary/body"
+public_page="$base/pages/fixture-page"
+anonymous() {
+  curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --dump-header "$temporary/public-headers"     --output "$temporary/public-body" --write-out '%{http_code}' "$@" "$public_page"
+}
+[[ "$(anonymous)" == 200 ]]
+grep -qi '^Cache-Control: .*must-revalidate.*private' "$temporary/public-headers"
+grep -Eiq '^Server-Timing: dusk;dur=[0-9]+\.[0-9]{2}' "$temporary/public-headers"
+validator="$(awk 'tolower($1) == "etag:" {sub(/\r$/, "", $2); print $2}' "$temporary/public-headers")"
+[[ -n "$validator" && "$(anonymous -H "If-None-Match: $validator")" == 304 ]]
+[[ "$(anonymous -H "If-None-Match: $validator" -H 'Cookie: fixture=private')" == 200 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/public-headers"
+! grep -qi '^ETag:' "$temporary/public-headers"
+[[ "$(anonymous -H "If-None-Match: $validator" -H 'Authorization: Bearer synthetic-fixture')" == 200 ]]
+grep -qi '^Cache-Control: .*no-store' "$temporary/public-headers"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(jq -er .draft.revision "$temporary/body")" == "$revision" ]]
@@ -191,6 +224,8 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
 grep -Fq '<title>Hidden draft metadata</title>' "$temporary/body"
+[[ "$(anonymous -H "If-None-Match: $validator")" == 200 ]]
+grep -Fq '<title>Hidden draft metadata</title>' "$temporary/public-body"
 grep -qi '^X-Robots-Tag: noindex, follow' "$temporary/headers"
 [[ "$(request "$base/sitemap.xml")" == 200 ]]
 ! grep -Fq '/pages/fixture-page' "$temporary/body"
@@ -388,6 +423,25 @@ cmp -s "$temporary/pixel.png" "$temporary/body"
 [[ "$(curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' \
   "$base/admin/media/$media_id")" == 403 ]]
 [[ "$(request "$base/media/$media_id")" == 404 ]]
+[[ "$(request "$base/site-logo")" == 404 ]]
+[[ "$(request "$base/admin/site-identity")" == 200 ]]
+appearance_csrf="$(jq -er .csrf "$temporary/body")"
+appearance="$(jq -cn --arg logo "$media_id" '{revision:0,appearance:{
+  name:"Fixture & Studio",tagline:"Public tagline",mode:"dark",palette:"copper",layout:"list",logo:$logo
+}}')"
+[[ "$(page_mutation "$appearance_csrf" "$appearance" /admin/site-identity https://other.example)" == 403 ]]
+[[ "$(page_mutation "$appearance_csrf" "$appearance" /admin/site-identity)" == 204 ]]
+[[ "$(page_mutation "$appearance_csrf" "$appearance" /admin/site-identity)" == 403 ]]
+[[ "$(request "$base/site-logo")" == 200 ]]
+grep -qi '^X-Content-Type-Options: nosniff' "$temporary/headers"
+cmp -s "$temporary/pixel.png" "$temporary/body"
+[[ "$(request "$base/media/$media_id")" == 404 ]]
+[[ "$(request "$base/")" == 200 ]]
+grep -Fq 'Fixture &amp; Studio' "$temporary/body"
+grep -Fq 'data-appearance="dark" data-palette="copper"' "$temporary/body"
+[[ "$(request "$base/admin/site-identity")" == 200 ]]
+appearance_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$appearance_csrf" "$appearance" /admin/site-identity)" == 409 ]]
 [[ "$(request "$base/admin/pages")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 blocks_data="$(jq -cn --arg image "$media_id" '{slug:"fixture-blocks",title:"Composed page",body:"",blocks:[
@@ -395,6 +449,7 @@ blocks_data="$(jq -cn --arg image "$media_id" '{slug:"fixture-blocks",title:"Com
 ]}')"
 [[ "$(page_mutation "$page_csrf" "$blocks_data" /admin/pages)" == 201 ]]
 blocks_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/admin/pages/$blocks_id/export")" == 422 ]]
 [[ "$(request "$base/media/$media_id")" == 404 ]]
 [[ "$(request "$base/admin/pages/$blocks_id")" == 200 ]]
 blocks_revision="$(jq -er .draft.revision "$temporary/body")"
@@ -498,6 +553,7 @@ jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
+[[ "$(request "$base/admin/site-identity")" == 403 ]]
 [[ "$(request "$base$reviewed_path")" == 403 ]]
 [[ "$(page_mutation wrong "$unreviewed" "$reviewed_path")" == 403 ]]
 [[ "$(page_mutation wrong "$approval" "$trusted_path")" == 403 ]]

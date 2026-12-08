@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
 import { ContentBlocksEditor } from './ContentBlocksEditor';
 import type { ContentBlock } from './ContentBlocksEditor';
@@ -97,7 +98,8 @@ export function Pages() {
     path: string,
     input: { slug: string; title: string; body: string; category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft } |
       { revision: string; title?: string; body?: string; source?: string; trashed?: boolean;
-        category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft },
+        category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft } |
+      { slug: string; transfer: unknown },
     success: string,
     onSuccess?: () => void,
   ) {
@@ -115,6 +117,10 @@ export function Pages() {
       if (response.ok) {
         onSuccess?.();
         setMessage(success);
+      } else if ('transfer' in input && response.status === 422) {
+        setError(copy.pageTransferMedia);
+      } else if ('transfer' in input && response.status === 400) {
+        setError(copy.pageTransferInvalid);
       } else {
         setError(response.status === 409 && ('revision' in input) ? copy.pageDraftConflict :
           response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
@@ -122,6 +128,47 @@ export function Pages() {
       setResult(await fetchPages(collection, undefined, result.trashed));
     } catch {
       setError(copy.pageLoadError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importDraft(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const file = values.get('transfer');
+    const slug = values.get('importSlug');
+    if (!(file instanceof File) || file.size === 0 || file.size > 200000 || typeof slug !== 'string') {
+      setError(copy.pageTransferInvalid);
+      return;
+    }
+    try {
+      const transfer: unknown = JSON.parse(await file.text());
+      await submit(`${adminPath}/import`, { slug, transfer }, copy.pageTransferImported, () => form.reset());
+    } catch {
+      setError(copy.pageTransferInvalid);
+    }
+  }
+
+  async function exportDraft(page: Page) {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(`${adminPath}/${page.id}/export`, { cache: 'no-store' });
+      if (response.status === 422) {
+        setError(copy.pageTransferMedia);
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const url = URL.createObjectURL(await response.blob());
+      const download = document.createElement('a');
+      download.href = url;
+      download.download = 'dusk-content.json';
+      download.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setError(copy.pageTransferInvalid);
     } finally {
       setBusy(false);
     }
@@ -237,6 +284,22 @@ export function Pages() {
               onClick={() => { setEditing(null); setBlocks([]); setError(''); }}>{copy.cancelPageEdit}</button>}
           </div>
         </form>}
+        {!result.trashed && <details>
+          <summary>{copy.pageTransferTitle}</summary>
+          <form className="mt-3 grid gap-3" onSubmit={(event) => void importDraft(event)}>
+            <p>{copy.pageTransferHelp}</p>
+            <label className="grid gap-1">
+              {copy.pageTransferFile}
+              <input className="control w-full" type="file" name="transfer" accept=".json,application/json" required />
+            </label>
+            <label className="grid gap-1">
+              {copy.pageTransferSlug}
+              <input className="control" name="importSlug" required maxLength={80}
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+            </label>
+            <button type="submit" className="control justify-self-start" disabled={busy}>{copy.pageTransferImport}</button>
+          </form>
+        </details>}
         {result.pages.length === 0 &&
           <p>{result.trashed ? copy.noTrashedContent : collection === 'pages' ? copy.noPages : copy.noPosts}</p>}
         <ul className="grid gap-2">
@@ -253,6 +316,9 @@ export function Pages() {
               <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.pageHistory} ${page.title}`}
                 onClick={() => void openHistory(page)}>{copy.pageHistory}</button>
+              <button className="control" type="button" disabled={busy}
+                aria-label={`${copy.pageTransferExport} ${page.title}`}
+                onClick={() => void exportDraft(page)}>{copy.pageTransferExport}</button>
               {page.published && <a className="control" href={`/${collection}/${encodeURIComponent(page.slug)}`}
                 aria-label={`${copy.viewPage} ${page.title}`}>{copy.viewPage}</a>}
               {(!page.published || page.pending) && <button className="control" type="button" disabled={busy}
@@ -275,7 +341,7 @@ export function Pages() {
             {history.revisions.map((revision) => <li key={revision.id} className="grid gap-2 rounded-lg border border-line p-3">
               <strong className="wrap-anywhere">{revision.title}</strong>
               <time className="text-sm text-muted" dateTime={revision.createdAt}>
-                {new Date(revision.createdAt).toLocaleString()}
+                {new Date(revision.createdAt).toLocaleString(adminLanguage)}
               </time>
               {revision.draft && <span>{copy.currentPageDraft}</span>}
               {revision.published && <span>{copy.currentPagePublication}</span>}

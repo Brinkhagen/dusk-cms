@@ -25,10 +25,19 @@ final readonly class PublicPageController
         private ReadingTimeState $readingTime,
         private ReadingTimeExtension $readingTimeExtension,
         private PublicSeo $seo,
+        private PublicResponsePerformance $performance,
     ) {
     }
 
     public function __invoke(Request $request, ContentKind $kind, ?string $slug = null): Response
+    {
+        $started = hrtime(true);
+        $response = $this->render($request, $kind, $slug);
+
+        return $this->performance->finalize($request, $response, $started);
+    }
+
+    private function render(Request $request, ContentKind $kind, ?string $slug): Response
     {
         try {
             if ($slug === null) {

@@ -54,3 +54,45 @@ unexpected entries under the public directory, uses bounded reads and leaves fil
 without an inventory reports unavailable. An installed inventory is a drift baseline, not a signature, malware scan or
 proof of clean provenance. Compare against a separately retained, verified release when investigating suspected tampering.
 A reviewed external PHP package continues to use its own staged integrity contract.
+
+
+## DUSK Default 2027
+
+The native theme uses the existing public view roles, navigation, content blocks and restricted palette hook. It provides
+responsive editorial views, a shared masthead and footer, local system typography, and a single stylesheet without
+external asset calls. The installation owner sets the website name, tagline, logo, system/light/dark appearance,
+one of the built-in palettes and grid or list layout through **Website appearance**. An active restricted theme
+package takes precedence over the built-in palette. Revoking it restores the owner's default immediately.
+
+The first image of the published post serves as its cover on listing and detail views. Other image blocks retain their
+normal body positions. Selecting a library image as the logo exposes only that selected image at the fixed `/site-logo`
+route. It does not publish private media at their regular addresses. Clearing the logo restores the name-only header.
+Future builder work can provide content for the same typed public view roles and published block projection.
+
+
+## Public rendering performance
+
+Packaged releases reuse compiled Twig templates from the private release-specific Symfony cache. Source checkouts keep
+live template compilation. Optional `DUSK_PUBLIC_REVALIDATION=1` enables private client revalidation for successful,
+anonymous, query-free public HTML. Cookies, authenticated requests, sessions, error responses and responses that set
+cookies keep the normal no-store policy. Each validator is derived after rendering the current public state. Publishing
+changes the representation immediately and a matching validator avoids transferring the response body. There is no
+shared HTML cache. `DUSK_MEASURE_PUBLIC_REQUESTS=1` exposes controller wall time as a fixed-name Server-Timing metric.
+Both options are configured through the host environment and default to off.
+
+
+## Native content transfer
+
+On the active Pages or Posts screen, export a current text draft as a versioned `dusk-content` JSON file. It carries the
+title, body, text blocks, classification and SEO fields. Imports are validated against the same content rules as the
+editor, require an explicit destination slug and create a draft in one transaction. Duplicate slugs leave existing
+content untouched. Invalid files and content containing media receive distinct errors. This format does not yet carry
+binary media, revision history, application settings or a database backup. Exported drafts are private downloads.
+
+
+## Administration language
+
+The sign-in screen and dashboard offer a German and English language selector. The choice is local to the browser
+and covers the admin catalog, date formatting and document language. Switching language reloads the administration.
+Additional catalogs type-check against the English keys. API identifiers and package-authored or public content retain
+their own language. Locale-based public routing and translation editing are separate content work.
