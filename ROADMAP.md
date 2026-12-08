@@ -10,6 +10,7 @@ Public, milestone-based roadmap. No promised dates or unverified capabilities. W
 | M3 — Publishing prototype | content types, pages/posts, draft/publish, revisions, routes, media, basic admin and theme | Installable developer preview; end-to-end publish and recovery workflows on both DBs |
 | M4 — Native extension SDK | manifest, registration, theme API, restricted operations, trusted opt-in, lifecycle | Reference plugin and theme, capability-denial tests, failure recovery, documented contracts |
 | M5 — Bundled essentials | security dashboard, performance, SEO, backup, localization, import/export | Real controls and restore drills; cache isolation; accessibility and benchmark baseline |
+| M5.5 — Public interactive demo | isolated public demo after M5, bilingual examples, four native themes, completed native apps | isolation, automatic 24-hour reset, abuse controls, real workflows, tested recovery and explicit launch approval |
 | M6 — Builder and WordPress import | structured visual editor, responsive preview, dry-run migration | Keyboard-accessible editor, roundtrip content, tested migration fixtures and reports |
 | M7 — Distribution | signed release/update, optional marketplace, publisher/review flow | Verified metadata, key rotation/revocation and rollback/recovery; offline core |
 | M8 — Public beta / v1 | quality gates, documentation, security review, support policy | No unresolved critical issues; reproducible install, upgrade, restore and benchmarks; transparent limitations |
@@ -56,10 +57,41 @@ retention, German/English administration and content localization, and a validat
 Record any hosting-specific scheduling limits in the verification results. Central distribution, key rotation and marketplace
 work remain in M7.
 
-DUSK Default 2027 is a separate native theme package of work. Its acceptance includes configurable identity, logo,
-colors and layouts, responsive navigation and article views with featured media, light/dark/system appearance,
-accessibility and performance. It consumes the native theme and content contracts and prepares documented extension
-points for the later builder. Its acceptance requires browser and accessibility evidence on the integrated theme.
+### Standard theme collection
+
+Every standard prebuilt installation ships four free, open-source first-party themes. Their native Appearance gallery,
+release packaging, shared view models and recovery contract are tracked in [#67](https://github.com/Brinkhagen/dusk-cms/issues/67).
+Users select and configure them offline. The public designs have independent visual identities. The admin design stays
+independent of public palettes, and brand violet is an optional accent.
+
+- [DUSK Default 2027 and fallback (#68)](https://github.com/Brinkhagen/dusk-cms/issues/68)
+- [DUSK Horizon (#69)](https://github.com/Brinkhagen/dusk-cms/issues/69)
+- [DUSK Studio (#70)](https://github.com/Brinkhagen/dusk-cms/issues/70)
+- [DUSK Journal (#71)](https://github.com/Brinkhagen/dusk-cms/issues/71)
+
+The default theme upgrades existing installations without losing their current settings or content. Review each
+theme's light, dark and system modes, responsive and zoom behavior, keyboard navigation, contrast, long German text,
+original or redistribution-licensed local assets, screenshots and measurements. Test authorized previews, activation,
+reset and fallback from a standard ZIP on MariaDB and MySQL. Keep settings versioned and separated per theme.
+Content IDs, routes, navigation, published revisions, media and SEO survive switching. Shared typed template
+regions support later builder integration. External restricted packages retain their data-only palette contract.
+
+### M5.5 public interactive demo
+
+Plan [M5.5 (#72)](https://github.com/Brinkhagen/dusk-cms/issues/72) for `demo.duskcms.org` after M5 and before the
+M6 builder. Use the same reviewed application and four standard themes, plus all native apps accepted by then.
+The demo has a public example website and sign-in, real theme switching and content management, polished local
+sample images and pages/posts in German and English, and a security dashboard driven by the instance's actual events.
+Normal installations remain clean with an optional, explicit sample import.
+
+- [Isolated instances and automatic 24-hour reset (#74)](https://github.com/Brinkhagen/dusk-cms/issues/74)
+- [Optional sample content and bilingual journeys (#73)](https://github.com/Brinkhagen/dusk-cms/issues/73)
+- [Abuse controls, acceptance and launch approval (#75)](https://github.com/Brinkhagen/dusk-cms/issues/75)
+
+The demo must enforce tenant and resource boundaries and have a tested, recoverable expiry/reset workflow before public
+access. Run security and abuse tests and obtain the maintainer's explicit launch approval. Keep `dev.duskcms.org`
+independent. The ordinary shared-hosting product does not depend on the demo or its enhanced hosting profile.
+
 [Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.
