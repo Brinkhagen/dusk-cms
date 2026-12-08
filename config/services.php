@@ -30,6 +30,9 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Maintenance\Infrastructure\PerformanceSettings;
+use Dusk\Maintenance\Infrastructure\PublicHtmlCache;
+use Dusk\Maintenance\Presentation\AdminPerformanceController;
 use Dusk\Maintenance\Infrastructure\ReleaseIntegrity;
 use Dusk\Maintenance\Presentation\AdminSecurityStatusController;
 use Dusk\Maintenance\Presentation\HealthController;
@@ -182,12 +185,24 @@ return static function (ContainerConfigurator $container): void {
             service(SiteIdentity::class),
             service(StandardThemeSettings::class),
             '%kernel.cache_dir%',
+            service(PublicHtmlCache::class),
         ]);
     $container->services()
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
         ->tag('controller.service_arguments');
+    $container->services()->set(PerformanceSettings::class)->args(['%kernel.project_dir%']);
+    $container->services()->set(PublicHtmlCache::class)->args(['%kernel.cache_dir%']);
     $container->services()->set(PublicResponsePerformance::class);
+    $container->services()
+        ->set(AdminPerformanceController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service('security.csrf.token_manager'),
+            service(PerformanceSettings::class),
+        ])
+        ->tag('controller.service_arguments');
     $container->services()->set(PublicSeo::class)->args([service(Pages::class)])
         ->tag('controller.service_arguments');
     $container->services()
@@ -199,6 +214,7 @@ return static function (ContainerConfigurator $container): void {
             service(ReadingTimeExtension::class),
             service(PublicSeo::class),
             service(PublicResponsePerformance::class),
+            service(PerformanceSettings::class),
         ])
         ->tag('controller.service_arguments');
 

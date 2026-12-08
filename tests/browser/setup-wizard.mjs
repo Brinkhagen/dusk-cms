@@ -583,6 +583,14 @@ try {
   await publicTheme.getByRole('link', { name: 'English', exact: true }).click();
   await publicTheme.getByRole('heading', { name: 'Cover fixture article', exact: true }).waitFor();
   await languagePicker.selectOption('en');
+  step = 'configure and measure public rendering in the owner dashboard';
+  const performance = page.getByRole('region', { name: 'Performance', exact: true });
+  await performance.getByRole('button', { name: 'Open performance settings', exact: true }).click();
+  await performance.getByRole('checkbox', { name: 'Expose public Server-Timing', exact: true }).check();
+  await performance.getByRole('button', { name: 'Save performance settings', exact: true }).click();
+  await performance.getByText('Performance settings saved.', { exact: true }).waitFor();
+  await performance.getByRole('button', { name: 'Measure the public home page', exact: true }).click();
+  await performance.getByText(/Server time: [\d.,]+ ms\./).waitFor();
   await gallery.getByRole('button', { name: 'Configure DUSK Studio', exact: true }).click();
   await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
   await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();

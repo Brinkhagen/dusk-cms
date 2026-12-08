@@ -4,6 +4,7 @@ import { ActiveSessions } from './ActiveSessions';
 import { ExtensionPackages } from './ExtensionPackages';
 import { MediaLibrary } from './MediaLibrary';
 import { Pages } from './Pages';
+import { PerformanceSettings } from './PerformanceSettings';
 import { ReadingTimeSettings } from './ReadingTimeSettings';
 import { SecurityActivity } from './SecurityActivity';
 import { SecurityStatus } from './SecurityStatus';
@@ -109,6 +110,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <TrustedReferenceSettings />}
             {location.pathname === '/admin' && <ReviewedPhpSettings />}
             {location.pathname === '/admin' && <SecurityStatus />}
+            {location.pathname === '/admin' && <PerformanceSettings />}
             {location.pathname === '/admin' && <SecurityActivity />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ActiveSessions />}

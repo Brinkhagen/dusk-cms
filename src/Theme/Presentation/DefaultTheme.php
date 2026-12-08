@@ -8,6 +8,7 @@ use Dusk\Content\Domain\ContentLanguage;
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReviewedPhpExtensions;
 use Dusk\Extension\Infrastructure\TrustedReference;
+use Dusk\Maintenance\Infrastructure\PublicHtmlCache;
 use Dusk\Theme\Domain\BundledThemeManifest;
 use Dusk\Theme\Domain\StandardTheme;
 use Dusk\Theme\Domain\ThemeView;
@@ -30,6 +31,7 @@ final readonly class DefaultTheme
         private SiteIdentity $identity,
         private StandardThemeSettings $themes,
         private string $cacheDirectory,
+        private PublicHtmlCache $publicHtml,
     ) {
     }
 
@@ -40,6 +42,7 @@ final readonly class DefaultTheme
         string $path,
         ?StandardTheme $preview = null,
         ContentLanguage $language = ContentLanguage::English,
+        bool $cacheHtml = false,
     ): Response {
         $manifestFile = __DIR__ . '/dusk.json';
         $source = is_readable($manifestFile) ? file_get_contents($manifestFile, length: 4097) : false;
@@ -48,7 +51,8 @@ final readonly class DefaultTheme
         }
         $manifest = BundledThemeManifest::fromJson($source);
         // A packaged release has an immutable source revision in its cache directory.
-        $cache = preg_match('/\A[0-9a-f]{40}\z/', basename($this->cacheDirectory)) === 1
+        $packaged = preg_match('/\A[0-9a-f]{40}\z/', basename($this->cacheDirectory)) === 1;
+        $cache = $packaged
             ? new FilesystemCache($this->cacheDirectory . '/twig', FilesystemCache::FORCE_BYTECODE_INVALIDATION)
             : false;
         $twig = new Environment(
@@ -68,31 +72,41 @@ final readonly class DefaultTheme
         $metadata = $data['metadata'] ?? null;
         $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
 
-        return new Response(
-            $twig->render($manifest->template($view), [
-                'stylesheet' => $manifest->stylesheet,
-                'siteAppearance' => $siteAppearance,
-                'standardTheme' => $theme->value,
-                'profileStylesheet' => $profileStylesheet,
-                'navigation' => $this->navigation->menu($language),
-                'locale' => $language->value,
-                'homePath' => $language->prefix() . '/',
-                'postsPath' => $language->prefix() . '/posts',
-                'labels' => $this->labels($language),
-                'currentPath' => $path,
-                'extensionNotices' => $appearance['notices'],
-                'themeProfile' => $appearance['profile']?->value,
-                'trustedCredit' => $preview === null ? $this->trustedReference->credit() : null,
-                'reviewedCredits' => $preview === null ? $this->reviewedExtensions->credits() : [],
-            ] + $data),
-            headers: [
-                'Content-Type' => 'text/html; charset=UTF-8',
-                'Cache-Control' => 'no-store',
-                'X-Robots-Tag' => $index ? 'index, follow' : 'noindex, follow',
-                'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'self';"
-                    . " frame-ancestors 'none'; base-uri 'none'",
-            ],
-        );
+        $context = [
+            'stylesheet' => $manifest->stylesheet,
+            'siteAppearance' => $siteAppearance,
+            'standardTheme' => $theme->value,
+            'profileStylesheet' => $profileStylesheet,
+            'navigation' => $this->navigation->menu($language),
+            'locale' => $language->value,
+            'homePath' => $language->prefix() . '/',
+            'postsPath' => $language->prefix() . '/posts',
+            'labels' => $this->labels($language),
+            'currentPath' => $path,
+            'extensionNotices' => $appearance['notices'],
+            'themeProfile' => $appearance['profile']?->value,
+            'trustedCredit' => $preview === null ? $this->trustedReference->credit() : null,
+            'reviewedCredits' => $preview === null ? $this->reviewedExtensions->credits() : [],
+        ] + $data;
+        $template = $manifest->template($view);
+        $render = static fn (): string => $twig->render($template, $context);
+        $headers = [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Cache-Control' => 'no-store',
+            'X-Robots-Tag' => $index ? 'index, follow' : 'noindex, follow',
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'self';"
+                . " frame-ancestors 'none'; base-uri 'none'",
+        ];
+
+        if ($cacheHtml && $packaged && $preview === null) {
+            $fingerprint = hash('sha256', serialize([$template, $context]));
+            $result = $this->publicHtml->render($path, $fingerprint, $render);
+            $headers['X-Dusk-Render-Cache'] = $result['hit'] ? 'hit' : 'miss';
+
+            return new Response($result['html'], headers: $headers);
+        }
+
+        return new Response($render(), headers: $headers);
     }
 
     /** @return array<string, string> */
