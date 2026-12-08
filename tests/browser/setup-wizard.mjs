@@ -411,6 +411,12 @@ try {
   const activity = page.getByRole('region', { name: 'Security activity' });
   await activity.getByText('Administrator disabled', { exact: true }).waitFor();
   await activity.getByText('Administrator created', { exact: true }).waitFor();
+  await activity.getByText(/New security notifications: [1-9][0-9]*/).waitFor();
+  await activity.getByRole('button', { name: 'Mark notifications as read', exact: true }).click();
+  await activity.getByText(/New security notifications:/).waitFor({ state: 'hidden' });
+  await activity.getByRole('button', { name: 'Refresh activity', exact: true }).click();
+  await activity.getByText('Administrator disabled', { exact: true }).waitFor();
+  if (await activity.getByText(/New security notifications:/).count() !== 0) throw new Error();
   await page.setViewportSize({ width: 390, height: 900 });
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
@@ -687,6 +693,8 @@ try {
   await page.getByLabel('Password', { exact: true }).fill('discardable-replacement-owner-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
+  await page.getByRole('region', { name: 'Security activity' })
+    .getByText(/New security notifications: 1$/).waitFor();
   step = 'switch an active dashboard to German and read localized security status';
   await page.getByRole('combobox', { name: 'Administration language', exact: true }).selectOption('de');
   await page.getByRole('button', { name: 'Switch language', exact: true }).click();
