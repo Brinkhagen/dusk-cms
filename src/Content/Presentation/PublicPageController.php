@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Content\Presentation;
 
 use Dusk\Content\Domain\ContentKind;
+use Dusk\Content\Domain\ContentLanguage;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Infrastructure\Pages;
@@ -29,24 +30,32 @@ final readonly class PublicPageController
     ) {
     }
 
-    public function __invoke(Request $request, ContentKind $kind, ?string $slug = null): Response
-    {
+    public function __invoke(
+        Request $request,
+        ContentKind $kind,
+        ?string $slug = null,
+        ContentLanguage $language = ContentLanguage::English,
+    ): Response {
         $started = hrtime(true);
-        $response = $this->render($request, $kind, $slug);
+        $response = $this->render($request, $kind, $slug, $language);
 
         return $this->performance->finalize($request, $response, $started);
     }
 
-    private function render(Request $request, ContentKind $kind, ?string $slug): Response
+    private function render(Request $request, ContentKind $kind, ?string $slug, ContentLanguage $language): Response
     {
         try {
             if ($slug === null) {
-                return $kind === ContentKind::Post ? $this->posts($request) : $this->home();
+                return $kind === ContentKind::Post ? $this->posts($request, $language) : $this->home($language);
             }
-            $page = $this->pages->published($slug, $kind);
+            $page = $this->pages->published($slug, $kind, $language);
 
             if ($page === null) {
-                return new Response('Page not found', 404, ['Cache-Control' => 'no-store']);
+                return new Response(
+                    $language === ContentLanguage::German ? 'Seite nicht gefunden' : 'Page not found',
+                    404,
+                    ['Cache-Control' => 'no-store'],
+                );
             }
             if ($kind === ContentKind::Post && $this->readingTime->permitsRendering()) {
                 // Pass a presentation projection of the current publication, excluding media and metadata.
@@ -59,37 +68,54 @@ final readonly class PublicPageController
                 $page['readingMinutes'] = $this->readingTimeExtension->minutes($text);
             }
 
-            $path = ($kind === ContentKind::Post ? '/posts/' : '/pages/') . rawurlencode($slug);
+            $path = $language->documentPath($kind, $slug);
+            $page['alternatePath'] = $page['alternateSlug'] === null
+                ? null : $language->other()->documentPath($kind, $page['alternateSlug']);
             $page['metadata'] = $this->seo->metadata(
                 $path,
                 $page['title'],
                 $page['seo'],
                 $kind === ContentKind::Post,
                 false,
+                $page['alternatePath'],
             );
-            unset($page['seo']);
+            unset($page['seo'], $page['alternateSlug']);
 
-            return $this->theme->render(ThemeView::Document, $page, $path);
+            return $this->theme->render(ThemeView::Document, $page, $path, language: $language);
         } catch (Throwable) {
-            return new Response('Page unavailable', 503, ['Cache-Control' => 'no-store']);
+            $message = $language === ContentLanguage::German ? 'Seite nicht verfügbar' : 'Page unavailable';
+
+            return new Response($message, 503, ['Cache-Control' => 'no-store']);
         }
     }
 
-    private function home(): Response
+    private function home(ContentLanguage $language): Response
     {
         try {
-            $recent = $this->pages->publishedPosts('', '', '');
+            $recent = $this->pages->publishedPosts('', '', '', $language);
+            $path = $language->prefix() . '/';
+            $alternatePath = $language->other()->prefix() . '/';
 
             return $this->theme->render(ThemeView::Home, [
                 'posts' => array_slice($recent, 0, 10),
-                'metadata' => $this->seo->metadata('/', 'Home', new SeoFields(), false, false),
-            ], '/');
+                'metadata' => $this->seo->metadata(
+                    $path,
+                    $language === ContentLanguage::German ? 'Startseite' : 'Home',
+                    new SeoFields(),
+                    false,
+                    false,
+                    $alternatePath,
+                ),
+                'alternatePath' => $alternatePath,
+            ], $path, language: $language);
         } catch (Throwable) {
-            return new Response('Home unavailable', 404, ['Cache-Control' => 'no-store']);
+            $message = $language === ContentLanguage::German ? 'Startseite nicht verfügbar' : 'Home unavailable';
+
+            return new Response($message, 404, ['Cache-Control' => 'no-store']);
         }
     }
 
-    private function posts(Request $request): Response
+    private function posts(Request $request, ContentLanguage $language): Response
     {
         $query = $request->query->all();
         $before = $query['before'] ?? '';
@@ -100,24 +126,29 @@ final readonly class PublicPageController
             || !is_string($category) || ($category !== '' && !PostTerms::validSlug($category))
             || !is_string($tag) || ($tag !== '' && !PostTerms::validSlug($tag))
         ) {
-            return new Response('Page not found', 404, ['Cache-Control' => 'no-store']);
+            $message = $language === ContentLanguage::German ? 'Seite nicht gefunden' : 'Page not found';
+
+            return new Response($message, 404, ['Cache-Control' => 'no-store']);
         }
-        $posts = $this->pages->publishedPosts($before, $category, $tag);
+        $posts = $this->pages->publishedPosts($before, $category, $tag, $language);
+        $alternatePath = $language->other()->prefix() . '/posts';
 
         return $this->theme->render(ThemeView::Posts, [
             'posts' => array_slice($posts, 0, 50),
             'metadata' => $this->seo->metadata(
-                '/posts',
-                'Posts',
+                $language->prefix() . '/posts',
+                $language === ContentLanguage::German ? 'Beiträge' : 'Posts',
                 new SeoFields(),
                 false,
                 $before !== '' || $category !== '' || $tag !== '',
+                $alternatePath,
             ),
+            'alternatePath' => $alternatePath,
             'category' => $category,
             'tag' => $tag,
             'earlier' => count($posts) > 50
                 ? http_build_query(['before' => $posts[49]['id'], 'category' => $category, 'tag' => $tag])
                 : null,
-        ], $request->getPathInfo());
+        ], $request->getPathInfo(), language: $language);
     }
 }

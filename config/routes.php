@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Dusk\Content\Domain\ContentLanguage;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
 use Dusk\Content\Presentation\PublicSeo;
@@ -71,21 +72,29 @@ return static function (RoutingConfigurator $routes): void {
                 ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => $action])
                 ->methods(in_array($action, ['draft', 'revisions'], true) ? ['GET', 'POST'] : ['POST']);
         }
-        $routes->add("public_$kind", "/$collection/{slug}")
-            ->controller(PublicPageController::class)->defaults(['kind' => $kind])
-            ->requirements(['slug' => '(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*'])
-            ->methods(['GET']);
+        foreach (ContentLanguage::cases() as $language) {
+            $name = $language === ContentLanguage::English ? "public_$kind" : "public_{$kind}_de";
+            $routes->add($name, $language->prefix() . "/$collection/{slug}")
+                ->controller(PublicPageController::class)->defaults(['kind' => $kind, 'language' => $language->value])
+                ->requirements(['slug' => '(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*'])
+                ->methods(['GET']);
+        }
     }
     $routes->add('public_robots', '/robots.txt')->controller(PublicSeo::class)->methods(['GET']);
     $routes->add('public_sitemap', '/sitemap.xml')->controller(PublicSeo::class)->methods(['GET']);
-    $routes->add('public_posts', '/posts')
-        ->controller(PublicPageController::class)
-        ->defaults(['kind' => 'post'])
-        ->methods(['GET']);
     $routes->add('public_site_logo', '/site-logo')->controller(PublicMediaController::class)->methods(['GET']);
     $routes->add('public_media', '/media/{id}')->controller(PublicMediaController::class)->methods(['GET']);
-    $routes->add('public_home', '/')->controller(PublicPageController::class)->defaults(['kind' => 'page'])
-        ->methods(['GET']);
+    foreach (ContentLanguage::cases() as $language) {
+        $suffix = $language === ContentLanguage::English ? '' : '_de';
+        $routes->add('public_home' . $suffix, $language->prefix() . '/')
+            ->controller(PublicPageController::class)
+            ->defaults(['kind' => 'page', 'language' => $language->value])
+            ->methods(['GET']);
+        $routes->add('public_posts' . $suffix, $language->prefix() . '/posts')
+            ->controller(PublicPageController::class)
+            ->defaults(['kind' => 'post', 'language' => $language->value])
+            ->methods(['GET']);
+    }
     $routes->add('maintenance_health', '/health')
         ->controller(HealthController::class)
         ->methods(['GET', 'HEAD']);

@@ -1,18 +1,18 @@
 {% extends 'layout.html.twig' %}
-{% block title %}Posts{% endblock %}
+{% block title %}{{ labels.posts }}{% endblock %}
 {% block main %}
-  <header class="page-intro"><h1>Posts</h1></header>
+  <header class="page-intro"><h1>{{ labels.posts }}</h1></header>
   {% if category or tag %}
-    <p>{% if category %}Category: {{ category }}. {% endif %}{% if tag %}Tag: {{ tag }}. {% endif %}
-      <a href="/posts">All posts</a>
+    <p>{% if category %}{{ labels.category }}: {{ category }}. {% endif %}{% if tag %}{{ labels.tag }}: {{ tag }}. {% endif %}
+      <a href="{{ postsPath }}">{{ labels.all }}</a>
     </p>
   {% endif %}
   {% if posts %}
-    {% include 'post-cards.html.twig' with {posts: posts} only %}
+    {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
   {% else %}
-    <p>No posts have been published.</p>
+    <p>{{ labels.none }}</p>
   {% endif %}
   {% if earlier %}
-    <a href="/posts?{{ earlier }}">Older posts</a>
+    <a href="{{ postsPath }}?{{ earlier }}">{{ labels.older }}</a>
   {% endif %}
 {% endblock %}

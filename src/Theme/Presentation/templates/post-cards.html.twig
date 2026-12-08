@@ -5,7 +5,7 @@
         <img src="/media/{{ post.cover.id }}" alt="{{ post.cover.alt }}"
              width="{{ post.cover.width }}" height="{{ post.cover.height }}" loading="lazy" decoding="async">
       {% endif %}
-      <a href="/posts/{{ post.slug }}">{{ post.title }}</a>
+      <a href="{{ postsPath }}/{{ post.slug }}">{{ post.title }}</a>
     </li>
   {% endfor %}
 </ul>

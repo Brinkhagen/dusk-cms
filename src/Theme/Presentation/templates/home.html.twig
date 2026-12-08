@@ -1,14 +1,14 @@
 {% extends 'layout.html.twig' %}
-{% block title %}Home{% endblock %}
+{% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
   <header class="page-intro">
-    <h1>{{ standardTheme == 'brinkhagen.default' ? 'Home' : siteAppearance.name }}</h1>
+    <h1>{{ standardTheme == 'brinkhagen.default' ? labels.home : siteAppearance.name }}</h1>
     {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
   </header>
   {% if posts %}
     <section aria-labelledby="latest-posts">
-      <h2 id="latest-posts">Recent posts</h2>
-      {% include 'post-cards.html.twig' with {posts: posts} only %}
+      <h2 id="latest-posts">{{ labels.recent }}</h2>
+      {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
     </section>
   {% endif %}
 {% endblock %}

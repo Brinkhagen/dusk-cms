@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ locale }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,6 +14,9 @@
         <link rel="canonical" href="{{ metadata.canonical }}">
         <meta property="og:url" content="{{ metadata.canonical }}">
       {% endif %}
+      {% if metadata.alternate %}
+        <link rel="alternate" hreflang="{{ locale == 'en' ? 'de' : 'en' }}" href="{{ metadata.alternate }}">
+      {% endif %}
       <meta property="og:title" content="{{ metadata.title }}">
       <meta property="og:type" content="{{ metadata.article ? 'article' : 'website' }}">
     {% endif %}
@@ -22,26 +25,29 @@
   </head>
   <body data-standard-theme="{{ standardTheme }}" data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
         data-layout="{{ siteAppearance.layout }}"{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
-    <a class="skip" href="#content">Skip to content</a>
+    <a class="skip" href="#content">{{ labels.skip }}</a>
     <header class="masthead">
       <div class="masthead-inner">
-        <a class="wordmark" href="/">
+        <a class="wordmark" href="{{ homePath }}">
           {% if siteAppearance.logo %}<img src="/site-logo" alt="" width="44" height="44">{% endif %}
           <span>{{ siteAppearance.name }}</span>
         </a>
-      <nav aria-label="Primary navigation">
+      <nav aria-label="{{ labels.navigation }}">
         <ul>
-          <li><a href="/"{% if currentPath == '/' %} aria-current="page"{% endif %}>Home</a></li>
-          <li><a href="/posts"{% if currentPath == '/posts' %} aria-current="page"{% endif %}>Posts</a></li>
+          <li><a href="{{ homePath }}"{% if currentPath == homePath %} aria-current="page"{% endif %}>{{ labels.home }}</a></li>
+          <li><a href="{{ postsPath }}"{% if currentPath == postsPath %} aria-current="page"{% endif %}>{{ labels.posts }}</a></li>
           {% for item in navigation %}
             <li><a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
           {% endfor %}
+          {% if alternatePath is defined and alternatePath %}
+            <li><a href="{{ alternatePath }}" lang="{{ locale == 'en' ? 'de' : 'en' }}">{{ labels.alternate }}</a></li>
+          {% endif %}
         </ul>
       </nav>
       </div>
     </header>
     {% for notice in extensionNotices %}
-      <aside class="extension-notice" aria-label="Site notice">{{ notice }}</aside>
+      <aside class="extension-notice" aria-label="{{ labels.notice }}">{{ notice }}</aside>
     {% endfor %}
     <main id="content">{% block main %}{% endblock %}</main>
     <footer class="site-footer">

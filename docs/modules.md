@@ -90,7 +90,17 @@ content untouched. Invalid files and content containing media receive distinct e
 binary media, revision history, application settings or a database backup. Exported drafts are private downloads.
 
 
-## Administration language
+## Administration and content languages
+
+The publishing panel has a separate English or German content selector. Editors can create a standalone item in either
+language or add a linked translation from an existing item. An item ID is shared by its translations, while slugs,
+drafts, revisions, publication, trash and SEO metadata belong to the selected language. Existing URLs and English content
+continue to work. A German publication adds a route under `/de/`. The public theme links between published sibling
+translations. The sitemap and canonical tags use each publication's localized route. The public menu shows destinations
+with a publication in the requested language.
+
+The version 1 text transfer format is imported into the language selected in the editor. It carries neither the source
+language nor a translation link. A transferred item starts as a separate draft in the destination installation.
 
 The sign-in screen and dashboard offer a German and English language selector. The choice is local to the browser
 and covers the admin catalog, date formatting and document language. Switching language reloads the administration.

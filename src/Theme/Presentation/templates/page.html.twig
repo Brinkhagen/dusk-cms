@@ -5,7 +5,7 @@
     <header class="page-intro">
       <h1 itemprop="{{ metadata.article ? 'headline' : 'name' }}">{{ title }}</h1>
       {% if readingMinutes is defined and readingMinutes is not null %}
-        <p class="reading-time">{{ readingMinutes }} min read</p>
+        <p class="reading-time">{{ readingMinutes }} {{ labels.reading }}</p>
       {% endif %}
     </header>
     {% if metadata.canonical %}<link itemprop="url" href="{{ metadata.canonical }}">{% endif %}
@@ -31,11 +31,11 @@
     </div>
     {% if category or tags %}
       <footer class="story-terms">
-        {% if category %}<p>Category: <a href="/posts?category={{ category }}">{{ category }}</a></p>{% endif %}
+        {% if category %}<p>{{ labels.category }}: <a href="{{ postsPath }}?category={{ category }}">{{ category }}</a></p>{% endif %}
         {% if tags %}
-          <p>Tags:</p>
+          <p>{{ labels.tags }}:</p>
           <ul>
-            {% for tag in tags %}<li><a href="/posts?tag={{ tag }}">{{ tag }}</a></li>{% endfor %}
+            {% for tag in tags %}<li><a href="{{ postsPath }}?tag={{ tag }}">{{ tag }}</a></li>{% endfor %}
           </ul>
         {% endif %}
       </footer>

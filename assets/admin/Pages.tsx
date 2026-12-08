@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
 import { ContentBlocksEditor } from './ContentBlocksEditor';
 import type { ContentBlock } from './ContentBlocksEditor';
 
-type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
+type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean; translated: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
 type SeoDraft = { title: string; description: string; index: boolean };
 type Draft = {
@@ -15,9 +15,14 @@ type Draft = {
 type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
 type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
 type Collection = 'pages' | 'posts';
+type ContentLanguage = 'en' | 'de';
 
-async function fetchPages(collection: Collection, before?: string, trashed = false): Promise<Result> {
-  const query = new URLSearchParams({ trash: trashed ? '1' : '0' });
+function localePath(path: string, language: ContentLanguage): string {
+  return `${path}${path.includes('?') ? '&' : '?'}locale=${language}`;
+}
+
+async function fetchPages(collection: Collection, language: ContentLanguage, before?: string, trashed = false): Promise<Result> {
+  const query = new URLSearchParams({ locale: language, trash: trashed ? '1' : '0' });
   if (before) query.set('before', before);
   const response = await fetch(`/admin/${collection}?${query}`, { cache: 'no-store' });
   if (!response.ok) throw new Error();
@@ -26,6 +31,9 @@ async function fetchPages(collection: Collection, before?: string, trashed = fal
 
 export function Pages() {
   const [collection, setCollection] = useState<Collection>('pages');
+  const [language, setLanguage] = useState<ContentLanguage>('en');
+  const [translation, setTranslation] = useState<Page>();
+  const targetLanguage = language === 'en' ? 'de' : 'en';
   const [result, setResult] = useState<Result | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
   const [blocks, setBlocks] = useState<ContentBlock[]>([]);
@@ -34,12 +42,17 @@ export function Pages() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const adminPath = `/admin/${collection}`;
+  const editorTitle = useRef<HTMLInputElement>(null);
 
-  async function load(before?: string, trashed = result?.trashed ?? false, target = collection) {
+  useEffect(() => {
+    if (translation && result && !busy) editorTitle.current?.focus();
+  }, [translation, result, busy]);
+
+  async function load(before?: string, trashed = result?.trashed ?? false, target = collection, locale = language) {
     setBusy(true);
     setError('');
     try {
-      setResult(await fetchPages(target, before, trashed));
+      setResult(await fetchPages(target, locale, before, trashed));
     } catch {
       setError(copy.pageLoadError);
     } finally {
@@ -50,6 +63,7 @@ export function Pages() {
   function chooseCollection(target: Collection) {
     if (target === collection) return;
     setCollection(target);
+    setTranslation(undefined);
     setResult(null);
     setEditing(null);
     setBlocks([]);
@@ -58,12 +72,25 @@ export function Pages() {
     void load(undefined, false, target);
   }
 
+  function chooseLanguage(locale: ContentLanguage, source?: Page) {
+    if (locale === language) return;
+    setLanguage(locale);
+    setTranslation(source);
+    setResult(null);
+    setEditing(null);
+    setBlocks([]);
+    setHistory(null);
+    setMessage('');
+    void load(undefined, false, collection, locale);
+  }
+
   async function openDraft(id: string) {
     setBusy(true);
     setError('');
     setMessage('');
+    setTranslation(undefined);
     try {
-      const response = await fetch(`${adminPath}/${id}`, { cache: 'no-store' });
+      const response = await fetch(localePath(`${adminPath}/${id}`, language), { cache: 'no-store' });
       if (!response.ok) throw new Error();
       const { draft, csrf } = await response.json() as { draft: Omit<Draft, 'id'>; csrf: string };
       setEditing({ id, ...draft });
@@ -82,7 +109,7 @@ export function Pages() {
     setMessage('');
     try {
       const query = before ? `?before=${encodeURIComponent(before)}` : '';
-      const response = await fetch(`${adminPath}/${page.id}/revisions${query}`, { cache: 'no-store' });
+      const response = await fetch(localePath(`${adminPath}/${page.id}/revisions${query}`, language), { cache: 'no-store' });
       if (!response.ok) throw new Error();
       const { revisions, draft, before: next, csrf } = await response.json() as Omit<History, 'page'> & { csrf: string };
       setHistory({ page, revisions, draft, before: next, current: before });
@@ -96,7 +123,7 @@ export function Pages() {
 
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string; category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft } |
+    input: { slug: string; title: string; body: string; translationOf?: string; category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft } |
       { revision: string; title?: string; body?: string; source?: string; trashed?: boolean;
         category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft } |
       { slug: string; transfer: unknown },
@@ -108,7 +135,7 @@ export function Pages() {
     setMessage('');
     setError('');
     try {
-      const response = await fetch(path, {
+      const response = await fetch(localePath(path, language), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Dusk-CSRF': result.csrf },
         cache: 'no-store',
@@ -123,9 +150,10 @@ export function Pages() {
         setError(copy.pageTransferInvalid);
       } else {
         setError(response.status === 409 && ('revision' in input) ? copy.pageDraftConflict :
+          response.status === 409 && translation ? copy.contentTranslationConflict :
           response.status === 409 ? copy.pageSlugTaken : copy.pageSaveError);
       }
-      setResult(await fetchPages(collection, undefined, result.trashed));
+      setResult(await fetchPages(collection, language, undefined, result.trashed));
     } catch {
       setError(copy.pageLoadError);
     } finally {
@@ -155,7 +183,7 @@ export function Pages() {
     setBusy(true);
     setError('');
     try {
-      const response = await fetch(`${adminPath}/${page.id}/export`, { cache: 'no-store' });
+      const response = await fetch(localePath(`${adminPath}/${page.id}/export`, language), { cache: 'no-store' });
       if (response.status === 422) {
         setError(copy.pageTransferMedia);
         return;
@@ -203,7 +231,8 @@ export function Pages() {
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit(adminPath, { slug, title, body, blocks, seo, ...terms }, copy.pageDraftSaved, () => {
+      void submit(adminPath, { slug, title, body, blocks, seo, ...terms, translationOf: translation?.id }, copy.pageDraftSaved, () => {
+        setTranslation(undefined);
         form.reset();
         setBlocks([]);
       });
@@ -220,6 +249,17 @@ export function Pages() {
         <button type="button" className="control" disabled={busy} aria-pressed={collection === 'posts'}
           onClick={() => chooseCollection('posts')}>{copy.posts}</button>
       </div>
+      <label className="grid gap-1">
+        {copy.contentLanguage}
+        <select className="control justify-self-start" value={language} disabled={busy}
+          onChange={(event) => {
+            const locale = event.target.value;
+            if (locale === 'en' || locale === 'de') chooseLanguage(locale);
+          }}>
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+        </select>
+      </label>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
       {!result && <button className="control justify-self-start" disabled={busy}
@@ -229,13 +269,16 @@ export function Pages() {
           setEditing(null);
           setBlocks([]);
           setHistory(null);
+          setTranslation(undefined);
           void load(undefined, !result.trashed);
         }}>{result.trashed ? copy.activeContent : copy.pageTrash}</button>
-        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : 'new'} className="grid gap-3" method="post"
+        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : translation?.id ?? 'new'} className="grid gap-3" method="post"
           action={editing ? `${adminPath}/${editing.id}` : adminPath} onSubmit={create}>
+          {translation && <p role="status">{copy.translatingContent} <strong>{translation.title}</strong></p>}
           <label className="grid gap-1">
             {copy.pageTitle}
-            <input className="control" required name="title" maxLength={200} defaultValue={editing?.title} />
+            <input ref={editorTitle} className="control" required name="title" maxLength={200}
+              defaultValue={editing?.title} />
           </label>
           {!editing && <label className="grid gap-1">
             {copy.pageSlug}
@@ -280,6 +323,8 @@ export function Pages() {
           <ContentBlocksEditor blocks={blocks} onChange={setBlocks} disabled={busy} />
           <div className="flex flex-wrap gap-2">
             <button className="control" disabled={busy}>{copy.savePageDraft}</button>
+            {translation && <button className="control" type="button" disabled={busy}
+              onClick={() => { setTranslation(undefined); setBlocks([]); }}>{copy.cancelPageEdit}</button>}
             {editing && <button className="control" type="button" disabled={busy}
               onClick={() => { setEditing(null); setBlocks([]); setError(''); }}>{copy.cancelPageEdit}</button>}
           </div>
@@ -319,7 +364,10 @@ export function Pages() {
               <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.pageTransferExport} ${page.title}`}
                 onClick={() => void exportDraft(page)}>{copy.pageTransferExport}</button>
-              {page.published && <a className="control" href={`/${collection}/${encodeURIComponent(page.slug)}`}
+              {!page.translated && <button className="control" type="button" disabled={busy}
+                aria-label={`${copy.addContentTranslation} ${page.title}`}
+                onClick={() => chooseLanguage(targetLanguage, page)}>{copy.addContentTranslation}</button>}
+              {page.published && <a className="control" href={`${language === 'de' ? '/de' : ''}/${collection}/${encodeURIComponent(page.slug)}`}
                 aria-label={`${copy.viewPage} ${page.title}`}>{copy.viewPage}</a>}
               {(!page.published || page.pending) && <button className="control" type="button" disabled={busy}
                 aria-label={`${copy.publishPage} ${page.title}`}
