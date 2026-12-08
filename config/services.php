@@ -40,8 +40,10 @@ use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use Dusk\Theme\Infrastructure\Navigation;
 use Dusk\Theme\Infrastructure\SiteIdentity;
+use Dusk\Theme\Infrastructure\StandardThemeSettings;
 use Dusk\Theme\Presentation\AdminNavigationController;
 use Dusk\Theme\Presentation\AdminSiteIdentityController;
+use Dusk\Theme\Presentation\AdminStandardThemesController;
 use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
@@ -141,6 +143,16 @@ return static function (ContainerConfigurator $container): void {
     $container->services()
         ->set(Navigation::class)
         ->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(StandardThemeSettings::class)->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(AdminStandardThemesController::class)->args([
+        service(AdminSession::class),
+        service('security.authorization_checker'),
+        service('security.csrf.token_manager'),
+        service(StandardThemeSettings::class),
+        service(SiteIdentity::class),
+        service(DefaultTheme::class),
+        service(Pages::class),
+    ])->tag('controller.service_arguments');
     $container->services()->set(SiteIdentity::class)->args([service(DatabaseConfigFile::class)]);
     $container->services()->set(AdminSiteIdentityController::class)->args([
         service(AdminSession::class),
@@ -158,6 +170,7 @@ return static function (ContainerConfigurator $container): void {
             service(TrustedReference::class),
             service(ReviewedPhpExtensions::class),
             service(SiteIdentity::class),
+            service(StandardThemeSettings::class),
             '%kernel.cache_dir%',
         ]);
     $container->services()

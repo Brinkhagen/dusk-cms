@@ -23,6 +23,9 @@ cd "$scratch/site"
 [[ -f public/index.php ]]
 [[ -f setup-verifier.html ]]
 [[ -f PLESK-TEST.md ]]
+for stylesheet in site horizon studio journal; do
+  [[ -f "public/styles/$stylesheet.css" ]]
+done
 revision="$(sed -n 's/^Source revision: //p' PACKAGE.txt)"
 [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
 php -r '

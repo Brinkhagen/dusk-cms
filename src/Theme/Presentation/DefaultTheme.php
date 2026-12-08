@@ -8,9 +8,11 @@ use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReviewedPhpExtensions;
 use Dusk\Extension\Infrastructure\TrustedReference;
 use Dusk\Theme\Domain\BundledThemeManifest;
+use Dusk\Theme\Domain\StandardTheme;
 use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Infrastructure\Navigation;
 use Dusk\Theme\Infrastructure\SiteIdentity;
+use Dusk\Theme\Infrastructure\StandardThemeSettings;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Cache\FilesystemCache;
@@ -25,12 +27,13 @@ final readonly class DefaultTheme
         private TrustedReference $trustedReference,
         private ReviewedPhpExtensions $reviewedExtensions,
         private SiteIdentity $identity,
+        private StandardThemeSettings $themes,
         private string $cacheDirectory,
     ) {
     }
 
     /** @param array<string, mixed> $data */
-    public function render(ThemeView $view, array $data, string $path): Response
+    public function render(ThemeView $view, array $data, string $path, ?StandardTheme $preview = null): Response
     {
         $manifestFile = __DIR__ . '/dusk.json';
         $source = is_readable($manifestFile) ? file_get_contents($manifestFile, length: 4097) : false;
@@ -47,6 +50,14 @@ final readonly class DefaultTheme
             ['autoescape' => 'html', 'strict_variables' => true, 'cache' => $cache],
         );
 
+        $identity = $this->identity->appearance();
+        [$theme, $siteAppearance] = $this->themes->select($identity, $preview);
+        $profileStylesheet = $theme->stylesheet();
+        if ($profileStylesheet !== null && !is_file(dirname(__DIR__, 3) . '/public' . $profileStylesheet)) {
+            $theme = StandardTheme::Default;
+            $siteAppearance = $identity;
+            $profileStylesheet = null;
+        }
         $appearance = $this->extensions->publicAppearance();
         $metadata = $data['metadata'] ?? null;
         $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
@@ -54,13 +65,15 @@ final readonly class DefaultTheme
         return new Response(
             $twig->render($manifest->template($view), [
                 'stylesheet' => $manifest->stylesheet,
-                'siteAppearance' => $this->identity->appearance(),
+                'siteAppearance' => $siteAppearance,
+                'standardTheme' => $theme->value,
+                'profileStylesheet' => $profileStylesheet,
                 'navigation' => $this->navigation->menu(),
                 'currentPath' => $path,
                 'extensionNotices' => $appearance['notices'],
                 'themeProfile' => $appearance['profile']?->value,
-                'trustedCredit' => $this->trustedReference->credit(),
-                'reviewedCredits' => $this->reviewedExtensions->credits(),
+                'trustedCredit' => $preview === null ? $this->trustedReference->credit() : null,
+                'reviewedCredits' => $preview === null ? $this->reviewedExtensions->credits() : [],
             ] + $data),
             headers: [
                 'Content-Type' => 'text/html; charset=UTF-8',

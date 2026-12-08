@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_collection", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -71,7 +71,7 @@ fi
 cat >fixture.php <<'PHP'
 <?php
 $_SERVER['HTTPS'] = 'on';
-if (($_SERVER['REQUEST_URI'] ?? '') === '/styles/site.css') {
+if (in_array($_SERVER['REQUEST_URI'] ?? '', ['/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css'], true)) {
     return false;
 }
 require __DIR__ . '/public/index.php';
@@ -103,6 +103,8 @@ cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
+[[ "$(request "$base/admin/themes")" == 403 ]]
+[[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 403 ]]
 [[ "$(request "$base/admin/site-identity")" == 403 ]]
 [[ "$(request "$base/admin/extensions/reviewed-php")" == 403 ]]
 [[ "$(request "$base/admin/extensions")" == 403 ]]
@@ -481,6 +483,28 @@ grep -Fq 'href="/pages/fixture-page"' "$temporary/body"
 grep -Fq 'href="/posts/fixture-post"' "$temporary/body"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'href="/pages/fixture-page" aria-current="page"' "$temporary/body"
+[[ "$(request "$base/admin/themes")" == 200 ]]
+gallery_csrf="$(jq -er .csrf "$temporary/body")"
+jq -e '.active == "brinkhagen.default"' "$temporary/body" >/dev/null
+[[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 200 ]]
+grep -qi '^X-Robots-Tag: noindex, nofollow' "$temporary/headers"
+grep -Fq 'data-standard-theme="brinkhagen.horizon"' "$temporary/body"
+[[ "$(request "$base/")" == 200 ]]
+grep -Fq 'data-standard-theme="brinkhagen.default"' "$temporary/body"
+theme_settings='{"revision":0,"theme":"brinkhagen.studio","action":"configure","options":{"mode":"dark","palette":"paper","layout":"list"}}'
+[[ "$(page_mutation "$gallery_csrf" "$theme_settings" /admin/themes https://other.example)" == 403 ]]
+[[ "$(page_mutation "$gallery_csrf" "$theme_settings" /admin/themes)" == 204 ]]
+[[ "$(page_mutation "$gallery_csrf" "$theme_settings" /admin/themes)" == 403 ]]
+[[ "$(request "$base/admin/themes")" == 200 ]]
+gallery_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$gallery_csrf" "$theme_settings" /admin/themes)" == 409 ]]
+[[ "$(request "$base/admin/themes")" == 200 ]]
+gallery_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$gallery_csrf" '{"revision":1,"theme":"brinkhagen.studio","action":"activate","options":null}' /admin/themes)" == 204 ]]
+[[ "$(request "$base/")" == 200 ]]
+grep -Fq 'data-standard-theme="brinkhagen.studio" data-appearance="dark" data-palette="paper"' "$temporary/body"
+[[ "$(request "$base/pages/fixture-page")" == 200 ]]
+grep -Fq 'Updated body' "$temporary/body"
 [[ "$(request "$base/styles/site.css")" == 200 ]]
 grep -qi '^Content-Type: text/css' "$temporary/headers"
 cp "$jar" "$temporary/authenticated-cookies"
@@ -553,6 +577,8 @@ jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
+[[ "$(request "$base/admin/themes")" == 403 ]]
+[[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 403 ]]
 [[ "$(request "$base/admin/site-identity")" == 403 ]]
 [[ "$(request "$base$reviewed_path")" == 403 ]]
 [[ "$(page_mutation wrong "$unreviewed" "$reviewed_path")" == 403 ]]

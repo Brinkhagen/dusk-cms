@@ -18,8 +18,9 @@
       <meta property="og:type" content="{{ metadata.article ? 'article' : 'website' }}">
     {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
+    {% if profileStylesheet %}<link rel="stylesheet" href="{{ profileStylesheet }}">{% endif %}
   </head>
-  <body data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
+  <body data-standard-theme="{{ standardTheme }}" data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
         data-layout="{{ siteAppearance.layout }}"{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
     <a class="skip" href="#content">Skip to content</a>
     <header class="masthead">

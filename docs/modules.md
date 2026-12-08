@@ -96,3 +96,18 @@ The sign-in screen and dashboard offer a German and English language selector. T
 and covers the admin catalog, date formatting and document language. Switching language reloads the administration.
 Additional catalogs type-check against the English keys. API identifiers and package-authored or public content retain
 their own language. Locale-based public routing and translation editing are separate content work.
+
+
+## Bundled standard theme gallery
+
+The owner-only gallery selects and previews four first-party theme IDs with a fixed, host-owned stylesheet registry.
+The gallery stores appearance overrides per theme in a revisioned record. The original Default 2027 appearance is
+used for installations without a gallery override. The site name, tagline and logo stay shared. Resetting a theme
+removes its override and leaves content, identity, other themes and the active theme selection intact. Activate
+Default 2027 to return to the original public layout. Missing profile assets and invalid selection state fall
+back to the default view. Development stylesheet variants and previews require no external requests.
+
+Previews show the current published home data using the chosen theme. Only the installation owner can open one.
+They do not change the active theme, return private no-store and noindex headers, and do not invoke reviewed PHP
+extension callbacks. The original native content model, public routes, media visibility and SEO apply after activation.
+Restricted packages retain their data-only palette hook. Temporary test fixtures are separate from installation data.

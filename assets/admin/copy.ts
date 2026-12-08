@@ -8,3 +8,5 @@ export const copy = catalog.messages;
 export const securityActivityLabels = catalog.securityActivityLabels;
 export const securityStatusLabels = catalog.securityStatusLabels;
 export const siteAppearanceChoices = catalog.appearanceChoices;
+
+export const standardThemeDescriptions = catalog.standardThemeDescriptions;

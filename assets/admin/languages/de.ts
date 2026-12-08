@@ -127,6 +127,17 @@ export const messages = {
   extensionUninstall: 'Deinstallieren',
   extensionRemove: 'Registrierung entfernen',
   extensionConfirmRemoval: 'Diesen Erweiterungsstatus entfernen?',
+  standardThemes: 'Standard-Themes',
+  standardThemesOpen: 'Theme-Galerie öffnen',
+  standardThemeFallback: 'Standard- und Wiederherstellungs-Theme',
+  standardThemeActive: 'Aktives Theme',
+  standardThemePreview: 'Vorschau',
+  standardThemeConfigure: 'Konfigurieren',
+  standardThemeActivate: 'Aktivieren',
+  standardThemeReset: 'Theme-Einstellungen zurücksetzen',
+  standardThemeResetConfirm: 'Nur Farbmodus, Palette und Beitragslayout dieses Themes zurücksetzen?',
+  standardThemeSaved: 'Theme-Änderung gespeichert.',
+  standardThemeError: 'Die Theme-Änderung konnte nicht abgeschlossen werden.',
   siteAppearanceTitle: 'Erscheinungsbild der Website',
   siteAppearanceOpen: 'Erscheinungsbild verwalten',
   siteAppearanceOwner: 'Nur der Installationsinhaber kann das Erscheinungsbild ändern.',
@@ -282,3 +293,10 @@ export const appearanceChoices = {
   palette: { label: 'Standardfarbpalette', choices: { ink: 'Tinte', paper: 'Papier', copper: 'Kupfer' } },
   layout: { label: 'Layout der Beitragsübersicht', choices: { grid: 'Raster', list: 'Liste' } },
 } satisfies Translations<typeof en.appearanceChoices>;
+
+export const standardThemeDescriptions = {
+  'brinkhagen.default': 'Ein flexibles Editorial-Theme mit warmen Tönen und großzügiger Typografie.',
+  'brinkhagen.horizon': 'Ein einladendes Layout mit breiten Karten und einer ruhigen Küstenpalette.',
+  'brinkhagen.studio': 'Ein Portfolio-Layout mit kräftiger Typografie und bildbetonten Karten.',
+  'brinkhagen.journal': 'Ein strukturiertes Editorial-Layout mit markantem Kopf und Leitartikel.',
+} satisfies Translations<typeof en.standardThemeDescriptions>;
