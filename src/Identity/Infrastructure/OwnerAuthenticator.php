@@ -29,6 +29,7 @@ final class OwnerAuthenticator extends AbstractAuthenticator
         private readonly CsrfTokenManagerInterface $csrf,
         private readonly TokenStorageInterface $tokens,
         private readonly string $rateDirectory,
+        private readonly SessionRegistry $sessions,
     ) {
     }
 
@@ -92,6 +93,13 @@ final class OwnerAuthenticator extends AbstractAuthenticator
             return AdminController::error(503);
         }
         $now = time();
+        try {
+            $token->setAttribute('registry_id', $this->sessions->register($token->getUserIdentifier(), $now));
+        } catch (Throwable) {
+            $this->tokens->setToken(null);
+
+            return AdminController::error(503);
+        }
         $token->setAttribute('started', $now);
         $token->setAttribute('seen', $now);
 

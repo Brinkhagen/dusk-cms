@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dusk\Identity\Presentation;
 
+use Dusk\Identity\Infrastructure\SessionRegistry;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Shared\Infrastructure\Http\PrivateHttpsSession;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -20,6 +21,7 @@ final readonly class AdminBoundary
         $request = $event->getRequest();
         $routes = [
             'admin_shell', 'admin_login', 'admin_session', 'admin_logout', 'admin_accounts', 'admin_password',
+            'admin_active_sessions',
             'admin_pages', 'admin_page_draft', 'admin_page_publish', 'admin_page_revisions', 'admin_page_trash',
             'admin_posts', 'admin_post_draft', 'admin_post_publish', 'admin_post_revisions', 'admin_post_trash',
             'admin_page_export', 'admin_page_import', 'admin_post_export', 'admin_post_import',
@@ -55,7 +57,7 @@ final readonly class AdminBoundary
             $request->setSession(new PrivateHttpsSession(
                 $this->project . '/var/identity/sessions',
                 '__Host-DuskAdmin',
-                AdminSession::IDLE_SECONDS,
+                SessionRegistry::IDLE_SECONDS,
             )->create($request));
         } catch (Throwable) {
             $event->setResponse(AdminController::error(503));

@@ -37,7 +37,7 @@ cleanup() {
       foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_collection", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
-          "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
+          "audit_events", "admin_sessions", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE " . $config->table($table));
       }
     ' || result=1
@@ -564,9 +564,18 @@ csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(manage "$csrf" "{\"id\":\"$owner_id\"}")" == 404 ]]
 
 owner_jar="$jar"
+managed_sessions="$base/admin/account/sessions"
+revoke_session() {
+  request -H "Origin: ${3:-$DUSK_ADMIN_ORIGIN}" -H "X-Dusk-CSRF: $1" \
+    -H 'Content-Type: application/json' --data "{\"id\":\"$2\"}" "$managed_sessions"
+}
+[[ "$(request "$managed_sessions")" == 200 ]]
+owner_session="$(jq -er .current "$temporary/body")"
+[[ "$(revoke_session "$(jq -er .csrf "$temporary/body")" "$owner_session")" == 400 ]]
 jar="$temporary/delegate-cookies"
 touch "$jar"
 [[ "$(request "$base/admin/accounts")" == 403 ]]
+[[ "$(request "$managed_sessions")" == 403 ]]
 [[ "$(request "$base/admin/session")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$account_data")" == 204 ]]
@@ -589,6 +598,41 @@ jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(page_mutation wrong '{"enabled":false,"revision":2}' "$extension_path")" == 403 ]]
 [[ "$(request "$base/admin/accounts")" == 403 ]]
 [[ "$(manage "$csrf" "{\"id\":\"$owner_id\"}")" == 403 ]]
+[[ "$(request "$managed_sessions")" == 200 ]]
+first_delegate_session="$(jq -er .current "$temporary/body")"
+jq -e --arg owner "$owner_session" '(.sessions | length == 1) and .current != $owner' \
+  "$temporary/body" >/dev/null
+[[ "$(revoke_session "$(jq -er .csrf "$temporary/body")" "$owner_session")" == 404 ]]
+jar="$temporary/delegate-other-cookies"
+touch "$jar"
+[[ "$(request "$base/admin/session")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(login "$csrf" "$DUSK_ADMIN_ORIGIN" "$account_data")" == 204 ]]
+[[ "$(request "$managed_sessions")" == 200 ]]
+second_delegate_session="$(jq -er .current "$temporary/body")"
+[[ "$first_delegate_session" != "$second_delegate_session" ]]
+jar="$temporary/delegate-cookies"
+[[ "$(request "$managed_sessions")" == 200 ]]
+jq -e --arg first "$first_delegate_session" --arg second "$second_delegate_session" \
+  '.current == $first and ([.sessions[].id] | sort) == ([$first, $second] | sort)' \
+  "$temporary/body" >/dev/null
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(revoke_session "$csrf" "$second_delegate_session" 'https://other.example')" == 403 ]]
+rename_audit audit_events audit_events_hold
+status="$(revoke_session "$csrf" "$second_delegate_session")" || status=''
+rename_audit audit_events_hold audit_events
+[[ "$status" == 503 ]]
+jar="$temporary/delegate-other-cookies"
+[[ "$(request "$base/admin")" == 200 ]]
+jar="$temporary/delegate-cookies"
+[[ "$(request "$managed_sessions")" == 200 ]]
+csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(revoke_session "$csrf" "$second_delegate_session")" == 204 ]]
+[[ "$(revoke_session "$csrf" "$second_delegate_session")" == 403 ]]
+jar="$temporary/delegate-other-cookies"
+[[ "$(request "$base/admin")" == 303 ]]
+jar="$temporary/delegate-cookies"
+[[ "$(request "$base/admin")" == 200 ]]
 change_password() {
   request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $1" \
     -H 'Content-Type: application/json' --data "$2" "$base/admin/password"
@@ -624,7 +668,9 @@ jar="$owner_jar"
 [[ "$(request "$base/admin/security/activity")" == 200 ]]
 grep -qi '^Cache-Control: .*no-store' "$temporary/headers"
 jq -e '
-  (.events | map(.type))[:3] == ["administrator.disabled", "account.password_changed", "administrator.created"]
+  (.events | map(.type))[:4] == [
+    "administrator.disabled", "account.password_changed", "account.session_revoked", "administrator.created"
+  ]
   and all(.events[]; (keys == ["occurredAt", "type"]) and (.occurredAt | endswith("Z")))
 ' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/security/status")" == 200 ]]
@@ -659,11 +705,11 @@ jq -e --arg owner "$owner_id" --arg delegated "$delegate_id" '
     {event:"extension.trusted_approved",actor:$owner,target:"brinkhagen.trusted-credit"},
     {event:"extension.trusted_disabled",actor:$owner,target:"brinkhagen.trusted-credit"},
     {event:"administrator.created",actor:$owner,target:$delegated},
+    {event:"account.session_revoked",actor:$delegated,target:$delegated},
     {event:"account.password_changed",actor:$delegated,target:$delegated},
     {event:"administrator.disabled",actor:$owner,target:$delegated}
   ] and all(.[]; .occurred_at | type == "string")
 ' <<<"$audit" >/dev/null
 [[ "$(request "$base/setup")" == 404 ]]
-[[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 403 ]]
 [[ "$(login wrong "$DUSK_ADMIN_ORIGIN" "$data")" == 429 ]]
-printf 'Admin HTTP login, CSRF/origin denial, request throttling, password-change revocation, session rotation and logout passed.\n'
+printf 'Admin HTTP login, CSRF/origin denial, request throttling, session revocation and logout passed.\n'

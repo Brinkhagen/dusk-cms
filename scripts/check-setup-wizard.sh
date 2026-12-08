@@ -35,7 +35,7 @@ cleanup() {
       foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_collection", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
-          "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
+          "audit_events", "admin_sessions", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
           $db->executeStatement("DROP TABLE IF EXISTS " . $config->table($table));
       }
     ' || result=1

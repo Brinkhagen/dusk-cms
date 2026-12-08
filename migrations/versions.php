@@ -15,6 +15,7 @@ use Dusk\Extension\Migrations\Version20261207000300;
 use Dusk\Extension\Migrations\Version20261207000400;
 use Dusk\Extension\Migrations\Version20261208000100;
 use Dusk\Identity\Migrations\Version20261204000200;
+use Dusk\Identity\Migrations\Version20261208000500;
 use Dusk\Installer\Migrations\Version20261204000100;
 use Dusk\Media\Migrations\Version20261206000300;
 use Dusk\Theme\Migrations\Version20261206000500;
@@ -40,6 +41,7 @@ $versions = [
     Version20261208000200::class => '3c19eaac69506ec4aea641fc4a3c5258b03bc8adb19f1bb8041d382e66826635',
     Version20261208000300::class => '3dbd04a9a397c4e275e005f59a186d751ae75350dfc8c8057a378fedb0950abf',
     Version20261208000400::class => '26cd2a6c74f746590287afb49a74ae5eaaa3567495b06c45e252c285e09ea300',
+    Version20261208000500::class => '2821d95b92ab04fa9d3dec2e05b80eafda030786da07e7205e56697107a090dc',
 ];
 
 return $versions;

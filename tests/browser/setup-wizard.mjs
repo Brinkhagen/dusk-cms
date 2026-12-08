@@ -559,6 +559,11 @@ try {
   }
   step = 'verify all theme assets use the installation origin';
   if (foreignThemeRequest) throw new Error();
+  step = 'inspect the current administrative session';
+  await page.getByText('Active sessions', { exact: true }).click();
+  await page.getByText('This session', { exact: true }).waitFor();
+  if (await page.getByRole('button', { name: /Sign out session/ }).count() !== 0) throw new Error();
+  await page.getByText('Active sessions', { exact: true }).click();
   await gallery.getByRole('button', { name: 'Configure DUSK Studio', exact: true }).click();
   await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
   await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();

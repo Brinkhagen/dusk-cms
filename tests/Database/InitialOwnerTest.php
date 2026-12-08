@@ -474,7 +474,7 @@ final class InitialOwnerTest extends TestCase
             . ' dusk_test_owner_content_trash,'
             . ' dusk_test_owner_content_revisions, dusk_test_owner_content_translations,'
             . ' dusk_test_owner_content_items, dusk_test_owner_audit_events,'
-            . ' dusk_test_owner_user_access, dusk_test_owner_installation_owner,'
+            . ' dusk_test_owner_admin_sessions, dusk_test_owner_user_access, dusk_test_owner_installation_owner,'
             . ' dusk_test_owner_users, dusk_test_owner_schema_migrations',
         );
     }

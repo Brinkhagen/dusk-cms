@@ -6,6 +6,7 @@ namespace Dusk\Identity\Presentation;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Identity\Infrastructure\AccountManagement;
+use Dusk\Identity\Infrastructure\SessionRegistry;
 use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
 use InvalidArgumentException;
 use JsonException;
@@ -31,6 +32,7 @@ final readonly class AdminController
         private CsrfTokenManagerInterface $csrf,
         private AccountManagement $accounts,
         private AdminSession $session,
+        private SessionRegistry $sessions,
     ) {
     }
 
@@ -47,6 +49,9 @@ final readonly class AdminController
     {
         $id = $this->session->currentAccount($request);
         $route = $request->attributes->get('_route');
+        if ($route === 'admin_active_sessions') {
+            return $id === null ? self::error(403) : $this->manageSessions($request, $id);
+        }
         if ($route === 'admin_password') {
             return $id === null ? self::error(403) : $this->password($request, $id);
         }
@@ -57,9 +62,14 @@ final readonly class AdminController
         }
         if ($route === 'admin_logout') {
             $value = $request->headers->get('X-Dusk-CSRF', '');
-            if ($id === null || !is_string($value) || !$this->csrf->isTokenValid(new CsrfToken('logout', $value))) {
+            $session = $this->session->identifier();
+            if (
+                $id === null || $session === null || !is_string($value)
+                || !$this->csrf->isTokenValid(new CsrfToken('logout', $value))
+            ) {
                 return self::error(403);
             }
+            $this->sessions->revoke($id, $session, audit: false);
             $this->tokens->setToken(null);
 
             return $request->getSession()->invalidate()
@@ -83,6 +93,36 @@ final readonly class AdminController
             ],
             'csrf' => $this->csrf->getToken($id === null ? 'login' : 'logout')->getValue(),
         ], headers: self::HEADERS);
+    }
+
+    private function manageSessions(Request $request, string $account): Response
+    {
+        $current = $this->session->identifier();
+        if ($request->getRealMethod() !== 'POST') {
+            return new JsonResponse([
+                'sessions' => $this->sessions->active($account, time()),
+                'current' => $current,
+                'csrf' => $this->csrf->getToken('session-revocation')->getValue(),
+            ], headers: self::HEADERS);
+        }
+        if (!$this->useMutationToken($request, 'session-revocation')) {
+            return self::error(403);
+        }
+        try {
+            $input = $this->readMutation($request);
+            if (
+                !is_array($input) || array_keys($input) !== ['id'] || !is_string($id = $input['id'])
+                || preg_match('/\A[0-9a-f]{32}\z/', $id) !== 1 || $id === $current
+            ) {
+                return self::error(400);
+            }
+
+            return $this->sessions->revoke($account, $id, audit: true)
+                ? new Response(null, 204, self::HEADERS)
+                : self::error(404);
+        } catch (JsonException) {
+            return self::error(400);
+        }
     }
 
     private function manageAccounts(Request $request, string $actor): Response
