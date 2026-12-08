@@ -1,0 +1,115 @@
+{
+  "name": "Alder Landscape",
+  "images": {
+    "pavilion": {
+      "en": "Timber pavilion and glazed entrance beyond a planted courtyard",
+      "de": "Holzpavillon mit verglastem Eingang hinter einem bepflanzten Hof"
+    },
+    "rain-garden": {
+      "en": "Stone rainwater channel and grasses beside a timber workshop",
+      "de": "Steinerne Regenwasserrinne und Gräser neben einer Werkstatt aus Holz"
+    }
+  },
+  "documents": [
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "services",
+        "title": "Landscape and retrofit services",
+        "lead": "Alder Landscape plans outdoor spaces and renews existing sites for community organisations, housing groups and local authorities.",
+        "heading": "From a site walk to a buildable plan",
+        "detail": "We map water, shade, access and everyday use before drawing. The concept shows what to keep, what to change and which decisions are reversible. The final package includes planting, materials, maintenance and clear phases so the owner can budget and build in stages.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "leistungen",
+        "title": "Freiraumplanung und Bestand",
+        "lead": "Alder Landscape plant Freiräume und entwickelt bestehende Standorte für Vereine, Wohnprojekte und Kommunen weiter.",
+        "heading": "Von der Begehung zum umsetzbaren Plan",
+        "detail": "Bevor wir zeichnen, erfassen wir Wasser, Schatten, Zugänge und die tägliche Nutzung. Im Konzept steht, was bleibt, was sich ändert und welche Entscheidungen umkehrbar sind. Der Ausführungsplan enthält Pflanzung, Materialien, Pflege und Bauabschnitte mit kalkulierbaren Kosten.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "process",
+        "title": "How we work",
+        "lead": "Each project starts with a joint walk. The people who maintain, use and manage the place all see different things. We record those observations together.",
+        "heading": "Decisions you can review",
+        "detail": "At each stage we supply a plan, a short list of decisions and a record of what is still uncertain. We visit again after the first wet season to check that drainage, paths and planting work as intended. The maintenance team receives an illustrated guide and a seasonal task list.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "arbeitsweise",
+        "title": "So arbeiten wir",
+        "lead": "Jedes Projekt beginnt mit einem gemeinsamen Rundgang. Wer den Ort nutzt, pflegt oder verwaltet, nimmt unterschiedliche Dinge wahr. Diese Beobachtungen halten wir gemeinsam fest.",
+        "heading": "Entscheidungen nachvollziehen",
+        "detail": "Für jede Phase liefern wir einen Plan, eine kurze Liste anstehender Entscheidungen und eine Übersicht der offenen Fragen. Nach der ersten Regenzeit prüfen wir Entwässerung, Wege und Pflanzung erneut. Das Pflegeteam erhält eine bebilderte Anleitung mit Aufgaben für jede Jahreszeit.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "post",
+      "image": null,
+      "en": {
+        "slug": "first-site-walk",
+        "title": "Five things to note on a first site walk",
+        "lead": "Walk the boundary, find the afternoon shade and follow the route water takes. The first survey is about observing what happens today.",
+        "heading": "Ask the people who open the gate",
+        "detail": "The maintenance crew often knows which paving settles and where a shortcut appears after dark. Mark those notes on the same plan as the measured levels. Compare a weekday and a weekend before deciding which paths should become permanent.",
+        "topic": "field-notes"
+      },
+      "de": {
+        "slug": "erste-begehung",
+        "title": "Fünf Beobachtungen für die erste Begehung",
+        "lead": "Geh die Grundstücksgrenze ab, such den Nachmittagsschatten und folge dem Wasser. Bei der ersten Begehung geht es darum, den Ort im Alltag zu verstehen.",
+        "heading": "Die Leute fragen, die das Tor öffnen",
+        "detail": "Das Pflegeteam weiß meist, welche Platten absacken und wo nach Einbruch der Dunkelheit eine Abkürzung entsteht. Trag diese Hinweise neben den gemessenen Höhen in den Plan ein. Vergleich einen Werktag mit dem Wochenende, bevor du dauerhafte Wege festlegst.",
+        "topic": "notizen"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "rain-garden",
+      "en": {
+        "slug": "rain-courtyard",
+        "title": "Making room for rain in a shared courtyard",
+        "lead": "A shallow planted basin receives runoff from the entrance canopy. Its gravel edge marks the high-water line without interrupting the accessible path.",
+        "heading": "Design for a wet week",
+        "detail": "We set the path level independently of the basin, then chose grasses and sedges that tolerate both standing water and dry spells. A visible stone overflow leads to the existing drain. The caretaker can inspect it from the path without lifting a cover.",
+        "topic": "landscape"
+      },
+      "de": {
+        "slug": "regenhof",
+        "title": "Platz für Regen im gemeinsamen Hof",
+        "lead": "Eine flache bepflanzte Mulde nimmt Wasser vom Eingangsdach auf. Ihr Kiesrand zeigt die höchste Wasserlinie, ohne den barrierefreien Weg zu unterbrechen.",
+        "heading": "Für eine nasse Woche planen",
+        "detail": "Die Weghöhe wurde unabhängig von der Mulde festgelegt. Gräser und Seggen vertragen Staunässe wie Trockenphasen. Ein sichtbarer Steinüberlauf führt zum bestehenden Ablauf. Der Hausdienst kann ihn vom Weg aus kontrollieren, ohne einen Deckel anzuheben.",
+        "topic": "freiraum"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "pavilion",
+      "en": {
+        "slug": "timber-commons",
+        "title": "Timber Commons",
+        "lead": "A small public pavilion shares its sheltered entrance with the courtyard. The wide threshold makes the building a useful stop on an ordinary day.",
+        "heading": "One roof, many daily uses",
+        "detail": "The timber frame spans a room that can be divided for workshops. Outside, a deep roof allows people to wait in the dry and shades the glass in summer. The planting opens at the entrance so arriving visitors can see the door from the street.",
+        "topic": "projects"
+      },
+      "de": {
+        "slug": "holzpavillon",
+        "title": "Ein Holzpavillon fürs Viertel",
+        "lead": "Ein kleiner öffentlicher Pavillon teilt seinen geschützten Eingang mit dem Hof. Die breite Schwelle macht das Gebäude zu einem Ort, an dem man auch im Alltag gern anhält.",
+        "heading": "Ein Dach für viele Nutzungen",
+        "detail": "Der Holzrahmen überspannt einen Raum, den eine Trennwand für Werkstätten unterteilen kann. Draußen schützt ein tiefes Vordach wartende Menschen vor Regen und verschattet im Sommer das Glas. Am Eingang bleibt die Bepflanzung niedrig, damit die Tür von der Straße aus sichtbar ist.",
+        "topic": "projekte"
+      }
+    }
+  ]
+}

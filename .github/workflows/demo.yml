@@ -1,0 +1,67 @@
+name: Demo sample checks
+
+on:
+  pull_request:
+    paths:
+      - 'tools/demo/**'
+      - '.github/workflows/demo.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/demo/**'
+      - '.github/workflows/demo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  samples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: mariadb, port: '3307' }
+          - { engine: mysql, port: '3308' }
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: ctype, dom, fileinfo, filter, intl, mbstring, openssl, pdo, pdo_mysql, session, sodium, xml, zip
+          tools: composer:2.11.3
+          coverage: none
+      - run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          composer install --no-interaction --prefer-dist --no-dev
+      - name: Verify the native sample sites and portable downloads
+        env:
+          ENGINE: ${{ matrix.engine }}
+          DUSK_DB_PORT: ${{ matrix.port }}
+          DUSK_DB_HOST: '127.0.0.1'
+          DUSK_DB_NAME: dusk_demo
+          DUSK_DB_USER: dusk_demo_fixture
+          DUSK_DB_PASSWORD: dusk-demo-local-test-only
+        run: |
+          trap 'docker compose -p dusk-samples --profile "$ENGINE" down --volumes' EXIT
+          docker compose -p dusk-samples --profile "$ENGINE" up -d --wait --wait-timeout 120
+          docker compose -p dusk-samples exec -T -e MYSQL_PWD=dusk-local-root-only "$ENGINE" "$ENGINE" -u root <<'SQL'
+          CREATE DATABASE dusk_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          CREATE USER 'dusk_demo_fixture'@'%' IDENTIFIED BY 'dusk-demo-local-test-only';
+          GRANT ALL PRIVILEGES ON dusk_demo.* TO 'dusk_demo_fixture'@'%';
+          SQL
+          DUSK_DEMO_EVIDENCE_DIRECTORY="$RUNNER_TEMP/dusk-demo-evidence" bash tools/demo/check-samples.sh
+      - if: matrix.engine == 'mariadb'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dusk-native-demo-samples-evidence
+          path: ${{ runner.temp }}/dusk-demo-evidence
+          if-no-files-found: error
