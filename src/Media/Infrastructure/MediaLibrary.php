@@ -113,33 +113,44 @@ final readonly class MediaLibrary
         }
         $config = $this->configuration->resolve();
         $connection = DatabaseConnection::open($config);
-        $files = [];
         try {
-            return $connection->transactional(function (Connection $transaction) use (
-                $actor,
-                $complete,
-                $config,
-                $descriptions,
-                &$files,
-                $images,
-            ): mixed {
-                $destination = [];
-                foreach ($images as $source => $image) {
-                    $destination[$source] = $this->store(
-                        $transaction,
-                        $config,
-                        $actor,
-                        $image['bytes'],
-                        $descriptions[$source],
-                        $files,
-                    );
-                }
+            $this->ensureDirectory();
+            $destination = [];
+            foreach ($images as $source => $image) {
+                $destination[$source] = Uuid::v7()->toRfc4122();
+            }
+            $journal = new MediaImportJournal($this->directory);
 
-                return $complete($transaction, $destination);
-            });
-        } catch (Throwable $failure) {
-            $this->cleanUnreferenced($connection, $config, $files);
-            throw $failure;
+            return $journal->record(
+                $connection,
+                $config->table('media_assets'),
+                $destination,
+                function () use ($connection, $actor, $complete, $config, $descriptions, $destination, $images): mixed {
+                    return $connection->transactional(function (Connection $transaction) use (
+                        $actor,
+                        $complete,
+                        $config,
+                        $descriptions,
+                        $destination,
+                        $images,
+                    ): mixed {
+                        $files = [];
+                        foreach ($images as $source => $image) {
+                            $this->store(
+                                $transaction,
+                                $config,
+                                $actor,
+                                $image['bytes'],
+                                $descriptions[$source],
+                                $files,
+                                $destination[$source],
+                            );
+                        }
+
+                        return $complete($transaction, $destination);
+                    });
+                },
+            );
         } finally {
             $connection->close();
         }
@@ -178,9 +189,10 @@ final readonly class MediaLibrary
         string $data,
         array $image,
         array &$files,
+        ?string $reservedId = null,
     ): string {
         $this->ensureDirectory();
-        $id = Uuid::v7()->toRfc4122();
+        $id = $reservedId ?? Uuid::v7()->toRfc4122();
         $path = $this->path($id);
         $this->write($path, $data);
         $files[$id] = $path;

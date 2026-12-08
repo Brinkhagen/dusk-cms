@@ -531,7 +531,14 @@ invalid_media="$(jq -c --arg digest "$invalid_digest" --arg bytes "$invalid_byte
 [[ "$(page_mutation "$image_transfer_csrf" "$invalid_media" /admin/pages/import)" == 400 ]]
 [[ "$(request "$base/admin/pages")" == 200 ]]
 image_transfer_csrf="$(jq -er .csrf "$temporary/body")"
+pending_id="$(php -r 'require "vendor/autoload.php"; echo Symfony\Component\Uid\Uuid::v7()->toRfc4122();')"
+pending_file='var/media/pending/0123456789abcdef0123456789abcdef.json'
+mkdir -p -m 0700 var/media/pending
+cp "$temporary/pixel.png" "var/media/$pending_id.bin"
+jq -cn --arg pending "$pending_id" --arg committed "$media_id" '[$pending,$committed]' >"$pending_file"
+touch -d '5 minutes ago' "$pending_file"
 [[ "$(page_mutation "$image_transfer_csrf" "$media_transfer" /admin/pages/import)" == 201 ]]
+[[ ! -e "$pending_file" && ! -e "var/media/$pending_id.bin" && -f "var/media/$media_id.bin" ]]
 copied_page="$(jq -er .id "$temporary/body")"
 [[ "$(request "$base/admin/pages/$copied_page")" == 200 ]]
 copied_image="$(jq -er '.draft.blocks[] | select(.type == "image" and .alt == "Fixture pixel") | .value' "$temporary/body")"
