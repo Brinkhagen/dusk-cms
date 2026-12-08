@@ -28,7 +28,7 @@ RUN set -eux; \
     printf '%s  %s\n' 6fa13ea11d07a53ae4795c8c3736dc5aa99c2ef22ece754cff07363dc1faba0d /tmp/mariadb.tar.gz | sha256sum --check; \
     mkdir -p /opt/mariadb; \
     tar -xf /tmp/mariadb.tar.gz -C /opt/mariadb --strip-components=1 --wildcards \
-        '*/bin/mariadb' '*/bin/mariadb-admin' '*/bin/mariadbd' '*/bin/my_print_defaults' \
+        '*/bin/mariadb' '*/bin/mariadb-admin' '*/bin/mariadbd' '*/bin/my_print_defaults' '*/bin/resolveip' \
         '*/scripts/mariadb-install-db' '*/share' '*/COPYING' '*/THIRDPARTY'; \
     strip --strip-debug /opt/mariadb/bin/mariadbd; \
     /opt/mariadb/bin/mariadbd --version; \
