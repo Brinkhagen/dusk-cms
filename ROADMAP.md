@@ -55,13 +55,13 @@ native text draft transfer and the German/English administration. The following 
 
 | Area | Remaining acceptance work |
 | --- | --- |
-| Security | Validate session management in #78, operational notifications and owner-facing security controls. |
-| Performance | Provide configurable caching and measurements with private-content exclusion and invalidation evidence. |
+| Security | Session management (#78) is on development. Owner notifications (#82) have local verification and are in review. |
+| Performance | Configurable rendered caching and measurements (#80) passed private-content exclusion and invalidation checks and are on development. |
 | SEO | Verify the behavior for localized public content and the release hosting profiles. |
-| Backup | Add private file and database backups, integrity, browser recovery, retention and supported-profile scheduling. |
-| Internationalization | Add published content translations and verify remaining localization of system and error flows. |
-| Transfer | Add portable media and settings, validation reports and recovery across an actual transfer. |
-| Themes | Review the bundled gallery in #77 and complete the linked per-theme acceptance matrix. |
+| Backup | Implement and verify the owner backup and recovery workflow in [#84](https://github.com/Brinkhagen/dusk-cms/issues/84). |
+| Internationalization | Published content translations (#79) are on development. Verify remaining system and error flows on the target hosting profiles. |
+| Transfer | Extend verified text import/export with portable media, settings and recovery in [#83](https://github.com/Brinkhagen/dusk-cms/issues/83). |
+| Themes | The bundled gallery (#77) is on development. #81 adds visual and browser evidence. Complete editorial acceptance with the four linked theme issues. |
 
 Record hosting-specific limits in the verification results. Central distribution, key rotation and the marketplace
 remain in M7.
