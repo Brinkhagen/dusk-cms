@@ -121,7 +121,8 @@ class DockerRuntime:
                     if b" 200 " in upstream.recv(100).split(b"\r\n", 1)[0]:
                         return
             except OSError:
-                time.sleep(.25)
+                pass
+            time.sleep(.25)
         log.error("demo readiness probe failed (%s)", self.phase(instance))
         raise RuntimeError("The isolated site failed to become ready.")
 

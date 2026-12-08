@@ -68,6 +68,22 @@ def sign_in(host, email, password):
     return f"{identity_cookie}={cookie[identity_cookie].value}"
 
 
+def check_limits(host):
+    instance = host.split(".", 1)[0]
+    container = subprocess.run(
+        ["sudo", "-n", "docker", "ps", "-q", "--filter", f"name=^/dusk-demo-[a-f0-9]{{12}}-{instance}$"],
+        text=True, capture_output=True, check=True,
+    ).stdout.strip()
+    check(re.fullmatch(r"[a-f0-9]{12}", container) is not None, "The ephemeral container was not found.")
+    details = subprocess.run(["sudo", "-n", "docker", "inspect", "--format", "{{json .HostConfig}}", container],
+                             text=True, capture_output=True, check=True)
+    limits = json.loads(details.stdout)
+    check(limits["NetworkMode"] == "none" and limits["ReadonlyRootfs"] and limits["CapDrop"] == ["ALL"],
+          "The demo container did not enforce the network and code boundary.")
+    check(limits["Memory"] == 512 * 1024 * 1024 and limits["PidsLimit"] == 64 and limits["NanoCpus"] == 10**9,
+          "The demo container did not apply memory, CPU or process limits.")
+
+
 for theme, title in (
     ("default", b"The Common Room"), ("horizon", b"Alder Landscape"),
     ("studio", b"Offset Practice"), ("journal", b"Quayline"),
@@ -86,6 +102,8 @@ for theme, title in (
 first, email, password = start("horizon", "192.0.2.2")
 second, _, _ = start("journal", "192.0.3.2")
 check(first != second, "Instances reused an address.")
+check_limits(first)
+check_limits(second)
 check(b"Alder Landscape" in request(first, "/")[2], "The first instance has the wrong site.")
 check(b"Quayline" in request(second, "/")[2], "The second instance has the wrong site.")
 check(request(first, "/setup")[0] == 404, "The installer was reachable.")

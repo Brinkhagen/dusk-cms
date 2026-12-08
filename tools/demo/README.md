@@ -83,6 +83,8 @@ reclamation errors, then investigate using the private container and mount inven
 visitor data synthetic.
 
 Run `python3 -m unittest discover -s tools/demo/runtime -v` for the state and gateway checks.
+Run `python3 tools/demo/runtime/check-ingress.py` with nginx, OpenSSL and curl for a private TLS
+test of the example configuration, header overwrite, request size, rate limit and form replay.
 On a disposable Docker host, use `bash tools/demo/runtime/check-container.sh IMAGE_ID` for the
 actual container, native login, owner-only apps, edits across two tenants and expiry tests.
 That fixture uses Unix sockets and the virtual name `demo.test`. It never exposes a public port.

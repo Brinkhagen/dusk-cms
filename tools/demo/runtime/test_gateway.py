@@ -1,5 +1,9 @@
 from pathlib import Path
+import os
 import re
+import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -76,6 +80,34 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.requests, [])
         self.assertEqual(self.request("GET", "/", host=INSTANCE + ".demo.test")[0], 410)
         self.assertEqual(len(self.requests), 1)
+
+    @unittest.skipIf(os.getuid() == 0, "The gateway deliberately rejects root.")
+    def test_gateway_entry_point_recovers_a_stale_socket(self):
+        target = Path(self.server.server_address).with_name("restart.sock")
+        with socket.socket(socket.AF_UNIX) as old:
+            old.bind(str(target))
+        program = Path(__file__).with_name("gateway.py")
+        process = subprocess.Popen([sys.executable, str(program), "--socket", str(target), "--run",
+                                    str(target.parent), "--domain", DOMAIN])
+        try:
+            for _ in range(30):
+                client = UnixHTTPConnection(target, timeout=1)
+                try:
+                    client.request("GET", "/", headers={"Host": DOMAIN})
+                    with client.getresponse() as response:
+                        self.assertEqual(response.status, 200)
+                        self.assertIn(b"Explore DUSK CMS", response.read())
+                    break
+                except OSError:
+                    self.assertIsNone(process.poll())
+                    time.sleep(.05)
+                finally:
+                    client.close()
+            else:
+                self.fail("Gateway failed to bind the stale socket.")
+        finally:
+            process.terminate()
+            process.wait(timeout=5)
 
 
 if __name__ == "__main__":

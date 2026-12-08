@@ -210,12 +210,16 @@ class RequestHandler(BaseHTTPRequestHandler):
             cards = []
             for key, name in THEME_NAMES.items():
                 link = f"https://preview-{key}.{self.server.domain}{landing}"
+                site = self.copy[key]
+                preview_label = escape(f"{self.copy['preview']} · {site}")
+                start_label = escape(f"{self.copy['start']} · {site}")
                 cards.append(f"<article><p>{escape(name)}</p><h2>{escape(self.copy[key])}</h2>"
-                             f'<a href="{link}">{escape(self.copy["preview"])}</a>'
+                             f'<a href="{link}" aria-label="{preview_label}">{escape(self.copy["preview"])}</a>'
                              f'<form method="post" action="{landing}start">'
                              f'<input type="hidden" name="profile" value="{key}">'
                              f'<input type="hidden" name="form" value="{token}">'
-                             f'<button type="submit">{escape(self.copy["start"])}</button></form></article>')
+                             f'<button type="submit" aria-label="{start_label}">'
+                             f'{escape(self.copy["start"])}</button></form></article>')
             content = (f"<p>{escape(self.copy['message'])}</p>"
                        f"<p>{escape(self.copy['rules'])}</p><div class=\"profiles\">{''.join(cards)}</div>")
             self.page(200, self.copy["title"], content, [("Set-Cookie",

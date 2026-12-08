@@ -15,9 +15,9 @@ if [[ "${1:-}" == configure ]]; then
   [[ "${DUSK_DEMO_PROFILE:-}" =~ ^(default|horizon|studio|journal)$ ]]
   owner="$(head -c 2049)"
   [[ ${#owner} -lt 2049 ]]
-  for ((attempt=0; attempt<100; attempt++)); do
+  for ((attempt=0; attempt<225; attempt++)); do
     if [[ -f /database/.initialized ]]; then break; fi
-    sleep .1
+    sleep .2
   done
   [[ -f /database/.initialized && ! -e /dusk/var/.configured ]]
   stage owner_database
@@ -59,7 +59,8 @@ stage filesystem
 mkdir -m 700 /dusk/var/setup /dusk/var/identity /dusk/var/identity/sessions /dusk/var/identity/rate-limits
 stage database_init
 mariadb-install-db --no-defaults --basedir=/opt/mariadb --datadir=/database --skip-test-db \
-    --auth-root-authentication-method=normal --skip-name-resolve >/dev/null 2>&1
+    --auth-root-authentication-method=normal --skip-name-resolve \
+    --innodb-buffer-pool-size=32M --innodb-log-file-size=16M >/dev/null 2>&1
 stage database_start
 mariadbd --no-defaults --basedir=/opt/mariadb --datadir=/database --socket=/database/mariadb.sock \
     --pid-file=/database/server.pid --tmpdir=/tmp --skip-networking --skip-name-resolve \
@@ -69,7 +70,7 @@ db_pid=$!
 for ((attempt=0; attempt<150; attempt++)); do
   if mariadb-admin --no-defaults --socket=/database/mariadb.sock -u root ping >/dev/null 2>&1; then break; fi
   kill -0 "$db_pid"
-  sleep .1
+  sleep .2
 done
 mariadb-admin --no-defaults --socket=/database/mariadb.sock -u root ping >/dev/null 2>&1
 : >/database/.initialized
