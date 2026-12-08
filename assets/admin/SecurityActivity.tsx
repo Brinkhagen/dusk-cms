@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { adminLanguage } from './adminLanguage';
 import { copy, securityActivityLabels } from './copy';
 
 type AuditEvent = { type: keyof typeof securityActivityLabels; occurredAt: string };
-const timeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
+const timeFormat = new Intl.DateTimeFormat(adminLanguage, { dateStyle: 'medium', timeStyle: 'medium' });
 
 export function SecurityActivity() {
   const [events, setEvents] = useState<AuditEvent[] | null>();

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
 import { ContentBlocksEditor } from './ContentBlocksEditor';
 import type { ContentBlock } from './ContentBlocksEditor';
@@ -340,7 +341,7 @@ export function Pages() {
             {history.revisions.map((revision) => <li key={revision.id} className="grid gap-2 rounded-lg border border-line p-3">
               <strong className="wrap-anywhere">{revision.title}</strong>
               <time className="text-sm text-muted" dateTime={revision.createdAt}>
-                {new Date(revision.createdAt).toLocaleString()}
+                {new Date(revision.createdAt).toLocaleString(adminLanguage)}
               </time>
               {revision.draft && <span>{copy.currentPageDraft}</span>}
               {revision.published && <span>{copy.currentPagePublication}</span>}
