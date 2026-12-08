@@ -60,3 +60,17 @@ Before updating an existing developer installation, take a database backup and r
 Signed-in users can change their own password by presenting their current password, a single-use token scoped to password change, and the configured HTTPS origin. The endpoint accepts no account ID and limits attempts independently from sign-in. The update compares the previously verified hash and checks that the account is still active. Success invalidates the current session, and other sessions fail credential-version refresh.
 
 Creating or disabling a delegated administrator and changing a password writes a corresponding audit event in the same transaction. The record contains the event type, actor and target public identifiers, and a UTC timestamp. It carries no email addresses, tokens, credentials or password hashes. If the event cannot be written the account change rolls back. Keep the audit table outside web access and back it up with the database.
+
+Signed-in administrators can list and revoke their own other sessions. Revocation checks the
+authenticated account on the server and requires the configured HTTPS origin and a single-use,
+operation-specific CSRF token. The administration lists when each session started and its current
+expiry. Its management identifier is distinct from the private cookie and cannot authenticate.
+Private session state and the database record must both be valid. Idle and maximum lifetimes remain
+30 minutes and eight hours respectively. Password changes and account disabling clear the associated
+registry entries. Manual revocation and its audit event commit together. Requests that have already
+passed authorization may complete while revocation is in progress.
+
+The first upgrade to this registry requires each administrator to sign in again. Migrate before
+switching the release. Older builds cannot enforce the registry after a code rollback. In that case,
+invalidate private admin session files before returning the rollback to service so revoked sessions
+cannot resume.

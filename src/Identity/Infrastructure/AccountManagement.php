@@ -113,6 +113,7 @@ final readonly class AccountManagement
                     if ((int) $changed !== 1) {
                         return false;
                     }
+                    $session->delete($config->table('admin_sessions'), ['account' => $id]);
                     AuditLog::record($session, $config, AuditLog::PASSWORD_CHANGED, $id, $id);
 
                     return true;
@@ -140,6 +141,7 @@ final readonly class AccountManagement
                 if ((int) $changed !== 1) {
                     return false;
                 }
+                $session->delete($config->table('admin_sessions'), ['account' => $id]);
                 AuditLog::record($session, $config, AuditLog::DISABLED, $actor, $id);
 
                 return true;

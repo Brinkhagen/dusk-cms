@@ -5,6 +5,15 @@ type Translations<T> = { [K in keyof T]: T[K] extends string ? string : Translat
 export const messages = {
   signIn: 'Anmelden',
   signOut: 'Abmelden',
+  activeSessions: 'Aktive Sitzungen',
+  sessionLimit: 'Sitzungen enden nach 30 Minuten Inaktivität oder acht Stunden nach der Anmeldung.',
+  sessionEnded: 'Die andere Sitzung wurde abgemeldet.',
+  sessionRequestFailed: 'Die Sitzungen konnten nicht aktualisiert werden. Lade sie neu und versuche es erneut.',
+  refreshSessions: 'Aktive Sitzungen aktualisieren',
+  sessionStarted: 'Begonnen',
+  sessionExpires: 'Läuft ab',
+  currentSession: 'Diese Sitzung',
+  endSession: 'Sitzung abmelden',
   changePassword: 'Passwort ändern',
   currentPassword: 'Aktuelles Passwort',
   newPassword: 'Neues Passwort',
@@ -263,6 +272,7 @@ export const messages = {
 export const securityActivityLabels = {
   'administrator.created': 'Administratorkonto erstellt',
   'administrator.disabled': 'Administratorkonto deaktiviert',
+  'account.session_revoked': 'Kontositzung widerrufen',
   'account.password_changed': 'Kontopasswort geändert',
   'extension.enabled': 'Mitgelieferte Erweiterung aktiviert',
   'extension.disabled': 'Mitgelieferte Erweiterung deaktiviert',

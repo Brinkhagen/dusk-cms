@@ -24,6 +24,7 @@ use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\OwnerAuthenticator;
 use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Identity\Infrastructure\OwnerProvider;
+use Dusk\Identity\Infrastructure\SessionRegistry;
 use Dusk\Identity\Presentation\AdminBoundary;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
@@ -107,6 +108,7 @@ return static function (ContainerConfigurator $container): void {
             service('security.csrf.token_manager'),
             service('security.token_storage'),
             '%kernel.project_dir%/var/identity/rate-limits',
+            service(SessionRegistry::class),
         ]);
 
     $container->services()
@@ -119,8 +121,15 @@ return static function (ContainerConfigurator $container): void {
         ->args([service(DatabaseConfigFile::class)]);
 
     $container->services()
+        ->set(SessionRegistry::class)
+        ->args([service(DatabaseConfigFile::class)]);
+    $container->services()
         ->set(AdminSession::class)
-        ->args([service('security.token_storage'), service('security.authorization_checker')]);
+        ->args([
+            service('security.token_storage'),
+            service('security.authorization_checker'),
+            service(SessionRegistry::class),
+        ]);
     $container->services()
         ->set(AdminController::class)
         ->args([
@@ -130,6 +139,7 @@ return static function (ContainerConfigurator $container): void {
             service('security.csrf.token_manager'),
             service(AccountManagement::class),
             service(AdminSession::class),
+            service(SessionRegistry::class),
         ])
         ->tag('controller.service_arguments');
 

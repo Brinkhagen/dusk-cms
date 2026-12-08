@@ -13,6 +13,7 @@ final class AuditLog
     public const string CREATED = 'administrator.created';
     public const string DISABLED = 'administrator.disabled';
     public const string PASSWORD_CHANGED = 'account.password_changed';
+    public const string SESSION_REVOKED = 'account.session_revoked';
 
     public static function record(
         Connection $transaction,

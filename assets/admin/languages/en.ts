@@ -1,6 +1,15 @@
 export const messages = {
   signIn: 'Sign in',
   signOut: 'Sign out',
+  activeSessions: 'Active sessions',
+  sessionLimit: 'Sessions close after 30 minutes of inactivity or eight hours from sign-in.',
+  sessionEnded: 'The other session was signed out.',
+  sessionRequestFailed: 'Sessions could not be updated. Refresh and try again.',
+  refreshSessions: 'Refresh active sessions',
+  sessionStarted: 'Started',
+  sessionExpires: 'Expires',
+  currentSession: 'This session',
+  endSession: 'Sign out session',
   changePassword: 'Change password',
   currentPassword: 'Current password',
   newPassword: 'New password',
@@ -260,6 +269,7 @@ export const messages = {
 export const securityActivityLabels = {
   'administrator.created': 'Administrator created',
   'administrator.disabled': 'Administrator disabled',
+  'account.session_revoked': 'Account session revoked',
   'account.password_changed': 'Account password changed',
   'extension.enabled': 'Bundled extension enabled',
   'extension.disabled': 'Bundled extension disabled',
