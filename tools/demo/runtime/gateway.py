@@ -289,7 +289,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                    if key.lower() in {"accept", "accept-language", "content-type", "cookie", "if-none-match",
                                       "if-modified-since", "origin", "referer", "user-agent", "x-dusk-csrf"}
                    and key.lower() not in requested_connection}
-        if self.command == "POST" and urlsplit(self.path).path == "/admin/backups/scheduled":
+        if self.command == "POST" and urlsplit(self.path).path == "/jobs/site-backup":
             authorization = self.headers.get_all("Authorization", [])
             if len(authorization) == 1 and len(authorization[0]) <= 128:
                 headers["Authorization"] = authorization[0]

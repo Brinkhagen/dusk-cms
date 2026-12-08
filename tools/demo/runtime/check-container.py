@@ -108,7 +108,7 @@ check(b"Alder Landscape" in request(first, "/")[2], "The first instance has the 
 check(b"Quayline" in request(second, "/")[2], "The second instance has the wrong site.")
 check(request(first, "/setup")[0] == 404, "The installer was reachable.")
 check(request(first, "/admin/backups")[0] == 403, "The vault did not enforce owner authentication.")
-check(request(first, "/admin/backups/scheduled", method="POST")[0] == 403,
+check(request(first, "/jobs/site-backup", method="POST")[0] == 403,
       "The scheduler accepted a request without its credential.")
 
 cookie = sign_in(first, email, password)
@@ -131,6 +131,13 @@ def backup_action(action):
 status, _, backup = backup_action({"action": "create"})
 check(status == 201, "The demo owner could not create a native backup.")
 backup_id = json.loads(backup)["id"]
+status, _, schedule = backup_action({"action": "schedule", "interval": 24})
+check(status == 200, "The demo owner could not configure native scheduling.")
+schedule_authorization = {"Authorization": "Bearer " + json.loads(schedule)["token"]}
+check(request(first, "/jobs/site-backup", method="POST", headers=schedule_authorization)[0] == 204,
+      "The valid schedule did not pass through the gateway.")
+check(request(second, "/jobs/site-backup", method="POST", headers=schedule_authorization)[0] == 403,
+      "An instance accepted a scheduler credential issued by another instance.")
 status, _, original = request(first, "/admin/site-identity", headers=current)
 check(status == 200, "The instance identity is unavailable to its owner.")
 identity = json.loads(original)
