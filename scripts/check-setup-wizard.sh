@@ -32,7 +32,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_identity", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {

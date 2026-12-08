@@ -114,6 +114,19 @@ export const copy = {
   extensionUninstall: 'Uninstall',
   extensionRemove: 'Remove registration',
   extensionConfirmRemoval: 'Remove this extension state?',
+  siteAppearanceTitle: 'Website appearance',
+  siteAppearanceOpen: 'Manage website appearance',
+  siteAppearanceOwner: 'Only the installation owner can change website appearance.',
+  siteAppearanceError: 'The website appearance request could not be completed.',
+  siteAppearanceConflict: 'The settings changed elsewhere. Review the current values before saving again.',
+  siteAppearanceSaved: 'Website appearance saved.',
+  siteAppearanceSave: 'Save website appearance',
+  siteName: 'Website name',
+  siteTagline: 'Tagline',
+  siteLogo: 'Logo',
+  siteNoLogo: 'Use the website name only',
+  siteCurrentLogo: 'Retain the current logo',
+  siteLogoPublic: 'The selected image is published as the website logo. Select an image uploaded in Media.',
   securityStatus: 'Security status',
   securityCheckRun: 'Run system checks',
   securityScanRun: 'Compare release files',
@@ -248,4 +261,11 @@ export const securityStatusLabels = {
   documentRoot: 'Document root points to the public directory',
   debugDisabled: 'Debug and PHP error display disabled',
   auditReadable: 'Security audit data is readable',
+} as const;
+
+
+export const siteAppearanceChoices = {
+  mode: { label: 'Website color mode', choices: { system: copy.system, light: copy.light, dark: copy.dark } },
+  palette: { label: 'Default palette', choices: { ink: 'Ink', paper: 'Paper', copper: 'Copper' } },
+  layout: { label: 'Post listing layout', choices: { grid: 'Grid', list: 'List' } },
 } as const;

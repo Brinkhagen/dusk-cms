@@ -5,6 +5,7 @@ import { Pages } from './Pages';
 import { ReadingTimeSettings } from './ReadingTimeSettings';
 import { SecurityActivity } from './SecurityActivity';
 import { SecurityStatus } from './SecurityStatus';
+import { SiteIdentity } from './SiteIdentity';
 import { SiteNavigation } from './SiteNavigation';
 import { ReviewedPhpSettings } from './ReviewedPhpSettings';
 import { TrustedReferenceSettings } from './TrustedReferenceSettings';
@@ -97,6 +98,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <Pages />}
             {location.pathname === '/admin' && <MediaLibrary />}
             {location.pathname === '/admin' && <SiteNavigation />}
+            {location.pathname === '/admin' && <SiteIdentity />}
             {location.pathname === '/admin' && <ReadingTimeSettings />}
             {location.pathname === '/admin' && <ExtensionPackages />}
             {location.pathname === '/admin' && <TrustedReferenceSettings />}

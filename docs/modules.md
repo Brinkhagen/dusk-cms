@@ -54,3 +54,17 @@ unexpected entries under the public directory, uses bounded reads and leaves fil
 without an inventory reports unavailable. An installed inventory is a drift baseline, not a signature, malware scan or
 proof of clean provenance. Compare against a separately retained, verified release when investigating suspected tampering.
 A reviewed external PHP package continues to use its own staged integrity contract.
+
+
+## DUSK Default 2027
+
+The native theme uses the existing public view roles, navigation, content blocks and restricted palette hook. It provides
+responsive editorial views, a shared masthead and footer, local system typography, and a single stylesheet without
+external asset calls. The installation owner sets the website name, tagline, logo, system/light/dark appearance,
+one of the built-in palettes and grid or list layout through **Website appearance**. An active restricted theme
+package takes precedence over the built-in palette. Revoking it restores the owner's default immediately.
+
+The first image of the published post serves as its cover on listing and detail views. Other image blocks retain their
+normal body positions. Selecting a library image as the logo exposes only that selected image at the fixed `/site-logo`
+route. It does not publish private media at their regular addresses. Clearing the logo restores the name-only header.
+Future builder work can provide content for the same typed public view roles and published block projection.

@@ -22,7 +22,7 @@ final readonly class AdminBoundary
             'admin_shell', 'admin_login', 'admin_session', 'admin_logout', 'admin_accounts', 'admin_password',
             'admin_pages', 'admin_page_draft', 'admin_page_publish', 'admin_page_revisions', 'admin_page_trash',
             'admin_posts', 'admin_post_draft', 'admin_post_publish', 'admin_post_revisions', 'admin_post_trash',
-            'admin_media', 'admin_media_image', 'admin_navigation', 'admin_reading_time',
+            'admin_media', 'admin_media_image', 'admin_site_identity', 'admin_navigation', 'admin_reading_time',
             'admin_extension_packages', 'admin_trusted_reference', 'admin_reviewed_php', 'admin_security_activity',
             'admin_security_status', 'admin_release_integrity',
         ];

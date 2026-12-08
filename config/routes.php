@@ -16,6 +16,7 @@ use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Presentation\AdminMediaController;
 use Dusk\Media\Presentation\PublicMediaController;
 use Dusk\Theme\Presentation\AdminNavigationController;
+use Dusk\Theme\Presentation\AdminSiteIdentityController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routes): void {
@@ -33,6 +34,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminSecurityStatusController::class)->methods(['GET']);
     $routes->add('admin_media', '/admin/media')->controller(AdminMediaController::class)->methods(['GET', 'POST']);
     $routes->add('admin_media_image', '/admin/media/{id}')->controller(AdminMediaController::class)->methods(['GET']);
+    $routes->add('admin_site_identity', '/admin/site-identity')
+        ->controller(AdminSiteIdentityController::class)->methods(['GET', 'POST']);
     $routes->add('admin_navigation', '/admin/navigation')
         ->controller(AdminNavigationController::class)->methods(['GET', 'POST']);
     $routes->add('admin_extension_packages', '/admin/extensions')
@@ -65,6 +68,7 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(PublicPageController::class)
         ->defaults(['kind' => 'post'])
         ->methods(['GET']);
+    $routes->add('public_site_logo', '/site-logo')->controller(PublicMediaController::class)->methods(['GET']);
     $routes->add('public_media', '/media/{id}')->controller(PublicMediaController::class)->methods(['GET']);
     $routes->add('public_home', '/')->controller(PublicPageController::class)->defaults(['kind' => 'page'])
         ->methods(['GET']);
