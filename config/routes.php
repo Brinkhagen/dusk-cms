@@ -51,6 +51,12 @@ return static function (RoutingConfigurator $routes): void {
         $routes->add("admin_$collection", $adminPath)
             ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'list'])
             ->methods(['GET', 'POST']);
+        $routes->add('admin_' . $kind . '_import', $adminPath . '/import')
+            ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'import'])
+            ->methods(['POST']);
+        $routes->add('admin_' . $kind . '_export', $adminPath . '/{id}/export')
+            ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'export'])
+            ->methods(['GET']);
         $actions = ['draft' => '', 'revisions' => '/revisions', 'trash' => '/trash', 'publish' => '/publish'];
         foreach ($actions as $action => $suffix) {
             $routes->add("admin_{$kind}_$action", $adminPath . '/{id}' . $suffix)

@@ -478,6 +478,22 @@ try {
   }
   if (!await themeReader.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
   await themeReader.close();
+  step = 'import and export a native text draft through the browser';
+  await page.getByText('Native content transfer', { exact: true }).click();
+  const nativeTransfer = {
+    format: 'dusk-content', schema: 1, kind: 'post', slug: 'portable-source', title: 'Portable post',
+    body: 'Portable text', blocks: [{ type: 'heading', value: 'A native heading' }],
+    category: 'news', tags: ['fixtures'], seo: { title: 'Portable SEO', description: '', index: false },
+  };
+  await page.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
+    name: 'dusk-content.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(nativeTransfer)),
+  });
+  await page.getByLabel('New content slug', { exact: true }).fill('portable-draft');
+  await page.getByRole('button', { name: 'Import as draft', exact: true }).click();
+  await page.getByText('Content imported as a draft.', { exact: true }).waitFor();
+  const transferDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export draft Portable post', exact: true }).click();
+  if ((await transferDownload).suggestedFilename() !== 'dusk-content.json') throw new Error();
   await page.getByText('Change password', { exact: true }).click();
   await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
   await page.getByLabel('New password').fill('discardable-replacement-owner-password');
