@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 from html import escape
+import fcntl
 import hashlib
 import hmac
 from http.client import HTTPConnection, HTTPException
@@ -369,12 +370,20 @@ def main():
         raise SystemExit("Run the demo gateway with its own unprivileged user.")
     if not HOST.fullmatch(args.domain) or "." not in args.domain or args.socket != args.socket.resolve():
         raise SystemExit("Use an explicit domain and an absolute Unix socket path.")
+    if args.socket.parent.stat().st_uid != os.getuid():
+        raise SystemExit("The gateway socket needs its own directory.")
     os.umask(0o007)
-    with Gateway(str(args.socket), args.domain, args.run) as gateway:
-        try:
-            gateway.serve_forever()
-        finally:
-            args.socket.unlink(missing_ok=True)
+    with args.socket.with_suffix(".lock").open("a+b") as singleton:
+        fcntl.flock(singleton, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.socket.exists():
+            if not args.socket.is_socket():
+                raise SystemExit("Unexpected gateway socket path.")
+            args.socket.unlink()
+        with Gateway(str(args.socket), args.domain, args.run) as gateway:
+            try:
+                gateway.serve_forever()
+            finally:
+                args.socket.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

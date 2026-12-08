@@ -29,7 +29,7 @@ cleanup() {
   exit "$result"
 }
 trap cleanup EXIT
-sudo -n python3 tools/demo/runtime/operator.py --private "$scratch/private" --run "$scratch/run" \
+sudo -n python3 tools/demo/runtime/demo_operator.py --private "$scratch/private" --run "$scratch/run" \
   --image "$image" --domain demo.test --gateway-gid "$(id -g)" --previews &
 operator=$!
 for ((attempt=0; attempt<60; attempt++)); do

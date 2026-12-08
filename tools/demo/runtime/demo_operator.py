@@ -240,6 +240,21 @@ class Broker(socketserver.ThreadingUnixStreamServer):
         log.error("demo broker request failed")
 
 
+def dedicated_directory(path: Path, group: int, mode: int):
+    marker = path / ".dusk-demo-directory"
+    try:
+        path.mkdir(mode=mode)
+    except FileExistsError:
+        details = path.stat(follow_symlinks=False)
+        if (not stat.S_ISDIR(details.st_mode) or details.st_uid != 0 or details.st_gid != group
+                or stat.S_IMODE(details.st_mode) != mode or not marker.is_file() or marker.is_symlink()):
+            raise SystemExit("The existing path does not belong to the demo operator.")
+        return
+    os.chown(path, 0, group)
+    os.chmod(path, mode)
+    marker.touch(mode=0o600, exist_ok=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private", type=Path, required=True)
@@ -255,12 +270,8 @@ def main():
     for path in (arguments.private, arguments.run):
         if not path.is_absolute() or path != path.resolve() or len(os.fsencode(path)) > 52:
             raise SystemExit("Use short, dedicated absolute operator paths.")
-    arguments.private.mkdir(mode=0o700, exist_ok=True)
-    if arguments.private.stat().st_uid != 0 or stat.S_IMODE(arguments.private.stat().st_mode) != 0o700:
-        raise SystemExit("Operator state must be root-only.")
-    arguments.run.mkdir(mode=0o750, exist_ok=True)
-    os.chown(arguments.run, 0, arguments.gateway_gid)
-    os.chmod(arguments.run, 0o750)
+    dedicated_directory(arguments.private, 0, 0o700)
+    dedicated_directory(arguments.run, arguments.gateway_gid, 0o750)
     sockets = arguments.run / "sites"
     sockets.mkdir(mode=0o750, exist_ok=True)
     os.chown(sockets, 0, arguments.gateway_gid)

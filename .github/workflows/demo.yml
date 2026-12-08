@@ -84,7 +84,10 @@ jobs:
           tools: composer:2.11.3
           coverage: none
       - name: Test expiry, quota races, portal CSRF and preview access
-        run: python3 -m unittest discover -s tools/demo/runtime -v
+        run: |
+          python3 tools/demo/runtime/demo_operator.py --help
+          python3 tools/demo/runtime/gateway.py --help
+          python3 -m unittest discover -s tools/demo/runtime -v
       - name: Verify the isolated demo image and real DUSK sessions
         run: |
           bash scripts/build-developer-zip.sh
