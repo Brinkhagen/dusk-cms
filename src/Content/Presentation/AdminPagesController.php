@@ -15,6 +15,7 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
 use InvalidArgumentException;
 use JsonException;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +44,9 @@ final readonly class AdminPagesController
             }
             $action = $request->attributes->get('action');
             if ($request->getRealMethod() !== 'POST') {
+                if ($action === 'export' && $id !== null) {
+                    return $this->export($id, $kind);
+                }
                 if ($action === 'revisions' && $id !== null) {
                     return $this->history($request, $id, $kind);
                 }
@@ -62,12 +66,13 @@ final readonly class AdminPagesController
             if ($body === false || strlen($body) > 262144) {
                 return AdminController::error(400);
             }
-            $input = json_decode($body, true, depth: 4, flags: JSON_THROW_ON_ERROR);
+            $input = json_decode($body, true, depth: $action === 'import' ? 8 : 4, flags: JSON_THROW_ON_ERROR);
             if (!is_array($input)) {
                 return AdminController::error(400);
             }
 
             return match ($action) {
+                'import' => $this->import($input, $actor, $kind),
                 'draft' => $id === null ? AdminController::error(400) : $this->edit($input, $id, $actor, $kind),
                 'publish' => $id === null ? AdminController::error(400) : $this->publish($input, $id, $kind),
                 'revisions' => $id === null
@@ -83,6 +88,78 @@ final readonly class AdminPagesController
         } catch (Throwable) {
             return AdminController::error(503);
         }
+    }
+
+    private function export(string $id, ContentKind $kind): Response
+    {
+        if (!Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
+            return AdminController::error(400);
+        }
+        $draft = $this->pages->draft($id, $kind);
+        if ($draft === null) {
+            return AdminController::error(404);
+        }
+        $blocks = [];
+        foreach ($draft['blocks'] as $block) {
+            if ($block['type'] === 'image') {
+                return AdminController::error(422);
+            }
+            $blocks[] = ['type' => $block['type'], 'value' => $block['value']];
+        }
+
+        return new JsonResponse([
+            'format' => 'dusk-content',
+            'schema' => 1,
+            'kind' => $kind->value,
+            'slug' => $draft['slug'],
+            'title' => $draft['title'],
+            'body' => $draft['body'],
+            'seo' => $draft['seo'],
+            'category' => $draft['category'],
+            'tags' => $draft['tags'],
+            'blocks' => $blocks,
+        ], headers: AdminController::HEADERS + [
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Disposition' => HeaderUtils::makeDisposition('attachment', 'dusk-content.json'),
+        ]);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function import(array $input, string $actor, ContentKind $kind): Response
+    {
+        if (
+            count($input) !== 2 || !is_string($target = $input['slug'] ?? null)
+            || !is_array($data = $input['transfer'] ?? null) || count($data) !== 10
+            || ($data['format'] ?? null) !== 'dusk-content' || ($data['schema'] ?? null) !== 1
+            || ($data['kind'] ?? null) !== $kind->value
+            || !is_string($slug = $data['slug'] ?? null) || !is_string($title = $data['title'] ?? null)
+            || !is_string($body = $data['body'] ?? null) || !is_string($category = $data['category'] ?? null)
+            || !is_array($tags = $data['tags'] ?? null) || !array_is_list($tags) || count($tags) > 8
+        ) {
+            return AdminController::error(400);
+        }
+        foreach ($tags as $tag) {
+            if (!is_string($tag) || !PostTerms::validSlug($tag)) {
+                return AdminController::error(400);
+            }
+        }
+        if ($kind === ContentKind::Page && ($category !== '' || $tags !== [])) {
+            return AdminController::error(400);
+        }
+        $blocks = new ContentBlocks($data['blocks'] ?? null);
+        foreach ($blocks->items as $block) {
+            if ($block['type'] === 'image') {
+                return AdminController::error(422);
+            }
+        }
+        $seo = SeoFields::parse($data['seo'] ?? null);
+        $terms = $kind === ContentKind::Post ? new PostTerms($category, implode(',', $tags)) : null;
+        $source = new PageDraft($slug, $title, $body);
+        $draft = $source->slug === $target ? $source : new PageDraft($target, $source->title, $source->body);
+
+        return new JsonResponse([
+            'id' => $this->pages->create($draft, $actor, $kind, $terms, $blocks, $seo),
+        ], 201, AdminController::HEADERS);
     }
 
     private function history(Request $request, string $id, ContentKind $kind): Response

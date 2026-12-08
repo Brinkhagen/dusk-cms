@@ -146,6 +146,24 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 201 ]]
 page_id="$(jq -er .id "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 403 ]]
+[[ "$(request "$base/admin/pages/$page_id/export")" == 200 ]]
+grep -qi '^Content-Disposition: attachment' "$temporary/headers"
+jq -e '.format == "dusk-content" and .kind == "page" and .seo.title == "First search title"'   "$temporary/body" >/dev/null
+transfer="$(jq -c '{slug:"fixture-copy", transfer:.}' "$temporary/body")"
+[[ "$(request "$base/admin/pages")" == 200 ]]
+transfer_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$transfer_csrf" "$transfer" /admin/pages/import https://other.example)" == 403 ]]
+[[ "$(page_mutation "$transfer_csrf" "$transfer" /admin/pages/import)" == 201 ]]
+copy_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/pages/fixture-copy")" == 404 ]]
+[[ "$(request "$base/admin/pages/$copy_id")" == 200 ]]
+jq -e '.draft.slug == "fixture-copy" and .draft.seo.title == "First search title"' "$temporary/body" >/dev/null
+transfer_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$transfer_csrf" "$transfer" /admin/pages/import)" == 409 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+transfer_csrf="$(jq -er .csrf "$temporary/body")"
+invalid_transfer="$(jq -c '.slug = "bad-copy" | .transfer.kind = "post"' <<< "$transfer")"
+[[ "$(page_mutation "$transfer_csrf" "$invalid_transfer" /admin/pages/import)" == 400 ]]
 [[ "$(request "$base/pages/fixture-page")" == 404 ]]
 [[ "$(request "$base/robots.txt")" == 200 ]]
 grep -Fxq "Sitemap: $DUSK_ADMIN_ORIGIN/sitemap.xml" "$temporary/body"
@@ -431,6 +449,7 @@ blocks_data="$(jq -cn --arg image "$media_id" '{slug:"fixture-blocks",title:"Com
 ]}')"
 [[ "$(page_mutation "$page_csrf" "$blocks_data" /admin/pages)" == 201 ]]
 blocks_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/admin/pages/$blocks_id/export")" == 422 ]]
 [[ "$(request "$base/media/$media_id")" == 404 ]]
 [[ "$(request "$base/admin/pages/$blocks_id")" == 200 ]]
 blocks_revision="$(jq -er .draft.revision "$temporary/body")"

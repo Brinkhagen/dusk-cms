@@ -79,3 +79,12 @@ cookies keep the normal no-store policy. Each validator is derived after renderi
 changes the representation immediately and a matching validator avoids transferring the response body. There is no
 shared HTML cache. `DUSK_MEASURE_PUBLIC_REQUESTS=1` exposes controller wall time as a fixed-name Server-Timing metric.
 Both options are configured through the host environment and default to off.
+
+
+## Native content transfer
+
+On the active Pages or Posts screen, export a current text draft as a versioned `dusk-content` JSON file. It carries the
+title, body, text blocks, classification and SEO fields. Imports are validated against the same content rules as the
+editor, require an explicit destination slug and create a draft in one transaction. Duplicate slugs leave existing
+content untouched. Invalid files and content containing media receive distinct errors. This format does not yet carry
+binary media, revision history, application settings or a database backup. Exported drafts are private downloads.
