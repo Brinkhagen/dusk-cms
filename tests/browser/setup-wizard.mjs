@@ -798,6 +798,30 @@ try {
   await publicTheme.getByRole('link', { name: 'Fixture Studio', exact: true }).waitFor();
   await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
   await publicTheme.locator('.story-cover img').waitFor();
+  step = 'prepare a downloaded backup with its separately saved recovery key';
+  await backups.getByRole('button', { name: 'Download recovery key', exact: true }).click();
+  const keyForm = backups.getByRole('form', { name: 'Download recovery key', exact: true });
+  await keyForm.getByLabel('Email', { exact: true }).fill('owner@example.test');
+  await keyForm.getByLabel('Current password', { exact: true }).fill('discardable-fixture-owner-password');
+  const keyDownload = page.waitForEvent('download');
+  await keyForm.getByRole('button', { name: 'Download recovery key', exact: true }).click();
+  const savedKey = await keyDownload;
+  const savedKeyBytes = readFileSync(await savedKey.path());
+  if (savedKey.suggestedFilename() !== 'dusk-restore.key' || savedKeyBytes.length !== 32) throw new Error();
+  await backups.getByText('Prepare recovery from an offline backup', { exact: true }).click();
+  const portable = backups.locator('details[open]').filter({
+    has: page.getByRole('button', { name: 'Verify for this installation', exact: true }),
+  });
+  await portable.getByLabel('Upload encrypted backup', { exact: true }).setInputFiles({
+    name: snapshot.suggestedFilename(), mimeType: 'application/octet-stream', buffer: snapshotFile,
+  });
+  await portable.getByLabel('Recovery key file', { exact: true }).setInputFiles({
+    name: 'dusk-restore.key', mimeType: 'application/octet-stream', buffer: savedKeyBytes,
+  });
+  await portable.getByRole('button', { name: 'Verify for this installation', exact: true }).click();
+  await backups.getByText('Backup uploaded and verified.', { exact: true }).waitFor();
+  await publicTheme.reload();
+  await publicTheme.locator('.story-cover img').waitFor();
   await previewPage.close();
   await publicTheme.close();
   await page.getByText('Change password', { exact: true }).click();

@@ -127,6 +127,22 @@ final readonly class SiteSnapshot
         }
     }
 
+    public function retarget(string $plain): string
+    {
+        $data = json_decode($plain, true, depth: 8, flags: JSON_THROW_ON_ERROR);
+        if (
+            !is_array($data) || !is_string($original = $data['installation'] ?? null)
+            || preg_match('/\A[a-f0-9]{64}\z/', $original) !== 1
+        ) {
+            throw new InvalidArgumentException('Backup installation identity is invalid.');
+        }
+        $data['installation'] = $this->installation();
+        $portable = json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        $this->inspect($portable);
+
+        return $portable;
+    }
+
     public function restore(string $json, string $actor): void
     {
         $config = $this->configuration->resolve();
