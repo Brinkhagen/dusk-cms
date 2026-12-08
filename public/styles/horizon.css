@@ -54,7 +54,7 @@
 }
 
 .horizon-intro figure { margin: 0; min-width: 0; }
-.horizon-intro img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .75rem; }
+.horizon-intro img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .75rem; }
 .horizon-intro figcaption { margin-top: .55rem; overflow-wrap: anywhere; }
 .horizon-action { margin-top: 1.2rem; }
 .horizon-action, .horizon-directory a {
@@ -81,7 +81,7 @@
 .horizon-directory a { display: flex; justify-content: space-between; gap: .75rem; }
 .horizon-stories article { overflow: clip; border: 1px solid var(--rule); border-radius: .65rem; background: var(--surface); }
 .horizon-stories article > div { padding: clamp(1rem, 3vw, 2rem); min-width: 0; overflow-wrap: anywhere; }
-.horizon-stories img { display: block; inline-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.horizon-stories img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .horizon-stories :is(h2,h3) { margin: 0; font-size: clamp(1.25rem, 2.2vw, 1.8rem); line-height: 1.2; }
 .horizon-stories p { max-inline-size: 62ch; color: var(--muted); }
 

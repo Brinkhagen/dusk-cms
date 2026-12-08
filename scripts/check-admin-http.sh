@@ -875,13 +875,19 @@ php -r '
     $id = $foreign->write(json_encode($data, JSON_THROW_ON_ERROR), false);
     file_put_contents($argv[1] . "/offline.dusk", $foreign->bytes($id));
     file_put_contents($argv[1] . "/offline.key", $foreign->key());
+    $data["tables"]["content_translations"][0]["published_revision_id"] = "999999999";
+    $broken = $foreign->write(json_encode($data, JSON_THROW_ON_ERROR), false);
+    file_put_contents($argv[1] . "/bad-references.dusk", $foreign->bytes($broken));
     file_put_contents($argv[1] . "/wrong.key", random_bytes(32));
 ' -- "$temporary"
 portable_recovery() {
   request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $1" \
-    -F "archive=@$temporary/offline.dusk" -F "key=@$temporary/$2" "$backups/recover"
+    -F "archive=@$temporary/${3:-offline.dusk}" -F "key=@$temporary/$2" "$backups/recover"
 }
 [[ "$(portable_recovery "$backup_csrf" wrong.key)" == 400 ]]
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(portable_recovery "$backup_csrf" offline.key bad-references.dusk)" == 400 ]]
 [[ "$(request "$backups")" == 200 ]]
 backup_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(portable_recovery "$backup_csrf" offline.key)" == 201 ]]

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Dusk\Maintenance\Backup;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\TransactionIsolationLevel;
 use Dusk\Audit\Infrastructure\AuditLog;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Media\Infrastructure\MediaLibrary;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfig;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
+use Dusk\Theme\Domain\SiteAppearance;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Filesystem\Filesystem;
@@ -46,6 +48,8 @@ final readonly class SiteSnapshot
         $config = $this->configuration->resolve();
         $connection = DatabaseConnection::open($config);
         try {
+            $connection->setTransactionIsolation(TransactionIsolationLevel::REPEATABLE_READ);
+
             return $connection->transactional(function (Connection $database) use ($config, $repair): string {
                 $tables = [];
                 $budget = BackupVault::LIMIT - 2048;
@@ -240,6 +244,7 @@ final readonly class SiteSnapshot
             }
         }
 
+        $this->checkNativeReferences($validated);
         $media = [];
         foreach ($validated['media_assets'] as $entry) {
             $id = $entry['public_id'];
@@ -258,6 +263,54 @@ final readonly class SiteSnapshot
         }
 
         return ['tables' => $validated, 'media' => $media];
+    }
+
+    /** @param Rows $tables */
+    private function checkNativeReferences(array $tables): void
+    {
+        foreach (self::REVISIONED as $table) {
+            $rows = $tables[$table];
+            if (count($rows) !== 1 || $this->identity($rows[0]['id'] ?? null) !== '1') {
+                throw new InvalidArgumentException('Backup site settings are incomplete.');
+            }
+        }
+        $appearance = $tables['theme_identity'][0]['settings'] ?? null;
+        if (!is_string($appearance)) {
+            throw new InvalidArgumentException('Backup site appearance is invalid.');
+        }
+        $settings = json_decode($appearance, true, depth: 4, flags: JSON_THROW_ON_ERROR);
+        if ($settings !== []) {
+            SiteAppearance::parse($settings);
+        }
+
+        $revisions = [];
+        foreach ($tables['content_revisions'] as $row) {
+            $id = 'revision-' . $this->identity($row['id']);
+            if (isset($revisions[$id])) {
+                throw new InvalidArgumentException('Backup contains duplicate content revisions.');
+            }
+            $revisions[$id] = $this->identity($row['translation_id']);
+        }
+        foreach ($tables['content_translations'] as $row) {
+            $translation = $this->identity($row['id']);
+            foreach (['draft_revision_id', 'published_revision_id'] as $reference) {
+                if ($row[$reference] !== null) {
+                    $revision = 'revision-' . $this->identity($row[$reference]);
+                    if (($revisions[$revision] ?? null) !== $translation) {
+                        throw new InvalidArgumentException('Backup contains an invalid publication reference.');
+                    }
+                }
+            }
+        }
+    }
+
+    private function identity(int|string|null $value): string
+    {
+        if ($value === null || preg_match('/\A[1-9][0-9]{0,19}\z/', (string) $value) !== 1) {
+            throw new InvalidArgumentException('Invalid native record identity.');
+        }
+
+        return (string) $value;
     }
 
     /**

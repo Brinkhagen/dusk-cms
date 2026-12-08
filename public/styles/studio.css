@@ -67,7 +67,7 @@
 .studio-grid li { min-width: 0; border-block-end: 1px solid var(--rule); }
 .studio-grid a { display: block; color: var(--text); text-decoration-thickness: .075em; text-underline-offset: .15em; }
 .studio-grid :is(h2,h3) { margin: .7rem 0 1.1rem; font: bold clamp(1.4rem, 4vw, 2.15rem)/1.13 var(--display); overflow-wrap: anywhere; }
-.studio-grid img { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.studio-grid img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; object-fit: cover; }
 .studio-grid .studio-text article { min-block-size: 8rem; padding: 1.2rem; background: var(--surface); }
 .studio-grid p { max-width: 45ch; overflow-wrap: anywhere; }
 

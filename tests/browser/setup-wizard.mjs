@@ -595,6 +595,12 @@ try {
     await root.waitFor();
     await root.locator(views[id].home).waitFor();
     await previewPage.getByRole('link', { name: 'Cover fixture article', exact: true }).waitFor();
+    const cover = previewPage.locator('#content img').first();
+    await cover.waitFor();
+    if (!await cover.evaluate((element) => element.getBoundingClientRect().height > 75)) {
+      step += ' (collapsed cover)';
+      throw new Error();
+    }
     if (await previewPage.getByText('Portable post', { exact: true }).count() !== 0) throw new Error();
     for (const width of [320, 390, 768, 1440, 1920]) {
       await previewPage.setViewportSize({ width, height: 900 });
