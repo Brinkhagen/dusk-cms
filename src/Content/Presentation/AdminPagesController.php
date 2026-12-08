@@ -8,6 +8,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
+use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Identity\Presentation\AdminController;
@@ -146,6 +147,7 @@ final readonly class AdminPagesController
     {
         $terms = $this->classification($input, $kind);
         $blocks = $this->blocks($input);
+        $seo = $this->seo($input);
         $revision = $input['revision'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
@@ -157,7 +159,7 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
 
-        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms, $blocks)) {
+        return match ($this->pages->edit($id, $revision, $title, $body, $actor, $kind, $terms, $blocks, $seo)) {
             true => new Response(null, 204, AdminController::HEADERS),
             false => AdminController::error(409),
             null => AdminController::error(404),
@@ -208,6 +210,7 @@ final readonly class AdminPagesController
     {
         $terms = $this->classification($input, $kind);
         $blocks = $this->blocks($input);
+        $seo = $this->seo($input);
         $slug = $input['slug'] ?? null;
         $title = $input['title'] ?? null;
         $body = $input['body'] ?? null;
@@ -216,8 +219,20 @@ final readonly class AdminPagesController
         }
 
         return new JsonResponse([
-            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind, $terms, $blocks),
+            'id' => $this->pages->create(new PageDraft($slug, $title, $body), $actor, $kind, $terms, $blocks, $seo),
         ], 201, AdminController::HEADERS);
+    }
+
+    /** @param array<array-key, mixed> $input */
+    private function seo(array &$input): ?SeoFields
+    {
+        if (!array_key_exists('seo', $input)) {
+            return null;
+        }
+        $seo = SeoFields::parse($input['seo']);
+        unset($input['seo']);
+
+        return $seo;
     }
 
     /** @param array<array-key, mixed> $input */

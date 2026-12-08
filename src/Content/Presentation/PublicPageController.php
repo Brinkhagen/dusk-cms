@@ -6,6 +6,7 @@ namespace Dusk\Content\Presentation;
 
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PostTerms;
+use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
 use Dusk\Extension\Infrastructure\ReadingTimeState;
@@ -23,6 +24,7 @@ final readonly class PublicPageController
         private DefaultTheme $theme,
         private ReadingTimeState $readingTime,
         private ReadingTimeExtension $readingTimeExtension,
+        private PublicSeo $seo,
     ) {
     }
 
@@ -48,7 +50,17 @@ final readonly class PublicPageController
                 $page['readingMinutes'] = $this->readingTimeExtension->minutes($text);
             }
 
-            return $this->theme->render(ThemeView::Document, $page, $request->getPathInfo());
+            $path = ($kind === ContentKind::Post ? '/posts/' : '/pages/') . rawurlencode($slug);
+            $page['metadata'] = $this->seo->metadata(
+                $path,
+                $page['title'],
+                $page['seo'],
+                $kind === ContentKind::Post,
+                false,
+            );
+            unset($page['seo']);
+
+            return $this->theme->render(ThemeView::Document, $page, $path);
         } catch (Throwable) {
             return new Response('Page unavailable', 503, ['Cache-Control' => 'no-store']);
         }
@@ -59,7 +71,10 @@ final readonly class PublicPageController
         try {
             $recent = $this->pages->publishedPosts('', '', '');
 
-            return $this->theme->render(ThemeView::Home, ['posts' => array_slice($recent, 0, 10)], '/');
+            return $this->theme->render(ThemeView::Home, [
+                'posts' => array_slice($recent, 0, 10),
+                'metadata' => $this->seo->metadata('/', 'Home', new SeoFields(), false, false),
+            ], '/');
         } catch (Throwable) {
             return new Response('Home unavailable', 404, ['Cache-Control' => 'no-store']);
         }
@@ -82,6 +97,13 @@ final readonly class PublicPageController
 
         return $this->theme->render(ThemeView::Posts, [
             'posts' => array_slice($posts, 0, 50),
+            'metadata' => $this->seo->metadata(
+                '/posts',
+                'Posts',
+                new SeoFields(),
+                false,
+                $before !== '' || $category !== '' || $tag !== '',
+            ),
             'category' => $category,
             'tag' => $tag,
             'earlier' => count($posts) > 50

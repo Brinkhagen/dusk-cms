@@ -7,6 +7,7 @@ use Dusk\Audit\Infrastructure\RecentSecurityEvents;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Content\Presentation\PublicSeo;
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
 use Dusk\Extension\Infrastructure\ReadingTimeState;
@@ -149,6 +150,8 @@ return static function (ContainerConfigurator $container): void {
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
         ->tag('controller.service_arguments');
+    $container->services()->set(PublicSeo::class)->args([service(Pages::class)])
+        ->tag('controller.service_arguments');
     $container->services()
         ->set(PublicPageController::class)
         ->args([
@@ -156,6 +159,7 @@ return static function (ContainerConfigurator $container): void {
             service(DefaultTheme::class),
             service(ReadingTimeState::class),
             service(ReadingTimeExtension::class),
+            service(PublicSeo::class),
         ])
         ->tag('controller.service_arguments');
 

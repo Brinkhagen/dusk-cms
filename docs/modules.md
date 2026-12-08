@@ -31,6 +31,19 @@ the private audit table. The authenticated endpoint is owner-only and private, a
 without substituting sample events.
 
 
+## Search and sharing
+
+Pages and posts store optional search titles, descriptions and an indexing preference with each content revision.
+Publishing activates that revision's metadata. A revision restored as a draft remains private until it is republished.
+The native theme uses the content title if the search title is empty. It emits canonical URLs, Open Graph metadata,
+and WebPage or Article microdata. Filtered lists and pagination omit canonical and indexing hints for the unfiltered page.
+
+Set `DUSK_PUBLIC_ORIGIN` to the canonical HTTPS origin through the hosting configuration. The authenticated origin is
+the fallback. Request Host headers never choose canonical URLs. Indexing is off by default on new installations and
+development previews. The hosting operator can enable it with `DUSK_ALLOW_INDEXING=1`. Then the site's robots file links
+the sitemap. It contains only published, non-trashed, indexable entries. A per-revision indexing opt-out still takes
+effect. The single XML sitemap reports unavailable when capacity is exceeded. Filtered lists and opt-out documents
+send a noindex directive even while the site allows indexing.
 The owner can also run live **Security status** checks for PHP capabilities, administration HTTPS, cookie policy,
 the private rate-limiter directory, document root, debug/error display and audit reads. Each result describes the
 individual check. The status view does not bypass host enforcement or change security settings.

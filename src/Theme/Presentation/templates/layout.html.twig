@@ -3,7 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %}</title>
+    <title>{% if metadata is defined %}{{ metadata.title }}{% else %}{% block title %}{% endblock %}{% endif %}</title>
+    {% if metadata is defined %}
+      <meta name="robots" content="{{ metadata.index ? 'index, follow' : 'noindex, follow' }}">
+      {% if metadata.description %}
+        <meta name="description" content="{{ metadata.description }}">
+        <meta property="og:description" content="{{ metadata.description }}">
+      {% endif %}
+      {% if metadata.canonical %}
+        <link rel="canonical" href="{{ metadata.canonical }}">
+        <meta property="og:url" content="{{ metadata.canonical }}">
+      {% endif %}
+      <meta property="og:title" content="{{ metadata.title }}">
+      <meta property="og:type" content="{{ metadata.article ? 'article' : 'website' }}">
+    {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
   </head>
   <body{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
