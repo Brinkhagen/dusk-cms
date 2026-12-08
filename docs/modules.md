@@ -88,3 +88,11 @@ title, body, text blocks, classification and SEO fields. Imports are validated a
 editor, require an explicit destination slug and create a draft in one transaction. Duplicate slugs leave existing
 content untouched. Invalid files and content containing media receive distinct errors. This format does not yet carry
 binary media, revision history, application settings or a database backup. Exported drafts are private downloads.
+
+
+## Administration language
+
+The sign-in screen and dashboard offer a German and English language selector. The choice is local to the browser
+and covers the admin catalog, date formatting and document language. Switching language reloads the administration.
+Additional catalogs type-check against the English keys. API identifiers and package-authored or public content retain
+their own language. Locale-based public routing and translation editing are separate content work.

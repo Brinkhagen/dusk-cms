@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { localizePackageDiagnostic } from './localizePackageDiagnostic';
 import { copy } from './copy';
 
 type State = 'registered' | 'installed' | 'active';
@@ -92,7 +93,7 @@ export function ExtensionPackages() {
       if (reason === 'trusted_php_requires_review') {
         setError(copy.extensionTrustedBlocked);
       } else if (response.status === 409) {
-        setError(typeof reason === 'string' && reason !== 'Conflict' ? reason : copy.extensionChanged);
+        setError(typeof reason === 'string' && reason !== 'Conflict' ? localizePackageDiagnostic(reason) : copy.extensionChanged);
       } else {
         setError(copy.extensionPackageError);
       }
@@ -166,7 +167,7 @@ export function ExtensionPackages() {
                 ? (manifest.profile === 'forest' ? copy.extensionForestProfile : copy.extensionHarborProfile)
                 : manifest.notice}</p>
               {entry.issues.length > 0 && <ul className="list-disc space-y-1 ps-5">
-                {entry.issues.map((issue) => <li key={issue}>{issue}</li>)}
+                {entry.issues.map((issue) => <li key={issue}>{localizePackageDiagnostic(issue)}</li>)}
               </ul>}
               <details className="min-w-0">
                 <summary>{copy.extensionDetails}</summary>
