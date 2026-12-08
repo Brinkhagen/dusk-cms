@@ -31,6 +31,13 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Maintenance\Backup\AdminBackupController;
+use Dusk\Maintenance\Backup\BackupService;
+use Dusk\Maintenance\Backup\BackupSchedule;
+use Dusk\Maintenance\Backup\BackupVault;
+use Dusk\Maintenance\Backup\RecoveryLock;
+use Dusk\Maintenance\Backup\ScheduledBackupController;
+use Dusk\Maintenance\Backup\SiteSnapshot;
 use Dusk\Maintenance\Infrastructure\PerformanceSettings;
 use Dusk\Maintenance\Infrastructure\PublicHtmlCache;
 use Dusk\Maintenance\Presentation\AdminPerformanceController;
@@ -199,6 +206,35 @@ return static function (ContainerConfigurator $container): void {
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
         ->tag('controller.service_arguments');
+    $container->services()->set(RecoveryLock::class)
+        ->args(['%kernel.project_dir%'])
+        ->tag('kernel.event_listener', ['event' => 'kernel.request', 'method' => 'enter', 'priority' => 28])
+        ->tag('kernel.event_listener', ['event' => 'kernel.finish_request', 'method' => 'leave', 'priority' => -32]);
+    $container->services()->set(BackupVault::class)->args(['%kernel.project_dir%']);
+    $container->services()->set(SiteSnapshot::class)
+        ->args([service(DatabaseConfigFile::class), service(SetupAuthorization::class), '%kernel.project_dir%']);
+    $container->services()->set(BackupService::class)
+        ->args([service(BackupVault::class), service(SiteSnapshot::class)]);
+    $container->services()->set(BackupSchedule::class)
+        ->args(['%kernel.project_dir%', service(BackupService::class)]);
+    $container->services()->set(ScheduledBackupController::class)
+        ->args([service(BackupSchedule::class), service(RecoveryLock::class), service(SetupAuthorization::class)])
+        ->tag('controller.service_arguments');
+    $container->services()->set(AdminBackupController::class)
+        ->args([
+            service(AdminSession::class),
+            service('security.authorization_checker'),
+            service('security.csrf.token_manager'),
+            service(RecoveryLock::class),
+            service(BackupVault::class),
+            service(BackupService::class),
+            service(BackupSchedule::class),
+            service(OwnerCredentials::class),
+            service(DatabaseConfigFile::class),
+            '%kernel.project_dir%',
+        ])
+        ->tag('controller.service_arguments');
+
     $container->services()->set(PerformanceSettings::class)->args(['%kernel.project_dir%']);
     $container->services()->set(PublicHtmlCache::class)->args(['%kernel.cache_dir%']);
     $container->services()->set(PublicResponsePerformance::class);

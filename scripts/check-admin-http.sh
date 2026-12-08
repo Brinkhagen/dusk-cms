@@ -104,6 +104,7 @@ cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
 [[ "$(request "$base/admin/performance")" == 403 ]]
+[[ "$(request "$base/admin/backups")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
 [[ "$(request "$base/admin/themes")" == 403 ]]
 [[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 403 ]]
@@ -794,6 +795,62 @@ rename_audit audit_events_hold audit_events
 [[ "$activity_status" == 503 ]]
 [[ "$status_without_audit" == 200 ]]
 jq -e '.checks.auditReadable == false' "$temporary/body" >/dev/null
+backups="$base/admin/backups"
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_csrf" '{"action":"create"}' /admin/backups https://other.example)" == 403 ]]
+[[ "$(page_mutation "$backup_csrf" '{"action":"create"}' /admin/backups)" == 201 ]]
+[[ "$(page_mutation "$backup_csrf" '{"action":"create"}' /admin/backups)" == 403 ]]
+[[ "$(request "$backups")" == 200 ]]
+backup_id="$(jq -er '.backups[0].id' "$temporary/body")"
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_csrf" "{\"action\":\"verify\",\"id\":\"$backup_id\"}" /admin/backups)" == 200 ]]
+jq -e '.records > 0 and .files == 2' "$temporary/body" >/dev/null
+[[ "$(request "$backups/$backup_id")" == 200 ]]
+grep -qi '^Content-Disposition: attachment' "$temporary/headers"
+cp "$temporary/body" "$temporary/test-backup.dusk"
+[[ "$(request "$base/var/backups/$backup_id.dusk")" == 404 ]]
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+printf 'changed' >>"$temporary/test-backup.dusk"
+[[ "$(request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $backup_csrf" \
+  -H 'Content-Type: application/octet-stream' --data-binary "@$temporary/test-backup.dusk" "$backups/upload")" == 400 ]]
+[[ "$(request "$base/admin/pages/$copied_page")" == 200 ]]
+backup_page_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_page_csrf" "{\"revision\":\"$copied_revision\",\"trashed\":true}" \
+  "/admin/pages/$copied_page/trash")" == 204 ]]
+[[ "$(request "$base/media/$copied_image")" == 404 ]]
+mv -- "var/media/$copied_image.bin" "$temporary/removed-backup-media"
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+restore="$(jq -cn --arg id "$backup_id" \
+  '{action:"restore",id:$id,email:"owner@example.test",password:"replacement-fixture-owner-password"}')"
+rename_audit audit_events audit_events_hold
+restore_status="$(page_mutation "$backup_csrf" "$restore" /admin/backups)" || restore_status=''
+rename_audit audit_events_hold audit_events
+[[ "$restore_status" == 503 ]]
+[[ "$(request "$base/pages/fixture-copied-image")" == 404 ]]
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_csrf" "$restore" /admin/backups)" == 200 ]]
+jq -e '.recovery | startswith("r-")' "$temporary/body" >/dev/null
+[[ "$(request "$base/pages/fixture-copied-image")" == 200 ]]
+[[ "$(request "$base/media/$copied_image")" == 200 ]]
+cmp -s "$temporary/pixel.png" "$temporary/body"
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_csrf" '{"action":"retention","count":1}' /admin/backups)" == 204 ]]
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_csrf" '{"action":"schedule","interval":24}' /admin/backups)" == 200 ]]
+schedule_token="$(jq -er .token "$temporary/body")"
+[[ "$(request -X POST "$base/jobs/site-backup")" == 403 ]]
+[[ "$(request -X POST -H "Authorization: Bearer $schedule_token" "$base/jobs/site-backup")" == 204 ]]
+[[ "$(request -X POST -H "Authorization: Bearer $schedule_token" "$base/jobs/site-backup")" == 204 ]]
+[[ "$(request "$backups")" == 200 ]]
+jq -e '(.backups | map(select(.recovery | not)) | length == 1)
+  and (.backups | map(select(.recovery)) | length == 2)
+  and .schedule.last > 0 and (.schedule.failed | not)' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/session")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request -X POST -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $csrf" "$base/admin/logout")" == 204 ]]
@@ -817,7 +874,8 @@ jq -e --arg owner "$owner_id" --arg delegated "$delegate_id" '
     {event:"administrator.created",actor:$owner,target:$delegated},
     {event:"account.session_revoked",actor:$delegated,target:$delegated},
     {event:"account.password_changed",actor:$delegated,target:$delegated},
-    {event:"administrator.disabled",actor:$owner,target:$delegated}
+    {event:"administrator.disabled",actor:$owner,target:$delegated},
+    {event:"backup.site_restored",actor:$owner,target:"native-site"}
   ] and all(.[]; .occurred_at | type == "string")
 ' <<<"$audit" >/dev/null
 [[ "$(request "$base/setup")" == 404 ]]

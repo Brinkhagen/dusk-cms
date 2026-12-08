@@ -17,6 +17,7 @@ final readonly class RecentSecurityEvents
         AuditLog::DISABLED,
         AuditLog::PASSWORD_CHANGED,
         AuditLog::SESSION_REVOKED,
+        AuditLog::SITE_RESTORED,
         'extension.enabled',
         'extension.disabled',
         'extension.package_registered',

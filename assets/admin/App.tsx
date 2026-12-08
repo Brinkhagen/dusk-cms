@@ -1,6 +1,7 @@
 import { AdminLanguagePicker } from './AdminLanguagePicker';
 import { Accounts } from './Accounts';
 import { ActiveSessions } from './ActiveSessions';
+import { Backups } from './Backups';
 import { ExtensionPackages } from './ExtensionPackages';
 import { MediaLibrary } from './MediaLibrary';
 import { Pages } from './Pages';
@@ -114,6 +115,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             {location.pathname === '/admin' && <SecurityActivity />}
             {location.pathname === '/admin' && <Accounts />}
             {location.pathname === '/admin' && <ActiveSessions />}
+            {location.pathname === '/admin' && <Backups />}
             {location.pathname === '/admin' && <ChangePassword />}
           </main>
         </div>
