@@ -35,8 +35,15 @@ jobs:
           trap 'docker compose -p dusk-browser --profile mariadb --profile mysql down --volumes' EXIT
           docker compose -p dusk-browser --profile mariadb --profile mysql up -d --wait --wait-timeout 120
           export DUSK_WIZARD_BROWSER=1
-          bash scripts/check-setup-wizard.sh mariadb
+          DUSK_THEME_EVIDENCE_DIRECTORY="$RUNNER_TEMP/dusk-theme-evidence" bash scripts/check-setup-wizard.sh mariadb
           bash scripts/check-setup-wizard.sh mysql
+      - name: Upload standard theme review evidence
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dusk-standard-theme-evidence
+          path: ${{ runner.temp }}/dusk-theme-evidence
+          if-no-files-found: error
       - name: Verify the extracted developer package
         run: |
           bash scripts/build-developer-zip.sh

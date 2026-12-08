@@ -1,7 +1,8 @@
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
+import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 
@@ -610,6 +611,71 @@ try {
   if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'system') {
     throw new Error();
   }
+  const evidenceDirectory = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
+  const touchVisitor = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 900 } });
+  const touchPage = await touchVisitor.newPage();
+  const samples = [];
+  if (evidenceDirectory) {
+    mkdirSync(evidenceDirectory, { recursive: true });
+    const adminAppearance = page.getByRole('combobox', { name: 'Appearance', exact: true });
+    const previousAppearance = await adminAppearance.inputValue();
+    for (const mode of ['light', 'dark']) {
+      await adminAppearance.selectOption(mode);
+      await gallery.screenshot({ path: join(evidenceDirectory, `owner-gallery-${mode}.png`) });
+    }
+    await adminAppearance.selectOption(previousAppearance);
+  }
+  for (const [id, label] of [
+    ['horizon', 'DUSK Horizon'], ['studio', 'DUSK Studio'], ['journal', 'DUSK Journal'], ['default', 'DUSK Default 2027'],
+  ]) {
+    step = `activate ${label} for the public review`;
+    await gallery.getByRole('button', { name: `Activate ${label}`, exact: true }).click();
+    await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+    await touchPage.goto(new URL('/de/', origin).href);
+    await touchPage.locator(`body[data-standard-theme="brinkhagen.${id}"]`).waitFor();
+    step = `open ${label} article using touch navigation`;
+    await touchPage.getByRole('link', { name: 'Beiträge', exact: true }).tap();
+    await touchPage.getByRole('link', { name: germanTitle, exact: true }).tap();
+    await touchPage.getByRole('heading', { name: germanTitle, exact: true }).waitFor();
+    await touchPage.setViewportSize({ width: 768, height: 900 });
+    step = `verify long German text at 200% CSS zoom on ${label}`;
+    if (!await touchPage.evaluate(() => {
+      document.body.style.zoom = '2';
+      return document.documentElement.scrollWidth <= window.innerWidth;
+    })) throw new Error();
+    await touchPage.setViewportSize({ width: 390, height: 900 });
+    if (!evidenceDirectory) continue;
+    for (const [screen, path, width] of [
+      ['home', '/', 1440], ['archive', '/posts', 768], ['article', '/de/posts/deutscher-beitrag', 390],
+      ['covered-article', '/posts/cover-fixture', 1440], ['empty', '/de/posts?category=fixture-empty', 390],
+      ['mobile-home', '/', 390],
+    ]) {
+      await touchPage.setViewportSize({ width, height: 900 });
+      for (const mode of ['light', 'dark']) {
+        await touchPage.emulateMedia({ colorScheme: mode });
+        const response = await touchPage.goto(new URL(path, origin).href);
+        if (response?.status() !== 200) throw new Error();
+        await touchPage.screenshot({
+          path: join(evidenceDirectory, `${id}-${screen}-${width}-${mode}.png`), fullPage: true,
+        });
+        samples.push({ theme: id, screen, width, mode, ...(await touchPage.evaluate(() => {
+          const [nav] = performance.getEntriesByType('navigation');
+          const resources = performance.getEntriesByType('resource');
+          return {
+            elapsedMilliseconds: Math.round(nav.duration),
+            htmlBodyBytes: nav.encodedBodySize,
+            stylesheetBodyBytes: resources.filter((entry) => entry.initiatorType === 'link')
+              .reduce((sum, entry) => sum + entry.encodedBodySize, 0),
+          };
+        })) });
+      }
+    }
+    await touchPage.setViewportSize({ width: 390, height: 900 });
+  }
+  if (evidenceDirectory) {
+    writeFileSync(join(evidenceDirectory, 'measurements.json'), JSON.stringify(samples, null, 2));
+  }
+  await touchVisitor.close();
   await previewPage.close();
   await publicTheme.close();
   await page.getByText('Change password', { exact: true }).click();

@@ -64,3 +64,31 @@
 [data-standard-theme="brinkhagen.journal"] .site-footer > div {
   border-block-start: 1px solid var(--rule);
 }
+
+.journal-lead {
+  display: grid;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-block-end: 1.5rem;
+  padding: clamp(1rem, 4vw, 3rem);
+  border-block: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.journal-lead h3 {
+  margin: 0;
+  min-width: 0;
+  font: bold clamp(1.8rem, 4.5vw, 3.8rem)/1.08 var(--display);
+  overflow-wrap: anywhere;
+}
+
+.journal-lead img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (min-width: 52rem) {
+  .journal-lead:has(img) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}

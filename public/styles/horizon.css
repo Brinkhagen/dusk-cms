@@ -50,3 +50,27 @@
 [data-standard-theme="brinkhagen.horizon"] .site-footer {
   border-block-start: .3rem solid var(--accent);
 }
+
+.horizon-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: clamp(1.3rem, 3vw, 2rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horizon-destinations li { min-inline-size: 0; }
+
+.horizon-destinations a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: .3rem .9rem;
+  border: 1px solid currentColor;
+  border-radius: .55rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
