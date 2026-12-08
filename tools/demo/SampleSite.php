@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+use Dusk\Content\Domain\ContentBlocks;
+use Dusk\Content\Domain\ContentKind;
+use Dusk\Content\Domain\ContentLanguage;
+use Dusk\Content\Domain\PageDraft;
+use Dusk\Content\Domain\PostTerms;
+use Dusk\Content\Domain\SeoFields;
+use Dusk\Media\Infrastructure\MediaLibrary;
+use Dusk\Theme\Domain\SiteAppearance;
+use Dusk\Theme\Domain\StandardTheme;
+use Symfony\Component\Uid\Uuid;
+
+/** A reviewed fixture shared by the demo provisioner and the optional native-transfer download. */
+final readonly class SampleSite
+{
+    /** @param list<array{
+     *     kind: ContentKind, translations: array<string, array{
+     *         draft: PageDraft, terms: ?PostTerms, blocks: ContentBlocks, seo: SeoFields
+     *     }>
+     * }> $documents
+     * @param array<string, array{alt: string, bytes: string}> $media
+     */
+    private function __construct(
+        public StandardTheme $theme,
+        public SiteAppearance $appearance,
+        public array $documents,
+        public array $media,
+    ) {
+    }
+
+    public static function load(string $key): self
+    {
+        $theme = StandardTheme::tryFrom('brinkhagen.' . $key);
+        if ($theme === null) {
+            throw new InvalidArgumentException('Unknown sample.');
+        }
+        $directory = __DIR__ . '/content/' . $key;
+        $manifest = json_decode(self::read($directory . '/site.json', 65536), true, depth: 8, flags: JSON_THROW_ON_ERROR);
+        $appearance = new SiteAppearance($manifest['name']);
+        $media = [];
+        $references = [];
+        foreach ($manifest['images'] as $image => $labels) {
+            if (preg_match('/\A[a-z]+(?:-[a-z]+)*\z/', $image) !== 1) {
+                throw new InvalidArgumentException('Invalid sample image key.');
+            }
+            $bytes = self::read($directory . '/' . $image . '.webp', MediaLibrary::MAX_BYTES);
+            foreach (ContentLanguage::cases() as $language) {
+                $locale = $language->value;
+                $id = Uuid::v5(Uuid::fromString('a688a13b-fb43-503d-8ca6-b147bea4d577'), "$key:$image:$locale")
+                    ->toRfc4122();
+                $alt = $labels[$locale];
+                if (!is_string($alt) || trim($alt) === '' || !mb_check_encoding($alt, 'UTF-8') || mb_strlen($alt) > 200) {
+                    throw new InvalidArgumentException('Invalid sample alternative text.');
+                }
+                $media[$id] = ['bytes' => $bytes, 'alt' => $alt];
+                $references[$locale][$image] = $id;
+            }
+        }
+        $documents = [];
+        foreach ($manifest['documents'] as $document) {
+            $kind = ContentKind::from($document['kind']);
+            $translations = [];
+            foreach (ContentLanguage::cases() as $language) {
+                $locale = $language->value;
+                $data = $document[$locale];
+                $blocks = [
+                    ['type' => 'heading', 'value' => $data['heading']],
+                    ['type' => 'paragraph', 'value' => $data['detail']],
+                ];
+                if ($document['image'] !== null) {
+                    $blocks[] = ['type' => 'image', 'value' => $references[$locale][$document['image']]];
+                }
+                $translations[$locale] = [
+                    'draft' => new PageDraft($data['slug'], $data['title'], $data['lead']),
+                    'terms' => $kind === ContentKind::Post ? new PostTerms($data['topic'], '') : null,
+                    'blocks' => new ContentBlocks($blocks),
+                    // Synthetic sample copies should stay out of public search.
+                    'seo' => new SeoFields($data['title'], $data['lead'], false),
+                ];
+            }
+            $documents[] = ['kind' => $kind, 'translations' => $translations];
+        }
+
+        return new self($theme, $appearance, $documents, $media);
+    }
+
+    private static function read(string $path, int $limit): string
+    {
+        $content = is_file($path) && !is_link($path) && is_readable($path)
+            ? file_get_contents($path, length: $limit + 1) : false;
+        if ($content === false || $content === '' || strlen($content) > $limit) {
+            throw new RuntimeException('Sample resource is unavailable or exceeds its size limit.');
+        }
+
+        return $content;
+    }
+}

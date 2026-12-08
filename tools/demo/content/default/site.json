@@ -1,0 +1,115 @@
+{
+  "name": "The Common Room",
+  "images": {
+    "reading-room": {
+      "en": "Oak tables and green reading lamps in a sunlit brick library",
+      "de": "Eichentische und grüne Leselampen in einer sonnigen Bibliothek mit Backsteinwänden"
+    },
+    "worktable": {
+      "en": "An open sketchbook, a blue cup and a pencil on an oak table",
+      "de": "Ein offenes Skizzenbuch, eine blaue Tasse und ein Bleistift auf einem Eichentisch"
+    }
+  },
+  "documents": [
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "about",
+        "title": "About the Common Room",
+        "lead": "A neighbourhood reading room, a worktable for shared projects, and an independent journal about the things we learn together.",
+        "heading": "A room for focused work",
+        "detail": "Come to read, look through the local collection or work on a small project. We keep the long table for quiet work before noon. In the afternoon, the table is shared with the drawing group and anyone who wants to join. The journal gathers what we learn from those afternoons.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "ueber-uns",
+        "title": "Über den Common Room",
+        "lead": "Ein Leseraum fürs Viertel, ein Arbeitstisch für gemeinsame Projekte und ein unabhängiges Journal über das, was wir voneinander lernen.",
+        "heading": "Ein Raum zum konzentrierten Arbeiten",
+        "detail": "Hier kannst du lesen, in der Sammlung zur Ortsgeschichte stöbern oder an einem kleinen Projekt arbeiten. Vormittags bleibt es am langen Tisch ruhig. Am Nachmittag trifft sich dort die Zeichengruppe. Wer möchte, setzt sich dazu. Im Journal halten wir fest, was bei diesen Treffen entsteht.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "visit",
+        "title": "Plan a visit",
+        "lead": "The shelves and reading tables are open from Tuesday to Saturday, from 10 in the morning. You can drop in without a reservation.",
+        "heading": "Your first visit",
+        "detail": "Choose any free seat. A lower table near the entrance has space for a wheelchair. Ask at the desk for the large-print reading list or for help finding a quiet corner. Bring your own paper to the Saturday drawing table, or use the recycled sheets in the drawer.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "besuch",
+        "title": "Deinen Besuch planen",
+        "lead": "Die Regale und Lesetische sind von Dienstag bis Samstag ab 10 Uhr geöffnet. Eine Anmeldung ist nicht nötig.",
+        "heading": "Beim ersten Besuch",
+        "detail": "Such dir einen freien Platz aus. Am niedrigen Tisch neben dem Eingang ist Platz für einen Rollstuhl. Frag am Tresen nach der Leseliste in Großdruck oder nach einem ruhigen Platz. Zum Zeichnen am Samstag kannst du eigenes Papier mitbringen. In der Schublade liegen Bögen aus Recyclingpapier.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "post",
+      "image": null,
+      "en": {
+        "slug": "reading-list",
+        "title": "Three books for a slow Saturday",
+        "lead": "Pick one short book, one long essay and one book you can browse. A reading list can leave gaps for what you discover on your own.",
+        "heading": "Begin with a question",
+        "detail": "Bring a question you cannot answer yet. Try a short story for a different point of view, an essay for an argument, and a collection of photographs for details you had stopped seeing. Write down one passage from each that you would like to read again.",
+        "topic": "reading"
+      },
+      "de": {
+        "slug": "leseliste",
+        "title": "Drei Bücher für einen ruhigen Samstag",
+        "lead": "Eine kurze Erzählung, ein längerer Essay und ein Buch zum Blättern. Eine Leseliste darf Platz für eigene Entdeckungen lassen.",
+        "heading": "Mit einer Frage beginnen",
+        "detail": "Bring eine Frage mit, auf die du noch keine Antwort hast. Eine Erzählung eröffnet einen anderen Blick, ein Essay bietet ein Argument, ein Fotoband zeigt Details, die dir vielleicht nicht mehr auffallen. Schreib aus jedem Buch eine Stelle auf, die du noch einmal lesen möchtest.",
+        "topic": "lesen"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "worktable",
+      "en": {
+        "slug": "open-worktable",
+        "title": "What happens at the open worktable",
+        "lead": "On Saturdays we put pencils and reclaimed paper in the middle of the table. The first exercise uses only outlines and five minutes.",
+        "heading": "Drawing what is already here",
+        "detail": "Choose a cup, a leaf or the corner of your chair. Trace the outline with your eyes before you draw. At the end we hang the sketches on a line to look at the different ways of seeing the same object. You can take your work home or leave it until the next session.",
+        "topic": "workshops"
+      },
+      "de": {
+        "slug": "offener-zeichentisch",
+        "title": "Was am offenen Zeichentisch passiert",
+        "lead": "Samstags legen wir Stifte und wiederverwendetes Papier auf den Tisch. Für die erste Übung brauchen wir nur Umrisse und fünf Minuten.",
+        "heading": "Zeichnen, was schon da ist",
+        "detail": "Such dir eine Tasse, ein Blatt oder eine Ecke deines Stuhls aus. Folge dem Umriss erst mit den Augen und zeichne ihn dann. Zum Schluss hängen wir die Skizzen nebeneinander auf. So sehen wir, wie unterschiedlich wir denselben Gegenstand wahrnehmen. Du kannst dein Blatt mitnehmen oder bis zum nächsten Treffen hängen lassen.",
+        "topic": "werkstatt"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "reading-room",
+      "en": {
+        "slug": "room-to-read",
+        "title": "A room with time to read",
+        "lead": "The Common Room occupies a brick workshop with tall windows. The building once held machines. Now readers follow the light from the windows to the back shelves.",
+        "heading": "A second life for the workshop",
+        "detail": "During the renovation, the floor and brickwork stayed. We repaired the window hardware and fitted a single line of shelves so the daylight still reaches deep into the room. Moveable lamps let people read comfortably after sunset without lighting every corner.",
+        "topic": "places"
+      },
+      "de": {
+        "slug": "raum-zum-lesen",
+        "title": "Ein Raum mit Zeit zum Lesen",
+        "lead": "Der Common Room liegt in einer Backsteinwerkstatt mit hohen Fenstern. Wo früher Maschinen standen, zieht das Tageslicht heute bis zu den hinteren Bücherregalen.",
+        "heading": "Ein zweites Leben für die Werkstatt",
+        "detail": "Bei der Sanierung blieben Boden und Mauerwerk erhalten. Wir reparierten die Fensterbeschläge und stellten die Regale in einer einzigen Reihe auf, damit das Licht weit in den Raum fällt. Bewegliche Lampen machen das Lesen auch nach Sonnenuntergang angenehm, ohne jede Ecke auszuleuchten.",
+        "topic": "orte"
+      }
+    }
+  ]
+}

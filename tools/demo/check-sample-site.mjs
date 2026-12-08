@@ -1,0 +1,94 @@
+import { readFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { chromium } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
+
+const [origin, profile, manifest, archive] = process.argv.slice(2);
+const data = JSON.parse(readFileSync(manifest, 'utf8'));
+const evidence = process.env.DUSK_DEMO_EVIDENCE_DIRECTORY;
+if (evidence) mkdirSync(evidence, { recursive: true });
+
+function archiveDocument(path) {
+  const extracted = spawnSync('python3', ['-c',
+    'import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))',
+    archive, path], { encoding: 'utf8' });
+  assert.equal(extracted.status, 0);
+  return JSON.parse(extracted.stdout);
+}
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: ['--disable-background-networking'],
+});
+try {
+  assert.equal((await fetch(new URL('/setup', origin))).status, 404);
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  let foreignRequest = false;
+  page.on('request', (request) => { foreignRequest ||= new URL(request.url()).origin !== origin; });
+  for (const locale of ['en', 'de']) {
+    const prefix = locale === 'de' ? '/de' : '';
+    assert.equal((await page.goto(origin + prefix + '/')).status(), 200);
+    assert.equal(await page.locator('html').getAttribute('lang'), locale);
+    assert.equal(await page.locator('body').getAttribute('data-standard-theme'), `brinkhagen.${profile}`);
+    assert.equal((await page.locator('.wordmark').textContent()).trim(), data.name);
+    assert.equal(await page.locator('h1').innerText(),
+      profile === 'default' ? (locale === 'de' ? 'Startseite' : 'Home') : data.name);
+    await page.locator('#content img').first().waitFor();
+    assert.ok(await page.locator('#content img').first().evaluate((image) => image.naturalWidth === 1440));
+    for (const colorScheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme });
+      const { violations } = await new AxeBuilder({ page }).setLegacyMode()
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      assert.deepEqual(violations.map(({ id }) => id), []);
+      if (evidence) await page.screenshot({
+        path: join(evidence, `${profile}-home-${locale}-1440-${colorScheme}.png`), fullPage: true,
+      });
+    }
+    await page.setViewportSize({ width: 390, height: 900 });
+    assert.ok(await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth));
+    await page.locator('.mobile-navigation summary').click();
+    const [firstPage] = data.documents.filter(({ kind }) => kind === 'page');
+    await page.locator('.mobile-navigation').getByRole('link', { name: firstPage[locale].title, exact: true }).click();
+    assert.equal(await page.locator('h1').innerText(), firstPage[locale].title);
+    if (evidence) await page.screenshot({ path: join(evidence, `${profile}-page-${locale}-390.png`), fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const document of data.documents) {
+      const current = document[locale];
+      const other = locale === 'de' ? 'en' : 'de';
+      const otherPrefix = locale === 'de' ? '' : '/de';
+      const listing = document.kind === 'post' ? 'posts' : 'pages';
+      const route = `/${listing}/`;
+      const transfer = archiveDocument(`${locale}/${document.kind}/${current.slug}.json`);
+      assert.equal(transfer.title, current.title);
+      assert.equal(transfer.body, current.lead);
+      assert.equal((await page.goto(origin + prefix + route + current.slug)).status(), 200);
+      assert.equal(await page.locator('h1').innerText(), current.title);
+      assert.equal(await page.locator('article h2').innerText(), current.heading);
+      assert.ok(await page.locator('article').getByText(current.detail, { exact: true }).isVisible());
+      const alternate = page.getByRole('link', { name: locale === 'de' ? 'English' : 'Deutsch', exact: true });
+      await alternate.first().click();
+      assert.equal(await page.locator('h1').innerText(), document[other].title);
+      assert.equal(new URL(page.url()).pathname, otherPrefix + route + document[other].slug);
+      if (document.image !== null) {
+        const image = page.getByRole('img', { name: data.images[document.image][other], exact: true });
+        assert.ok(await image.isVisible());
+        const bytes = Buffer.from(await (await fetch(new URL(await image.getAttribute('src'), origin))).arrayBuffer());
+        const media = transfer.assets[0];
+        assert.equal(media.alt, data.images[document.image][locale]);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), media.sha256);
+        assert.deepEqual(Buffer.from(media.base64, 'base64'), bytes);
+      }
+    }
+    assert.equal((await page.goto(origin + prefix + '/posts')).status(), 200);
+    for (const document of data.documents.filter(({ kind }) => kind === 'post')) {
+      assert.ok(await page.getByRole('link', { name: document[locale].title, exact: true }).isVisible());
+    }
+  }
+  assert.equal(foreignRequest, false);
+} finally {
+  await browser.close();
+}

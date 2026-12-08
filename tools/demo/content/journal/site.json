@@ -1,0 +1,115 @@
+{
+  "name": "Quayline",
+  "images": {
+    "waterfront": {
+      "en": "Bicycle beside brick warehouses at a northern waterfront after dusk",
+      "de": "Fahrrad neben Backsteinspeichern am nordischen Hafen in der Abenddämmerung"
+    },
+    "workboat": {
+      "en": "Weathered green workboat tied with a thick rope beside the quay",
+      "de": "Verwittertes grünes Arbeitsboot mit dickem Tau an der Kaimauer"
+    }
+  },
+  "documents": [
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "about",
+        "title": "About Quayline",
+        "lead": "Quayline is a small magazine about the life around a working waterfront. We publish observations about places, journeys and the work that keeps the harbour open.",
+        "heading": "How we organise an edition",
+        "detail": "The lead story looks closely at one part of harbour life. Shorter reports follow in the archive under their topic. We publish complete editions in German and English. Choose a language from the navigation or follow the corresponding link from an individual story.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "ueber-quayline",
+        "title": "Über Quayline",
+        "lead": "Quayline ist ein kleines Magazin über das Leben an einem arbeitenden Hafen. Wir schreiben über Orte, Wege und die Menschen, deren Arbeit den Hafen offen hält.",
+        "heading": "So ist eine Ausgabe aufgebaut",
+        "detail": "Die Titelgeschichte schaut sich einen Teil des Hafenlebens genauer an. Kürzere Berichte folgen nach Themen geordnet im Archiv. Jede Ausgabe erscheint auf Deutsch und Englisch. Die Sprache lässt sich in der Navigation oder direkt im einzelnen Beitrag wechseln.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "editorial-guide",
+        "title": "Editorial guide",
+        "lead": "Our stories start with a detail that can be observed: a route, a repair, a change in the tide or the way an everyday task gets done.",
+        "heading": "Read across an edition",
+        "detail": "Begin with the latest story, then follow a category to see related reporting. The terms below each article lead back to the archive. Our images are commissioned illustrations for these fictional places. They give a sense of setting without presenting themselves as evidence of actual events.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "redaktion",
+        "title": "Aus der Redaktion",
+        "lead": "Unsere Geschichten beginnen mit einem beobachtbaren Detail: einem Weg, einer Reparatur, einer Gezeitenänderung oder einem Handgriff, der zur täglichen Arbeit gehört.",
+        "heading": "Quer durch eine Ausgabe lesen",
+        "detail": "Beginne mit der aktuellen Geschichte und folge einer Kategorie zu verwandten Beiträgen. Die Themen unter jedem Artikel führen zurück ins Archiv. Unsere Bilder wurden für diese fiktiven Schauplätze geschaffen. Sie zeigen eine Atmosphäre und dokumentieren keine tatsächlichen Ereignisse.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "post",
+      "image": null,
+      "en": {
+        "slug": "tide-notebook",
+        "title": "Notes from the tide steps",
+        "lead": "At low water the lower steps show the marks left by the last tide. Higher up, a darker strip records where waves reached during the weekend.",
+        "heading": "What the marks can tell you",
+        "detail": "The first mark is wet, so it fades quickly. Lines of dried weed can stay for days. Follow the railing down with your eyes and compare the width of the marks on each side. The steps show the water changing without anyone needing to be on the water.",
+        "topic": "observations"
+      },
+      "de": {
+        "slug": "gezeitenstufen",
+        "title": "Notizen von der Gezeitentreppe",
+        "lead": "Bei Niedrigwasser zeigen die unteren Stufen die Spuren der letzten Tide. Weiter oben verrät ein dunkler Streifen, wie weit die Wellen am Wochenende reichten.",
+        "heading": "Was sich an den Spuren ablesen lässt",
+        "detail": "Die unterste Spur ist noch nass und verblasst bald. Trockene Algenreste können tagelang bleiben. Folge dem Geländer mit den Augen nach unten und vergleiche die Spuren auf beiden Seiten. An der Treppe wird sichtbar, wie sich das Wasser verändert, ohne dass man es betreten muss.",
+        "topic": "beobachtungen"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "workboat",
+      "en": {
+        "slug": "work-boat",
+        "title": "The small boat with a long shift",
+        "lead": "A harbour workboat spends most of its day travelling short distances. The crew moves lines, checks fenders and reaches places that are awkward by road.",
+        "heading": "Tools for close work",
+        "detail": "The low deck keeps ropes within reach. A clear foredeck leaves space to coil them without blocking the route off the boat. Layers of paint show earlier repairs where the hull meets the quay. At the end of the shift, each line goes back in its place for the next crew.",
+        "topic": "harbour-work"
+      },
+      "de": {
+        "slug": "arbeitsboot",
+        "title": "Das kleine Boot mit der langen Schicht",
+        "lead": "Ein Hafenarbeitsboot legt den größten Teil des Tages kurze Strecken zurück. Die Besatzung bringt Leinen aus, kontrolliert Fender und erreicht Stellen, die auf dem Landweg schwer zugänglich sind.",
+        "heading": "Werkzeuge für Arbeiten auf engem Raum",
+        "detail": "Das niedrige Deck hält die Taue in Reichweite. Vorn ist Platz, um Leinen aufzuschießen, ohne den Ausstieg zu versperren. Farbschichten am Rumpf erzählen von früheren Reparaturen. Nach der Schicht kommt jede Leine wieder an ihren Platz für die nächste Besatzung.",
+        "topic": "hafenarbeit"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "waterfront",
+      "en": {
+        "slug": "quay-after-shift",
+        "title": "The quay after the last shift",
+        "lead": "As the workshops close, the quay changes pace. A cyclist crosses the open stretch by the warehouses while windows catch the last light.",
+        "heading": "A route kept open",
+        "detail": "The crossing follows the old service road. It is still wide enough for a delivery vehicle, but people use it to move between the station and the water. By evening, reflections take over from the painted markings. The small pool of light at each door makes the long quay feel like a series of short walks.",
+        "topic": "places"
+      },
+      "de": {
+        "slug": "kai-nach-feierabend",
+        "title": "Der Kai nach der letzten Schicht",
+        "lead": "Wenn die Werkstätten schließen, wird es am Kai ruhiger. Ein Fahrrad fährt über den freien Abschnitt vor den Speichern. In den Fenstern liegt das letzte Tageslicht.",
+        "heading": "Ein Weg, der offen bleibt",
+        "detail": "Die Verbindung folgt der alten Betriebsstraße. Sie ist noch breit genug für einen Lieferwagen, dient aber auch als Fuß- und Radweg zwischen Bahnhof und Wasser. Abends fallen die Spiegelungen stärker auf als die Markierungen. Das Licht an jeder Tür macht den langen Kai zu einer Folge kurzer Wegstücke.",
+        "topic": "orte"
+      }
+    }
+  ]
+}

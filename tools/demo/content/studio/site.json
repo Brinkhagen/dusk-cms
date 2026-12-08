@@ -1,0 +1,115 @@
+{
+  "name": "Offset Practice",
+  "images": {
+    "folded-paper": {
+      "en": "Terracotta paper sculpture and colorful proofs on a studio table",
+      "de": "Terrakottafarbene Papierskulptur und farbige Andrucke auf einem Arbeitstisch"
+    },
+    "blue-cover": {
+      "en": "Embossed blue paper next to cream offcuts and olive ink proofs",
+      "de": "Geprägtes blaues Papier neben cremefarbenen Resten und olivgrünen Andrucken"
+    }
+  },
+  "documents": [
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "studio",
+        "title": "The studio",
+        "lead": "Offset Practice is an independent design studio for visual identities, books and exhibition graphics. We work with organisations that have a story to explain clearly.",
+        "heading": "Printed prototypes usually come first",
+        "detail": "We make the smallest working version before fixing a design system. A printed sample shows whether reading order, contrast and paper choice hold up in everyday use. Once the idea works at that scale, we translate it into templates that the people running the project can use confidently.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "studio",
+        "title": "Das Studio",
+        "lead": "Offset Practice ist ein unabhängiges Studio für visuelle Identitäten, Bücher und Ausstellungsgrafik. Wir arbeiten mit Organisationen, die etwas verständlich vermitteln möchten.",
+        "heading": "Zuerst entsteht meist ein Andruck",
+        "detail": "Bevor wir ein Gestaltungssystem festlegen, bauen wir die kleinste brauchbare Version. Ein Andruck zeigt, ob Lesereihenfolge, Kontrast und Papierwahl im Alltag funktionieren. Bewährt sich die Idee im Kleinen, entwickeln wir Vorlagen, mit denen das Projektteam selbstständig arbeiten kann.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "working-together",
+        "title": "Working together",
+        "lead": "We start with material you already use. Bring one publication, a sign or an email that is difficult to read, and a good example from somewhere else.",
+        "heading": "What a project hands over",
+        "detail": "Every project ends with production files, accessible text styles and notes on making new formats. We review them with the people who will take over. For books and exhibitions we also supply a hierarchy proof and agree with the printer on paper and finishing tolerances.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "zusammenarbeit",
+        "title": "Zusammenarbeit",
+        "lead": "Wir beginnen mit Material, das du bereits verwendest. Bring eine Publikation, ein schwer lesbares Schild oder eine unübersichtliche E-Mail mit und zeig uns ein gutes Beispiel aus einem anderen Zusammenhang.",
+        "heading": "Was du am Ende übernehmen kannst",
+        "detail": "Zu jedem Projekt gehören Produktionsdaten, barrierearme Textstile und Hinweise für weitere Formate. Wir gehen sie mit den Menschen durch, die damit weiterarbeiten. Bei Büchern und Ausstellungen prüfen wir auch die typografische Hierarchie und stimmen Papier und Verarbeitung mit der Druckerei ab.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "post",
+      "image": null,
+      "en": {
+        "slug": "proof-notes",
+        "title": "Proofing without a screen",
+        "lead": "Pin the title page, a dense page and a caption sheet side by side. If the hierarchy takes effort to explain, it will take effort to read.",
+        "heading": "A useful second proof",
+        "detail": "Mark changes directly on paper, including where a line wraps inconveniently. Print the revised page in grayscale and read it at the distance a visitor will stand. The second proof helps separate legibility problems from personal preferences.",
+        "topic": "process"
+      },
+      "de": {
+        "slug": "andruck-ohne-bildschirm",
+        "title": "Einen Andruck ohne Bildschirm prüfen",
+        "lead": "Häng Titelseite, eine dichte Textseite und ein Blatt mit Bildunterschriften nebeneinander. Wenn die Hierarchie erst erklärt werden muss, ist sie vermutlich auch schwer zu lesen.",
+        "heading": "Was der zweite Andruck zeigt",
+        "detail": "Markiere Änderungen direkt auf dem Papier, auch ungünstige Zeilenumbrüche. Druck die überarbeitete Seite in Graustufen aus und lies sie aus dem Abstand, den Besucherinnen und Besucher später haben. So lassen sich Lesbarkeitsprobleme von persönlichen Vorlieben unterscheiden.",
+        "topic": "prozess"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "blue-cover",
+      "en": {
+        "slug": "night-index",
+        "title": "Night Index",
+        "lead": "An editorial system for a small archive of evening lectures. An embossed blue cover marks the series, with a different paper wrap for each volume.",
+        "heading": "An index that works from both ends",
+        "detail": "The running footers let readers find a speaker or a place without leaving the chapter. We kept titles and event dates on a separate layer so the archive can reuse the same master file. The cover test compared three papers for handling and durability.",
+        "topic": "editorial"
+      },
+      "de": {
+        "slug": "nachtregister",
+        "title": "Nachtregister",
+        "lead": "Ein Gestaltungssystem für das Archiv einer kleinen Abendvortragsreihe. Ein geprägter blauer Umschlag kennzeichnet die Reihe. Jeder Band bekommt eine eigene Papierbanderole.",
+        "heading": "Ein Register in beide Richtungen",
+        "detail": "Die Fußzeilen führen zu Personen und Orten, ohne dass man das Kapitel verlassen muss. Titel und Termine liegen auf einer eigenen Ebene, damit das Archiv die Vorlage wiederverwenden kann. Für den Umschlag haben wir drei Papiere auf Haptik und Haltbarkeit geprüft.",
+        "topic": "editorial"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "folded-paper",
+      "en": {
+        "slug": "paper-forms",
+        "title": "Paper Forms",
+        "lead": "A visual identity for a travelling materials exhibition, cut and folded from a single sheet. The physical shape provides the motif for the printed and digital versions.",
+        "heading": "An identity that fits in one box",
+        "detail": "The folding shape can be made from common stock and packed flat. We tested the signage at reading distance, then selected a color family that survives inexpensive printing. The finished system gives each venue room to add its own dates and wayfinding.",
+        "topic": "identity"
+      },
+      "de": {
+        "slug": "papierformen",
+        "title": "Papierformen",
+        "lead": "Ein Erscheinungsbild für eine Wanderausstellung über Materialien, aus einem einzigen Blatt geschnitten und gefaltet. Die räumliche Form liefert das Motiv für Druck und Bildschirm.",
+        "heading": "Ein System, das in einen Karton passt",
+        "detail": "Die Form lässt sich aus handelsüblichem Papier falten und flach verpacken. Wir prüften die Schilder aus dem späteren Leseabstand und wählten Farben, die auch im einfachen Druck funktionieren. Jeder Ausstellungsort kann eigene Termine und Wegweiser ergänzen.",
+        "topic": "identitaet"
+      }
+    }
+  ]
+}
