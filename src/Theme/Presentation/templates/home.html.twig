@@ -1,38 +1,14 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
-  {% set horizon = standardTheme == 'brinkhagen.horizon' %}
-  {% set studio = standardTheme == 'brinkhagen.studio' %}
-  {% set journal = standardTheme == 'brinkhagen.journal' %}
-  <header class="page-intro">
-    <h1>{{ standardTheme == 'brinkhagen.default' ? labels.home : siteAppearance.name }}</h1>
+  <header class="page-intro home-editorial">
+    <h1>{{ labels.home }}</h1>
     {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
-    {% if horizon and navigation %}
-      <ul class="horizon-destinations">
-        {% for item in navigation|slice(0, 3) %}
-          <li><a href="{{ item.url }}">{{ item.title }}</a></li>
-        {% endfor %}
-      </ul>
-    {% endif %}
   </header>
   {% if posts %}
-    <section aria-labelledby="latest-posts" class="{{ studio ? 'studio-projects' : '' }}">
-      <h2 id="latest-posts">{{ studio ? labels.projects : labels.recent }}</h2>
-      {% if journal %}
-        {% set lead = posts|first %}
-        <article class="journal-lead">
-          {% if lead.cover %}
-            <img src="/media/{{ lead.cover.id }}" alt="{{ lead.cover.alt }}" width="{{ lead.cover.width }}"
-                 height="{{ lead.cover.height }}" decoding="async">
-          {% endif %}
-          <h3><a href="{{ postsPath }}/{{ lead.slug }}">{{ lead.title }}</a></h3>
-        </article>
-        {% if posts|length > 1 %}
-          {% include 'post-cards.html.twig' with {posts: posts|slice(1), postsPath: postsPath} only %}
-        {% endif %}
-      {% else %}
-        {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
-      {% endif %}
+    <section aria-labelledby="latest-posts">
+      <h2 id="latest-posts">{{ labels.recent }}</h2>
+      {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
     </section>
   {% else %}
     <p class="home-empty">{{ labels.none }}</p>

@@ -1,0 +1,2 @@
+{% extends 'posts.html.twig' %}
+{% block results %}{% include 'studio/projects.html.twig' with {posts: posts, postsPath: postsPath, archive: true} only %}{% endblock %}

@@ -92,3 +92,22 @@ body[data-theme-profile="harbor"] {
 }
 
 .home-empty { color: var(--muted); max-inline-size: 60ch; }
+
+.mobile-navigation { display: none; }
+
+@media (max-width: 46rem) {
+  .masthead-inner .desktop-navigation { display: none; }
+  .mobile-navigation { display: block; min-inline-size: 0; inline-size: 100%; }
+  .mobile-navigation summary {
+    display: list-item;
+    min-block-size: 2.75rem;
+    padding: .6rem .5rem;
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    width: fit-content;
+    border-radius: .4rem;
+  }
+  .mobile-navigation summary:focus-visible { outline: 2px solid var(--accent); outline-offset: .15rem; }
+  .mobile-navigation-links ul { flex-direction: column; padding: .35rem .5rem; }
+  .mobile-navigation-links li { min-width: 0; }
+}

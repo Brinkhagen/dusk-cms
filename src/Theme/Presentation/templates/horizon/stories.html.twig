@@ -1,0 +1,14 @@
+<ul class="horizon-stories">
+  {% for post in posts %}
+    <li>
+      <article>
+        {% if post.cover %}{% include 'post-cover.html.twig' with {cover: post.cover, lazy: true} only %}{% endif %}
+        <div>
+          {% set heading = archive ? 'h2' : 'h3' %}
+          <{{ heading }}><a href="{{ postsPath }}/{{ post.slug }}">{{ post.title }}</a></{{ heading }}>
+          {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+        </div>
+      </article>
+    </li>
+  {% endfor %}
+</ul>

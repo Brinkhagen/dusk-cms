@@ -43,6 +43,7 @@ final readonly class DefaultTheme
         ?StandardTheme $preview = null,
         ContentLanguage $language = ContentLanguage::English,
         bool $cacheHtml = false,
+        int $status = 200,
     ): Response {
         $manifestFile = __DIR__ . '/dusk.json';
         $source = is_readable($manifestFile) ? file_get_contents($manifestFile, length: 4097) : false;
@@ -63,10 +64,15 @@ final readonly class DefaultTheme
         $identity = $this->identity->appearance();
         [$theme, $siteAppearance] = $this->themes->select($identity, $preview);
         $profileStylesheet = $theme->stylesheet();
-        if ($profileStylesheet !== null && !is_file(dirname(__DIR__, 3) . '/public' . $profileStylesheet)) {
+        $profileView = $theme->view($view);
+        if (
+            ($profileStylesheet !== null && !is_file(dirname(__DIR__, 3) . '/public' . $profileStylesheet))
+            || ($profileView !== null && !is_file(__DIR__ . '/templates/' . $profileView))
+        ) {
             $theme = StandardTheme::Default;
             $siteAppearance = $identity;
             $profileStylesheet = null;
+            $profileView = null;
         }
         $appearance = $this->extensions->publicAppearance();
         $metadata = $data['metadata'] ?? null;
@@ -85,20 +91,20 @@ final readonly class DefaultTheme
             'currentPath' => $path,
             'extensionNotices' => $appearance['notices'],
             'themeProfile' => $appearance['profile']?->value,
-            'trustedCredit' => $preview === null ? $this->trustedReference->credit() : null,
-            'reviewedCredits' => $preview === null ? $this->reviewedExtensions->credits() : [],
+            'trustedCredit' => $preview === null && $status === 200 ? $this->trustedReference->credit() : null,
+            'reviewedCredits' => $preview === null && $status === 200 ? $this->reviewedExtensions->credits() : [],
         ] + $data;
-        $template = $manifest->template($view);
+        $template = $status === 200 ? ($profileView ?? $manifest->template($view)) : 'error.html.twig';
         $render = static fn (): string => $twig->render($template, $context);
         $headers = [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-store',
-            'X-Robots-Tag' => $index ? 'index, follow' : 'noindex, follow',
+            'X-Robots-Tag' => $status === 200 && $index ? 'index, follow' : 'noindex, follow',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'self';"
                 . " frame-ancestors 'none'; base-uri 'none'",
         ];
 
-        if ($cacheHtml && $packaged && $preview === null) {
+        if ($cacheHtml && $packaged && $preview === null && $status === 200) {
             $fingerprint = hash('sha256', serialize([$template, $context]));
             $result = $this->publicHtml->render($path, $fingerprint, $render);
             $headers['X-Dusk-Render-Cache'] = $result['hit'] ? 'hit' : 'miss';
@@ -106,7 +112,7 @@ final readonly class DefaultTheme
             return new Response($result['html'], headers: $headers);
         }
 
-        return new Response($render(), headers: $headers);
+        return new Response($render(), $status, $headers);
     }
 
     /** @return array<string, string> */
@@ -114,16 +120,20 @@ final readonly class DefaultTheme
     {
         return $language === ContentLanguage::German ? [
             'home' => 'Startseite', 'posts' => 'Beiträge', 'skip' => 'Zum Inhalt springen',
-            'navigation' => 'Hauptnavigation', 'notice' => 'Hinweis zur Website', 'recent' => 'Neueste Beiträge',
+            'navigation' => 'Hauptnavigation', 'menu' => 'Menü', 'notice' => 'Hinweis zur Website',
+            'recent' => 'Neueste Beiträge',
             'category' => 'Kategorie', 'tag' => 'Schlagwort', 'tags' => 'Schlagwörter', 'all' => 'Alle Beiträge',
             'none' => 'Es wurden noch keine Beiträge veröffentlicht.', 'older' => 'Ältere Beiträge',
             'reading' => 'Min. Lesezeit', 'alternate' => 'English', 'projects' => 'Arbeiten und Beiträge',
+            'explore' => 'Weitere Seiten', 'moreStories' => 'Weitere Beiträge',
         ] : [
             'home' => 'Home', 'posts' => 'Posts', 'skip' => 'Skip to content',
-            'navigation' => 'Primary navigation', 'notice' => 'Site notice', 'recent' => 'Recent posts',
+            'navigation' => 'Primary navigation', 'menu' => 'Menu', 'notice' => 'Site notice',
+            'recent' => 'Recent posts',
             'category' => 'Category', 'tag' => 'Tag', 'tags' => 'Tags', 'all' => 'All posts',
             'none' => 'No posts have been published.', 'older' => 'Older posts',
             'reading' => 'min read', 'alternate' => 'Deutsch', 'projects' => 'Work and stories',
+            'explore' => 'Explore more', 'moreStories' => 'More stories',
         ];
     }
 }

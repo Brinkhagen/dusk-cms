@@ -141,6 +141,14 @@ projects distinct treatments. Journal promotes the newest published story and fo
 All four use the same local platform fonts and published media, with no bundled third-party imagery. Test captures use
 the fixture's original generated pixel as both site logo and featured media; representative demo imagery belongs to M5.5.
 
+The Default layout preserves the editorial post feed. Horizon adds a two-column site introduction and service links
+from published pages, with horizontally structured news cards. Studio presents an asymmetric portfolio and text projects
+with readable fallbacks. Journal builds a lead story and briefs, with category links taken from actual published revisions.
+Horizon, Studio and Journal each ship separate home and archive templates in the prebuilt package. The first-party
+profile registry chooses these fixed views and falls back to Default if an override is missing. All profiles use the
+same native document view and share publishing, navigation, media, SEO and content-language contracts. Small-screen
+navigation uses a native disclosure and requires no script.
+
 Set `DUSK_THEME_EVIDENCE_DIRECTORY` to an output directory when running the Chromium setup fixture to record light and
 dark captures at the tested screen sizes and raw loopback load times and response sizes. The application workflow
 publishes that evidence. The timing samples are single fixture measurements and are not production benchmarks.

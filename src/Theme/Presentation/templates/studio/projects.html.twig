@@ -1,0 +1,12 @@
+<ul class="studio-grid">
+  {% for post in posts %}
+    <li class="{{ post.cover ? 'studio-visual' : 'studio-text' }}">
+      <article>
+        {% set heading = archive ? 'h2' : 'h3' %}
+        {% if post.cover %}{% include 'post-cover.html.twig' with {cover: post.cover, lazy: not loop.first} only %}{% endif %}
+        <{{ heading }}><a href="{{ postsPath }}/{{ post.slug }}">{{ post.title }}</a></{{ heading }}>
+        {% if post.summary and not post.cover %}<p>{{ post.summary }}</p>{% endif %}
+      </article>
+    </li>
+  {% endfor %}
+</ul>

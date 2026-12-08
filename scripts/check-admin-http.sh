@@ -207,6 +207,8 @@ german_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$german_csrf" "$german_data" '/admin/pages?locale=de')" == 201 ]]
 [[ "$(jq -er .id "$temporary/body")" == "$page_id" ]]
 [[ "$(request "$base/de/pages/beispielseite")" == 404 ]]
+grep -Fq 'Seite nicht gefunden' "$temporary/body"
+grep -qi '^X-Robots-Tag: noindex' "$temporary/headers"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 ! grep -Fq 'hreflang="de"' "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id?locale=de")" == 200 ]]

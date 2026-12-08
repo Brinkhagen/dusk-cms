@@ -13,7 +13,7 @@
     {% set cover = blocks|filter(block => block.type == 'image')|first %}
     {% set covered = false %}
     {% if metadata.article and cover %}
-      <figure class="story-cover"><img src="/media/{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
+      <figure class="story-cover"><img itemprop="image" src="/media/{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
     {% endif %}
     <div class="prose">
     {% if body %}<p>{{ body | nl2br }}</p>{% endif %}

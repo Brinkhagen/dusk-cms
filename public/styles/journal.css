@@ -43,24 +43,6 @@
   border-block-end: .25rem double var(--text);
 }
 
-[data-standard-theme="brinkhagen.journal"] .post-cards {
-  gap: 1px;
-  background: var(--rule);
-}
-
-[data-standard-theme="brinkhagen.journal"] .post-card {
-  border: 0;
-  border-radius: 0;
-}
-
-[data-standard-theme="brinkhagen.journal"] .post-card:first-child a {
-  font-size: clamp(1.75rem, 3vw, 2.55rem);
-}
-
-[data-standard-theme="brinkhagen.journal"][data-layout="grid"] .post-card:first-child {
-  grid-column: 1 / -1;
-}
-
 [data-standard-theme="brinkhagen.journal"] .site-footer > div {
   border-block-start: 1px solid var(--rule);
 }
@@ -89,6 +71,21 @@
   object-fit: cover;
 }
 
-@media (min-width: 52rem) {
-  .journal-lead:has(img) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.journal-intro { margin-block-end: 1.75rem; }
+.journal-edition-grid { display: grid; gap: clamp(1.25rem, 4vw, 3rem); align-items: start; }
+.journal-edition .journal-lead { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; }
+.journal-edition .journal-lead > div { padding: clamp(1rem, 4vw, 2.25rem); }
+.journal-edition .journal-lead p, .journal-stories p { overflow-wrap: anywhere; color: var(--muted); }
+.journal-briefs { min-width: 0; padding-block-start: .7rem; border-block-start: .25rem double var(--text); }
+.journal-briefs h3 { margin: 0 0 .4rem; font: bold 1.35rem/1.2 var(--display); }
+.journal-stories { list-style: none; margin: 0; padding: 0; }
+.journal-stories li { padding: .85rem 0; border-block-end: 1px solid var(--rule); overflow-wrap: anywhere; }
+.journal-topic { display: inline-block; font-size: .79rem; letter-spacing: .04em; font-weight: 650; }
+.journal-story-link { display: block; color: var(--text); font: bold clamp(1.25rem, 3vw, 1.8rem)/1.16 var(--display); margin-top: .25rem; }
+.journal-edition .journal-lead .journal-topic { margin-block-end: .7rem; }
+
+@media (min-width: 56rem) {
+  .journal-edition-grid:has(.journal-briefs) { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+  [data-layout="grid"] .journal-stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.25rem; }
+  [data-layout="grid"] .journal-briefs .journal-stories { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

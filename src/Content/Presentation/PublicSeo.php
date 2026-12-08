@@ -10,6 +10,7 @@ use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Infrastructure\Pages;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 final readonly class PublicSeo
@@ -20,7 +21,7 @@ final readonly class PublicSeo
 
     /**
      * @return array{canonical: ?string, alternate: ?string, title: string, description: string, index: bool,
-     *     article: bool, schema: string}
+     *     article: bool, schema: string, image: ?string, imageAlt: string}
      */
     public function metadata(
         string $path,
@@ -29,6 +30,8 @@ final readonly class PublicSeo
         bool $article,
         bool $listVariant,
         ?string $alternatePath = null,
+        ?string $coverId = null,
+        string $coverAlt = '',
     ): array {
         $origin = $this->origin();
         $canonical = $origin === null || $listVariant ? null : $origin . $path;
@@ -40,6 +43,9 @@ final readonly class PublicSeo
             'description' => $fields->description,
             'index' => $origin !== null && $this->indexingEnabled() && $fields->index && !$listVariant,
             'article' => $article,
+            'image' => $origin !== null && $coverId !== null && Uuid::isValid($coverId, Uuid::FORMAT_RFC_4122)
+                ? $origin . '/media/' . $coverId : null,
+            'imageAlt' => $coverAlt,
             'schema' => $article ? 'https://schema.org/Article' : 'https://schema.org/WebPage',
         ];
     }

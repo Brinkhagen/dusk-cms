@@ -19,6 +19,10 @@
       {% endif %}
       <meta property="og:title" content="{{ metadata.title }}">
       <meta property="og:type" content="{{ metadata.article ? 'article' : 'website' }}">
+      {% if metadata.image %}
+        <meta property="og:image" content="{{ metadata.image }}">
+        {% if metadata.imageAlt %}<meta property="og:image:alt" content="{{ metadata.imageAlt }}">{% endif %}
+      {% endif %}
     {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
     {% if profileStylesheet %}<link rel="stylesheet" href="{{ profileStylesheet }}">{% endif %}
@@ -32,18 +36,11 @@
           {% if siteAppearance.logo %}<img src="/site-logo" alt="" width="44" height="44">{% endif %}
           <span>{{ siteAppearance.name }}</span>
         </a>
-      <nav aria-label="{{ labels.navigation }}">
-        <ul>
-          <li><a href="{{ homePath }}"{% if currentPath == homePath %} aria-current="page"{% endif %}>{{ labels.home }}</a></li>
-          <li><a href="{{ postsPath }}"{% if currentPath == postsPath %} aria-current="page"{% endif %}>{{ labels.posts }}</a></li>
-          {% for item in navigation %}
-            <li><a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
-          {% endfor %}
-          {% if alternatePath is defined and alternatePath %}
-            <li><a href="{{ alternatePath }}" lang="{{ locale == 'en' ? 'de' : 'en' }}">{{ labels.alternate }}</a></li>
-          {% endif %}
-        </ul>
-      </nav>
+        {% include 'navigation.html.twig' with {navigationClass: 'desktop-navigation'} %}
+        <details class="mobile-navigation">
+          <summary>{{ labels.menu }}</summary>
+          {% include 'navigation.html.twig' with {navigationClass: 'mobile-navigation-links'} %}
+        </details>
       </div>
     </header>
     {% for notice in extensionNotices %}
