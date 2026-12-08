@@ -117,13 +117,13 @@ final readonly class DefaultTheme
             'navigation' => 'Hauptnavigation', 'notice' => 'Hinweis zur Website', 'recent' => 'Neueste Beiträge',
             'category' => 'Kategorie', 'tag' => 'Schlagwort', 'tags' => 'Schlagwörter', 'all' => 'Alle Beiträge',
             'none' => 'Es wurden noch keine Beiträge veröffentlicht.', 'older' => 'Ältere Beiträge',
-            'reading' => 'Min. Lesezeit', 'alternate' => 'English',
+            'reading' => 'Min. Lesezeit', 'alternate' => 'English', 'projects' => 'Arbeiten und Beiträge',
         ] : [
             'home' => 'Home', 'posts' => 'Posts', 'skip' => 'Skip to content',
             'navigation' => 'Primary navigation', 'notice' => 'Site notice', 'recent' => 'Recent posts',
             'category' => 'Category', 'tag' => 'Tag', 'tags' => 'Tags', 'all' => 'All posts',
             'none' => 'No posts have been published.', 'older' => 'Older posts',
-            'reading' => 'min read', 'alternate' => 'Deutsch',
+            'reading' => 'min read', 'alternate' => 'Deutsch', 'projects' => 'Work and stories',
         ];
     }
 }

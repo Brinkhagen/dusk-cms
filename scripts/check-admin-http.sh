@@ -565,6 +565,15 @@ gallery_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$gallery_csrf" '{"revision":1,"theme":"brinkhagen.studio","action":"activate","options":null}' /admin/themes)" == 204 ]]
 [[ "$(request "$base/")" == 200 ]]
 grep -Fq 'data-standard-theme="brinkhagen.studio" data-appearance="dark" data-palette="paper"' "$temporary/body"
+[[ "$(anonymous)" == 200 ]]
+grep -Fq 'data-standard-theme="brinkhagen.studio"' "$temporary/public-body"
+mv -- public/styles/studio.css "$temporary/studio-withheld.css"
+[[ "$(anonymous)" == 200 ]]
+grep -Fq 'data-standard-theme="brinkhagen.default"' "$temporary/public-body"
+grep -Fq 'Updated body' "$temporary/public-body"
+mv -- "$temporary/studio-withheld.css" public/styles/studio.css
+[[ "$(anonymous)" == 200 ]]
+grep -Fq 'data-standard-theme="brinkhagen.studio"' "$temporary/public-body"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
 [[ "$(request "$base/styles/site.css")" == 200 ]]

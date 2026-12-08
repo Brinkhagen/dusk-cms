@@ -90,3 +90,5 @@ body[data-theme-profile="harbor"] {
   --accent: light-dark(#204f7e, #a6cef4);
   --rule: light-dark(#cad9e8, #42596f);
 }
+
+.home-empty { color: var(--muted); max-inline-size: 60ch; }

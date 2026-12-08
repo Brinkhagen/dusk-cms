@@ -110,7 +110,7 @@ language nor a translation link. A transferred item starts as a separate draft i
 The sign-in screen and dashboard offer a German and English language selector. The choice is local to the browser
 and covers the admin catalog, date formatting and document language. Switching language reloads the administration.
 Additional catalogs type-check against the English keys. API identifiers and package-authored or public content retain
-their own language. Locale-based public routing and translation editing are separate content work.
+their own language. The administration preference does not change the selected content language.
 
 
 ## Bundled standard theme gallery
@@ -126,3 +126,12 @@ Previews show the current published home data using the chosen theme. Only the i
 They do not change the active theme, return private no-store and noindex headers, and do not invoke reviewed PHP
 extension callbacks. The original native content model, public routes, media visibility and SEO apply after activation.
 Restricted packages retain their data-only palette hook. Temporary test fixtures are separate from installation data.
+
+The Horizon homepage links to selected published navigation destinations. Studio gives native post covers and text-only
+projects distinct treatments. Journal promotes the newest published story and follows it with the remaining posts.
+All four use the same local platform fonts and published media, with no bundled third-party imagery. Test captures use
+the fixture's original generated pixel as both site logo and featured media; representative demo imagery belongs to M5.5.
+
+Set `DUSK_THEME_EVIDENCE_DIRECTORY` to an output directory when running the Chromium setup fixture to record light and
+dark captures at the tested screen sizes and raw loopback load times and response sizes. The application workflow
+publishes that evidence. The timing samples are single fixture measurements and are not production benchmarks.

@@ -63,3 +63,28 @@
   background: var(--page);
   border-block-start: .3rem solid var(--text);
 }
+
+.studio-projects {
+  border-block-start: 1px solid var(--rule);
+}
+
+.studio-projects h2 {
+  margin-block: 1.5rem;
+  font-size: clamp(1.7rem, 4vw, 3.2rem);
+}
+
+.studio-projects .post-card:not(:has(img)) {
+  justify-content: center;
+  min-block-size: 7rem;
+  background: var(--surface);
+}
+
+.studio-projects .post-card:not(:has(img)) a {
+  padding-inline: clamp(1.2rem, 3vw, 2.4rem);
+}
+
+@media (min-width: 62rem) {
+  [data-layout="grid"] .studio-projects .post-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
