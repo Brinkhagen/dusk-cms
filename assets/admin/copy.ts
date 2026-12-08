@@ -110,6 +110,20 @@ export const copy = {
   extensionUninstall: 'Uninstall',
   extensionRemove: 'Remove registration',
   extensionConfirmRemoval: 'Remove this extension state?',
+  securityStatus: 'Security status',
+  securityCheckRun: 'Run system checks',
+  securityScanRun: 'Compare release files',
+  securityCheckError: 'The security check could not finish.',
+  securityScanLimited: 'Too many file checks. Wait a few minutes and retry.',
+  securityCheckPassed: 'Passed',
+  securityCheckAttention: 'Needs attention',
+  securityScanTitle: 'Release file comparison',
+  securityScanSummary: '{total} release files checked, {changed} missing or changed, {unexpected} unexpected public entries.',
+  securityIntegrityStates: {
+    verified: 'Files match the installed release inventory.',
+    changed: 'Release file differences detected.',
+    unavailable: 'A valid release inventory is unavailable.',
+  },
   securityActivity: 'Security activity',
   securityActivityOpen: 'View security activity',
   securityActivityRefresh: 'Refresh activity',
@@ -219,4 +233,15 @@ export const securityActivityLabels = {
   'extension.trusted_disabled': 'Bundled PHP reference disabled',
   'extension.reviewed_approved': 'Reviewed external PHP package approved',
   'extension.reviewed_disabled': 'Reviewed external PHP package disabled',
+} as const;
+
+
+export const securityStatusLabels = {
+  runtime: 'Required PHP capabilities',
+  https: 'Administration connection uses HTTPS',
+  sessionPolicy: 'Secure, private session cookies',
+  rateLimitStorage: 'Private request limiter storage',
+  documentRoot: 'Document root points to the public directory',
+  debugDisabled: 'Debug and PHP error display disabled',
+  auditReadable: 'Security audit data is readable',
 } as const;

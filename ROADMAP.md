@@ -49,8 +49,17 @@ and [#58](https://github.com/Brinkhagen/dusk-cms/pull/58) were integrated in ord
 | Security and recovery | Tests reject invalid signatures and archive structure, changed staged contents, denied capabilities, incompatible equivalents, cross-origin mutations and token replay. Tests also cover previous-version recovery, safe handling of a throwing entry and explicit revocation. An upgrade from the prior development ZIP retained its active shipped-PHP approval and left external PHP inactive. |
 | Administration and hosting | The scoped extension panels passed light/dark Chromium accessibility and 390px layout checks. The [verified application workflow](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578027) exercised the panels and ZIP on Apache and PHP-FPM. The [database matrix](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578022) passed on MariaDB and MySQL across PHP 8.5 and 8.6. A prebuilt release on dev.duskcms.org passed public availability, login, owner boundary and installer closure checks. |
 
-M5 starts with DUSK Security. Security, caching and performance, SEO, backup and recovery, localization and
-import/export have separate acceptance checks. Central distribution, key rotation and marketplace work remain in M7.
+M5 is in progress. DUSK Security starts with the owner audit view in [PR #60](https://github.com/Brinkhagen/dusk-cms/pull/60)
+and extends it with runtime status and release file comparison. Close M5 only after real login/session safeguards
+and notifications, public cache isolation/invalidation and measurements, revision-aware SEO, tested backup/restore and
+retention, German/English administration and content localization, and a validated portable import/export roundtrip.
+Record any hosting-specific scheduling limits in the verification results. Central distribution, key rotation and marketplace
+work remain in M7.
+
+DUSK Default 2027 is a separate native theme package of work. Its acceptance includes configurable identity, logo,
+colors and layouts, responsive navigation and article views with featured media, light/dark/system appearance,
+accessibility and performance. It consumes the native theme and content contracts and prepares documented extension
+points for the later builder. Its acceptance requires browser and accessibility evidence on the integrated theme.
 [Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.

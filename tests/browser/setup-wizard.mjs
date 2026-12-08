@@ -389,6 +389,14 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Disable administrator delegated-browser@example.test' }).click();
   await page.getByText('Administrator disabled.', { exact: true }).waitFor();
+  step = 'run a real system check';
+  const securityStatus = page.getByRole('region', { name: 'Security status' });
+  await securityStatus.getByRole('button', { name: 'Run system checks' }).click();
+  await securityStatus.getByText('Private request limiter storage', { exact: true }).waitFor();
+  await securityStatus.getByRole('listitem').filter({ hasText: 'Private request limiter storage' })
+    .getByText('Passed', { exact: true }).waitFor();
+  await securityStatus.getByRole('button', { name: 'Compare release files' }).click();
+  await securityStatus.getByText('A valid release inventory is unavailable.', { exact: true }).waitFor();
   step = 'read actual security audit events as the owner';
   await page.getByRole('button', { name: 'View security activity' }).click();
   const activity = page.getByRole('region', { name: 'Security activity' });
@@ -398,7 +406,7 @@ try {
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     const violations = (await new AxeBuilder({ page }).setLegacyMode()
-      .include('section[aria-labelledby="security-activity-title"]')
+      .include('section[aria-labelledby="security-activity-title"], section[aria-labelledby="security-status-title"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
     if (violations.length > 0) {
       step += ` (${colorScheme}: ${violations.map(({ id }) => id).join(', ')})`;

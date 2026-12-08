@@ -24,6 +24,7 @@ final readonly class AdminBoundary
             'admin_posts', 'admin_post_draft', 'admin_post_publish', 'admin_post_revisions', 'admin_post_trash',
             'admin_media', 'admin_media_image', 'admin_navigation', 'admin_reading_time',
             'admin_extension_packages', 'admin_trusted_reference', 'admin_reviewed_php', 'admin_security_activity',
+            'admin_security_status', 'admin_release_integrity',
         ];
         if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
             return;
