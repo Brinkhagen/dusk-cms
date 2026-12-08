@@ -65,3 +65,31 @@ jobs:
           name: dusk-native-demo-samples-evidence
           path: ${{ runner.temp }}/dusk-demo-evidence
           if-no-files-found: error
+
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: ctype, dom, fileinfo, filter, intl, mbstring, openssl, pdo, pdo_mysql, session, sodium, xml, zip
+          tools: composer:2.11.3
+          coverage: none
+      - name: Test expiry, quota races, portal CSRF and preview access
+        run: python3 -m unittest discover -s tools/demo/runtime -v
+      - name: Verify the isolated demo image and real DUSK sessions
+        run: |
+          bash scripts/build-developer-zip.sh
+          archive="dist/dusk-developer-$(git rev-parse --short=12 HEAD).zip"
+          bash scripts/check-developer-zip.sh "$archive"
+          bash tools/demo/runtime/build-image.sh "$archive"
+          image="$(docker image inspect --format '{{.Id}}' "dusk-demo:$(git rev-parse --short=12 HEAD)")"
+          bash tools/demo/runtime/check-container.sh "$image"

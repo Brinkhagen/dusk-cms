@@ -1,0 +1,82 @@
+from pathlib import Path
+import re
+import tempfile
+import threading
+import time
+import unittest
+from urllib.parse import urlencode
+
+from gateway import Gateway, PORTAL_COOKIE, UnixHTTPConnection
+
+DOMAIN = "demo.test"
+INSTANCE = "f" * 32
+
+
+class GatewayTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        base = Path(temporary.name)
+        self.server = Gateway(str(base / "gateway.sock"), DOMAIN, base)
+        thread = threading.Thread(target=self.server.serve_forever)
+        thread.start()
+        self.addCleanup(self.close_server, thread)
+        self.requests = []
+        self.server.broker = self.broker
+
+    def close_server(self, thread):
+        self.server.shutdown()
+        thread.join()
+        self.server.server_close()
+
+    def broker(self, data, timeout=3):
+        self.requests.append(data)
+        if data["action"] == "resolve":
+            return {"route": None}
+        return {"id": INSTANCE, "email": "owner@example.test", "password": "a" * 25,
+                "expires": int(time.time()) + 86400}
+
+    def request(self, method, path, *, host=DOMAIN, headers=None, body=None):
+        connection = UnixHTTPConnection(Path(self.server.server_address), timeout=5)
+        try:
+            connection.request(method, path, body=body, headers={"Host": host, **(headers or {})})
+            response = connection.getresponse()
+            return response.status, response.getheaders(), response.read().decode("utf-8")
+        finally:
+            connection.close()
+
+    def test_bilingual_portal_and_one_time_same_origin_provisioning(self):
+        status, headers, body = self.request("GET", "/de/")
+        self.assertEqual(status, 200)
+        self.assertIn("DUSK CMS ausprobieren", body)
+        self.assertIn("https://preview-journal.demo.test/de/", body)
+        cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+        self.assertTrue(cookie.startswith(PORTAL_COOKIE))
+        proof = re.search(r'name="form" value="([^"]+)"', body)[1]
+        form = urlencode({"profile": "studio", "form": proof})
+        headers = {"Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie,
+                   "X-Dusk-Client-IP": "192.0.2.3"}
+        self.assertEqual(self.request("POST", "/de/start", headers={**headers, "Origin": "https://other.demo.test"},
+                                      body=form)[0], 403)
+        self.assertEqual(self.requests, [])
+        headers["Origin"] = "https://demo.test"
+        status, response_headers, body = self.request("POST", "/de/start", headers=headers, body=form)
+        self.assertEqual(status, 201)
+        self.assertIn("DUSK-Anmeldung öffnen", body)
+        self.assertIn("https://" + INSTANCE + ".demo.test/admin/login", body)
+        self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
+        self.assertEqual(self.request("POST", "/de/start", headers=headers, body=form)[0], 403)
+        self.assertEqual(len(self.requests), 1)
+
+    def test_routes_fail_closed_and_preview_is_read_only(self):
+        self.assertEqual(self.request("GET", "/", host="unknown.demo.test")[0], 404)
+        self.assertEqual(self.request("GET", "/setup", host=INSTANCE + ".demo.test")[0], 404)
+        self.assertEqual(self.request("GET", "/admin", host="preview-studio.demo.test")[0], 404)
+        self.assertEqual(self.request("POST", "/", host="preview-studio.demo.test")[0], 404)
+        self.assertEqual(self.requests, [])
+        self.assertEqual(self.request("GET", "/", host=INSTANCE + ".demo.test")[0], 410)
+        self.assertEqual(len(self.requests), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
