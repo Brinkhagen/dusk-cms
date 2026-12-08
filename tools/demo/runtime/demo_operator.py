@@ -23,6 +23,8 @@ log = logging.getLogger("dusk-demo")
 PREVIEW = re.compile(r"preview-(default|horizon|studio|journal)")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
 DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
+PHASES = {"filesystem", "database_init", "database_start", "owner_database", "owner_setup",
+          "site_sample", "database_privileges", "web_start"}
 
 
 def known_id(instance: str) -> str:
@@ -65,14 +67,33 @@ class DockerRuntime:
         except FileNotFoundError:
             return False
 
+    def phase(self, instance):
+        try:
+            fd = os.open(self.directory(instance) / ".phase", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+            with os.fdopen(fd, "rb") as stream:
+                if stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    phase = stream.read(40).decode("ascii").strip()
+                    if phase in PHASES:
+                        return phase
+        except (OSError, UnicodeError):
+            pass
+        return "entrypoint"
+
+    def bootstrap_command(self, command, phase, instance, **kwargs):
+        try:
+            self.command(command, **kwargs)
+        except (OSError, subprocess.SubprocessError) as failure:
+            log.error("demo bootstrap failed at %s (%s)", phase, self.phase(instance))
+            raise RuntimeError("Demo bootstrap failed.") from failure
+
     def start(self, instance: str, profile: str, email: str, password: str) -> None:
         directory = self.directory(instance)
         origin = f"https://{instance}.{self.domain}"
         directory.mkdir(mode=0o750)
-        self.command(["mount", "-t", "tmpfs", "-o",
+        self.bootstrap_command(["mount", "-t", "tmpfs", "-o",
                       f"size=1m,uid=10000,gid={self.gateway_gid},mode=0750,noexec,nodev,nosuid",
-                      "tmpfs", str(directory)])
-        self.command([
+                      "tmpfs", str(directory)], "socket_mount", instance)
+        self.bootstrap_command([
             "docker", "run", "--detach", "--name", self.name(instance),
             "--label", f"org.dusk.demo.pool={self.pool}",
             "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -85,10 +106,11 @@ class DockerRuntime:
             "--env", f"DUSK_DEMO_ID={instance if INSTANCE_ID.fullmatch(instance) else secrets.token_hex(16)}",
             "--env", f"DUSK_DEMO_PROFILE={profile}", "--env", f"DUSK_ADMIN_ORIGIN={origin}",
             "--env", f"DUSK_PUBLIC_ORIGIN={origin}", "--env", "DUSK_ALLOW_INDEXING=0", self.image,
-        ])
+        ], "container_start", instance)
         credentials = json.dumps({"email": email, "password": password}).encode("utf-8")
-        self.command(["docker", "exec", "-i", self.name(instance),
-                      "/bin/bash", "/opt/dusk-demo/instance.sh", "configure"], stdin=credentials, limit=90)
+        self.bootstrap_command(["docker", "exec", "-i", self.name(instance),
+                      "/bin/bash", "/opt/dusk-demo/instance.sh", "configure"], "container_setup", instance,
+                      stdin=credentials, limit=90)
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
             try:
@@ -100,6 +122,7 @@ class DockerRuntime:
                         return
             except OSError:
                 time.sleep(.25)
+        log.error("demo readiness probe failed (%s)", self.phase(instance))
         raise RuntimeError("The isolated site failed to become ready.")
 
     def remove(self, instance: str) -> None:
