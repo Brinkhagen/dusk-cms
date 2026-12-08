@@ -7,6 +7,7 @@ use Dusk\Audit\Infrastructure\RecentSecurityEvents;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Content\Presentation\PublicResponsePerformance;
 use Dusk\Content\Presentation\PublicSeo;
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
@@ -157,11 +158,13 @@ return static function (ContainerConfigurator $container): void {
             service(TrustedReference::class),
             service(ReviewedPhpExtensions::class),
             service(SiteIdentity::class),
+            '%kernel.cache_dir%',
         ]);
     $container->services()
         ->set(AdminNavigationController::class)
         ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Navigation::class)])
         ->tag('controller.service_arguments');
+    $container->services()->set(PublicResponsePerformance::class);
     $container->services()->set(PublicSeo::class)->args([service(Pages::class)])
         ->tag('controller.service_arguments');
     $container->services()
@@ -172,6 +175,7 @@ return static function (ContainerConfigurator $container): void {
             service(ReadingTimeState::class),
             service(ReadingTimeExtension::class),
             service(PublicSeo::class),
+            service(PublicResponsePerformance::class),
         ])
         ->tag('controller.service_arguments');
 

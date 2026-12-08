@@ -68,3 +68,14 @@ The first image of the published post serves as its cover on listing and detail 
 normal body positions. Selecting a library image as the logo exposes only that selected image at the fixed `/site-logo`
 route. It does not publish private media at their regular addresses. Clearing the logo restores the name-only header.
 Future builder work can provide content for the same typed public view roles and published block projection.
+
+
+## Public rendering performance
+
+Packaged releases reuse compiled Twig templates from the private release-specific Symfony cache. Source checkouts keep
+live template compilation. Optional `DUSK_PUBLIC_REVALIDATION=1` enables private client revalidation for successful,
+anonymous, query-free public HTML. Cookies, authenticated requests, sessions, error responses and responses that set
+cookies keep the normal no-store policy. Each validator is derived after rendering the current public state. Publishing
+changes the representation immediately and a matching validator avoids transferring the response body. There is no
+shared HTML cache. `DUSK_MEASURE_PUBLIC_REQUESTS=1` exposes controller wall time as a fixed-name Server-Timing metric.
+Both options are configured through the host environment and default to off.
