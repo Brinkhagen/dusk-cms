@@ -88,11 +88,19 @@ cache served it. The settings file is private under `var/performance`. Rendered 
 
 ## Native content transfer
 
-On the active Pages or Posts screen, export a current text draft as a versioned `dusk-content` JSON file. It carries the
-title, body, text blocks, classification and SEO fields. Imports are validated against the same content rules as the
-editor, require an explicit destination slug and create a draft in one transaction. Duplicate slugs leave existing
-content untouched. Invalid files and content containing media receive distinct errors. This format does not yet carry
-binary media, revision history, application settings or a database backup. Exported drafts are private downloads.
+On the active Pages or Posts screen, export a current draft as a versioned `dusk-content` JSON file. It carries title,
+body, blocks, classification and SEO fields. The original text format (version 1) is still supported. Version 2
+includes referenced native images, their alt text, and digests, up to 2 MiB of decoded images per file. Imports validate
+the entire inventory and image formats, require an explicit destination slug, and assign new private image IDs. The
+draft and media records commit in one transaction. Duplicate slugs leave existing content untouched and trigger
+cleanup of the rejected import's private files. If storage or database failure prevents confirmation of the
+transaction outcome, unconfirmed files remain private. Exported drafts are private downloads. Application settings,
+revision history and full database backup use separate contracts.
+
+The owner can transfer the saved site name, tagline, color mode, palette and listing layout using a
+`dusk-appearance` version 1 file. Loading that file fills the existing appearance form for review. The active logo
+and other installation settings are retained. The change only applies after saving with the normal owner and revision
+checks. The file excludes media references, credentials, navigation, application settings and code.
 
 
 ## Administration and content languages
@@ -104,8 +112,8 @@ continue to work. A German publication adds a route under `/de/`. The public the
 translations. The sitemap and canonical tags use each publication's localized route. The public menu shows destinations
 with a publication in the requested language.
 
-The version 1 text transfer format is imported into the language selected in the editor. It carries neither the source
-language nor a translation link. A transferred item starts as a separate draft in the destination installation.
+The draft transfer is imported into the language selected in the editor. It carries neither the source language nor
+a translation link. A transferred item starts as a separate draft in the destination installation.
 
 The sign-in screen and dashboard offer a German and English language selector. The choice is local to the browser
 and covers the admin catalog, date formatting and document language. Switching language reloads the administration.

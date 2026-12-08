@@ -455,6 +455,36 @@ try {
     throw new Error();
   }
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+  step = 'export, stage and apply a native website appearance file';
+  await identity.getByText('Transfer website appearance', { exact: true }).click();
+  const appearanceDownload = page.waitForEvent('download');
+  await identity.getByRole('button', { name: 'Download appearance', exact: true }).click();
+  const appearanceFile = await appearanceDownload;
+  const originalAppearance = JSON.parse(readFileSync(await appearanceFile.path(), 'utf8'));
+  if (appearanceFile.suggestedFilename() !== 'dusk-appearance.json'
+    || originalAppearance.schema !== 1 || 'logo' in originalAppearance.appearance) throw new Error();
+  const importAppearance = async (data) => identity.getByLabel('DUSK appearance JSON', { exact: true }).setInputFiles({
+    name: 'dusk-appearance.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
+  });
+  const updatedAppearance = { ...originalAppearance, appearance: { ...originalAppearance.appearance, name: 'Transfer preview' } };
+  await importAppearance({ ...updatedAppearance, appearance: { ...updatedAppearance.appearance, logo } });
+  await identity.getByText('This appearance file is invalid.', { exact: true }).waitFor();
+  await importAppearance(updatedAppearance);
+  await identity.getByText('Review the imported values and save to apply them.', { exact: true }).waitFor();
+  if (await identity.getByRole('textbox', { name: 'Website name', exact: true }).inputValue() !== 'Transfer preview'
+    || await identity.getByRole('combobox', { name: 'Logo', exact: true }).inputValue() !== logo) throw new Error();
+  const identityReader = await browser.newPage();
+  await identityReader.goto(new URL('/', origin).href);
+  await identityReader.getByRole('link', { name: 'Fixture Studio', exact: true }).waitFor();
+  await identity.getByRole('button', { name: 'Save website appearance', exact: true }).click();
+  await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+  await identityReader.reload();
+  await identityReader.getByRole('link', { name: 'Transfer preview', exact: true }).waitFor();
+  await identityReader.close();
+  await importAppearance(originalAppearance);
+  await identity.getByText('Review the imported values and save to apply them.', { exact: true }).waitFor();
+  await identity.getByRole('button', { name: 'Save website appearance', exact: true }).click();
+  await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
 
   step = 'publish a native featured image on a post';
   await page.getByRole('button', { name: 'Posts', exact: true }).click();
@@ -502,6 +532,23 @@ try {
   const transferDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export draft Portable post', exact: true }).click();
   if ((await transferDownload).suggestedFilename() !== 'dusk-content.json') throw new Error();
+  step = 'round-trip a draft with its original native cover';
+  const mediaDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export draft Cover fixture article', exact: true }).click();
+  const downloadedMedia = JSON.parse(readFileSync(await (await mediaDownload).path(), 'utf8'));
+  if (downloadedMedia.schema !== 2 || downloadedMedia.assets.length !== 1) throw new Error();
+  downloadedMedia.title = 'Portable covered draft';
+  await page.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
+    name: 'dusk-content-with-images.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(downloadedMedia)),
+  });
+  await page.getByLabel('New content slug', { exact: true }).fill('portable-cover-draft');
+  await page.getByRole('button', { name: 'Import as draft', exact: true }).click();
+  await page.getByRole('button', { name: 'Publish Portable covered draft', exact: true }).waitFor();
+  const mediaReader = await browser.newPage();
+  if ((await mediaReader.goto(new URL('/posts/portable-cover-draft', origin).href))?.status() !== 404) {
+    throw new Error();
+  }
+  await mediaReader.close();
   step = 'restore system color mode before comparing theme previews';
   await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('system');
   await identity.getByRole('button', { name: 'Save website appearance' }).click();

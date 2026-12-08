@@ -167,7 +167,7 @@ export function Pages() {
     const values = new FormData(form);
     const file = values.get('transfer');
     const slug = values.get('importSlug');
-    if (!(file instanceof File) || file.size === 0 || file.size > 200000 || typeof slug !== 'string') {
+    if (!(file instanceof File) || file.size === 0 || file.size > 3 * 1024 * 1024 || typeof slug !== 'string') {
       setError(copy.pageTransferInvalid);
       return;
     }

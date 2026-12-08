@@ -32,13 +32,14 @@ final readonly class Pages
         ?SeoFields $seo = null,
         ContentLanguage $language = ContentLanguage::English,
         ?string $translationOf = null,
+        ?Connection $transaction = null,
     ): string {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
         $translations = $config->table('content_translations');
         $revisions = $config->table('content_revisions');
         $id = Uuid::v7()->toRfc4122();
-        $database = DatabaseConnection::open($config);
+        $database = $transaction ?? DatabaseConnection::open($config);
         $trash = $config->table('content_trash');
 
         return $database->transactional(static function (Connection $session) use (

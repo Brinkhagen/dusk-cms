@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dusk\Content\Presentation;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
@@ -12,8 +13,10 @@ use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
+use Dusk\Content\Infrastructure\PortableMedia;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
+use Dusk\Media\Infrastructure\MediaLibrary;
 use InvalidArgumentException;
 use JsonException;
 use OutOfBoundsException;
@@ -34,6 +37,8 @@ final readonly class AdminPagesController
         private AdminSession $session,
         private CsrfTokenManagerInterface $csrf,
         private Pages $pages,
+        private PortableMedia $portableMedia,
+        private MediaLibrary $media,
     ) {
     }
 
@@ -69,8 +74,9 @@ final readonly class AdminPagesController
             if ($request->getContentTypeFormat() !== 'json') {
                 return AdminController::error(400);
             }
-            $body = stream_get_contents($request->getContent(true), 262145);
-            if ($body === false || strlen($body) > 262144) {
+            $limit = $action === 'import' ? PortableMedia::MAX_BODY_BYTES : 262144;
+            $body = stream_get_contents($request->getContent(true), $limit + 1);
+            if ($body === false || strlen($body) > $limit) {
                 return AdminController::error(400);
             }
             $input = json_decode($body, true, depth: $action === 'import' ? 8 : 4, flags: JSON_THROW_ON_ERROR);
@@ -114,17 +120,16 @@ final readonly class AdminPagesController
         if ($draft === null) {
             return AdminController::error(404);
         }
-        $blocks = [];
-        foreach ($draft['blocks'] as $block) {
-            if ($block['type'] === 'image') {
-                return AdminController::error(422);
-            }
-            $blocks[] = ['type' => $block['type'], 'value' => $block['value']];
+        $assets = $this->portableMedia->export($draft['blocks']);
+        if ($assets === null) {
+            return AdminController::error(422);
         }
-
-        return new JsonResponse([
+        $blocks = array_map(static fn (array $block): array => [
+            'type' => $block['type'], 'value' => $block['value'],
+        ], $draft['blocks']);
+        $transfer = [
             'format' => 'dusk-content',
-            'schema' => 1,
+            'schema' => $assets === [] ? 1 : 2,
             'kind' => $kind->value,
             'slug' => $draft['slug'],
             'title' => $draft['title'],
@@ -133,10 +138,18 @@ final readonly class AdminPagesController
             'category' => $draft['category'],
             'tags' => $draft['tags'],
             'blocks' => $blocks,
-        ], headers: AdminController::HEADERS + [
-            'X-Content-Type-Options' => 'nosniff',
-            'Content-Disposition' => HeaderUtils::makeDisposition('attachment', 'dusk-content.json'),
-        ]);
+        ];
+        if ($assets !== []) {
+            $transfer['assets'] = $assets;
+        }
+
+        return JsonResponse::fromJsonString(
+            json_encode($transfer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            headers: AdminController::HEADERS + [
+                'X-Content-Type-Options' => 'nosniff',
+                'Content-Disposition' => HeaderUtils::makeDisposition('attachment', 'dusk-content.json'),
+            ],
+        );
     }
 
     /** @param array<array-key, mixed> $input */
@@ -144,8 +157,9 @@ final readonly class AdminPagesController
     {
         if (
             count($input) !== 2 || !is_string($target = $input['slug'] ?? null)
-            || !is_array($data = $input['transfer'] ?? null) || count($data) !== 10
-            || ($data['format'] ?? null) !== 'dusk-content' || ($data['schema'] ?? null) !== 1
+            || !is_array($data = $input['transfer'] ?? null) || ($data['format'] ?? null) !== 'dusk-content'
+            || !in_array($schema = $data['schema'] ?? null, [1, 2], true)
+            || count($data) !== ($schema === 2 ? 11 : 10)
             || ($data['kind'] ?? null) !== $kind->value
             || !is_string($slug = $data['slug'] ?? null) || !is_string($title = $data['title'] ?? null)
             || !is_string($body = $data['body'] ?? null) || !is_string($category = $data['category'] ?? null)
@@ -162,9 +176,11 @@ final readonly class AdminPagesController
             return AdminController::error(400);
         }
         $blocks = new ContentBlocks($data['blocks'] ?? null);
-        foreach ($blocks->items as $block) {
-            if ($block['type'] === 'image') {
-                return AdminController::error(422);
+        if ($schema === 1) {
+            foreach ($blocks->items as $block) {
+                if ($block['type'] === 'image') {
+                    return AdminController::error(422);
+                }
             }
         }
         $seo = SeoFields::parse($data['seo'] ?? null);
@@ -172,9 +188,44 @@ final readonly class AdminPagesController
         $source = new PageDraft($slug, $title, $body);
         $draft = $source->slug === $target ? $source : new PageDraft($target, $source->title, $source->body);
 
-        return new JsonResponse([
-            'id' => $this->pages->create($draft, $actor, $kind, $terms, $blocks, $seo, $language),
-        ], 201, AdminController::HEADERS);
+        $id = $schema === 1 ? $this->pages->create($draft, $actor, $kind, $terms, $blocks, $seo, $language)
+            : $this->media->importWith(
+                $this->portableMedia->parse($data['assets'] ?? null, $blocks),
+                $actor,
+                function (
+                    Connection $transaction,
+                    array $newIds,
+                ) use (
+                    $draft,
+                    $actor,
+                    $kind,
+                    $terms,
+                    $blocks,
+                    $seo,
+                    $language,
+                ): string {
+                    $remapped = new ContentBlocks(array_map(
+                        static fn (array $block): array => [
+                            'type' => $block['type'],
+                            'value' => $block['type'] === 'image' ? $newIds[$block['value']] : $block['value'],
+                        ],
+                        $blocks->items,
+                    ));
+
+                    return $this->pages->create(
+                        $draft,
+                        $actor,
+                        $kind,
+                        $terms,
+                        $remapped,
+                        $seo,
+                        $language,
+                        transaction: $transaction,
+                    );
+                },
+            );
+
+        return new JsonResponse(['id' => $id], 201, AdminController::HEADERS);
     }
 
     private function history(Request $request, string $id, ContentKind $kind, ContentLanguage $language): Response
