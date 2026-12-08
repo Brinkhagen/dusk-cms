@@ -74,3 +74,8 @@ The first upgrade to this registry requires each administrator to sign in again.
 switching the release. Older builds cannot enforce the registry after a code rollback. In that case,
 invalidate private admin session files before returning the rollback to service so revoked sessions
 cannot resume.
+
+The owner dashboard surfaces recent security notifications from real audit events for account changes, manual
+session revocation and approval of trusted PHP. Opening or explicitly refreshing the activity panel loads the recent
+audit window. The inbox retains acknowledgements in the current browser and does not change the audit log.
+It sends no outbound messages and runs no background polling.
