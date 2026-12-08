@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Doctrine\DBAL\Connection;
 use Dusk\Audit\Infrastructure\RecentSecurityEvents;
 use Dusk\Content\Infrastructure\Pages;
+use Dusk\Content\Infrastructure\PortableMedia;
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
 use Dusk\Content\Presentation\PublicResponsePerformance;
@@ -149,9 +150,16 @@ return static function (ContainerConfigurator $container): void {
     $container->services()
         ->set(Pages::class)
         ->args([service(DatabaseConfigFile::class)]);
+    $container->services()->set(PortableMedia::class)->args([service(MediaLibrary::class)]);
     $container->services()
         ->set(AdminPagesController::class)
-        ->args([service(AdminSession::class), service('security.csrf.token_manager'), service(Pages::class)])
+        ->args([
+            service(AdminSession::class),
+            service('security.csrf.token_manager'),
+            service(Pages::class),
+            service(PortableMedia::class),
+            service(MediaLibrary::class),
+        ])
         ->tag('controller.service_arguments');
     $container->services()
         ->set(Navigation::class)

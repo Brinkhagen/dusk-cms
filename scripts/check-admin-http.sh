@@ -513,7 +513,45 @@ blocks_data="$(jq -cn --arg image "$media_id" '{slug:"fixture-blocks",title:"Com
 ]}')"
 [[ "$(page_mutation "$page_csrf" "$blocks_data" /admin/pages)" == 201 ]]
 blocks_id="$(jq -er .id "$temporary/body")"
-[[ "$(request "$base/admin/pages/$blocks_id/export")" == 422 ]]
+[[ "$(request "$base/admin/pages/$blocks_id/export")" == 200 ]]
+jq -e --arg id "$media_id" '.schema == 2 and .assets[0].id == $id and .assets[0].alt == "Fixture pixel"' \
+  "$temporary/body" >/dev/null
+media_transfer="$(jq -c '{slug:"fixture-copied-image",transfer:.}' "$temporary/body")"
+[[ "$(request "$base/admin/pages")" == 200 ]]
+image_transfer_csrf="$(jq -er .csrf "$temporary/body")"
+tampered_media="$(jq -c '.transfer.assets[0].sha256 = ("0" * 64)' <<<"$media_transfer")"
+[[ "$(page_mutation "$image_transfer_csrf" "$tampered_media" /admin/pages/import)" == 400 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+image_transfer_csrf="$(jq -er .csrf "$temporary/body")"
+invalid_digest="$(sha256sum "$temporary/invalid.txt" | cut -d' ' -f1)"
+invalid_bytes="$(base64 <"$temporary/invalid.txt" | tr -d '\n')"
+invalid_media="$(jq -c --arg digest "$invalid_digest" --arg bytes "$invalid_bytes" \
+  '.transfer.assets[0] |= (.sha256 = $digest | .base64 = $bytes)' <<<"$media_transfer")"
+[[ "$(page_mutation "$image_transfer_csrf" "$invalid_media" /admin/pages/import)" == 400 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+image_transfer_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$image_transfer_csrf" "$media_transfer" /admin/pages/import)" == 201 ]]
+copied_page="$(jq -er .id "$temporary/body")"
+[[ "$(request "$base/admin/pages/$copied_page")" == 200 ]]
+copied_image="$(jq -er '.draft.blocks[] | select(.type == "image" and .alt == "Fixture pixel") | .value' "$temporary/body")"
+[[ "$copied_image" != "$media_id" ]]
+[[ "$(request "$base/admin/media/$copied_image")" == 200 ]]
+cmp -s "$temporary/pixel.png" "$temporary/body"
+[[ "$(request "$base/media/$copied_image")" == 404 ]]
+[[ "$(request "$base/pages/fixture-copied-image")" == 404 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+image_transfer_csrf="$(jq -er .csrf "$temporary/body")"
+private_file_count="$(find var/media -maxdepth 1 -type f | wc -l)"
+[[ "$(page_mutation "$image_transfer_csrf" "$media_transfer" /admin/pages/import)" == 409 ]]
+[[ "$(find var/media -maxdepth 1 -type f | wc -l)" == "$private_file_count" ]]
+[[ "$(request "$base/admin/pages/$copied_page")" == 200 ]]
+image_transfer_csrf="$(jq -er .csrf "$temporary/body")"
+copied_revision="$(jq -er .draft.revision "$temporary/body")"
+[[ "$(page_mutation "$image_transfer_csrf" "{\"revision\":\"$copied_revision\"}" "/admin/pages/$copied_page/publish")" == 204 ]]
+[[ "$(request "$base/pages/fixture-copied-image")" == 200 ]]
+grep -Fq "src=\"/media/$copied_image\" alt=\"Fixture pixel\"" "$temporary/body"
+[[ "$(request "$base/media/$copied_image")" == 200 ]]
+cmp -s "$temporary/pixel.png" "$temporary/body"
 [[ "$(request "$base/media/$media_id")" == 404 ]]
 [[ "$(request "$base/admin/pages/$blocks_id")" == 200 ]]
 blocks_revision="$(jq -er .draft.revision "$temporary/body")"

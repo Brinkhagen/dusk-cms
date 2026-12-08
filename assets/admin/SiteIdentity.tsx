@@ -9,6 +9,35 @@ type Appearance = {
   layout: string;
   logo: string | null;
 };
+type PortableAppearance = Omit<Appearance, 'logo'>;
+
+function parseAppearanceTransfer(value: unknown): PortableAppearance {
+  if (
+    typeof value !== 'object' || value === null || Array.isArray(value) || Object.keys(value).length !== 3
+    || !('format' in value) || value.format !== 'dusk-appearance' || !('schema' in value) || value.schema !== 1
+    || !('appearance' in value) || typeof value.appearance !== 'object' || value.appearance === null
+    || Array.isArray(value.appearance) || Object.keys(value.appearance).length !== 5
+  ) throw new Error();
+
+  const appearance = value.appearance;
+  if (
+    !('name' in appearance) || typeof appearance.name !== 'string' || appearance.name.trim() === ''
+    || appearance.name.length > 80 || !('tagline' in appearance) || typeof appearance.tagline !== 'string'
+    || appearance.tagline.length > 200
+    || !('mode' in appearance) || typeof appearance.mode !== 'string'
+    || !Object.hasOwn(siteAppearanceChoices.mode.choices, appearance.mode)
+    || !('palette' in appearance) || typeof appearance.palette !== 'string'
+    || !Object.hasOwn(siteAppearanceChoices.palette.choices, appearance.palette)
+    || !('layout' in appearance) || typeof appearance.layout !== 'string'
+    || !Object.hasOwn(siteAppearanceChoices.layout.choices, appearance.layout)
+  ) throw new Error();
+
+  return {
+    name: appearance.name, tagline: appearance.tagline, mode: appearance.mode,
+    palette: appearance.palette, layout: appearance.layout,
+  };
+}
+
 type Media = { id: string; alt: string };
 type Identity = { revision: number; appearance: Appearance; media: Media[]; csrf: string };
 const endpoint = '/admin/site-identity';
@@ -25,6 +54,8 @@ export function SiteIdentity() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [staged, setStaged] = useState<PortableAppearance>();
+  const [previewRevision, setPreviewRevision] = useState(0);
 
   async function load() {
     setBusy(true);
@@ -56,6 +87,7 @@ export function SiteIdentity() {
       if (!response.ok) {
         setError(response.status === 409 ? copy.siteAppearanceConflict : copy.siteAppearanceError);
       } else {
+        setStaged(undefined);
         setStatus(copy.siteAppearanceSaved);
       }
     } catch {
@@ -66,6 +98,38 @@ export function SiteIdentity() {
     }
   }
 
+  async function stage(file: File | undefined) {
+    if (!file) return;
+    setError('');
+    setStatus('');
+    setBusy(true);
+    try {
+      if (file.size === 0 || file.size > 4096) throw new Error();
+      const selected: unknown = JSON.parse(await file.text());
+      setStaged(parseAppearanceTransfer(selected));
+      setPreviewRevision((revision) => revision + 1);
+      setStatus(copy.siteAppearanceTransferReady);
+    } catch {
+      setError(copy.siteAppearanceTransferInvalid);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function download() {
+    if (!identity) return;
+    const { name, tagline, mode, palette, layout } = identity.appearance;
+    const data = { format: 'dusk-appearance', schema: 1, appearance: { name, tagline, mode, palette, layout } };
+    const source = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = source;
+    link.download = 'dusk-appearance.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(source), 1000);
+  }
+
+  const appearance = staged ?? identity?.appearance;
+
   return (
     <section aria-labelledby="site-identity-title" aria-busy={busy}
       className="mt-6 grid max-w-3xl gap-4 rounded-xl border border-line bg-surface p-6">
@@ -75,17 +139,35 @@ export function SiteIdentity() {
       {identity === undefined && <button className="control justify-self-start" disabled={busy}
         onClick={() => void load()}>{copy.siteAppearanceOpen}</button>}
       {identity === null && <p>{copy.siteAppearanceOwner}</p>}
-      {identity && <form className="grid gap-3" key={identity.revision} onSubmit={(event) => {
+      {identity && appearance && <>
+      <details>
+        <summary>{copy.siteAppearanceTransfer}</summary>
+        <div className="mt-3 grid gap-3">
+          <p>{copy.siteAppearanceTransferHelp}</p>
+          <button type="button" className="control justify-self-start" disabled={busy}
+            onClick={download}>{copy.siteAppearanceDownload}</button>
+          <label className="grid gap-1">
+            {copy.siteAppearanceFile}
+            <input className="control w-full" type="file" accept=".json,application/json" disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                void stage(file);
+              }} />
+          </label>
+        </div>
+      </details>
+      <form className="grid gap-3" key={`${identity.revision}:${previewRevision}`} onSubmit={(event) => {
         event.preventDefault();
         void save(new FormData(event.currentTarget));
       }}>
         <label className="grid gap-1">
           {copy.siteName}
-          <input className="control" required name="name" maxLength={80} defaultValue={identity.appearance.name} />
+          <input className="control" required name="name" maxLength={80} defaultValue={appearance.name} />
         </label>
         <label className="grid gap-1">
           {copy.siteTagline}
-          <input className="control" name="tagline" maxLength={200} defaultValue={identity.appearance.tagline} />
+          <input className="control" name="tagline" maxLength={200} defaultValue={appearance.tagline} />
         </label>
         <label className="grid min-w-0 gap-1">
           {copy.siteLogo}
@@ -103,14 +185,21 @@ export function SiteIdentity() {
             <label key={field} className="grid min-w-0 gap-1">
               {label}
               <select className="control" name={field}
-                defaultValue={identity.appearance[field as keyof typeof siteAppearanceChoices]}>
+                defaultValue={appearance[field as keyof typeof siteAppearanceChoices]}>
                 {Object.entries(choices).map(([key, text]) => <option value={key} key={key}>{text}</option>)}
               </select>
             </label>
           ))}
         </div>
-        <button type="submit" className="control justify-self-start" disabled={busy}>{copy.siteAppearanceSave}</button>
-      </form>}
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className="control" disabled={busy}>{copy.siteAppearanceSave}</button>
+          {staged && <button type="button" className="control" disabled={busy} onClick={() => {
+            setStaged(undefined);
+            setPreviewRevision((revision) => revision + 1);
+            setStatus('');
+          }}>{copy.siteAppearanceDiscard}</button>}
+        </div>
+      </form></>}
     </section>
   );
 }
