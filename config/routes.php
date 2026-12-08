@@ -12,6 +12,7 @@ use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Extension\Presentation\AdminTrustedReferenceController;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
+use Dusk\Maintenance\Presentation\AdminPerformanceController;
 use Dusk\Maintenance\Presentation\AdminSecurityStatusController;
 use Dusk\Maintenance\Presentation\HealthController;
 use Dusk\Media\Presentation\AdminMediaController;
@@ -36,6 +37,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminSecurityStatusController::class)->methods(['GET']);
     $routes->add('admin_release_integrity', '/admin/security/integrity')
         ->controller(AdminSecurityStatusController::class)->methods(['GET']);
+    $routes->add('admin_public_performance', '/admin/performance')
+        ->controller(AdminPerformanceController::class)->methods(['GET', 'POST']);
     $routes->add('admin_media', '/admin/media')->controller(AdminMediaController::class)->methods(['GET', 'POST']);
     $routes->add('admin_media_image', '/admin/media/{id}')->controller(AdminMediaController::class)->methods(['GET']);
     $routes->add('admin_standard_themes', '/admin/themes')

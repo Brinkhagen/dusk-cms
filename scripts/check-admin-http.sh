@@ -50,6 +50,7 @@ trap cleanup EXIT
 mkdir "$temporary/site"
 cp -a bin composer.json config migrations public src vendor "$temporary/site"
 cd "$temporary/site"
+printf 'Synthetic release fixture\nSource revision: 1111111111111111111111111111111111111111\n' >PACKAGE.txt
 mkdir -p -m 0700 var/setup var/identity/sessions var/identity/rate-limits
 mkdir -p public/build/admin
 printf '<!doctype html><title>DUSK admin fixture</title><script src="./assets/index-fixture.js"></script>' \
@@ -102,6 +103,7 @@ cp "$jar" "$temporary/pre-login-cookies"
 [[ "$(request "$base/admin/pages")" == 403 ]]
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
+[[ "$(request "$base/admin/performance")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
 [[ "$(request "$base/admin/themes")" == 403 ]]
 [[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 403 ]]
@@ -237,6 +239,20 @@ public_page="$base/pages/fixture-page"
 anonymous() {
   curl --noproxy 127.0.0.1 --silent --show-error --max-time 5 --dump-header "$temporary/public-headers"     --output "$temporary/public-body" --write-out '%{http_code}' "$@" "$public_page"
 }
+performance_path='/admin/performance'
+[[ "$(request "$base$performance_path")" == 200 ]]
+performance_data="$(jq -c '.options | .renderCache = true' "$temporary/body")"
+performance_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$performance_csrf" "$performance_data" "$performance_path" 'https://other.example')" == 403 ]]
+[[ "$(page_mutation "$performance_csrf" "$performance_data" "$performance_path")" == 204 ]]
+[[ "$(page_mutation "$performance_csrf" "$performance_data" "$performance_path")" == 403 ]]
+[[ "$(request "$base$performance_path")" == 200 ]]
+performance_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$performance_csrf" "$performance_data" "$performance_path")" == 409 ]]
+[[ "$(anonymous)" == 200 ]]
+grep -qi '^X-Dusk-Render-Cache: miss' "$temporary/public-headers"
+[[ "$(anonymous)" == 200 ]]
+grep -qi '^X-Dusk-Render-Cache: hit' "$temporary/public-headers"
 [[ "$(anonymous)" == 200 ]]
 grep -qi '^Cache-Control: .*must-revalidate.*private' "$temporary/public-headers"
 grep -Eiq '^Server-Timing: dusk;dur=[0-9]+\.[0-9]{2}' "$temporary/public-headers"
@@ -245,8 +261,10 @@ validator="$(awk 'tolower($1) == "etag:" {sub(/\r$/, "", $2); print $2}' "$tempo
 [[ "$(anonymous -H "If-None-Match: $validator" -H 'Cookie: fixture=private')" == 200 ]]
 grep -qi '^Cache-Control: .*no-store' "$temporary/public-headers"
 ! grep -qi '^ETag:' "$temporary/public-headers"
+! grep -qi '^X-Dusk-Render-Cache:' "$temporary/public-headers"
 [[ "$(anonymous -H "If-None-Match: $validator" -H 'Authorization: Bearer synthetic-fixture')" == 200 ]]
 grep -qi '^Cache-Control: .*no-store' "$temporary/public-headers"
+! grep -qi '^X-Dusk-Render-Cache:' "$temporary/public-headers"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(jq -er .draft.revision "$temporary/body")" == "$revision" ]]
@@ -264,6 +282,9 @@ grep -Fq '<title>First search title</title>' "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "{\"revision\":\"$new_revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
+[[ "$(anonymous -H "If-None-Match: $validator")" == 200 ]]
+grep -qi '^X-Dusk-Render-Cache: miss' "$temporary/public-headers"
+grep -Fq 'Updated body' "$temporary/public-body"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
 grep -Fq '<title>Hidden draft metadata</title>' "$temporary/body"
@@ -626,6 +647,7 @@ jq -e '.identity.role == "administrator"' "$temporary/body" >/dev/null
 [[ "$(request "$base$trusted_path")" == 403 ]]
 [[ "$(request "$base/admin/security/status")" == 403 ]]
 [[ "$(request "$base/admin/security/integrity")" == 403 ]]
+[[ "$(request "$base/admin/performance")" == 403 ]]
 [[ "$(request "$base/admin/security/activity")" == 403 ]]
 [[ "$(request "$base/admin/themes")" == 403 ]]
 [[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 403 ]]

@@ -72,13 +72,18 @@ Future builder work can provide content for the same typed public view roles and
 
 ## Public rendering performance
 
-Packaged releases reuse compiled Twig templates from the private release-specific Symfony cache. Source checkouts keep
-live template compilation. Optional `DUSK_PUBLIC_REVALIDATION=1` enables private client revalidation for successful,
-anonymous, query-free public HTML. Cookies, authenticated requests, sessions, error responses and responses that set
-cookies keep the normal no-store policy. Each validator is derived after rendering the current public state. Publishing
-changes the representation immediately and a matching validator avoids transferring the response body. There is no
-shared HTML cache. `DUSK_MEASURE_PUBLIC_REQUESTS=1` exposes controller wall time as a fixed-name Server-Timing metric.
-Both options are configured through the host environment and default to off.
+Packaged releases reuse compiled Twig templates from the private release-specific Symfony cache. The installation owner
+can additionally enable rendered HTML caching, private browser revalidation and public Server-Timing in **Performance**.
+The settings default to off unless the host opted into revalidation or timing through the existing environment options.
+Settings changes take effect on the next request.
+
+The optional rendered cache uses 256 fixed slots per packaged revision, each limited to 256 KiB. It compares a digest of
+the current render inputs before serving a slot. Publication, navigation, appearance and other template input changes
+invalidate immediately. It still loads and verifies the current projection, so measured savings reflect template work
+and transfer, not query elimination. Cookies, authorization headers, sessions, query strings, previews and unsuccessful
+requests bypass rendered caching. Eligible revalidation uses the response content hash and a private browser cache.
+The owner can measure the anonymous home request using the real Server-Timing response and see whether the rendered
+cache served it. The settings file is private under `var/performance`. Rendered cache files are disposable.
 
 
 ## Native content transfer

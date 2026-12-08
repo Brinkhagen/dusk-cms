@@ -11,6 +11,7 @@ use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Extension\Infrastructure\ReadingTimeExtension;
 use Dusk\Extension\Infrastructure\ReadingTimeState;
+use Dusk\Maintenance\Infrastructure\PerformanceSettings;
 use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Presentation\DefaultTheme;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,7 @@ final readonly class PublicPageController
         private ReadingTimeExtension $readingTimeExtension,
         private PublicSeo $seo,
         private PublicResponsePerformance $performance,
+        private PerformanceSettings $settings,
     ) {
     }
 
@@ -37,16 +39,25 @@ final readonly class PublicPageController
         ContentLanguage $language = ContentLanguage::English,
     ): Response {
         $started = hrtime(true);
-        $response = $this->render($request, $kind, $slug, $language);
+        $options = $this->settings->effective();
+        $eligible = $this->performance->eligible($request);
+        $response = $this->render($request, $kind, $slug, $language, $eligible && $options->renderCache);
 
-        return $this->performance->finalize($request, $response, $started);
+        return $this->performance->finalize($request, $response, $started, $options, $eligible);
     }
 
-    private function render(Request $request, ContentKind $kind, ?string $slug, ContentLanguage $language): Response
-    {
+    private function render(
+        Request $request,
+        ContentKind $kind,
+        ?string $slug,
+        ContentLanguage $language,
+        bool $cache,
+    ): Response {
         try {
             if ($slug === null) {
-                return $kind === ContentKind::Post ? $this->posts($request, $language) : $this->home($language);
+                return $kind === ContentKind::Post
+                    ? $this->posts($request, $language, $cache)
+                    : $this->home($language, $cache);
             }
             $page = $this->pages->published($slug, $kind, $language);
 
@@ -81,7 +92,7 @@ final readonly class PublicPageController
             );
             unset($page['seo'], $page['alternateSlug']);
 
-            return $this->theme->render(ThemeView::Document, $page, $path, language: $language);
+            return $this->theme->render(ThemeView::Document, $page, $path, language: $language, cacheHtml: $cache);
         } catch (Throwable) {
             $message = $language === ContentLanguage::German ? 'Seite nicht verfügbar' : 'Page unavailable';
 
@@ -89,7 +100,7 @@ final readonly class PublicPageController
         }
     }
 
-    private function home(ContentLanguage $language): Response
+    private function home(ContentLanguage $language, bool $cache): Response
     {
         try {
             $recent = $this->pages->publishedPosts('', '', '', $language);
@@ -107,7 +118,7 @@ final readonly class PublicPageController
                     $alternatePath,
                 ),
                 'alternatePath' => $alternatePath,
-            ], $path, language: $language);
+            ], $path, language: $language, cacheHtml: $cache);
         } catch (Throwable) {
             $message = $language === ContentLanguage::German ? 'Startseite nicht verfügbar' : 'Home unavailable';
 
@@ -115,7 +126,7 @@ final readonly class PublicPageController
         }
     }
 
-    private function posts(Request $request, ContentLanguage $language): Response
+    private function posts(Request $request, ContentLanguage $language, bool $cache): Response
     {
         $query = $request->query->all();
         $before = $query['before'] ?? '';
@@ -149,6 +160,6 @@ final readonly class PublicPageController
             'earlier' => count($posts) > 50
                 ? http_build_query(['before' => $posts[49]['id'], 'category' => $category, 'tag' => $tag])
                 : null,
-        ], $request->getPathInfo(), language: $language);
+        ], $request->getPathInfo(), language: $language, cacheHtml: $cache);
     }
 }
