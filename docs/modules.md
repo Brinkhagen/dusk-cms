@@ -94,7 +94,8 @@ includes referenced native images, their alt text, and digests, up to 2 MiB of d
 the entire inventory and image formats, require an explicit destination slug, and assign new private image IDs. The
 draft and media records commit in one transaction. Duplicate slugs leave existing content untouched and trigger
 cleanup of the rejected import's private files. If storage or database failure prevents confirmation of the
-transaction outcome, unconfirmed files remain private. Exported drafts are private downloads. Application settings,
+transaction outcome, a private import journal allows the next media import to reconcile abandoned files and preserve
+committed media. Exported drafts are private downloads. Application settings,
 revision history and full database backup use separate contracts.
 
 The owner can transfer the saved site name, tagline, color mode, palette and listing layout using a
