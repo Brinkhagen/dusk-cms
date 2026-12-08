@@ -42,6 +42,8 @@ Updates verify signed metadata and package digests, lock maintenance, preflight 
 
 Test clean ZIP install without build tools, incorrect DB credentials, missing extension, unsafe document root, no HTTPS, setup takeover/race, interrupted migrations, unsupported host, upgrade and recovery on both database engines, subdirectory/base URL behavior, PHP-FPM and typical Apache/Plesk configurations. Run public request and admin workflow tests with Redis absent. Test accessibility and translated setup UI. Document exactly which hosts/versions were verified.
 
+See [Native site backups](backups.md) for owner-controlled archives and recovery on the installed runtime.
+
 ## Local developer package
 
 Run `bash scripts/build-developer-zip.sh` from a committed revision to build an unsigned ZIP and a SHA-256 checksum under `dist/`. The builder uses the committed tree and locked dependencies in a temporary directory, so uncommitted changes and local configuration stay out of the archive. It includes the Symfony runtime, production Composer dependencies, frontend license notices and the compiled admin. The package records its source revision in `PACKAGE.txt` and includes the private operator runbook as `PLESK-TEST.md`.

@@ -729,6 +729,51 @@ try {
     writeFileSync(join(evidenceDirectory, 'measurements.json'), JSON.stringify(samples, null, 2));
   }
   await touchVisitor.close();
+  step = 'create and verify an encrypted native backup';
+  const backups = page.getByRole('region', { name: 'Site backups', exact: true });
+  await backups.getByRole('button', { name: 'Manage backups', exact: true }).click();
+  await backups.getByRole('button', { name: 'Create backup', exact: true }).click();
+  await backups.getByText('Backup created and verified.', { exact: true }).waitFor();
+  const snapshotDownload = page.waitForEvent('download');
+  await backups.getByRole('link', { name: /Download backup/ }).click();
+  const snapshot = await snapshotDownload;
+  const snapshotFile = readFileSync(await snapshot.path());
+  if (!snapshot.suggestedFilename().endsWith('.dusk') || snapshotFile.includes(Buffer.from('Fixture Studio'))) {
+    throw new Error();
+  }
+  await backups.getByRole('button', { name: 'Verify backup', exact: true }).click();
+  await backups.getByText(/Verified [1-9][0-9]* database records and [1-9][0-9]* media files/).waitFor();
+  step = 'restore verified site content and settings through the browser';
+  await identity.getByRole('textbox', { name: 'Website name', exact: true }).fill('After backup');
+  await identity.getByRole('button', { name: 'Save website appearance', exact: true }).click();
+  await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+  step = 'confirm the changed public identity before opening recovery';
+  await publicTheme.goto(new URL('/', origin).href);
+  await publicTheme.getByRole('link', { name: 'After backup', exact: true }).waitFor();
+  await backups.getByRole('button', { name: 'Restore backup', exact: true }).click();
+  const credentialForm = backups.getByRole('form', { name: 'Restore backup', exact: true });
+  async function submitRestore(accept) {
+    await credentialForm.getByLabel('Email', { exact: true }).fill('owner@example.test');
+    await credentialForm.getByLabel('Current password', { exact: true }).fill('discardable-fixture-owner-password');
+    page.once('dialog', (dialog) => void (accept ? dialog.accept() : dialog.dismiss()));
+    await credentialForm.getByRole('button', { name: 'Restore backup', exact: true }).click();
+  }
+  step = 'cancel the first restore without modifying the website';
+  await submitRestore(false);
+  await publicTheme.reload();
+  await publicTheme.getByRole('link', { name: 'After backup', exact: true }).waitFor();
+  step = 'submit the confirmed owner restore';
+  const restoreResult = page.waitForResponse((response) =>
+    response.request().method() === 'POST' && new URL(response.url()).pathname === '/admin/backups');
+  await submitRestore(true);
+  const restoreStatus = (await restoreResult).status();
+  if (restoreStatus !== 200) { step += ` (HTTP ${restoreStatus})`; throw new Error(); }
+  await backups.getByText('Site restored. A recovery point is available.', { exact: true }).waitFor();
+  step = 'check the restored public identity, content and cover';
+  await publicTheme.reload();
+  await publicTheme.getByRole('link', { name: 'Fixture Studio', exact: true }).waitFor();
+  await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
+  await publicTheme.locator('.story-cover img').waitFor();
   await previewPage.close();
   await publicTheme.close();
   await page.getByText('Change password', { exact: true }).click();
@@ -741,7 +786,7 @@ try {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
   await page.getByRole('region', { name: 'Security activity' })
-    .getByText(/New security notifications: 1$/).waitFor();
+    .getByText(/New security notifications: 2$/).waitFor();
   step = 'switch an active dashboard to German and read localized security status';
   await page.getByRole('combobox', { name: 'Administration language', exact: true }).selectOption('de');
   await page.getByRole('button', { name: 'Switch language', exact: true }).click();

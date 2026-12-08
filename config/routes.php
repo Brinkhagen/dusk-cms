@@ -12,6 +12,8 @@ use Dusk\Extension\Presentation\AdminReadingTimeController;
 use Dusk\Extension\Presentation\AdminTrustedReferenceController;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
+use Dusk\Maintenance\Backup\AdminBackupController;
+use Dusk\Maintenance\Backup\ScheduledBackupController;
 use Dusk\Maintenance\Presentation\AdminPerformanceController;
 use Dusk\Maintenance\Presentation\AdminSecurityStatusController;
 use Dusk\Maintenance\Presentation\HealthController;
@@ -37,6 +39,15 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminSecurityStatusController::class)->methods(['GET']);
     $routes->add('admin_release_integrity', '/admin/security/integrity')
         ->controller(AdminSecurityStatusController::class)->methods(['GET']);
+    $routes->add('scheduled_backup', '/jobs/site-backup')
+        ->controller(ScheduledBackupController::class)->methods(['POST']);
+    $routes->add('admin_backups', '/admin/backups')
+        ->controller(AdminBackupController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_backup_upload', '/admin/backups/upload')
+        ->controller(AdminBackupController::class)->methods(['POST']);
+    $routes->add('admin_backup_download', '/admin/backups/{download}')
+        ->controller(AdminBackupController::class)
+        ->requirements(['download' => '[br]-[0-9]{14}-[a-f0-9]{16}'])->methods(['GET']);
     $routes->add('admin_public_performance', '/admin/performance')
         ->controller(AdminPerformanceController::class)->methods(['GET', 'POST']);
     $routes->add('admin_media', '/admin/media')->controller(AdminMediaController::class)->methods(['GET', 'POST']);

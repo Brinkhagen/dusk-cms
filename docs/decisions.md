@@ -31,6 +31,15 @@ web uploader outside the executable boundary and lets an ordinary host run the p
 inside the PHP worker with full application privileges. The manual path does not define the M7 repository, key
 rotation, revocation, marketplace or automated update protocol.
 
+## M5 native backup boundary
+
+Native backups capture version-bound site data and immutable referenced media. They use authenticated encryption
+and a recovery key stored outside the document root. Owner identity and executable approval state remain local
+to the installation. Recovery stages immutable files before one database transaction and preserves an independently
+verified pre-restore snapshot. This keeps the browser workflow compatible with ordinary hosting without granting
+the web process the ability to rewrite code or execute uploaded SQL. See [Native site backups](backups.md) for scope,
+failure behavior and scheduler requirements.
+
 ## Decisions requiring evidence before implementation is frozen
 
 - Exact dependency versions/lockfiles, Node LTS, database minimums and supported PHP extensions.

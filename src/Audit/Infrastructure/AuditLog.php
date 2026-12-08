@@ -14,6 +14,7 @@ final class AuditLog
     public const string DISABLED = 'administrator.disabled';
     public const string PASSWORD_CHANGED = 'account.password_changed';
     public const string SESSION_REVOKED = 'account.session_revoked';
+    public const string SITE_RESTORED = 'backup.site_restored';
 
     public static function record(
         Connection $transaction,

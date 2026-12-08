@@ -5,6 +5,7 @@ import { copy, securityActivityLabels } from './copy';
 type AuditEvent = { type: keyof typeof securityActivityLabels; occurredAt: string };
 const alertTypes = new Set<AuditEvent['type']>([
   'administrator.created', 'administrator.disabled', 'account.password_changed', 'account.session_revoked',
+  'backup.site_restored',
   'extension.trusted_approved', 'extension.reviewed_approved',
 ]);
 const seenKey = 'dusk-security-notifications-seen';
