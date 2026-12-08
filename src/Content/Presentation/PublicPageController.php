@@ -55,9 +55,14 @@ final readonly class PublicPageController
     ): Response {
         try {
             if ($slug === null) {
-                return $kind === ContentKind::Post
-                    ? $this->posts($request, $language, $cache)
-                    : $this->home($language, $cache);
+                if ($kind === ContentKind::Post) {
+                    return $this->posts($request, $language, $cache);
+                }
+                try {
+                    return $this->home($language, $cache);
+                } catch (Throwable) {
+                    return $this->error($language, 404);
+                }
             }
             $page = $this->pages->published($slug, $kind, $language);
 
