@@ -42,6 +42,15 @@ final readonly class BackupService
         return $id;
     }
 
+    public function recover(string $archive, #[\SensitiveParameter] string $key): string
+    {
+        $plain = $this->site->retarget(BackupVault::openWithKey($archive, $key));
+        $id = $this->saveVerified($plain, recovery: false);
+        $this->vault->trim($id, $this->vault->settings());
+
+        return $id;
+    }
+
     public function restore(string $id, string $actor): string
     {
         $plain = $this->vault->open($this->vault->bytes($id));

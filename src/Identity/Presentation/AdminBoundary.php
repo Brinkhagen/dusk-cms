@@ -29,7 +29,7 @@ final readonly class AdminBoundary
             'admin_media', 'admin_media_image', 'admin_site_identity', 'admin_navigation', 'admin_reading_time',
             'admin_extension_packages', 'admin_trusted_reference', 'admin_reviewed_php', 'admin_security_activity',
             'admin_security_status', 'admin_release_integrity', 'admin_public_performance',
-            'admin_backups', 'admin_backup_upload', 'admin_backup_download',
+            'admin_backups', 'admin_backup_upload', 'admin_backup_recover', 'admin_backup_download',
         ];
         if (!$event->isMainRequest() || !in_array($request->attributes->get('_route'), $routes, true)) {
             return;

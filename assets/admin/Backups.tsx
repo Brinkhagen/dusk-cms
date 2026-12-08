@@ -100,6 +100,36 @@ export function Backups() {
               });
             }} />
         </label>
+        <details>
+          <summary>{copy.backupsPortable}</summary>
+          <form className="mt-3 grid gap-2" onSubmit={(event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const formData = new FormData(form);
+            const archive = formData.get('archive');
+            const key = formData.get('key');
+            form.reset();
+            void operation(async () => {
+              if (!(archive instanceof File) || archive.size > inventory.maxUpload
+                || !(key instanceof File) || key.size !== 32) throw new Error();
+              const response = await fetch(`${endpoint}/recover`, {
+                method: 'POST', cache: 'no-store', headers: { 'X-Dusk-CSRF': inventory.csrf }, body: formData,
+              });
+              await load();
+              if (!response.ok) throw new Error(response.status === 409 ? copy.backupsBusy : copy.backupsFailed);
+              setStatus(copy.backupsImported);
+            });
+          }}>
+            <p>{copy.backupsPortableHelp}</p>
+            <label className="grid gap-1">{copy.backupsUpload}
+              <input className="control w-full" type="file" name="archive" accept=".dusk" required disabled={busy} />
+            </label>
+            <label className="grid gap-1">{copy.backupsKeyFile}
+              <input className="control w-full" type="file" name="key" accept=".key" required disabled={busy} />
+            </label>
+            <button type="submit" className="control justify-self-start" disabled={busy}>{copy.backupsPrepare}</button>
+          </form>
+        </details>
         {inventory.backups.length === 0 && <p>{copy.backupsEmpty}</p>}
         <ul className="divide-y divide-line">
           {inventory.backups.map((item) => {

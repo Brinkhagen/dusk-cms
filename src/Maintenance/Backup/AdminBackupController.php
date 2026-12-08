@@ -11,6 +11,7 @@ use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
 use InvalidArgumentException;
 use JsonException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -78,11 +79,42 @@ final readonly class AdminBackupController
                 ], 201, AdminController::HEADERS);
             }
 
+            if ($request->attributes->get('_route') === 'admin_backup_recover') {
+                return $this->recover($request);
+            }
+
             return $this->action($request, $account);
         } catch (InvalidArgumentException | JsonException) {
             return AdminController::error(400);
         } catch (Throwable) {
             return AdminController::error(503);
+        }
+    }
+
+    private function recover(Request $request): Response
+    {
+        $archive = $request->files->get('archive');
+        $key = $request->files->get('key');
+        if (
+            !$archive instanceof UploadedFile || !$archive->isValid()
+            || !$key instanceof UploadedFile || !$key->isValid()
+            || $key->getSize() !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES
+            || $archive->getSize() > BackupVault::LIMIT + 64
+        ) {
+            return AdminController::error(400);
+        }
+
+        $bytes = file_get_contents($archive->getPathname(), length: BackupVault::LIMIT + 65);
+        $secret = file_get_contents($key->getPathname(), length: SODIUM_CRYPTO_SECRETBOX_KEYBYTES + 1);
+        if ($bytes === false || $secret === false) {
+            return AdminController::error(400);
+        }
+        try {
+            return new JsonResponse([
+                'id' => $this->backups->recover($bytes, $secret),
+            ], 201, AdminController::HEADERS);
+        } finally {
+            sodium_memzero($secret);
         }
     }
 

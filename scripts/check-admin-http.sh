@@ -860,6 +860,38 @@ schedule_token="$(jq -er .token "$temporary/body")"
 jq -e '(.backups | map(select(.recovery | not)) | length == 1)
   and (.backups | map(select(.recovery)) | length == 2)
   and .schedule.last > 0 and (.schedule.failed | not)' "$temporary/body" >/dev/null
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+php -r '
+    require "vendor/autoload.php";
+    $site = getcwd();
+    $snapshot = new Dusk\Maintenance\Backup\SiteSnapshot(
+        new Dusk\Shared\Infrastructure\Database\DatabaseConfigFile($site),
+        new Dusk\Installer\Infrastructure\SetupAuthorization($site . "/var/setup"),
+        $site,
+    );
+    $data = json_decode($snapshot->capture(), true, flags: JSON_THROW_ON_ERROR);
+    $data["installation"] = str_repeat("e", 64);
+    $foreign = new Dusk\Maintenance\Backup\BackupVault($argv[1] . "/foreign");
+    $id = $foreign->write(json_encode($data, JSON_THROW_ON_ERROR), false);
+    file_put_contents($argv[1] . "/offline.dusk", $foreign->bytes($id));
+    file_put_contents($argv[1] . "/offline.key", $foreign->key());
+    file_put_contents($argv[1] . "/wrong.key", random_bytes(32));
+' -- "$temporary"
+portable_recovery() {
+  request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $1" \
+    -F "archive=@$temporary/offline.dusk" -F "key=@$temporary/$2" "$backups/recover"
+}
+[[ "$(portable_recovery "$backup_csrf" wrong.key)" == 400 ]]
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(portable_recovery "$backup_csrf" offline.key)" == 201 ]]
+prepared_id="$(jq -er .id "$temporary/body")"
+[[ "$(request "$backups/$prepared_id")" == 200 ]]
+! cmp -s "$temporary/offline.dusk" "$temporary/body"
+[[ "$(request "$backups")" == 200 ]]
+backup_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(page_mutation "$backup_csrf" "{\"action\":\"verify\",\"id\":\"$prepared_id\"}" /admin/backups)" == 200 ]]
+jq -e '.records > 0 and .files == 2' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/session")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request -X POST -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $csrf" "$base/admin/logout")" == 204 ]]

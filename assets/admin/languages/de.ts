@@ -5,6 +5,10 @@ type Translations<T> = { [K in keyof T]: T[K] extends string ? string : Translat
 export const messages = {
   backupsTitle: 'Website-Backups',
   backupsOpen: 'Backups verwalten',
+  backupsPortable: 'Ein Offline-Backup für die Wiederherstellung vorbereiten',
+  backupsPortableHelp: 'Wähle ein verschlüsseltes Archiv und den zugehörigen Schlüssel. Die Website bleibt online, während du das geprüfte Archiv begutachtest.',
+  backupsKeyFile: 'Datei mit Wiederherstellungsschlüssel',
+  backupsPrepare: 'Für diese Installation prüfen',
   backupsOwner: 'Backups stehen dem Installationsinhaber zur Verfügung.',
   backupsScope: 'Backups enthalten Datenbankinhalte, hochgeladene Bilder und native Website-Einstellungen. Bewahre den Wiederherstellungsschlüssel separat auf.',
   backupsCreate: 'Backup erstellen',

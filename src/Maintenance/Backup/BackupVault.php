@@ -40,20 +40,28 @@ final readonly class BackupVault
 
     public function open(string $archive): string
     {
+        $key = $this->key();
+        try {
+            return self::openWithKey($archive, $key);
+        } finally {
+            sodium_memzero($key);
+        }
+    }
+
+    public static function openWithKey(string $archive, #[\SensitiveParameter] string $key): string
+    {
         $header = strlen(self::MAGIC);
-        if (!str_starts_with($archive, self::MAGIC) || strlen($archive) > self::LIMIT + 64) {
+        if (
+            strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES
+            || !str_starts_with($archive, self::MAGIC) || strlen($archive) > self::LIMIT + 64
+        ) {
             throw new InvalidArgumentException('Invalid backup format.');
         }
         if (strlen($archive) <= $header + SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES) {
             throw new InvalidArgumentException('Truncated backup.');
         }
         $nonce = substr($archive, $header, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
-        $key = $this->key();
-        try {
-            $plain = sodium_crypto_secretbox_open(substr($archive, $header + strlen($nonce)), $nonce, $key);
-        } finally {
-            sodium_memzero($key);
-        }
+        $plain = sodium_crypto_secretbox_open(substr($archive, $header + strlen($nonce)), $nonce, $key);
         if ($plain === false) {
             throw new InvalidArgumentException('Backup integrity check failed.');
         }

@@ -45,6 +45,8 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminBackupController::class)->methods(['GET', 'POST']);
     $routes->add('admin_backup_upload', '/admin/backups/upload')
         ->controller(AdminBackupController::class)->methods(['POST']);
+    $routes->add('admin_backup_recover', '/admin/backups/recover')
+        ->controller(AdminBackupController::class)->methods(['POST']);
     $routes->add('admin_backup_download', '/admin/backups/{download}')
         ->controller(AdminBackupController::class)
         ->requirements(['download' => '[br]-[0-9]{14}-[a-f0-9]{16}'])->methods(['GET']);

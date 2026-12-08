@@ -11,9 +11,12 @@ The restore boundary preserves the target installation's accounts, password veri
 history, database connection, scheduler credential, PHP approvals and deployed code. Performance tuning
 and rate-limit data are also installation-local. For recovery from complete hosting loss, preserve those
 operational assets and the private installation identity through a provider or operator backup as well.
-A native archive can be imported and restored only on the matching installation and database migration
-history. A replacement hosting account needs the original private installation identity and key restored
-through its file manager before it can read the original vault.
+A regular upload can be read by the matching installation and database migration history. For a replacement
+hosting account, install the same DUSK database schema first. Choose **Prepare recovery from an offline
+backup** and supply the encrypted archive and the separately downloaded original key. DUSK verifies and
+re-encrypts the site data with the destination vault key. The archive is then available for review and explicit
+owner-confirmed restore. The original owner account, PHP approvals and deployment credentials stay outside
+the portable snapshot.
 
 ## Verify and restore
 

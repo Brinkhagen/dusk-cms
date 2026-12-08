@@ -1,6 +1,10 @@
 export const messages = {
   backupsTitle: 'Site backups',
   backupsOpen: 'Manage backups',
+  backupsPortable: 'Prepare recovery from an offline backup',
+  backupsPortableHelp: 'Choose an encrypted archive and its saved recovery key to verify it for this installation. The existing site stays online while you review it.',
+  backupsKeyFile: 'Recovery key file',
+  backupsPrepare: 'Verify for this installation',
   backupsOwner: 'Backups are available to the installation owner.',
   backupsScope: 'Backups include database content, uploaded images and native site settings. Keep the downloaded recovery key separate.',
   backupsCreate: 'Create backup',
