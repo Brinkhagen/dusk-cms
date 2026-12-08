@@ -1,0 +1,66 @@
+[data-standard-theme="brinkhagen.journal"] {
+  --display: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.25rem, 5vw, 3.75rem);
+}
+
+[data-standard-theme="brinkhagen.journal"]:not([data-theme-profile]) {
+  --page: light-dark(#fafaf5, #191c24);
+  --surface: light-dark(#fffef9, #272c37);
+  --text: light-dark(#222b3c, #eaf0f9);
+  --muted: light-dark(#46546a, #b7c4d8);
+  --accent: light-dark(#2b5286, #adccff);
+  --rule: light-dark(#ccd1d9, #535d71);
+}
+
+[data-standard-theme="brinkhagen.journal"][data-palette="paper"]:not([data-theme-profile]) {
+  --page: light-dark(#f6f5ea, #1d211c);
+  --surface: light-dark(#fffdf2, #2a3029);
+  --accent: light-dark(#405830, #c2dba9);
+}
+
+[data-standard-theme="brinkhagen.journal"][data-palette="copper"]:not([data-theme-profile]) {
+  --page: light-dark(#f8f0e2, #251c17);
+  --surface: light-dark(#fffaf2, #352920);
+  --accent: light-dark(#734226, #f1bd96);
+}
+
+[data-standard-theme="brinkhagen.journal"] .masthead-inner {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .65rem;
+}
+
+[data-standard-theme="brinkhagen.journal"] .wordmark {
+  font-size: clamp(1.7rem, 5vw, 3rem);
+}
+
+[data-standard-theme="brinkhagen.journal"] nav {
+  inline-size: 100%;
+  border-block-start: 1px solid var(--rule);
+}
+
+[data-standard-theme="brinkhagen.journal"] .page-intro {
+  border-block-end: .25rem double var(--text);
+}
+
+[data-standard-theme="brinkhagen.journal"] .post-cards {
+  gap: 1px;
+  background: var(--rule);
+}
+
+[data-standard-theme="brinkhagen.journal"] .post-card {
+  border: 0;
+  border-radius: 0;
+}
+
+[data-standard-theme="brinkhagen.journal"] .post-card:first-child a {
+  font-size: clamp(1.75rem, 3vw, 2.55rem);
+}
+
+[data-standard-theme="brinkhagen.journal"][data-layout="grid"] .post-card:first-child {
+  grid-column: 1 / -1;
+}
+
+[data-standard-theme="brinkhagen.journal"] .site-footer > div {
+  border-block-start: 1px solid var(--rule);
+}

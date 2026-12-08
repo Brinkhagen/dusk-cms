@@ -1,0 +1,52 @@
+[data-standard-theme="brinkhagen.horizon"] {
+  --display: system-ui, sans-serif;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --horizon-hero: light-dark(#dcece8, #213b39);
+}
+
+[data-standard-theme="brinkhagen.horizon"]:not([data-theme-profile]) {
+  --page: light-dark(#f2f7f5, #122524);
+  --surface: light-dark(#fff, #1d312f);
+  --text: light-dark(#183330, #e1efec);
+  --muted: light-dark(#3e5a56, #b3cac4);
+  --accent: light-dark(#1d6055, #9fdbcd);
+  --rule: light-dark(#bdcec8, #496661);
+}
+
+[data-standard-theme="brinkhagen.horizon"][data-palette="paper"]:not([data-theme-profile]) {
+  --page: light-dark(#f3f5f8, #151d2b);
+  --surface: light-dark(#fff, #202a3a);
+  --accent: light-dark(#224b74, #abd0f2);
+  --horizon-hero: light-dark(#dfeaf5, #263d57);
+}
+
+[data-standard-theme="brinkhagen.horizon"][data-palette="copper"]:not([data-theme-profile]) {
+  --page: light-dark(#f7f5ec, #232319);
+  --surface: light-dark(#fffdf6, #303025);
+  --accent: light-dark(#525c25, #d0da8a);
+  --horizon-hero: light-dark(#e9ead3, #363b23);
+}
+
+[data-standard-theme="brinkhagen.horizon"] .masthead-inner {
+  padding-block: 1.15rem;
+}
+
+[data-standard-theme="brinkhagen.horizon"] .page-intro {
+  background: var(--horizon-hero);
+  border: 0;
+  border-radius: 1rem 1rem 4rem 1rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+[data-standard-theme="brinkhagen.horizon"] .post-card {
+  border-radius: 1rem 1rem 2rem 1rem;
+}
+
+[data-standard-theme="brinkhagen.horizon"] h1 {
+  font-size: clamp(2.4rem, 7vw, 5.2rem);
+  font-weight: 720;
+}
+
+[data-standard-theme="brinkhagen.horizon"] .site-footer {
+  border-block-start: .3rem solid var(--accent);
+}

@@ -2,7 +2,7 @@
 {% block title %}Home{% endblock %}
 {% block main %}
   <header class="page-intro">
-    <h1>Home</h1>
+    <h1>{{ standardTheme == 'brinkhagen.default' ? 'Home' : siteAppearance.name }}</h1>
     {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
   </header>
   {% if posts %}

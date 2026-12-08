@@ -54,7 +54,8 @@ try {
   await offline.close();
 
   step = 'installer and owner login';
-  const page = await browser.newPage();
+  const ownerContext = await browser.newContext();
+  const page = await ownerContext.newPage();
   page.setDefaultTimeout(10000);
   const url = new URL('/setup', origin).href;
   const first = await page.goto(url);
@@ -494,6 +495,91 @@ try {
   const transferDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export draft Portable post', exact: true }).click();
   if ((await transferDownload).suggestedFilename() !== 'dusk-content.json') throw new Error();
+  step = 'restore system color mode before comparing theme previews';
+  await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('system');
+  await identity.getByRole('button', { name: 'Save website appearance' }).click();
+  await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+  step = 'verify the bundled standard themes and private gallery previews';
+  await page.getByRole('button', { name: 'Open theme gallery' }).click();
+  const gallery = page.getByRole('region', { name: 'Standard themes' });
+  const previewPage = await page.context().newPage();
+  let foreignThemeRequest = false;
+  previewPage.on('request', (request) => {
+    if (new URL(request.url()).origin !== origin.origin) foreignThemeRequest = true;
+  });
+  const publicTheme = await browser.newPage();
+  for (const [id, label, style] of [
+    ['default', 'DUSK Default 2027', 'site'],
+    ['horizon', 'DUSK Horizon', 'horizon'],
+    ['studio', 'DUSK Studio', 'studio'],
+    ['journal', 'DUSK Journal', 'journal'],
+  ]) {
+    step = `verify the bundled ${label} preview`;
+    const href = await gallery.getByRole('link', { name: `Preview ${label}`, exact: true }).getAttribute('href');
+    if (!href) throw new Error();
+    const previewResponse = await previewPage.goto(new URL(href, origin).href);
+    const matchingStyle = await previewPage.evaluate((path) => [...document.styleSheets].some((sheet) =>
+      sheet.href !== null && new URL(sheet.href).pathname === path && sheet.cssRules.length > 0),
+    `/styles/${style}.css`);
+    if (!matchingStyle) { step += ' (stylesheet)'; throw new Error(); }
+    if (previewResponse?.status() !== 200 || previewResponse.headers()['x-robots-tag'] !== 'noindex, nofollow') {
+      throw new Error();
+    }
+    const root = previewPage.locator(`body[data-standard-theme="brinkhagen.${id}"]`);
+    step = `verify the ${label} public projection`;
+    await root.waitFor();
+    await previewPage.getByRole('link', { name: 'Cover fixture article', exact: true }).waitFor();
+    if (await previewPage.getByText('Portable post', { exact: true }).count() !== 0) throw new Error();
+    for (const width of [320, 390, 768, 1440, 1920]) {
+      await previewPage.setViewportSize({ width, height: 900 });
+      if (!await root.evaluate((body) => body.scrollWidth <= window.innerWidth)) {
+        step += ` (layout at ${width}px)`;
+        throw new Error();
+      }
+    }
+    await previewPage.setViewportSize({ width: 390, height: 900 });
+    await previewPage.keyboard.press('Tab');
+    if (!await previewPage.locator('.skip').evaluate((skip) => skip === document.activeElement)) {
+      step += ' (skip-link keyboard focus)';
+      throw new Error();
+    }
+    let previousBackground;
+    for (const colorScheme of ['light', 'dark']) {
+      await previewPage.emulateMedia({ colorScheme });
+      const background = await root.evaluate((body) => getComputedStyle(body).backgroundColor);
+      if (previousBackground === background) { step += ' (system color mode)'; throw new Error(); }
+      previousBackground = background;
+      const issues = (await new AxeBuilder({ page: previewPage }).setLegacyMode()
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+      if (issues.length > 0) {
+        step += ` (${colorScheme}: ${issues.map(({ id }) => id).join(', ')})`;
+        throw new Error();
+      }
+    }
+  }
+  step = 'verify all theme assets use the installation origin';
+  if (foreignThemeRequest) throw new Error();
+  await gallery.getByRole('button', { name: 'Configure DUSK Studio', exact: true }).click();
+  await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
+  await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();
+  await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+  step = 'activate and recover the theme without changing the published article';
+  await gallery.getByRole('button', { name: 'Activate DUSK Studio', exact: true }).click();
+  await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+  await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
+  await publicTheme.locator('body[data-standard-theme="brinkhagen.studio"][data-appearance="dark"] .story-cover img').waitFor();
+  await gallery.getByRole('button', { name: 'Activate DUSK Default 2027', exact: true }).click();
+  await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+  await publicTheme.reload();
+  await publicTheme.locator('body[data-standard-theme="brinkhagen.default"] .story-cover img').waitFor();
+  page.once('dialog', (dialog) => void dialog.accept());
+  await gallery.getByRole('button', { name: 'Reset theme settings', exact: true }).click();
+  await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'system') {
+    throw new Error();
+  }
+  await previewPage.close();
+  await publicTheme.close();
   await page.getByText('Change password', { exact: true }).click();
   await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
   await page.getByLabel('New password').fill('discardable-replacement-owner-password');

@@ -123,6 +123,17 @@ export const messages = {
   extensionUninstall: 'Uninstall',
   extensionRemove: 'Remove registration',
   extensionConfirmRemoval: 'Remove this extension state?',
+  standardThemes: 'Standard themes',
+  standardThemesOpen: 'Open theme gallery',
+  standardThemeFallback: 'Default and recovery theme',
+  standardThemeActive: 'Active theme',
+  standardThemePreview: 'Preview',
+  standardThemeConfigure: 'Configure',
+  standardThemeActivate: 'Activate',
+  standardThemeReset: 'Reset theme settings',
+  standardThemeResetConfirm: 'Reset only this theme’s color mode, palette and listing layout?',
+  standardThemeSaved: 'Theme change saved.',
+  standardThemeError: 'The theme change could not be completed.',
   siteAppearanceTitle: 'Website appearance',
   siteAppearanceOpen: 'Manage website appearance',
   siteAppearanceOwner: 'Only the installation owner can change website appearance.',
@@ -280,4 +291,11 @@ export const appearanceChoices = {
   mode: { label: 'Website color mode', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Default palette', choices: { ink: 'Ink', paper: 'Paper', copper: 'Copper' } },
   layout: { label: 'Post listing layout', choices: { grid: 'Grid', list: 'List' } },
+} as const;
+
+export const standardThemeDescriptions = {
+  'brinkhagen.default': 'A flexible editorial theme with warm tones and generous typography.',
+  'brinkhagen.horizon': 'A welcoming layout with wide cards and a muted coastal palette.',
+  'brinkhagen.studio': 'A portfolio layout with bold typography and image-led cards.',
+  'brinkhagen.journal': 'A structured editorial layout with a prominent masthead and lead story.',
 } as const;
