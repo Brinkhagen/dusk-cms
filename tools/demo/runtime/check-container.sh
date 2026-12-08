@@ -9,7 +9,7 @@ scratch="$(mktemp -d)"
 gateway=''
 operator=''
 cleanup() {
-  local result=$?
+  local result=$? unmounted=1
   if [[ -n "$gateway" ]]; then kill "$gateway" 2>/dev/null || true; wait "$gateway" 2>/dev/null || true; fi
   if [[ -n "$operator" ]]; then sudo -n kill "$operator" 2>/dev/null || true; wait "$operator" 2>/dev/null || true; fi
   if sudo -n test -s "$scratch/private/quota.key"; then
@@ -19,10 +19,13 @@ cleanup() {
   fi
   if [[ -d "$scratch/run/sites" ]]; then
     for target in "$scratch"/run/sites/*; do
-      if mountpoint -q "$target"; then sudo -n umount -- "$target" || result=1; fi
+      if mountpoint -q "$target" && ! sudo -n umount -- "$target"; then
+        result=1
+        unmounted=0
+      fi
     done
   fi
-  if ! mountpoint -q "$scratch"; then sudo -n rm -rf -- "$scratch"; fi
+  if (( unmounted )) && ! mountpoint -q "$scratch"; then sudo -n rm -rf -- "$scratch"; fi
   exit "$result"
 }
 trap cleanup EXIT

@@ -71,8 +71,9 @@ Private routes are issued only after setup, sample publication and an HTTP healt
 browser form and exact portal origin gate provisioning. Rate limits count a keyed network bucket,
 with a global creation cap and an eight-instance concurrency limit. Failed attempts also consume
 the request budget. Secure cookies remain host-specific. Visitors cannot use one instance's session
-on another instance. The examples expose public content only. The installer and external backup
-scheduler are blocked at the edge for this profile.
+on another instance. The examples expose public content only. The installer is blocked at the edge.
+An instance owner can use its native scheduled backup endpoint with its own configured bearer
+credential. Scheduling ends when the instance expires.
 
 The operator stores lease deadlines in private SQLite state. The 24-hour lease starts at credential
 issuance. An expired host stops routing immediately. The worker repeatedly attempts to remove its

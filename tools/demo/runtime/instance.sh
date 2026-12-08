@@ -53,7 +53,7 @@ mariadb-install-db --no-defaults --basedir=/opt/mariadb --datadir=/database --sk
 mariadbd --no-defaults --basedir=/opt/mariadb --datadir=/database --socket=/database/mariadb.sock \
     --pid-file=/database/server.pid --tmpdir=/tmp --skip-networking --skip-name-resolve \
     --innodb-buffer-pool-size=32M --innodb-log-file-size=16M --max-connections=10 \
-    --local-infile=0 --secure-file-priv=NULL >/dev/null 2>&1 &
+    --local-infile=0 --secure-file-priv=/database >/dev/null 2>&1 &
 db_pid=$!
 for ((attempt=0; attempt<150; attempt++)); do
   if mariadb-admin --no-defaults --socket=/database/mariadb.sock -u root ping >/dev/null 2>&1; then break; fi

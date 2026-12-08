@@ -90,6 +90,8 @@ check(b"Alder Landscape" in request(first, "/")[2], "The first instance has the 
 check(b"Quayline" in request(second, "/")[2], "The second instance has the wrong site.")
 check(request(first, "/setup")[0] == 404, "The installer was reachable.")
 check(request(first, "/admin/backups")[0] == 403, "The vault did not enforce owner authentication.")
+check(request(first, "/admin/backups/scheduled", method="POST")[0] == 403,
+      "The scheduler accepted a request without its credential.")
 
 cookie = sign_in(first, email, password)
 current = {"Cookie": cookie}
@@ -97,6 +99,20 @@ check(request(first, "/admin", headers=current)[0] == 200, "The normal owner das
 check(request(second, "/admin/security/status", headers=current)[0] == 403, "Cookies crossed an instance boundary.")
 status, _, security = request(first, "/admin/security/status", headers=current)
 check(status == 200 and json.loads(security), "The native security dashboard did not return system checks.")
+
+
+def backup_action(action):
+    status, _, result = request(first, "/admin/backups", headers=current)
+    check(status == 200, "The native backup vault did not open.")
+    return request(first, "/admin/backups", method="POST", headers={
+        **current, "Origin": "https://" + first, "X-Dusk-CSRF": json.loads(result)["csrf"],
+        "Content-Type": "application/json",
+    }, data=json.dumps(action))
+
+
+status, _, backup = backup_action({"action": "create"})
+check(status == 201, "The demo owner could not create a native backup.")
+backup_id = json.loads(backup)["id"]
 status, _, original = request(first, "/admin/site-identity", headers=current)
 check(status == 200, "The instance identity is unavailable to its owner.")
 identity = json.loads(original)
@@ -107,6 +123,11 @@ status, _, _ = request(first, "/admin/site-identity", method="POST", headers={
 check(status == 204, "The demo owner could not mutate the real site.")
 check(b"Isolated editing fixture" in request(first, "/")[2], "Native edits were not published in the first instance.")
 check(b"Isolated editing fixture" not in request(second, "/")[2], "A second instance received foreign content.")
+status, _, _ = backup_action({"action": "restore", "id": backup_id, "email": email, "password": password})
+check(status == 200 and b"Alder Landscape" in request(first, "/")[2], "The demo owner could not restore the site.")
+status, _, activity = request(first, "/admin/security/activity", headers=current)
+check(status == 200 and any(event["type"] == "backup.site_restored" for event in json.loads(activity)["events"]),
+      "The security dashboard did not record the actual restore.")
 
 instance = first.split(".", 1)[0]
 dir_path = run / "sites" / instance

@@ -171,9 +171,6 @@ class RequestHandler(BaseHTTPRequestHandler):
             if route is None:
                 self.message(410, "expired")
                 return
-            if path == "/admin/backups/scheduled" and self.command == "POST":
-                self.message(403, "denied")
-                return
             self.proxy(instance, host, route["expires"])
         except (BrokenPipeError, ConnectionResetError):
             return
@@ -287,6 +284,10 @@ class RequestHandler(BaseHTTPRequestHandler):
                    if key.lower() in {"accept", "accept-language", "content-type", "cookie", "if-none-match",
                                       "if-modified-since", "origin", "referer", "user-agent", "x-dusk-csrf"}
                    and key.lower() not in requested_connection}
+        if self.command == "POST" and urlsplit(self.path).path == "/admin/backups/scheduled":
+            authorization = self.headers.get_all("Authorization", [])
+            if len(authorization) == 1 and len(authorization[0]) <= 128:
+                headers["Authorization"] = authorization[0]
         headers.update({"Host": host, "Connection": "close"})
         data = self.rfile.read(size) if size else None
         if data is not None and len(data) != size:
