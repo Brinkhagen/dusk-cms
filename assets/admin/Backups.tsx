@@ -134,11 +134,12 @@ export function Backups() {
         <ul className="divide-y divide-line">
           {inventory.backups.map((item) => {
             const created = date.format(new Date(item.created));
+            const reference = item.id.slice(-6);
             return <li key={item.id} className="grid gap-2 py-3">
               <p>{item.recovery ? copy.backupsRecoveryPoint : copy.backupsSnapshot} · <time dateTime={item.created}>{created}</time>
-                {' · '}{size.format(item.bytes / 1_000_000)}</p>
+                {' · '}{size.format(item.bytes / 1_000_000)}{' · '}<code>{reference}</code></p>
               <div className="flex flex-wrap gap-2">
-                <a className="control" href={`${endpoint}/${item.id}`} aria-label={`${copy.backupsDownload} ${created}`}>
+                <a className="control" href={`${endpoint}/${item.id}`} aria-label={`${copy.backupsDownload} ${created} ${reference}`}>
                   {copy.backupsDownload}
                 </a>
                 <button type="button" className="control" disabled={busy} onClick={() => void operation(async () => {
