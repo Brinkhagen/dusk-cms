@@ -24,7 +24,8 @@ RUN set -eux; \
         > /etc/apache2/mods-enabled/mpm_prefork.conf
 
 RUN set -eux; \
-    curl -fsSL --retry 3 'https://archive.mariadb.org/mariadb-11.4.14/bintar-linux-systemd-x86_64/mariadb-11.4.14-linux-systemd-x86_64.tar.gz' -o /tmp/mariadb.tar.gz; \
+    curl -fsSL --connect-timeout 15 --max-time 180 --retry 3 --retry-all-errors \
+        'https://archive.mariadb.org/mariadb-11.4.14/bintar-linux-systemd-x86_64/mariadb-11.4.14-linux-systemd-x86_64.tar.gz' -o /tmp/mariadb.tar.gz; \
     printf '%s  %s\n' 6fa13ea11d07a53ae4795c8c3736dc5aa99c2ef22ece754cff07363dc1faba0d /tmp/mariadb.tar.gz | sha256sum --check; \
     mkdir -p /opt/mariadb; \
     tar -xf /tmp/mariadb.tar.gz -C /opt/mariadb --strip-components=1 --wildcards \

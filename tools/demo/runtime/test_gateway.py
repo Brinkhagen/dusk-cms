@@ -81,6 +81,27 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/", host=INSTANCE + ".demo.test")[0], 410)
         self.assertEqual(len(self.requests), 1)
 
+    def test_upstream_disconnect_returns_a_bounded_gateway_error(self):
+        self.server.broker = lambda _: {"route": {"expires": int(time.time()) + 60}}
+        destination = self.server.run / "sites" / INSTANCE
+        destination.mkdir(parents=True)
+        with socket.socket(socket.AF_UNIX) as upstream:
+            upstream.bind(str(destination / "http.sock"))
+            upstream.listen(1)
+
+            def close_before_http():
+                with upstream.accept()[0] as request:
+                    request.recv(4096)
+
+            peer = threading.Thread(target=close_before_http)
+            peer.start()
+            try:
+                status, headers, _ = self.request("GET", "/", host=INSTANCE + ".demo.test")
+                self.assertEqual(status, 502)
+                self.assertEqual(dict(headers)["Cache-Control"], "no-store")
+            finally:
+                peer.join(timeout=3)
+
     @unittest.skipIf(os.getuid() == 0, "The gateway deliberately rejects root.")
     def test_gateway_entry_point_recovers_a_stale_socket(self):
         target = Path(self.server.server_address).with_name("restart.sock")

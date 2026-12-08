@@ -10,6 +10,7 @@ Public, milestone-based roadmap. No promised dates or unverified capabilities. W
 | M3 — Publishing prototype | content types, pages/posts, draft/publish, revisions, routes, media, basic admin and theme | Installable developer preview; end-to-end publish and recovery workflows on both DBs |
 | M4 — Native extension SDK | manifest, registration, theme API, restricted operations, trusted opt-in, lifecycle | Reference plugin and theme, capability-denial tests, failure recovery, documented contracts |
 | M5 — Bundled essentials | security dashboard, performance, SEO, backup, localization, import/export | Real controls and restore drills; cache isolation; accessibility and benchmark baseline |
+| M5.5 — Public interactive demo | isolated public demo after M5, bilingual examples, four native themes, completed native apps | isolation, automatic 24-hour reset, abuse controls, real workflows, tested recovery and explicit launch approval |
 | M6 — Builder and WordPress import | structured visual editor, responsive preview, dry-run migration | Keyboard-accessible editor, roundtrip content, tested migration fixtures and reports |
 | M7 — Distribution | signed release/update, optional marketplace, publisher/review flow | Verified metadata, key rotation/revocation and rollback/recovery; offline core |
 | M8 — Public beta / v1 | quality gates, documentation, security review, support policy | No unresolved critical issues; reproducible install, upgrade, restore and benchmarks; transparent limitations |
@@ -49,17 +50,66 @@ and [#58](https://github.com/Brinkhagen/dusk-cms/pull/58) were integrated in ord
 | Security and recovery | Tests reject invalid signatures and archive structure, changed staged contents, denied capabilities, incompatible equivalents, cross-origin mutations and token replay. Tests also cover previous-version recovery, safe handling of a throwing entry and explicit revocation. An upgrade from the prior development ZIP retained its active shipped-PHP approval and left external PHP inactive. |
 | Administration and hosting | The scoped extension panels passed light/dark Chromium accessibility and 390px layout checks. The [verified application workflow](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578027) exercised the panels and ZIP on Apache and PHP-FPM. The [database matrix](https://github.com/Brinkhagen/dusk-cms/actions/runs/47942578022) passed on MariaDB and MySQL across PHP 8.5 and 8.6. A prebuilt release on dev.duskcms.org passed public availability, login, owner boundary and installer closure checks. |
 
-M5 is in progress. DUSK Security starts with the owner audit view in [PR #60](https://github.com/Brinkhagen/dusk-cms/pull/60)
-and extends it with runtime status and release file comparison. Close M5 only after real login/session safeguards
-and notifications, public cache isolation/invalidation and measurements, revision-aware SEO, tested backup/restore and
-retention, German/English administration and content localization, and a validated portable import/export roundtrip.
-Record any hosting-specific scheduling limits in the verification results. Central distribution, key rotation and marketplace
-work remain in M7.
+## M5 completion and M5.5 entry
 
-DUSK Default 2027 is a separate native theme package of work. Its acceptance includes configurable identity, logo,
-colors and layouts, responsive navigation and article views with featured media, light/dark/system appearance,
-accessibility and performance. It consumes the native theme and content contracts and prepares documented extension
-points for the later builder. Its acceptance requires browser and accessibility evidence on the integrated theme.
+M5 is complete as a developer preview. The [verification matrix](docs/m5-verification.md) records the
+repeatable checks and their scope. The native features run with the bundled application and the prebuilt
+package on the tested Apache and PHP-FPM profiles. Representative provider installation, scheduler setup
+and final public installer approval are separate Version 1.0 release checks.
+
+| Area | Verified result |
+| --- | --- |
+| Security | The owner dashboard shows real system checks and audit notifications. Tested sign-in throttling, session expiry and revocation, release-file verification, and owner-only authorization. See #78 and #82. |
+| Performance | Configurable public rendering cache and measurements. Verified cache hits, invalidation on content and appearance changes, and cache bypass for authenticated and private requests. See #80. |
+| SEO | Published revisions supply search titles and descriptions, indexing, alternate-language links, canonical URLs, Open Graph and structured data. Verified localized routes, XML sitemap and draft/trash exclusions. See #62 and #88. |
+| Backup | The web administration creates, verifies, downloads, retains and restores encrypted native content and media. Verified incompatible or modified archive rejection, database rollback, recovery points, scheduled authentication and portable recovery with a separate key. The bounded archive and supported scheduler profiles are documented in [Native site backups](docs/backups.md). See #86, #89 and #90. |
+| Internationalization | The administration and sign-in support English and German. Verified published-only translation links, localized routes and error pages, and separate content revisions. See #66, #79 and #88. |
+| Transfer | Verified the dashboard roundtrip for native text and referenced media with fresh identifiers, exact bytes and alt text. Appearance imports are reviewed before saving and interrupted media imports resume safely. See #85 and #87. |
+| Themes | All four native profiles ship offline in the standard package. Home, archive, page and article layouts are distinct, with verified switching, fallback, narrow-width and zoom behavior, keyboard and touch, and scoped light/dark accessibility checks. See #77, #81, #88 and #91. |
+
+The [application workflow](https://github.com/Brinkhagen/dusk-cms/actions/runs/48078258377) tested browser setup and native owner flows on MariaDB and MySQL. Its prebuilt ZIP checks covered Apache and PHP-FPM. The [database workflow](https://github.com/Brinkhagen/dusk-cms/actions/runs/48078258261) exercised both engines on PHP 8.5 and 8.6. The four complete bilingual sample sites and their separate interactive environment are M5.5 work.
+Central distribution, key rotation and the marketplace remain in M7.
+
+### Standard theme collection
+
+Every standard prebuilt installation ships four free, open-source first-party themes. Their native Appearance gallery,
+release packaging, shared view models and recovery contract are tracked in [#67](https://github.com/Brinkhagen/dusk-cms/issues/67).
+Users select and configure them offline. The public designs have independent visual identities. The admin design stays
+independent of public palettes, and brand violet is an optional accent.
+
+- [DUSK Default 2027 and fallback (#68)](https://github.com/Brinkhagen/dusk-cms/issues/68)
+- [DUSK Horizon (#69)](https://github.com/Brinkhagen/dusk-cms/issues/69)
+- [DUSK Studio (#70)](https://github.com/Brinkhagen/dusk-cms/issues/70)
+- [DUSK Journal (#71)](https://github.com/Brinkhagen/dusk-cms/issues/71)
+
+The default theme upgrades existing installations without losing their current settings or content. Review each
+theme's light, dark and system modes, responsive and zoom behavior, keyboard navigation, contrast, long German text,
+original or redistribution-licensed local assets, screenshots and measurements. Test authorized previews, activation,
+reset and fallback from a standard ZIP on MariaDB and MySQL. Keep settings versioned and separated per theme.
+Content IDs, routes, navigation, published revisions, media and SEO survive switching. Shared typed template
+regions support later builder integration. External restricted packages retain their data-only palette contract.
+
+### M5.5 public interactive demo
+
+[M5.5 (#72)](https://github.com/Brinkhagen/dusk-cms/issues/72) is in private development for `demo.duskcms.org`.
+It follows M5 and precedes the M6 builder. It uses the same reviewed application, four standard themes and native apps.
+The demo has a public example website and sign-in, real theme switching and content management, polished local
+sample images and pages/posts in German and English, and a security dashboard driven by the instance's actual events.
+Normal installations remain clean with an optional, explicit sample import.
+
+- [Isolated instances and automatic 24-hour reset (#74)](https://github.com/Brinkhagen/dusk-cms/issues/74)
+- [Optional sample content and bilingual journeys (#73)](https://github.com/Brinkhagen/dusk-cms/issues/73)
+- [Abuse controls, acceptance and launch approval (#75)](https://github.com/Brinkhagen/dusk-cms/issues/75)
+
+The [native sample sites](https://github.com/Brinkhagen/dusk-cms/pull/92) passed their browser checks
+on [MariaDB and MySQL](https://github.com/Brinkhagen/dusk-cms/actions/runs/48076402936). The
+[isolated runtime](https://github.com/Brinkhagen/dusk-cms/pull/93) is a private candidate with a separate
+verification workflow. Public routing and access remain gated.
+
+The demo must enforce tenant and resource boundaries and have a tested, recoverable expiry/reset workflow before public
+access. Run security and abuse tests and obtain the maintainer's explicit launch approval. Keep `dev.duskcms.org`
+independent. The ordinary shared-hosting product does not depend on the demo or its enhanced hosting profile.
+
 [Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.

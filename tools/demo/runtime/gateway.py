@@ -304,9 +304,13 @@ class RequestHandler(BaseHTTPRequestHandler):
             return
         upstream = UnixHTTPConnection(self.server.run / "sites" / instance / "http.sock", timeout=min(20, remaining))
         try:
-            upstream.request(self.command, self.path, body=data, headers=headers)
-            response = upstream.getresponse()
-            body = response.read(RESPONSE_LIMIT + 1)
+            try:
+                upstream.request(self.command, self.path, body=data, headers=headers)
+                response = upstream.getresponse()
+                body = response.read(RESPONSE_LIMIT + 1)
+            except (OSError, HTTPException):
+                self.message(502, "unavailable")
+                return
             if len(body) > RESPONSE_LIMIT:
                 self.message(502, "unavailable")
                 return

@@ -67,6 +67,16 @@ class DockerRuntime:
         except FileNotFoundError:
             return False
 
+    def healthy(self, instance):
+        try:
+            with closing(socket.socket(socket.AF_UNIX)) as upstream:
+                upstream.settimeout(2)
+                upstream.connect(str(self.socket(instance)))
+                upstream.sendall(b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+                return b" 200 " in upstream.recv(100).split(b"\r\n", 1)[0]
+        except OSError:
+            return False
+
     def phase(self, instance):
         try:
             fd = os.open(self.directory(instance) / ".phase", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
@@ -113,15 +123,8 @@ class DockerRuntime:
                       stdin=credentials, limit=90)
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
-            try:
-                with closing(socket.socket(socket.AF_UNIX)) as upstream:
-                    upstream.settimeout(2)
-                    upstream.connect(str(self.socket(instance)))
-                    upstream.sendall(b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
-                    if b" 200 " in upstream.recv(100).split(b"\r\n", 1)[0]:
-                        return
-            except OSError:
-                pass
+            if self.healthy(instance):
+                return
             time.sleep(.25)
         log.error("demo readiness probe failed (%s)", self.phase(instance))
         raise RuntimeError("The isolated site failed to become ready.")
@@ -151,6 +154,7 @@ class Operator:
         self.runtime = runtime
         self.locks = locks
         self.previews = previews
+        self.ready_previews = set()
         self.stopping = threading.Event()
 
     @contextmanager
@@ -177,7 +181,7 @@ class Operator:
             raise
 
     def resolve(self, instance: str, *, now: int):
-        if PREVIEW.fullmatch(instance) and self.previews and self.runtime.alive(instance):
+        if instance in self.ready_previews and self.runtime.alive(instance):
             return {"expires": None, "preview": True}
         lease = self.store.resolve(instance, now)
         if lease is None or not self.runtime.alive(instance):
@@ -202,12 +206,15 @@ class Operator:
         if self.previews and build_previews:
             for profile in sorted(PROFILES):
                 instance = "preview-" + profile
-                if self.runtime.alive(instance):
+                if self.runtime.healthy(instance):
+                    self.ready_previews.add(instance)
                     continue
+                self.ready_previews.discard(instance)
                 try:
                     with self.exclusive(instance, False):
                         self.runtime.remove(instance)
                         self.runtime.start(instance, profile, "preview-owner@demo.invalid", secrets.token_urlsafe(27))
+                        self.ready_previews.add(instance)
                 except BlockingIOError:
                     continue
                 except Exception:
