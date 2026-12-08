@@ -1,8 +1,10 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ title }}{% endblock %}
 {% block main %}
-  <article>
-    <h1>{{ title }}</h1>
+  <article itemscope itemtype="{{ metadata.schema }}">
+    <h1 itemprop="{{ metadata.article ? 'headline' : 'name' }}">{{ title }}</h1>
+    {% if metadata.canonical %}<link itemprop="url" href="{{ metadata.canonical }}">{% endif %}
+    {% if metadata.description %}<meta itemprop="description" content="{{ metadata.description }}">{% endif %}
     {% if readingMinutes is defined and readingMinutes is not null %}
       <p>{{ readingMinutes }} min read</p>
     {% endif %}

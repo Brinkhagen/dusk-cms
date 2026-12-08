@@ -9,6 +9,7 @@ use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Domain\PostTerms;
+use Dusk\Content\Domain\SeoFields;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
 use Dusk\Shared\Infrastructure\Database\DatabaseConnection;
 use UnexpectedValueException;
@@ -28,6 +29,7 @@ final readonly class Pages
         ContentKind $kind,
         ?PostTerms $terms = null,
         ?ContentBlocks $blocks = null,
+        ?SeoFields $seo = null,
     ): string {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -43,6 +45,7 @@ final readonly class Pages
             $actor,
             $terms,
             $blocks,
+            $seo,
             $id,
             $items,
             $translations,
@@ -61,6 +64,9 @@ final readonly class Pages
                 [$translation, Uuid::v7()->toRfc4122(), $actor, $draft->title, $draft->body],
             );
             $revision = $session->lastInsertId();
+            if ($seo !== null) {
+                RevisionSeo::assign($session, $config, $revision, $seo);
+            }
             if ($terms !== null) {
                 RevisionTerms::assign($session, $config, $revision, $terms);
             }
@@ -106,7 +112,7 @@ final readonly class Pages
 
     /**
      * @return array{slug: string, title: string, body: string, revision: string, category: string, tags: list<string>,
-     *     blocks: list<array{type: string, value: string, alt: string}>}|null
+     *     blocks: list<array{type: string, value: string, alt: string}>, seo: SeoFields}|null
      */
     public function draft(string $id, ContentKind $kind): ?array
     {
@@ -138,6 +144,7 @@ final readonly class Pages
             'category' => $terms->category,
             'tags' => $terms->tags,
             'blocks' => RevisionBlocks::read($database, $config, $row['id']),
+            'seo' => RevisionSeo::read($database, $config, $row['id']),
         ];
     }
 
@@ -151,6 +158,7 @@ final readonly class Pages
         ContentKind $kind,
         ?PostTerms $terms = null,
         ?ContentBlocks $blocks = null,
+        ?SeoFields $seo = null,
     ): ?bool {
         return $this->appendDraft(
             $id,
@@ -161,6 +169,7 @@ final readonly class Pages
             body: $body,
             terms: $terms,
             blocks: $blocks,
+            seo: $seo,
         );
     }
 
@@ -257,6 +266,7 @@ final readonly class Pages
         ?string $source = null,
         ?PostTerms $terms = null,
         ?ContentBlocks $blocks = null,
+        ?SeoFields $seo = null,
     ): ?bool {
         $config = $this->configuration->resolve();
         $items = $config->table('content_items');
@@ -275,6 +285,7 @@ final readonly class Pages
             $source,
             $terms,
             $blocks,
+            $seo,
             $actor,
             $items,
             $translations,
@@ -320,6 +331,8 @@ final readonly class Pages
                 [$current['id'], Uuid::v7()->toRfc4122(), $actor, $draft->title, $draft->body],
             );
             $newRevision = $session->lastInsertId();
+            $metadata = $seo ?? RevisionSeo::read($session, $config, $sourceRevision);
+            RevisionSeo::assign($session, $config, $newRevision, $metadata);
             if ($kind === ContentKind::Post) {
                 if ($terms === null) {
                     RevisionTerms::copy($session, $config, $sourceRevision, $newRevision);
@@ -377,7 +390,7 @@ final readonly class Pages
 
     /**
      * @return array{title: string, body: string, category: string, tags: list<string>,
-     *     blocks: list<array{type: string, value: string, alt: string}>}|null
+     *     blocks: list<array{type: string, value: string, alt: string}>, seo: SeoFields}|null
      */
     public function published(string $slug, ContentKind $kind): ?array
     {
@@ -408,6 +421,7 @@ final readonly class Pages
             'category' => $terms->category,
             'tags' => $terms->tags,
             'blocks' => RevisionBlocks::read($database, $config, $row['id']),
+            'seo' => RevisionSeo::read($database, $config, $row['id']),
         ];
     }
 
@@ -444,6 +458,40 @@ final readonly class Pages
             'slug' => self::text($row['slug']),
             'title' => self::text($row['title']),
         ], $rows);
+    }
+
+    /** @return list<array{slug: string, kind: string}> */
+    public function indexablePublications(): array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
+        $seo = $config->table('content_revision_seo');
+        $database = DatabaseConnection::open($config);
+        try {
+            $rows = $database->fetchAllAssociative(
+                "SELECT t.slug, i.content_type FROM $translations t JOIN $items i ON i.id = t.item_id
+                 JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
+                 LEFT JOIN $trash x ON x.translation_id = t.id
+                 LEFT JOIN $seo s ON s.revision_id = r.id
+                 WHERE t.locale = ? AND x.translation_id IS NULL AND COALESCE(s.allow_indexing, 1) = 1
+                 ORDER BY t.id LIMIT 49999",
+                [self::LOCALE],
+            );
+
+            if (count($rows) === 49999) {
+                throw new UnexpectedValueException('Publications exceed the current sitemap capacity.');
+            }
+
+            return array_map(static fn (array $row): array => [
+                'slug' => self::text($row['slug']),
+                'kind' => self::text($row['content_type']),
+            ], $rows);
+        } finally {
+            $database->close();
+        }
     }
 
     private static function isTrashed(Connection $session, string $trash, mixed $translation): bool

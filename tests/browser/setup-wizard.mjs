@@ -100,6 +100,9 @@ try {
   await page.getByLabel('Title', { exact: true }).fill('Browser fixture page');
   await page.getByLabel('URL slug').fill('browser-fixture-page');
   await page.getByLabel('Body', { exact: true }).fill('<strong>Fixture content</strong>');
+  await page.getByText('Search and sharing', { exact: true }).click();
+  await page.getByLabel('Search title', { exact: true }).fill('Browser fixture SEO title');
+  await page.getByLabel('Search description').fill('Browser fixture description');
   await page.getByRole('button', { name: 'Save draft' }).click();
   await page.getByText('Draft saved.', { exact: true }).waitFor();
   const publicPage = new URL('/pages/browser-fixture-page', origin).href;
@@ -111,6 +114,10 @@ try {
   await reader.goto(publicPage);
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   await reader.getByText('<strong>Fixture content</strong>', { exact: true }).waitFor();
+  if (await reader.title() !== 'Browser fixture SEO title') throw new Error();
+  if (await reader.locator('meta[name="description"]').getAttribute('content') !== 'Browser fixture description') {
+    throw new Error();
+  }
   step = 'opening the published page draft';
   const openedDraft = page.waitForResponse((response) =>
     response.request().method() === 'GET' && /\/admin\/pages\/[0-9a-f-]+$/.test(response.url()));

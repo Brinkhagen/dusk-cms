@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Dusk\Content\Presentation\AdminPagesController;
 use Dusk\Content\Presentation\PublicPageController;
+use Dusk\Content\Presentation\PublicSeo;
 use Dusk\Extension\Presentation\AdminReviewedPhpController;
 use Dusk\Extension\Presentation\AdminPackageController;
 use Dusk\Extension\Presentation\AdminReadingTimeController;
@@ -58,6 +59,8 @@ return static function (RoutingConfigurator $routes): void {
             ->requirements(['slug' => '(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*'])
             ->methods(['GET']);
     }
+    $routes->add('public_robots', '/robots.txt')->controller(PublicSeo::class)->methods(['GET']);
+    $routes->add('public_sitemap', '/sitemap.xml')->controller(PublicSeo::class)->methods(['GET']);
     $routes->add('public_posts', '/posts')
         ->controller(PublicPageController::class)
         ->defaults(['kind' => 'post'])

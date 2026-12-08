@@ -6,9 +6,10 @@ import type { ContentBlock } from './ContentBlocksEditor';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
+type SeoDraft = { title: string; description: string; index: boolean };
 type Draft = {
   id: string; slug: string; title: string; body: string; revision: string;
-  category: string; tags: string[]; blocks: ContentBlock[];
+  category: string; tags: string[]; blocks: ContentBlock[]; seo: SeoDraft;
 };
 type Revision = { id: string; title: string; createdAt: string; draft: boolean; published: boolean };
 type History = { page: Page; revisions: Revision[]; draft: string; before: string | null; current?: string };
@@ -94,9 +95,9 @@ export function Pages() {
 
   async function submit(
     path: string,
-    input: { slug: string; title: string; body: string; category?: string; tags?: string; blocks?: ContentBlock[] } |
+    input: { slug: string; title: string; body: string; category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft } |
       { revision: string; title?: string; body?: string; source?: string; trashed?: boolean;
-        category?: string; tags?: string; blocks?: ContentBlock[] },
+        category?: string; tags?: string; blocks?: ContentBlock[]; seo?: SeoDraft },
     success: string,
     onSuccess?: () => void,
   ) {
@@ -144,14 +145,18 @@ export function Pages() {
     const body = values.get('body');
     const category = values.get('category');
     const tags = values.get('tags');
+    const metaTitle = values.get('metaTitle');
+    const metaDescription = values.get('metaDescription');
+    if (typeof metaTitle !== 'string' || typeof metaDescription !== 'string') return;
+    const seo = { title: metaTitle, description: metaDescription, index: values.has('allowIndexing') };
     const terms = typeof category === 'string' && typeof tags === 'string' ? { category, tags } : {};
     if (editing && typeof title === 'string' && typeof body === 'string') {
-      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, blocks, ...terms },
+      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, blocks, seo, ...terms },
         copy.pageDraftSaved, () => { setEditing(null); setBlocks([]); });
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit(adminPath, { slug, title, body, blocks, ...terms }, copy.pageDraftSaved, () => {
+      void submit(adminPath, { slug, title, body, blocks, seo, ...terms }, copy.pageDraftSaved, () => {
         form.reset();
         setBlocks([]);
       });
@@ -210,6 +215,21 @@ export function Pages() {
             <textarea id="page-draft-body" className="control min-h-32" name="body" maxLength={8000}
               defaultValue={editing?.body} />
           </div>
+          <details className="grid gap-3">
+            <summary>{copy.pageSearchSettings}</summary>
+            <label className="grid gap-1">
+              {copy.pageMetaTitle}
+              <input className="control" name="metaTitle" maxLength={120} defaultValue={editing?.seo.title} />
+            </label>
+            <label className="grid gap-1">
+              {copy.pageMetaDescription}
+              <input className="control" name="metaDescription" maxLength={320} defaultValue={editing?.seo.description} />
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" name="allowIndexing" defaultChecked={editing?.seo.index ?? true} />
+              <span>{copy.pageAllowIndexing}</span>
+            </label>
+          </details>
           <ContentBlocksEditor blocks={blocks} onChange={setBlocks} disabled={busy} />
           <div className="flex flex-wrap gap-2">
             <button className="control" disabled={busy}>{copy.savePageDraft}</button>

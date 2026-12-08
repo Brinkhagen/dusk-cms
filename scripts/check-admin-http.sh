@@ -34,7 +34,7 @@ cleanup() {
       require "vendor/autoload.php";
       $config = Dusk\Shared\Infrastructure\Database\DatabaseConfig::fromEnvironment();
       $db = Dusk\Shared\Infrastructure\Database\DatabaseConnection::open($config);
-      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
+      foreach (["extension_reviewed_php", "extension_trusted_reference", "extension_catalog", "extension_state", "theme_navigation", "content_revision_seo", "content_revision_blocks", "content_revision_terms", "content_terms", "content_trash",
           "content_revisions", "content_translations",
           "content_items", "media_assets",
           "audit_events", "user_access", "installation_owner", "users", "schema_migrations"] as $table) {
@@ -77,7 +77,7 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/styles/site.css') {
 require __DIR__ . '/public/index.php';
 PHP
 env -u DUSK_DB_HOST -u DUSK_DB_PORT -u DUSK_DB_NAME -u DUSK_DB_USER -u DUSK_DB_PASSWORD -u DUSK_DB_PREFIX \
-  php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
+  DUSK_ALLOW_INDEXING=1 DUSK_PUBLIC_ORIGIN="$DUSK_ADMIN_ORIGIN" php -S "$address" -t public fixture.php >"$temporary/server.log" 2>&1 &
 server=$!
 base="http://$address"
 jar="$temporary/cookies"
@@ -136,7 +136,7 @@ unreviewed="$(jq -cn '{id:"fixture.reviewed",revision:0,archive:("a" * 64),finge
 [[ "$(page_mutation "$reviewed_csrf" "$unreviewed" "$reviewed_path" https://other.example)" == 403 ]]
 [[ "$(page_mutation "$reviewed_csrf" "$unreviewed" "$reviewed_path")" == 409 ]]
 [[ "$(page_mutation "$reviewed_csrf" "$unreviewed" "$reviewed_path")" == 403 ]]
-page_data='{"slug":"fixture-page","title":"Fixture page","body":"<script>draft marker</script>"}'
+page_data='{"slug":"fixture-page","title":"Fixture page","body":"<script>draft marker</script>","seo":{"title":"First search title","description":"Search & sharing","index":true}}'
 [[ "$(request "$base/pages/fixture-page")" == 404 ]]
 [[ "$(request "$base/admin/pages")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
@@ -146,6 +146,10 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 page_id="$(jq -er .id "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "$page_data" /admin/pages)" == 403 ]]
 [[ "$(request "$base/pages/fixture-page")" == 404 ]]
+[[ "$(request "$base/robots.txt")" == 200 ]]
+grep -Fxq "Sitemap: $DUSK_ADMIN_ORIGIN/sitemap.xml" "$temporary/body"
+[[ "$(request "$base/sitemap.xml")" == 200 ]]
+! grep -Fq '/pages/fixture-page' "$temporary/body"
 [[ "$(request "$base/admin/pages")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 revision="$(jq -er --arg id "$page_id" '.pages[] | select(.id == $id and .published == false) | .revision' \
@@ -161,10 +165,16 @@ page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "{\"revision\":\"$revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq '&lt;script&gt;draft marker&lt;/script&gt;' "$temporary/body"
+grep -Fq '<title>First search title</title>' "$temporary/body"
+grep -Fq 'content="Search &amp; sharing"' "$temporary/body"
+grep -Fq "$(printf 'rel="canonical" href="%s/pages/fixture-page"' "$DUSK_ADMIN_ORIGIN")" "$temporary/body"
+grep -qi '^X-Robots-Tag: index, follow' "$temporary/headers"
+[[ "$(request "$base/sitemap.xml")" == 200 ]]
+grep -Fq "<loc>$DUSK_ADMIN_ORIGIN/pages/fixture-page</loc>" "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(jq -er .draft.revision "$temporary/body")" == "$revision" ]]
-edit_data="$(jq -cn --arg revision "$revision" '{revision:$revision,title:"Updated draft",body:"Updated body"}')"
+edit_data="$(jq -cn --arg revision "$revision" '{revision:$revision,title:"Updated draft",body:"Updated body",seo:{title:"Hidden draft metadata",description:"Updated description",index:false}}')"
 [[ "$(page_mutation "$page_csrf" "$edit_data" "/admin/pages/$page_id")" == 204 ]]
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
@@ -173,11 +183,17 @@ new_revision="$(jq -er .draft.revision "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "$edit_data" "/admin/pages/$page_id")" == 409 ]]
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq '&lt;script&gt;draft marker&lt;/script&gt;' "$temporary/body"
+grep -Fq '<title>First search title</title>' "$temporary/body"
+! grep -Fq 'Hidden draft metadata' "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$page_csrf" "{\"revision\":\"$new_revision\"}" "/admin/pages/$page_id/publish")" == 204 ]]
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
+grep -Fq '<title>Hidden draft metadata</title>' "$temporary/body"
+grep -qi '^X-Robots-Tag: noindex, follow' "$temporary/headers"
+[[ "$(request "$base/sitemap.xml")" == 200 ]]
+! grep -Fq '/pages/fixture-page' "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id/revisions")" == 200 ]]
 page_csrf="$(jq -er .csrf "$temporary/body")"
 jq -e --arg old "$revision" --arg current "$new_revision" '
@@ -204,7 +220,7 @@ jq -e '(.revisions | length) == 3' "$temporary/body" >/dev/null
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
 grep -Fq 'Updated body' "$temporary/body"
 [[ "$(request "$base/admin/pages/$page_id")" == 200 ]]
-jq -e '.draft.title == "Fixture page"' "$temporary/body" >/dev/null
+jq -e '.draft.title == "Fixture page" and .draft.seo.title == "First search title" and .draft.seo.index' "$temporary/body" >/dev/null
 trash_revision="$(jq -er .draft.revision "$temporary/body")"
 page_csrf="$(jq -er .csrf "$temporary/body")"
 trash_data="$(jq -cn --arg revision "$trash_revision" '{revision:$revision,trashed:true}')"

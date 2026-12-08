@@ -40,6 +40,8 @@ final readonly class DefaultTheme
         );
 
         $appearance = $this->extensions->publicAppearance();
+        $metadata = $data['metadata'] ?? null;
+        $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
 
         return new Response(
             $twig->render($manifest->template($view), [
@@ -54,6 +56,7 @@ final readonly class DefaultTheme
             headers: [
                 'Content-Type' => 'text/html; charset=UTF-8',
                 'Cache-Control' => 'no-store',
+                'X-Robots-Tag' => $index ? 'index, follow' : 'noindex, follow',
                 'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'self';"
                     . " frame-ancestors 'none'; base-uri 'none'",
             ],
