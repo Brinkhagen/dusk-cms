@@ -1,0 +1,14 @@
+{% extends 'page.html.twig' %}
+{% block main %}
+  <article class="story horizon-document" itemscope itemtype="{{ metadata.schema }}">
+    {{ block('story_metadata') }}
+    <div class="horizon-document-header">
+      {{ block('story_intro') }}
+      {{ block('story_cover') }}
+    </div>
+    <div class="horizon-document-content">
+      {{ block('story_body') }}
+      {{ block('story_terms') }}
+    </div>
+  </article>
+{% endblock %}
