@@ -568,10 +568,10 @@ try {
   });
   const publicTheme = await browser.newPage();
   const views = {
-    default: { home: '.home-editorial', archive: '.post-cards' },
-    horizon: { home: '.horizon-intro', archive: '.horizon-stories' },
-    studio: { home: '.studio-intro', archive: '.studio-grid' },
-    journal: { home: '.journal-edition-grid', archive: '.journal-stories' },
+    default: { home: '.home-editorial', archive: '.post-cards', document: '.story-default' },
+    horizon: { home: '.horizon-intro', archive: '.horizon-stories', document: '.horizon-document' },
+    studio: { home: '.studio-intro', archive: '.studio-grid', document: '.studio-document' },
+    journal: { home: '.journal-edition-grid', archive: '.journal-stories', document: '.journal-document' },
   };
   for (const [id, label, style] of [
     ['default', 'DUSK Default 2027', 'site'],
@@ -712,12 +712,29 @@ try {
     await touchPage.locator(views[id].archive).waitFor();
     await touchPage.getByRole('link', { name: germanTitle, exact: true }).tap();
     await touchPage.getByRole('heading', { name: germanTitle, exact: true }).waitFor();
+    await touchPage.locator(views[id].document).waitFor();
     await touchPage.setViewportSize({ width: 768, height: 900 });
     step = `verify long German text at 200% CSS zoom on ${label}`;
     if (!await touchPage.evaluate(() => {
       document.body.style.zoom = '2';
       return document.documentElement.scrollWidth <= window.innerWidth;
     })) throw new Error();
+    step = `verify the ${label} document projection`;
+    const standalone = await touchPage.goto(publicPage);
+    if (standalone?.status() !== 200 || await touchPage.locator('h1').count() !== 1) throw new Error();
+    await touchPage.locator(views[id].document).waitFor();
+    await touchPage.goto(new URL('/posts/cover-fixture', origin).href);
+    const document = touchPage.locator(views[id].document);
+    if (await document.locator('.story-cover img[itemprop="image"]').count() !== 1) throw new Error();
+    for (const colorScheme of ['light', 'dark']) {
+      await touchPage.emulateMedia({ colorScheme });
+      const { violations } = await new AxeBuilder({ page: touchPage }).setLegacyMode()
+        .include(views[id].document).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      if (violations.length > 0) {
+        step += ` (${colorScheme}: ${violations.map(({ id }) => id).join(', ')})`;
+        throw new Error();
+      }
+    }
     const missing = await touchPage.goto(new URL('/de/posts/nonexistent-browser-fixture', origin).href);
     if (missing?.status() !== 404 || missing.headers()['cache-control']?.includes('no-store') !== true) throw new Error();
     await touchPage.getByRole('heading', { name: 'Seite nicht gefunden', exact: true }).waitFor();
@@ -725,6 +742,7 @@ try {
     if (!evidenceDirectory) continue;
     for (const [screen, path, width] of [
       ['home', '/', 1440], ['archive', '/posts', 768], ['article', '/de/posts/deutscher-beitrag', 390],
+      ['page', '/pages/browser-fixture-page', 1440],
       ['covered-article', '/posts/cover-fixture', 1440], ['empty', '/de/posts?category=fixture-empty', 390],
       ['mobile-home', '/', 390], ['not-found', '/de/posts/nonexistent-browser-fixture', 390],
     ]) {

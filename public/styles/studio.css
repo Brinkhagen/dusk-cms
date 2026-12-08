@@ -71,7 +71,21 @@
 .studio-grid .studio-text article { min-block-size: 8rem; padding: 1.2rem; background: var(--surface); }
 .studio-grid p { max-width: 45ch; overflow-wrap: anywhere; }
 
+.studio-document .story-cover img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0;
+}
+.studio-project-notes { padding-block-start: 1rem; border-block-start: 1px solid var(--rule); }
+.studio-project-notes .prose, .studio-project-notes .story-terms { min-inline-size: 0; margin-inline: 0; }
+
 @media (min-width: 54rem) {
+  .studio-project-notes:has(.story-terms) {
+    display: grid;
+    grid-template-columns: minmax(0, 2.35fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 7vw, 5rem);
+  }
+  .studio-project-notes .story-terms { margin-block-start: 0; }
   .studio-intro { grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); }
   .studio-intro a { grid-column: 2; }
   [data-layout="grid"] .studio-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

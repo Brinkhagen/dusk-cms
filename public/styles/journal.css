@@ -47,6 +47,18 @@
   border-block-start: 1px solid var(--rule);
 }
 
+.journal-document .page-intro {
+  max-inline-size: 53rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.journal-document .page-intro p { margin-inline: auto; }
+.journal-document .story-cover { max-inline-size: 64rem; margin-inline: auto; }
+.journal-document .story-cover img { border-radius: 0; }
+.journal-reading { font: clamp(1.1rem, 2vw, 1.25rem)/1.7 var(--display); }
+.journal-reading .prose { max-inline-size: 60ch; }
+.journal-reading .story-terms { font-family: system-ui, sans-serif; font-size: .95rem; }
+
 .journal-lead {
   display: grid;
   align-items: center;

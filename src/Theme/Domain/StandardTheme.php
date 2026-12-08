@@ -23,9 +23,6 @@ enum StandardTheme: string
 
     public function view(ThemeView $view): ?string
     {
-        if ($view === ThemeView::Document) {
-            return null;
-        }
         $folder = match ($this) {
             self::Default => null,
             self::Horizon => 'horizon',

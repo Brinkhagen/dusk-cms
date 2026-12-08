@@ -1,0 +1,12 @@
+{% extends 'page.html.twig' %}
+{% block main %}
+  <article class="story studio-document" itemscope itemtype="{{ metadata.schema }}">
+    {{ block('story_metadata') }}
+    {{ block('story_intro') }}
+    {{ block('story_cover') }}
+    <div class="studio-project-notes">
+      {{ block('story_body') }}
+      {{ block('story_terms') }}
+    </div>
+  </article>
+{% endblock %}

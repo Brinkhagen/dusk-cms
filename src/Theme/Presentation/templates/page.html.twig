@@ -1,20 +1,25 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ title }}{% endblock %}
-{% block main %}
-  <article class="story" itemscope itemtype="{{ metadata.schema }}">
+{% set cover = blocks|filter(block => block.type == 'image')|first %}
+{% block story_intro %}
     <header class="page-intro">
       <h1 itemprop="{{ metadata.article ? 'headline' : 'name' }}">{{ title }}</h1>
       {% if readingMinutes is defined and readingMinutes is not null %}
         <p class="reading-time">{{ readingMinutes }} {{ labels.reading }}</p>
       {% endif %}
     </header>
+{% endblock %}
+{% block story_metadata %}
     {% if metadata.canonical %}<link itemprop="url" href="{{ metadata.canonical }}">{% endif %}
     {% if metadata.description %}<meta itemprop="description" content="{{ metadata.description }}">{% endif %}
-    {% set cover = blocks|filter(block => block.type == 'image')|first %}
-    {% set covered = false %}
+{% endblock %}
+{% block story_cover %}
     {% if metadata.article and cover %}
       <figure class="story-cover"><img itemprop="image" src="/media/{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
     {% endif %}
+{% endblock %}
+{% block story_body %}
+    {% set covered = false %}
     <div class="prose">
     {% if body %}<p>{{ body | nl2br }}</p>{% endif %}
     {% for block in blocks %}
@@ -29,6 +34,8 @@
       {% endif %}
     {% endfor %}
     </div>
+{% endblock %}
+{% block story_terms %}
     {% if category or tags %}
       <footer class="story-terms">
         {% if category %}<p>{{ labels.category }}: <a href="{{ postsPath }}?category={{ category }}">{{ category }}</a></p>{% endif %}
@@ -40,5 +47,13 @@
         {% endif %}
       </footer>
     {% endif %}
+{% endblock %}
+{% block main %}
+  <article class="story story-default" itemscope itemtype="{{ metadata.schema }}">
+    {{ block('story_intro') }}
+    {{ block('story_metadata') }}
+    {{ block('story_cover') }}
+    {{ block('story_body') }}
+    {{ block('story_terms') }}
   </article>
 {% endblock %}
