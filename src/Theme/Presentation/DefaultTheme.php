@@ -10,6 +10,7 @@ use Dusk\Extension\Infrastructure\TrustedReference;
 use Dusk\Theme\Domain\BundledThemeManifest;
 use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Infrastructure\Navigation;
+use Dusk\Theme\Infrastructure\SiteIdentity;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
@@ -22,6 +23,7 @@ final readonly class DefaultTheme
         private ExtensionRegistry $extensions,
         private TrustedReference $trustedReference,
         private ReviewedPhpExtensions $reviewedExtensions,
+        private SiteIdentity $identity,
     ) {
     }
 
@@ -46,6 +48,7 @@ final readonly class DefaultTheme
         return new Response(
             $twig->render($manifest->template($view), [
                 'stylesheet' => $manifest->stylesheet,
+                'siteAppearance' => $this->identity->appearance(),
                 'navigation' => $this->navigation->menu(),
                 'currentPath' => $path,
                 'extensionNotices' => $appearance['notices'],

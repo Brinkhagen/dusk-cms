@@ -425,7 +425,10 @@ final readonly class Pages
         ];
     }
 
-    /** @return list<array{id: string, slug: string, title: string}> */
+    /**
+     * @return list<array{id: string, slug: string, title: string,
+     *     cover: array{id: string, alt: string, width: int, height: int}|null}>
+     */
     public function publishedPosts(string $before, string $category, string $tag): array
     {
         $config = $this->configuration->resolve();
@@ -435,10 +438,17 @@ final readonly class Pages
         $trash = $config->table('content_trash');
         $links = $config->table('content_revision_terms');
         $terms = $config->table('content_terms');
+        $blocks = $config->table('content_revision_blocks');
+        $assets = $config->table('media_assets');
         $rows = DatabaseConnection::open($config)->fetchAllAssociative(
-            "SELECT i.public_id id, t.slug, r.title FROM $items i JOIN $translations t ON t.item_id = i.id
+            "SELECT i.public_id id, t.slug, r.title, a.public_id cover, a.alt, a.width, a.height
+             FROM $items i JOIN $translations t ON t.item_id = i.id
              JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
              LEFT JOIN $trash x ON x.translation_id = t.id
+             LEFT JOIN $assets a ON a.id = (
+                 SELECT b.asset_id FROM $blocks b
+                 WHERE b.revision_id = r.id AND b.kind = 'image' ORDER BY b.block_order LIMIT 1
+             )
              WHERE i.content_type = ? AND t.locale = ? AND i.public_id < ? AND x.translation_id IS NULL
              AND (? = 0 OR EXISTS (SELECT 1 FROM $links lc JOIN $terms tc ON tc.id = lc.term_id
                   WHERE lc.revision_id = r.id AND tc.taxonomy = 'category'
@@ -457,6 +467,12 @@ final readonly class Pages
             'id' => self::text($row['id']),
             'slug' => self::text($row['slug']),
             'title' => self::text($row['title']),
+            'cover' => $row['cover'] === null ? null : [
+                'id' => self::text($row['cover']),
+                'alt' => self::text($row['alt']),
+                'width' => is_numeric($row['width']) ? (int) $row['width'] : 0,
+                'height' => is_numeric($row['height']) ? (int) $row['height'] : 0,
+            ],
         ], $rows);
     }
 

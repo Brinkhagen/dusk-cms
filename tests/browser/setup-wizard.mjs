@@ -423,6 +423,61 @@ try {
   }
   if (desktopViewport) await page.setViewportSize(desktopViewport);
   await page.emulateMedia({ colorScheme: null });
+  step = 'configure the native theme and verify its published identity';
+  await page.getByRole('button', { name: 'Manage website appearance' }).click();
+  const identity = page.getByRole('region', { name: 'Website appearance' });
+  step = 'open owner website identity form';
+  await identity.getByRole('textbox', { name: 'Website name', exact: true }).fill('Fixture Studio');
+  await identity.getByRole('textbox', { name: 'Tagline', exact: true }).fill('A website built with DUSK');
+  step = 'choose the existing native logo';
+  const logo = await identity.getByRole('option', { name: /Browser fixture pixel/ }).getAttribute('value');
+  if (!logo) throw new Error();
+  await identity.getByRole('combobox', { name: 'Logo', exact: true }).selectOption(logo);
+  step = 'choose native appearance settings';
+  await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
+  await identity.getByRole('combobox', { name: 'Default palette', exact: true }).selectOption('copper');
+  await identity.getByRole('combobox', { name: 'Post listing layout', exact: true }).selectOption('list');
+  step = 'save the native appearance settings';
+  const saveIdentity = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === '/admin/site-identity' && response.request().method() === 'POST');
+  await identity.getByRole('button', { name: 'Save website appearance' }).click();
+  const identityStatus = (await saveIdentity).status();
+  if (identityStatus !== 204) {
+    step += ` (HTTP ${identityStatus})`;
+    throw new Error();
+  }
+  await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
+
+  step = 'publish a native featured image on a post';
+  await page.getByRole('button', { name: 'Posts', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Cover fixture article');
+  await page.getByLabel('URL slug').fill('cover-fixture');
+  await page.getByRole('button', { name: 'Add heading', exact: true }).click();
+  await page.getByLabel('Block heading').fill('First authored section');
+  await page.getByRole('button', { name: 'Add image', exact: true }).click();
+  await page.getByLabel('Block image').selectOption(logo);
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByRole('button', { name: 'Publish Cover fixture article' }).click();
+  await page.getByText('Post published.', { exact: true }).waitFor();
+  const themeReader = await browser.newPage({ viewport: { width: 390, height: 900 }, colorScheme: 'light' });
+  await themeReader.goto(new URL('/posts', origin).href);
+  await themeReader.getByRole('link', { name: 'Fixture Studio' }).waitFor();
+  await themeReader.locator('img[src="/site-logo"]').waitFor();
+  const themedBody = themeReader.locator('body[data-appearance="dark"][data-layout="list"]');
+  if (await themedBody.evaluate((body) => getComputedStyle(body).colorScheme) !== 'dark') throw new Error();
+  await themeReader.getByRole('img', { name: 'Browser fixture pixel' }).waitFor();
+  await themeReader.getByRole('link', { name: 'Cover fixture article' }).click();
+  await themeReader.locator('.story-cover img').waitFor();
+  await themeReader.getByRole('heading', { name: 'First authored section' }).waitFor();
+  if (await themeReader.getByRole('img', { name: 'Browser fixture pixel' }).count() !== 1) throw new Error();
+  const themeFindings = (await new AxeBuilder({ page: themeReader }).setLegacyMode()
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+  if (themeFindings.length > 0) {
+    step += ` (${themeFindings.map(({ id }) => id).join(', ')})`;
+    throw new Error();
+  }
+  if (!await themeReader.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
+  await themeReader.close();
   await page.getByText('Change password', { exact: true }).click();
   await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
   await page.getByLabel('New password').fill('discardable-replacement-owner-password');

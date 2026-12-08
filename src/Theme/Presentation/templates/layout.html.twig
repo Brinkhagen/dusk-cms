@@ -19,9 +19,15 @@
     {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
   </head>
-  <body{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
+  <body data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
+        data-layout="{{ siteAppearance.layout }}"{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
     <a class="skip" href="#content">Skip to content</a>
-    <header>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="wordmark" href="/">
+          {% if siteAppearance.logo %}<img src="/site-logo" alt="" width="44" height="44">{% endif %}
+          <span>{{ siteAppearance.name }}</span>
+        </a>
       <nav aria-label="Primary navigation">
         <ul>
           <li><a href="/"{% if currentPath == '/' %} aria-current="page"{% endif %}>Home</a></li>
@@ -31,16 +37,19 @@
           {% endfor %}
         </ul>
       </nav>
+      </div>
     </header>
     {% for notice in extensionNotices %}
       <aside class="extension-notice" aria-label="Site notice">{{ notice }}</aside>
     {% endfor %}
     <main id="content">{% block main %}{% endblock %}</main>
-    {% if trustedCredit or reviewedCredits %}
-      <footer>
-        {% if trustedCredit %}<p class="extension-notice">{{ trustedCredit }}</p>{% endif %}
-        {% for credit in reviewedCredits %}<p class="extension-notice">{{ credit }}</p>{% endfor %}
-      </footer>
-    {% endif %}
+    <footer class="site-footer">
+      <div>
+        <p class="footer-name">{{ siteAppearance.name }}</p>
+        {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+        {% if trustedCredit %}<p>{{ trustedCredit }}</p>{% endif %}
+        {% for credit in reviewedCredits %}<p>{{ credit }}</p>{% endfor %}
+      </div>
+    </footer>
   </body>
 </html>
