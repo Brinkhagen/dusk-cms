@@ -752,6 +752,36 @@ try {
   const touchVisitor = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 900 } });
   const touchPage = await touchVisitor.newPage();
   const samples = [];
+  const anonymousLogin = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const ownerDashboard = await ownerContext.newPage();
+  const sharedAdminStyle = new Map();
+  async function checkSharedAdminAppearance(view, name, scope, theme) {
+    for (const colorScheme of ['light', 'dark']) {
+      await view.emulateMedia({ colorScheme });
+      const current = await view.evaluate(() => ({
+        background: getComputedStyle(document.body).backgroundColor,
+        styles: [...document.styleSheets].map(({ href }) => href && new URL(href).pathname).filter(Boolean),
+      }));
+      if (current.styles.length === 0 || current.styles.some((path) => !path.startsWith('/build/admin/'))) {
+        throw new Error('Public stylesheet loaded in DUSK administration.');
+      }
+      const key = `${name}-${colorScheme}`;
+      const style = JSON.stringify(current);
+      if (sharedAdminStyle.has(key) && sharedAdminStyle.get(key) !== style) throw new Error('Public theme changed the admin appearance.');
+      if (!sharedAdminStyle.has(key)) {
+        sharedAdminStyle.set(key, style);
+        const { violations } = await new AxeBuilder({ page: view }).setLegacyMode().include(scope)
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        if (violations.length) throw new Error(violations.map(({ id }) => id).join(', '));
+      }
+      if (evidenceDirectory) await view.screenshot({
+        path: join(evidenceDirectory, `shared-${name}-${theme}-${colorScheme}.png`),
+      });
+    }
+    if (sharedAdminStyle.get(`${name}-light`) === sharedAdminStyle.get(`${name}-dark`)) {
+      throw new Error('System appearance did not respond to the browser color preference.');
+    }
+  }
   if (evidenceDirectory) {
     mkdirSync(evidenceDirectory, { recursive: true });
     const adminAppearance = page.getByRole('combobox', { name: 'Appearance', exact: true });
@@ -770,6 +800,14 @@ try {
     await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
     await touchPage.goto(new URL('/de/', origin).href);
     await touchPage.locator(`body[data-standard-theme="brinkhagen.${id}"]`).waitFor();
+    step = `compare the actual sign-in and dashboard under active theme ${label}`;
+    await anonymousLogin.goto(new URL('/admin/login', origin).href);
+    await anonymousLogin.getByRole('heading', { name: 'Sign in', exact: true }).waitFor();
+    await checkSharedAdminAppearance(anonymousLogin, 'login', 'main', id);
+    await ownerDashboard.goto(new URL('/admin', origin).href);
+    await ownerDashboard.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();
+    await ownerDashboard.getByText(label, { exact: true }).waitFor();
+    await checkSharedAdminAppearance(ownerDashboard, 'dashboard', '#admin-main', id);
     step = `open ${label} article using touch navigation`;
     await touchPage.locator('.mobile-navigation summary').tap();
     await touchPage.locator('.mobile-navigation').getByRole('link', { name: 'Beiträge', exact: true }).tap();
@@ -838,6 +876,8 @@ try {
     writeFileSync(join(evidenceDirectory, 'measurements.json'), JSON.stringify(samples, null, 2));
   }
   await touchVisitor.close();
+  await anonymousLogin.close();
+  await ownerDashboard.close();
   step = 'create and verify an encrypted native backup';
   await screen('backups');
   const backups = page.getByRole('region', { name: 'Site backups', exact: true });
@@ -951,6 +991,16 @@ try {
   await page.getByRole('button', { name: 'Systemprüfungen ausführen', exact: true }).click();
   await page.getByText('Erforderliche PHP-Funktionen', { exact: true }).waitFor();
   await page.getByRole('region', { name: 'Sicherheitsstatus' }).getByText('Bestanden', { exact: true }).first().waitFor();
+  step = 'verify the German administration at 200% text zoom';
+  const germanViewport = page.viewportSize();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  if (!await page.evaluate(() => {
+    document.body.style.zoom = '2';
+    const fits = document.documentElement.scrollWidth <= window.innerWidth;
+    document.body.style.removeProperty('zoom');
+    return fits;
+  })) throw new Error('The German security view overflows at 200% text zoom.');
+  if (germanViewport) await page.setViewportSize(germanViewport);
   if (adminEvidence) {
     await screen('dashboard');
     await page.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();
