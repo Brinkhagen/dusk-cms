@@ -1,20 +1,10 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DUSK setup</title>
-  <link rel="stylesheet" href="/styles/setup.css">
-</head>
-<body>
-  <main>
-    <h1>Setup could not continue</h1>
+{% extends 'setup-layout.html.twig' %}
+{% block content %}
+    <h1>{{ locale == 'de' ? 'Einrichtung konnte nicht fortgesetzt werden' : 'Setup could not continue' }}</h1>
     {% if retry %}
-      <p>Check your input and return to setup.</p>
-      <p><a href="/setup">Return to setup</a></p>
+      <p>{{ locale == 'de' ? 'Überprüfe deine Eingaben und kehre zur Einrichtung zurück.' : 'Check your input and return to setup.' }}</p>
+      <p><a href="{{ setupPath }}">{{ locale == 'de' ? 'Zurück zur Einrichtung' : 'Return to setup' }}</a></p>
     {% else %}
-      <p>Contact the site operator for setup and recovery instructions.</p>
+      <p>{{ locale == 'de' ? 'Wende dich für die Einrichtung oder Wiederherstellung an den Website-Betreiber.' : 'Contact the site operator for setup and recovery instructions.' }}</p>
     {% endif %}
-  </main>
-</body>
-</html>
+{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="{{ locale }}" data-appearance="{{ mode }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ locale == 'de' ? 'DUSK einrichten' : 'Set up DUSK' }}</title>
+  <link rel="stylesheet" href="/styles/setup.css">
+</head>
+<body>
+  <main>
+    {% block preferences %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

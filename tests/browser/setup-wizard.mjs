@@ -68,6 +68,39 @@ try {
     step = `loading the setup form (HTTP ${first?.status() ?? 0}${preflight ? ', ' + preflight : ''})`;
     throw new Error();
   }
+  const adminEvidence = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
+  async function captureAdmin(name) {
+    if (!adminEvidence) return;
+    mkdirSync(adminEvidence, { recursive: true });
+    const viewport = page.viewportSize();
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const mode of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: mode });
+        if (!await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
+        await page.screenshot({ path: join(adminEvidence, `admin-${name}-${width}-${mode}.png`), fullPage: true });
+      }
+    }
+    if (viewport) await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: null });
+  }
+  step = 'checking the internal installer locale and appearance';
+  await page.locator('summary[aria-label="Language: English"]').click();
+  await page.getByRole('link', { name: 'Deutsch', exact: true }).click();
+  await page.getByRole('heading', { name: 'DUSK einrichten', exact: true }).waitFor();
+  await page.getByText('Darstellung', { exact: true }).click();
+  await page.getByRole('link', { name: 'Dunkel', exact: true }).click();
+  await page.waitForURL(/appearance=dark$/);
+  if (await page.locator('html').getAttribute('data-appearance') !== 'dark') throw new Error();
+  await page.getByText('Darstellung', { exact: true }).click();
+  await page.getByRole('link', { name: 'System', exact: true }).click();
+  await page.getByRole('heading', { name: 'DUSK einrichten', exact: true }).waitFor();
+  if (!await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--dusk-canvas').trim())) {
+    throw new Error('The active setup stylesheet is missing.');
+  }
+  await captureAdmin('setup-de');
+  await page.goto(url);
+  await captureAdmin('setup-en');
   step = 'activating setup with the offline verifier';
   await page.getByLabel('Setup token').fill(token);
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -91,22 +124,6 @@ try {
   }
   step = 'opening the installed administration login';
   await page.waitForURL(new URL('/admin/login', origin).href);
-  const adminEvidence = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
-  async function captureAdmin(name) {
-    if (!adminEvidence) return;
-    mkdirSync(adminEvidence, { recursive: true });
-    const viewport = page.viewportSize();
-    for (const width of [390, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const mode of ['light', 'dark']) {
-        await page.emulateMedia({ colorScheme: mode });
-        if (!await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
-        await page.screenshot({ path: join(adminEvidence, `admin-${name}-${width}-${mode}.png`), fullPage: true });
-      }
-    }
-    if (viewport) await page.setViewportSize(viewport);
-    await page.emulateMedia({ colorScheme: null });
-  }
   await captureAdmin('login-en');
   await page.getByLabel('Email').fill('owner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');
@@ -910,7 +927,7 @@ try {
       'security', 'performance', 'backups', 'users', 'settings']) {
       await screen(name);
       await page.locator('main > div:not([hidden])').waitFor();
-      await captureAdmin(name);
+      await captureAdmin(name + '-en');
     }
   }
   await screen('settings');
@@ -934,6 +951,18 @@ try {
   await page.getByRole('button', { name: 'Systemprüfungen ausführen', exact: true }).click();
   await page.getByText('Erforderliche PHP-Funktionen', { exact: true }).waitFor();
   await page.getByRole('region', { name: 'Sicherheitsstatus' }).getByText('Bestanden', { exact: true }).first().waitFor();
+  if (adminEvidence) {
+    await screen('dashboard');
+    await page.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();
+    await captureAdmin('dashboard-de');
+    for (const name of ['pages', 'posts', 'media', 'menus', 'themes', 'appearance', 'apps', 'seo',
+      'security', 'performance', 'backups', 'users', 'settings']) {
+      await screen(name);
+      await page.locator('main > div:not([hidden])').waitFor();
+      await captureAdmin(name + '-de');
+    }
+    await screen('security');
+  }
   await page.locator('summary[aria-label^="Sprache der Administration"]').click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.getByRole('heading', { name: 'Security', exact: true }).waitFor();

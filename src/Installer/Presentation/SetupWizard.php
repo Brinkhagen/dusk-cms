@@ -45,24 +45,24 @@ final readonly class SetupWizard
     public function __invoke(Request $request): Response
     {
         if (!$request->isSecure() || $request->getSchemeAndHttpHost() !== $this->origin) {
-            return $this->result(404);
+            return $this->result($request, 404);
         }
 
         $write = $request->getRealMethod() === 'POST';
         if (!$write && $request->getRealMethod() !== 'GET') {
-            return $this->result(405, ['Allow' => 'GET, POST']);
+            return $this->result($request, 405, ['Allow' => 'GET, POST']);
         }
         if ($write && $request->headers->all('origin') !== [$this->origin]) {
-            return $this->result(403);
+            return $this->result($request, 403);
         }
         if ($write && !$this->validForm($request)) {
-            return $this->result(400);
+            return $this->result($request, 400);
         }
 
         try {
             return $this->run($request, $write);
         } catch (Throwable) {
-            return $this->result(503);
+            return $this->result($request, 503);
         }
     }
 
@@ -71,15 +71,15 @@ final readonly class SetupWizard
         $storage = $this->site . '/var/setup';
         $authorization = new SetupAuthorization($storage);
         if (!is_dir($storage)) {
-            return $this->result(404);
+            return $this->result($request, 404);
         }
         $enabled = $authorization->isEnabled();
         if (!$enabled && $authorization->pendingAttempt() === null) {
-            return $this->result(404);
+            return $this->result($request, 404);
         }
 
         if (new HostingPreflight($this->site)->failures($request, $storage) !== []) {
-            return $this->result(503);
+            return $this->result($request, 503);
         }
 
         $session = new BrowserSetupSession($this->site)->create($request);
@@ -90,7 +90,7 @@ final readonly class SetupWizard
         try {
             $canInstall = $guard->canInstall($request);
             if (!$canInstall && !$enabled) {
-                return $this->result(404);
+                return $this->result($request, 404);
             }
 
             if (!$write) {
@@ -99,21 +99,21 @@ final readonly class SetupWizard
                 return new Response($this->templates->render('wizard.html.twig', [
                     'install' => $canInstall,
                     'csrf' => $csrf->getToken($step)->getValue(),
-                ]), headers: self::HEADERS);
+                ] + self::preferences($request)), headers: self::HEADERS);
             }
 
             $token = $request->request->getString('csrf');
             if (!$canInstall) {
                 if (!$guard->activate($request, $request->request->getString('token'), $token)) {
-                    return $this->result(403);
+                    return $this->result($request, 403);
                 }
 
-                return new RedirectResponse('/setup', 303, self::HEADERS);
+                return new RedirectResponse(self::preferences($request)['setupPath'], 303, self::HEADERS);
             }
 
             $config = $this->databaseFromForm($request);
             if ($config === null) {
-                return $this->result(400);
+                return $this->result($request, 400);
             }
             $setup = new OperatorSetup($authorization, $this->site . '/migrations/versions.php');
             $setup->installFromBrowser(
@@ -164,11 +164,33 @@ final readonly class SetupWizard
         }
     }
 
+    /** @return array{locale: string, mode: string, setupPath: string} */
+    private static function preferences(Request $request): array
+    {
+        $query = $request->query->all();
+        $locale = ($query['lang'] ?? null) === 'de' ? 'de' : 'en';
+        $mode = $query['appearance'] ?? null;
+        $mode = $mode === 'light' || $mode === 'dark' ? $mode : 'system';
+        $parameters = [];
+        if ($locale === 'de') {
+            $parameters['lang'] = $locale;
+        }
+        if ($mode !== 'system') {
+            $parameters['appearance'] = $mode;
+        }
+
+        return [
+            'locale' => $locale,
+            'mode' => $mode,
+            'setupPath' => '/setup' . ($parameters === [] ? '' : '?' . http_build_query($parameters)),
+        ];
+    }
+
     /** @param array<string, string> $headers */
-    private function result(int $status, array $headers = []): Response
+    private function result(Request $request, int $status, array $headers = []): Response
     {
         return new Response($this->templates->render('result.html.twig', [
             'retry' => $status === 400 || $status === 403,
-        ]), $status, self::HEADERS + $headers);
+        ] + self::preferences($request)), $status, self::HEADERS + $headers);
     }
 }
