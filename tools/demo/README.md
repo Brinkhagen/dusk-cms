@@ -95,3 +95,9 @@ certificate and wildcard routing, ingress timeouts and rate limits, container an
 reboot recovery and operator off switch on the dedicated demo host. Stopping ingress immediately
 withdraws the portal and all tenant access. Keep the operator running while it reclaims expired
 instances. No public activation is authorized by this repository or its tests.
+
+The staging ingress requires a client certificate from the private review CA. Distribute reviewer
+credentials out of band. The demo administration displays the operator's real expiry deadline
+and blocks the bundled trusted-PHP and reviewed PHP approval surfaces on both API and screen.
+Restricted declarative packages use the usual native validation and lifecycle. Keep the review
+certificate requirement active until the owner explicitly approves the launch.

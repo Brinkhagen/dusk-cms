@@ -315,7 +315,8 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.message(502, "unavailable")
                 return
             excluded = HOP_HEADERS | {"server", "date", "content-length", "referrer-policy", "x-robots-tag",
-                                      "cache-control", "x-content-type-options", "strict-transport-security"}
+                                      "cache-control", "x-content-type-options", "strict-transport-security",
+                                      "x-dusk-demo-expires"}
             excluded.update(name.strip().lower() for name in response.getheader("Connection", "").split(","))
             response_headers = []
             for key, value in response.getheaders():
@@ -332,6 +333,8 @@ class RequestHandler(BaseHTTPRequestHandler):
             if expiry is not None and expiry <= int(time.time()):
                 self.message(410, "expired")
                 return
+            if expiry is not None and self.command == "GET" and urlsplit(self.path).path == "/admin/session":
+                response_headers.append(("X-Dusk-Demo-Expires", str(expiry)))
             content_length = response.getheader("Content-Length") if self.command == "HEAD" else None
             self.reply(response.status, body, response_headers, content_length)
         finally:
