@@ -30,3 +30,9 @@ From repository root, with Inkscape installed: `mkdir -p campaigns/kickstarter/e
 [Roadmap](../../ROADMAP.md) · [M5 acceptance #94](https://github.com/Brinkhagen/dusk-cms/pull/94) · [Themes #91](https://github.com/Brinkhagen/dusk-cms/pull/91) · [Backups #86](https://github.com/Brinkhagen/dusk-cms/pull/86) · [Bilingual sample sites #92](https://github.com/Brinkhagen/dusk-cms/pull/92) · [Interactive demo #93 (pending)](https://github.com/Brinkhagen/dusk-cms/pull/93).
 
 No application code, release configuration or existing brand assets are modified.
+
+## Reward components
+
+[All 16 component graphics and PNG export instructions](rewards/README.md), at 348 × 232 pixels. Separate from 1600 × 800 story artwork.
+
+[Production screenshot evidence and export notes](PRODUCTION.md).

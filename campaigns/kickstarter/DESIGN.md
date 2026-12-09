@@ -19,3 +19,7 @@ Status: proposed campaign standard for review. Scope: Kickstarter graphics, camp
 Original mark verified; copy checked against ROADMAP.md and evidence; screenshot provenance recorded; demo public acceptance approved; funding feasibility and rewards approved; PNGs visually checked on desktop/mobile; image links tested; no app files touched.
 
 See [campaign story](STORY.md), [launch checklist](LAUNCH.md), [image index](README.md).
+
+## Reward component graphics
+
+Use a separate 3:2 series at exactly 348 × 232 px. Match the 16 Kickstarter component names and their numeric order; use a different clear outline icon for each component, a neutral white/frost card and the unchanged original mark. Do not depict a fictional delivered certificate or a named sponsor as real. Do not add a price, delivery date or tier unless approved. Export each image separately to PNG; the overview is only for internal review. See [reward artwork](rewards/README.md).
