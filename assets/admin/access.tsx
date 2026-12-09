@@ -120,13 +120,16 @@ export function SignOut({ canLeave = () => true, onSignedOut }: {
   );
 }
 
-export function ChangePassword() {
+export function ChangePassword({ canChange = () => true, onChanged }: {
+  canChange?: (form: HTMLFormElement) => boolean; onChanged?: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    if (!canChange(form)) return;
     const data = new FormData(form);
     const current = data.get('current_password');
     const password = data.get('password');
@@ -147,6 +150,7 @@ export function ChangePassword() {
         body: JSON.stringify({ current_password: current, password }),
       });
       if (result.status !== 204) throw new Error();
+      onChanged?.();
       location.replace('/admin/login');
     } catch {
       form.reset();

@@ -104,3 +104,29 @@ test('signs the owner in and out through the session API', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/login$/);
   expect(authenticated).toBe(false);
 });
+
+test('keeps unsaved work while following routes and hides owner-only views for delegates', async ({ page }) => {
+  await page.route(/\/admin$/, async (route) => {
+    const shell = await route.fetch({ url: new URL(admin, route.request().url()).href });
+    const body = (await shell.text()).replaceAll('./assets/', '/build/admin/assets/');
+    await route.fulfill({ response: shell, body });
+  });
+  await page.route(/\/admin\/session$/, (route) =>
+    route.fulfill({ json: { identity: { role: 'administrator' }, csrf: 'session-fixture' } }));
+  await page.route(/\/admin\/pages\?/, (route) =>
+    route.fulfill({ json: { pages: [], before: null, csrf: 'content-fixture', trashed: false } }));
+
+  await page.goto('/admin#/pages');
+  const navigation = page.getByRole('navigation', { name: 'Navigation' });
+  await expect(navigation.getByRole('link', { name: 'Pages', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Manage pages' }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Unsaved draft fixture');
+  await navigation.getByRole('link', { name: 'Posts', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Posts', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Unsaved draft fixture');
+  await expect(navigation.getByRole('link', { name: 'Backups', exact: true })).toHaveCount(0);
+  await page.evaluate(() => { location.hash = '/backups'; });
+  await expect(page.getByText('This view is available only to the installation owner.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Manage backups' })).toHaveCount(0);
+});

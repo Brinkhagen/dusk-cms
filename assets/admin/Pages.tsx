@@ -145,9 +145,11 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
     setMessage('');
     setError('');
     try {
+      // Pages, posts and SEO share a one-time mutation token. A visited view may hold an earlier token.
+      const { csrf } = await fetchPages(collection, language, result.current, result.trashed);
       const response = await fetch(localePath(path, language), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Dusk-CSRF': result.csrf },
+        headers: { 'Content-Type': 'application/json', 'X-Dusk-CSRF': csrf },
         cache: 'no-store',
         body: JSON.stringify(input),
       });

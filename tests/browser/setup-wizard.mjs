@@ -563,7 +563,7 @@ try {
   if (!await themeReader.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
   await themeReader.close();
   step = 'import and export a native text draft through the browser';
-  await page.getByText('Native content transfer', { exact: true }).click();
+  await activeScreen.getByText('Native content transfer', { exact: true }).click();
   const nativeTransfer = {
     format: 'dusk-content', schema: 1, kind: 'post', slug: 'portable-source', title: 'Portable post',
     body: 'Portable text', blocks: [{ type: 'heading', value: 'A native heading' }],
@@ -710,6 +710,7 @@ try {
   await performance.getByText('Performance settings saved.', { exact: true }).waitFor();
   await performance.getByRole('button', { name: 'Measure the public home page', exact: true }).click();
   await performance.getByText(/Server time: [\d.,]+ ms\./).waitFor();
+  await screen('themes');
   await gallery.getByRole('button', { name: 'Configure DUSK Studio', exact: true }).click();
   await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
   await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();
@@ -900,17 +901,8 @@ try {
   await publicTheme.locator('.story-cover img').waitFor();
   await previewPage.close();
   await publicTheme.close();
-  await screen('settings');
-  await page.getByText('Change password', { exact: true }).click();
-  await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
-  await page.getByLabel('New password').fill('discardable-replacement-owner-password');
-  await page.getByRole('button', { name: 'Save password and sign out' }).click();
-  await page.waitForURL(new URL('/admin/login', origin).href);
-  await page.getByLabel('Email').fill('owner@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('discardable-replacement-owner-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(new URL('/admin', origin).href);
   if (adminEvidence) {
+    await screen('dashboard');
     await page.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();
     await page.getByText('Published pages', { exact: true }).waitFor();
     await captureAdmin('dashboard-en');
@@ -921,6 +913,17 @@ try {
       await captureAdmin(name);
     }
   }
+  await screen('settings');
+  await page.getByText('Change password', { exact: true }).click();
+  await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
+  await page.getByLabel('New password').fill('discardable-replacement-owner-password');
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Save password and sign out' }).click();
+  await page.waitForURL(new URL('/admin/login', origin).href);
+  await page.getByLabel('Email').fill('owner@example.test');
+  await page.getByLabel('Password', { exact: true }).fill('discardable-replacement-owner-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForURL(new URL('/admin', origin).href);
   await screen('security');
   await page.getByRole('region', { name: 'Security activity' })
     .getByText(/New security notifications: 2$/).waitFor();

@@ -79,7 +79,9 @@ function Navigation({ active, owner, compact, onNavigate }: {
   })}</nav>;
 }
 
-function ScreenView({ screen, owner }: { screen: Screen; owner: boolean }): ReactNode {
+function ScreenView({ screen, owner, canChange, onChanged }: {
+  screen: Screen; owner: boolean; canChange: (form: HTMLFormElement) => boolean; onChanged: () => void;
+}): ReactNode {
   switch (screen) {
     case 'dashboard': return <Dashboard owner={owner} />;
     case 'pages': return <Pages fixedCollection="pages" />;
@@ -93,7 +95,7 @@ function ScreenView({ screen, owner }: { screen: Screen; owner: boolean }): Reac
     case 'performance': return <PerformanceSettings />;
     case 'backups': return <Backups />;
     case 'users': return <><Accounts /><ActiveSessions /></>;
-    case 'settings': return <><ChangePassword />{!owner && <ActiveSessions />}</>;
+    case 'settings': return <><ChangePassword canChange={canChange} onChanged={onChanged} />{!owner && <ActiveSessions />}</>;
     case 'seo': return <>
       <p className="text-muted">{copy.seoHint}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -116,8 +118,8 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
   const main = useRef<HTMLElement>(null);
   const dirty = useRef(new Set<HTMLFormElement>());
   const leaving = useRef(false);
-  const isDirty = () => [...dirty.current].some((form) => form.isConnected);
-  const canLeave = () => !isDirty() || window.confirm(copy.unsavedLeave);
+  const isDirty = (except?: HTMLFormElement) => [...dirty.current].some((form) => form !== except && form.isConnected);
+  const canLeave = (except?: HTMLFormElement) => !isDirty(except) || window.confirm(copy.unsavedLeave);
 
   useEffect(() => {
     const source = new AbortController();
@@ -231,9 +233,10 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
           {realShell && role === null && <a href="/admin/login">{copy.signIn}</a>}
           {role && links.some((link) => link.id === route && ownerOnly(link)) && !owner &&
             <p role="status">{copy.noScreenAccess}</p>}
-          {role && visited.filter((id) => !links.some((link) => link.id === id && ownerOnly(link) && !owner))
+          {role && visited.filter((id) => (id !== 'dashboard' || id === route)
+            && !links.some((link) => link.id === id && ownerOnly(link) && !owner))
             .map((id) => <div key={id} data-admin-screen={id} hidden={id !== route}>
-              <ScreenView screen={id} owner={owner} />
+              <ScreenView screen={id} owner={owner} canChange={canLeave} onChanged={() => { leaving.current = true; }} />
             </div>)}
         </main>
       </div>
