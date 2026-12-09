@@ -6,7 +6,7 @@
 
 ## 1. Product principles
 
-DUSK should feel calm, fast, approachable and coherent. Prefer clarity over decoration, familiar patterns over novelty, and progressive disclosure over crowded screens. Design for first-time site owners and experienced developers. Do not copy another CMS's interface. Branding is provisional; the behavioral and accessibility requirements below are the baseline.
+DUSK should feel calm, fast, approachable and coherent. Prefer clarity over decoration, familiar patterns over novelty, and progressive disclosure over crowded screens. Design for first-time site owners and experienced developers. Do not copy another CMS's interface. Use the [public DUSK identity](assets/branding/README.md) for the website, demo, documentation, GitHub and campaign graphics. The interface follows the independent semantic appearance and accessibility requirements below.
 
 ## 2. Appearance and design tokens
 
@@ -118,4 +118,4 @@ Before a screen or native UI component is considered complete:
 3. Extend the system to plugin/theme management and bundled modules.
 4. Build the visual editor and marketplace with the same interaction and accessibility principles.
 
-Visual mockups, exact component APIs, icon family selection, final brand identity, performance budgets and user research remain pending. Record changes to these rules as explicit design decisions. No CMS functionality is implemented by this document.
+Visual mockups, exact component APIs, icon family selection, performance budgets and user research remain pending. Record changes to these rules as explicit design decisions. No CMS functionality is implemented by this document.

@@ -62,7 +62,7 @@ php -S 127.0.0.1:4173 -t public
 
 Open `http://127.0.0.1:4173/build/admin/index.html`. The built HTML, JavaScript and CSS live in `public/build/admin/` and require no Node.js runtime. Playwright starts its own PHP process, so stop any manually started server on that port before testing. In Cloud, set `CHROMIUM_PATH=/usr/bin/chromium` to use the installed Chromium.
 
-The shell contains one Overview screen. Its appearance preference uses local storage for this origin, defaults to System and applies CSS color-scheme changes automatically. Account-level preferences will follow identity. The shell serves no site data and performs no authenticated operations.
+The static entry point previews the shell without an installation. The installed administration loads site data and enables authenticated workflows through `/admin`. Appearance uses local storage for the current origin and defaults to System on this developer-preview revision. See the [design system](../DESIGN.md) for the controls and the [administration workflow](../.github/workflows/admin.yml) for installed browser verification.
 
 
 ## Page publishing prototype
