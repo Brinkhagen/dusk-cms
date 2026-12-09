@@ -20,6 +20,10 @@
     "workspace-concept": {
       "en": "Concept illustration for the DUSK workspace",
       "de": "Konzeptillustration für den DUSK-Arbeitsbereich"
+    },
+    "logo": {
+      "en": "DUSK horizon mark on a light background",
+      "de": "DUSK-Horizontzeichen auf hellem Hintergrund"
     }
   },
   "documents": [
@@ -221,7 +225,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Professional backup, restore and migration for WordPress."
+            "value": "Native DUSK backups and recovery. WordPress migration is in development."
           },
           {
             "type": "link",
@@ -505,7 +509,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Professionelle Backups, Wiederherstellung und Migration für WordPress."
+            "value": "Native DUSK-Backups und Wiederherstellung. Die WordPress-Migration ist in Entwicklung."
           },
           {
             "type": "link",
@@ -1682,6 +1686,10 @@
           {
             "type": "paragraph",
             "value": "Do not send secrets or vulnerability details through this mockup or public issue threads. A verified private disclosure route must be configured before launch."
+          },
+          {
+            "type": "link",
+            "value": "Vulnerability reporting policy\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/SECURITY.md"
           }
         ],
         "topic": ""
@@ -1750,6 +1758,10 @@
           {
             "type": "paragraph",
             "value": "Sende keine vertraulichen Daten oder Schwachstellendetails über diese Vorschau oder öffentliche Issues. Vor Veröffentlichung muss ein verifizierter privater Meldeweg eingerichtet werden."
+          },
+          {
+            "type": "link",
+            "value": "Richtlinie zur Meldung von Schwachstellen\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/SECURITY.md"
           }
         ],
         "topic": ""
@@ -2477,7 +2489,7 @@
           },
           {
             "type": "paragraph",
-            "value": "The interactive demo creates a personal instance for 24 hours. You can edit content and see it on your own website."
+            "value": "Edit content on your own demo website. The portal shows the current maximum session length and inactivity limit."
           }
         ],
         "topic": "project-news"
@@ -2497,7 +2509,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Die interaktive Demo stellt eine eigene Instanz für 24 Stunden bereit. Inhalte lassen sich bearbeiten und auf der eigenen Website ansehen."
+            "value": "Bearbeite Inhalte in deiner eigenen Demo-Website. Im Portal stehen die maximale Laufzeit und die Inaktivitätsfrist."
           }
         ],
         "topic": "project-news"
@@ -3512,6 +3524,38 @@
             "value": "Core components"
           },
           {
+            "type": "subheading",
+            "value": "Runtime"
+          },
+          {
+            "type": "paragraph",
+            "value": "PHP 8.5+ with Symfony 7.4 LTS."
+          },
+          {
+            "type": "subheading",
+            "value": "Administration"
+          },
+          {
+            "type": "paragraph",
+            "value": "TypeScript and React."
+          },
+          {
+            "type": "subheading",
+            "value": "Public rendering"
+          },
+          {
+            "type": "paragraph",
+            "value": "Server-rendered Twig templates."
+          },
+          {
+            "type": "subheading",
+            "value": "Database"
+          },
+          {
+            "type": "paragraph",
+            "value": "MariaDB or MySQL through Doctrine DBAL."
+          },
+          {
             "type": "paragraph",
             "value": "Architecture choices are not a guarantee of implemented or production-verified capabilities. Follow the source for actual progress."
           }
@@ -3530,6 +3574,38 @@
           {
             "type": "heading",
             "value": "Kernkomponenten"
+          },
+          {
+            "type": "subheading",
+            "value": "Laufzeit"
+          },
+          {
+            "type": "paragraph",
+            "value": "PHP 8.5+ mit Symfony 7.4 LTS."
+          },
+          {
+            "type": "subheading",
+            "value": "Administration"
+          },
+          {
+            "type": "paragraph",
+            "value": "TypeScript und React."
+          },
+          {
+            "type": "subheading",
+            "value": "Öffentliche Darstellung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Serverseitig gerenderte Twig-Templates."
+          },
+          {
+            "type": "subheading",
+            "value": "Datenbank"
+          },
+          {
+            "type": "paragraph",
+            "value": "MariaDB oder MySQL über Doctrine DBAL."
           },
           {
             "type": "paragraph",
@@ -4297,7 +4373,7 @@
           },
           {
             "type": "heading",
-            "value": "Planned documentation"
+            "value": "Preview documentation"
           },
           {
             "type": "subheading",
@@ -4326,6 +4402,10 @@
           {
             "type": "paragraph",
             "value": "The developer preview includes SDK documentation and reference packages. The documented preview contracts apply until a stable release is available."
+          },
+          {
+            "type": "link",
+            "value": "Explore the Extension SDK and reference packages\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
           }
         ],
         "topic": ""
@@ -4341,7 +4421,7 @@
           },
           {
             "type": "heading",
-            "value": "Geplante Dokumentation"
+            "value": "Dokumentation der Vorschau"
           },
           {
             "type": "subheading",
@@ -4370,6 +4450,10 @@
           {
             "type": "paragraph",
             "value": "Die Entwicklervorschau enthält SDK-Dokumentation und Referenzpakete. Bis zur stabilen Veröffentlichung gelten die dokumentierten Verträge der Vorschau."
+          },
+          {
+            "type": "link",
+            "value": "Erweiterungs-SDK und Referenzpakete ansehen\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
           }
         ],
         "topic": ""
@@ -5941,7 +6025,7 @@
           },
           {
             "type": "heading",
-            "value": "Planned documentation"
+            "value": "Preview documentation"
           },
           {
             "type": "subheading",
@@ -5970,6 +6054,10 @@
           {
             "type": "paragraph",
             "value": "The developer preview includes SDK documentation and reference packages. The documented preview contracts apply until a stable release is available."
+          },
+          {
+            "type": "link",
+            "value": "Explore the native Theme SDK\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
           }
         ],
         "topic": ""
@@ -5985,7 +6073,7 @@
           },
           {
             "type": "heading",
-            "value": "Geplante Dokumentation"
+            "value": "Dokumentation der Vorschau"
           },
           {
             "type": "subheading",
@@ -6014,6 +6102,10 @@
           {
             "type": "paragraph",
             "value": "Die Entwicklervorschau enthält SDK-Dokumentation und Referenzpakete. Bis zur stabilen Veröffentlichung gelten die dokumentierten Verträge der Vorschau."
+          },
+          {
+            "type": "link",
+            "value": "Natives Theme-SDK ansehen\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
           }
         ],
         "topic": ""
@@ -6036,12 +6128,20 @@
             "value": "DUSK CMS"
           },
           {
+            "type": "image",
+            "value": "logo"
+          },
+          {
             "type": "paragraph",
             "value": "Primary logo / light background"
           },
           {
             "type": "heading",
             "value": "Brand palette"
+          },
+          {
+            "type": "paragraph",
+            "value": "Midnight #0B0D14 · Graphite #171B29 · Frost #F8FAFC · DUSK Violet #8B5CF6"
           },
           {
             "type": "paragraph",
@@ -6096,12 +6196,20 @@
             "value": "DUSK CMS"
           },
           {
+            "type": "image",
+            "value": "logo"
+          },
+          {
             "type": "paragraph",
             "value": "Hauptlogo / heller Hintergrund"
           },
           {
             "type": "heading",
             "value": "Markenfarben"
+          },
+          {
+            "type": "paragraph",
+            "value": "Midnight #0B0D14 · Graphite #171B29 · Frost #F8FAFC · DUSK Violet #8B5CF6"
           },
           {
             "type": "paragraph",
