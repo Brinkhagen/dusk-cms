@@ -69,7 +69,7 @@ try {
       assert.equal(await page.locator('h1').innerText(), current.title);
       assert.equal(await page.locator('article h2').innerText(), current.heading);
       assert.ok(await page.locator('article').getByText(current.detail, { exact: true }).isVisible());
-      const alternate = page.getByRole('link', { name: locale === 'de' ? 'English' : 'Deutsch', exact: true });
+      const alternate = page.getByRole('link', { name: locale === 'de' ? 'EN · English' : 'DE · Deutsch', exact: true });
       await alternate.first().click();
       assert.equal(await page.locator('h1').innerText(), document[other].title);
       assert.equal(new URL(page.url()).pathname, otherPrefix + route + document[other].slug);

@@ -692,13 +692,13 @@ try {
   await page.getByRole('button', { name: `Publish ${germanTitle}`, exact: true }).click();
   await activeScreen.getByText('Post published.', { exact: true }).waitFor();
   await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
-  await publicTheme.getByRole('link', { name: 'Deutsch', exact: true }).click();
+  await publicTheme.getByRole('link', { name: 'DE · Deutsch', exact: true }).click();
   await publicTheme.getByRole('heading', { name: germanTitle, exact: true }).waitFor();
   if (await publicTheme.locator('html').getAttribute('lang') !== 'de') throw new Error();
   await publicTheme.setViewportSize({ width: 320, height: 900 });
   if (!await publicTheme.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
   await publicTheme.locator('.mobile-navigation summary').press('Enter');
-  await publicTheme.getByRole('link', { name: 'English', exact: true }).click();
+  await publicTheme.getByRole('link', { name: 'EN · English', exact: true }).click();
   await publicTheme.getByRole('heading', { name: 'Cover fixture article', exact: true }).waitFor();
   await languagePicker.selectOption('en');
   step = 'configure and measure public rendering in the owner dashboard';
