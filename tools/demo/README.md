@@ -84,6 +84,12 @@ released only after successful removal. Use the operator log's fixed events to d
 reclamation errors, then investigate using the private container and mount inventory. Keep all
 visitor data synthetic.
 
+An operator or gateway service restart preserves live visitor data. A full demo host reboot clears
+the volatile instance filesystems and closes those sessions early. Before reopening the portal,
+the operator reclaims those lost leases and the previews provision again. A new visitor can then
+start a fresh lease. Use a separate demo guest so this recovery can be exercised independently of
+the main site and the development host services.
+
 Run `python3 -m unittest discover -s tools/demo/runtime -v` for the state and gateway checks.
 Run `python3 tools/demo/runtime/check-ingress.py` with nginx, OpenSSL and curl for a private TLS
 test of the example configuration, header overwrite, request size, rate limit and form replay.

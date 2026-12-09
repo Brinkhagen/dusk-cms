@@ -108,6 +108,12 @@ class LeaseStore:
             )
             return [row["id"] for row in rows]
 
+    def pending_instances(self) -> list[Lease]:
+        with closing(sqlite3.connect(self.path, timeout=5)) as connection:
+            connection.row_factory = sqlite3.Row
+            rows = connection.execute("SELECT * FROM leases WHERE state IN ('preparing', 'ready')")
+            return [Lease(**row) for row in rows]
+
     def claim_removal(self, instance: str, now: int, *, abandon: bool = False) -> bool:
         with self.transaction() as connection:
             result = connection.execute(
