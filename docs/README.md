@@ -1,6 +1,6 @@
 # DUSK documentation
 
-The engineering foundation is the source of truth. Product illustrations in the root [README](../README.md) represent a design direction, not implemented screens or a released CMS.
+DUSK is an installable developer preview with a [public interactive demo](https://demo.duskcms.org/). Publishing, the native Extension SDK and bundled essentials have passed their developer-preview criteria. The [roadmap](../ROADMAP.md) records accepted evidence and the remaining production release gates.
 
 ## Architecture and product
 
@@ -16,7 +16,7 @@ The engineering foundation is the source of truth. Product illustrations in the 
 | [Bundled capabilities](modules.md) | Free built-in security, performance, SEO and other modules |
 | [Marketplace](marketplace.md) | Future independent extension distribution and converter |
 | [Design system](../DESIGN.md) | UI, appearance modes and accessibility baseline |
-| [Brand assets](../assets/branding/README.md) | Provisional identity and illustration usage |
+| [Brand assets](../assets/branding/README.md) | Public brand, campaign artwork and live screenshot sources |
 | [Roadmap](../ROADMAP.md) | Milestones, acceptance criteria and backlog |
 
 ## Engineering and community
@@ -35,4 +35,4 @@ The engineering foundation is the source of truth. Product illustrations in the 
 | [Funding](funding.md) | Community funding plans |
 | [License](../LICENSE) | GNU GPLv3 license text |
 
-No installable CMS exists at this stage. The initial standalone PHP runtime capability probe and foundation checks are development tools, not an installer or a guarantee of production compatibility. Follow [GitHub Issues](https://github.com/Brinkhagen/dusk-cms/issues) for actual implementation work.
+For a disposable installation, follow the [developer package and setup guide](plesk-disposable-test.md). Read the [M5 verification matrix](m5-verification.md) for tested capabilities and hosting profiles. Track active work in [GitHub Issues](https://github.com/Brinkhagen/dusk-cms/issues).
