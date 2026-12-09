@@ -91,7 +91,8 @@ regions support later builder integration. External restricted packages retain t
 
 ### M5.5 public interactive demo
 
-[M5.5 (#72)](https://github.com/Brinkhagen/dusk-cms/issues/72) is in private development for `demo.duskcms.org`.
+[M5.5 (#72)](https://github.com/Brinkhagen/dusk-cms/issues/72) completed its public launch on December 9, 2026.
+Visitors can access the [demo portal](https://demo.duskcms.org/) and open an individual 24-hour lease.
 It follows M5 and precedes the M6 builder. It uses the same reviewed application, four standard themes and native apps.
 The demo has a public example website and sign-in, real theme switching and content management, polished local
 sample images and pages/posts in German and English, and a security dashboard driven by the instance's actual events.
@@ -101,22 +102,29 @@ Normal installations remain clean with an optional, explicit sample import.
 - [Optional sample content and bilingual journeys (#73)](https://github.com/Brinkhagen/dusk-cms/issues/73)
 - [Abuse controls, acceptance and launch approval (#75)](https://github.com/Brinkhagen/dusk-cms/issues/75)
 
-The [native sample sites](https://github.com/Brinkhagen/dusk-cms/pull/92) passed their browser checks
-on [MariaDB and MySQL](https://github.com/Brinkhagen/dusk-cms/actions/runs/48076402936). The
-[isolated runtime](https://github.com/Brinkhagen/dusk-cms/pull/93) was integrated after its container fixture passed.
-The [protected ingress and lease countdown](https://github.com/Brinkhagen/dusk-cms/pull/98) and
-[expanded sample sites](https://github.com/Brinkhagen/dusk-cms/pull/99) have separate review evidence.
-On December 9, 2026, the proposed demo hostname did not resolve and no dedicated demo virtual host
-was available on the development server. Hosted ingress, restart, resource and isolation acceptance
-remain open under [#75](https://github.com/Brinkhagen/dusk-cms/issues/75).
+The [native sample sites](https://github.com/Brinkhagen/dusk-cms/pull/104) passed browser checks on MariaDB
+and MySQL. The [isolated hosting profile](https://github.com/Brinkhagen/dusk-cms/pull/106) runs the operator
+inside a bounded guest and authenticates the link between the public edge and the private origin.
+On December 9, 2026, authoritative DNS, the apex and wildcard certificate, concurrent issuance, separate sessions,
+native backup and restore, lease expiry, service restart, guest reboot and the dedicated withdrawal switch passed
+hosted checks. [The hosted evidence and release approval are recorded in #75](https://github.com/Brinkhagen/dusk-cms/issues/75).
+The [browser launch check](https://github.com/Brinkhagen/dusk-cms/pull/107) confirmed issuance, native login
+and the lease countdown at the public edge without a review certificate.
 
 [#95](https://github.com/Brinkhagen/dusk-cms/issues/95) tracks the shared premium administrative shell,
 dedicated permission-aware views, compact language controls and visual acceptance of the four sample sites.
 The same shared administration will serve normal installations and the isolated demo.
 
-The demo must enforce tenant and resource boundaries and have a tested, recoverable expiry/reset workflow before public
-access. Run security and abuse tests and obtain the maintainer's explicit launch approval. Keep `dev.duskcms.org`
-independent. The ordinary shared-hosting product does not depend on the demo or its enhanced hosting profile.
+The deployment uses a separate guest on the existing infrastructure and keeps `dev.duskcms.org` independent.
+The ordinary shared-hosting product has no dependency on the demo operator.
+
+### M6 builder and WordPress migration
+
+[#108](https://github.com/Brinkhagen/dusk-cms/issues/108) tracks the visual editor and staged WordPress migration.
+The first migration increment provides a bounded, read-only WXR assessment in the Pages administration.
+The report counts candidate pages and posts, attachment references, skipped records and candidates with known
+page-builder metadata. The assessment does not fetch files or create drafts. The responsive preview, approved
+draft creation, roundtrip fixtures and the full migration report remain acceptance work.
 
 [Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 

@@ -72,6 +72,9 @@ return static function (RoutingConfigurator $routes): void {
         ->controller(AdminTrustedReferenceController::class)->methods(['GET', 'POST']);
     $routes->add('admin_reading_time', '/admin/extensions/reading-time')
         ->controller(AdminReadingTimeController::class)->methods(['GET', 'POST']);
+    $routes->add('admin_wordpress_assessment', '/admin/pages/wordpress-assessment')
+        ->controller(AdminPagesController::class)->defaults(['kind' => 'page', 'action' => 'wordpress-assessment'])
+        ->methods(['POST']);
     foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {
         $adminPath = "/admin/$collection";
         $routes->add("admin_$collection", $adminPath)

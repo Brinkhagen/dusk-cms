@@ -26,6 +26,7 @@ final readonly class AdminBoundary
             'admin_pages', 'admin_page_draft', 'admin_page_publish', 'admin_page_revisions', 'admin_page_trash',
             'admin_posts', 'admin_post_draft', 'admin_post_publish', 'admin_post_revisions', 'admin_post_trash',
             'admin_page_export', 'admin_page_import', 'admin_post_export', 'admin_post_import',
+            'admin_wordpress_assessment',
             'admin_standard_themes', 'admin_standard_theme_preview',
             'admin_media', 'admin_media_image', 'admin_site_identity', 'admin_navigation', 'admin_reading_time',
             'admin_extension_packages', 'admin_trusted_reference', 'admin_reviewed_php', 'admin_security_activity',
