@@ -196,6 +196,7 @@ return static function (ContainerConfigurator $container): void {
         ->set(DefaultTheme::class)
         ->args([
             service(Navigation::class),
+            service(Pages::class),
             service(ExtensionRegistry::class),
             service(TrustedReference::class),
             service(ReviewedPhpExtensions::class),

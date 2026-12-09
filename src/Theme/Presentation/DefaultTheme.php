@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Dusk\Theme\Presentation;
 
+use Dusk\Content\Domain\ContentKind;
 use Dusk\Content\Domain\ContentLanguage;
+use Dusk\Content\Infrastructure\Pages;
 use Dusk\Extension\Infrastructure\ExtensionRegistry;
 use Dusk\Extension\Infrastructure\ReviewedPhpExtensions;
 use Dusk\Extension\Infrastructure\TrustedReference;
@@ -25,6 +27,7 @@ final readonly class DefaultTheme
 {
     public function __construct(
         private Navigation $navigation,
+        private Pages $pages,
         private ExtensionRegistry $extensions,
         private TrustedReference $trustedReference,
         private ReviewedPhpExtensions $reviewedExtensions,
@@ -82,13 +85,20 @@ final readonly class DefaultTheme
         $appearance = $this->extensions->publicAppearance();
         $metadata = $data['metadata'] ?? null;
         $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
+        $showcase = $theme === StandardTheme::Default && $siteAppearance->layout === 'showcase';
+        $menu = $this->navigation->menu($language);
+        $landingPages = $showcase && $view === ThemeView::Home && $status === 200
+            ? $this->showcasePages($menu, $language) : [];
 
         $context = [
             'stylesheet' => $manifest->stylesheet,
             'siteAppearance' => $siteAppearance,
             'standardTheme' => $theme->value,
             'profileStylesheet' => $profileStylesheet,
-            'navigation' => $this->navigation->menu($language),
+            'navigation' => $menu,
+            'showcase' => $showcase,
+            'landing' => $landingPages[0] ?? null,
+            'services' => $landingPages[1] ?? null,
             'locale' => $language->value,
             'homePath' => $language->prefix() . '/',
             'postsPath' => $language->prefix() . '/posts',
@@ -127,6 +137,36 @@ final readonly class DefaultTheme
         return new Response($render(), $status, $headers);
     }
 
+    /**
+     * @param list<array{id: string, title: string, url: string}> $menu
+     * @return list<array{title: string, body: string, url: string,
+     *     blocks: list<array{type: string, value: string, alt: string}>}>
+     */
+    private function showcasePages(array $menu, ContentLanguage $language): array
+    {
+        $prefix = $language->prefix() . '/pages/';
+        $sections = [];
+        foreach ($menu as $item) {
+            if (!str_starts_with($item['url'], $prefix)) {
+                continue;
+            }
+            $page = $this->pages->published(substr($item['url'], strlen($prefix)), ContentKind::Page, $language);
+            if ($page !== null) {
+                $sections[] = [
+                    'title' => $page['title'],
+                    'body' => $page['body'],
+                    'url' => $item['url'],
+                    'blocks' => $page['blocks'],
+                ];
+            }
+            if (count($sections) === 2) {
+                break;
+            }
+        }
+
+        return $sections;
+    }
+
     /** @return array<string, string> */
     private function labels(ContentLanguage $language): array
     {
@@ -138,6 +178,9 @@ final readonly class DefaultTheme
             'none' => 'Es wurden noch keine Beiträge veröffentlicht.', 'older' => 'Ältere Beiträge',
             'reading' => 'Min. Lesezeit', 'alternate' => 'English', 'projects' => 'Arbeiten und Beiträge',
             'explore' => 'Weitere Seiten', 'moreStories' => 'Weitere Beiträge',
+            'showcaseWork' => 'Ausgewählte Projekte', 'showcaseAllWork' => 'Alle Projekte',
+            'showcaseJournal' => 'Journal',
+            'showcaseRead' => 'Mehr erfahren', 'showcaseProjects' => 'Projekte',
         ] : [
             'home' => 'Home', 'posts' => 'Posts', 'skip' => 'Skip to content',
             'navigation' => 'Primary navigation', 'menu' => 'Menu', 'notice' => 'Site notice',
@@ -146,6 +189,8 @@ final readonly class DefaultTheme
             'none' => 'No posts have been published.', 'older' => 'Older posts',
             'reading' => 'min read', 'alternate' => 'Deutsch', 'projects' => 'Work and stories',
             'explore' => 'Explore more', 'moreStories' => 'More stories',
+            'showcaseWork' => 'Selected work', 'showcaseAllWork' => 'All work', 'showcaseJournal' => 'Journal',
+            'showcaseRead' => 'Read more', 'showcaseProjects' => 'Work',
         ];
     }
 }

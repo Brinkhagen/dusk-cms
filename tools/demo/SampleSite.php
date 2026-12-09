@@ -33,7 +33,7 @@ final readonly class SampleSite
 
     public static function load(string $key): self
     {
-        $theme = StandardTheme::tryFrom('brinkhagen.' . $key);
+        $theme = $key === 'forma' ? StandardTheme::Default : StandardTheme::tryFrom('brinkhagen.' . $key);
         if ($theme === null) {
             throw new InvalidArgumentException('Unknown sample.');
         }
@@ -70,6 +70,10 @@ final readonly class SampleSite
                     ['type' => 'heading', 'value' => $data['heading']],
                     ['type' => 'paragraph', 'value' => $data['detail']],
                 ];
+                foreach ($data['sections'] ?? [] as $section) {
+                    $blocks[] = ['type' => 'heading', 'value' => $section['heading']];
+                    $blocks[] = ['type' => 'paragraph', 'value' => $section['detail']];
+                }
                 if ($document['image'] !== null) {
                     $blocks[] = ['type' => 'image', 'value' => $references[$locale][$document['image']]];
                 }

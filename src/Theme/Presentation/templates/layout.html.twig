@@ -26,6 +26,7 @@
     {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
     {% if profileStylesheet %}<link rel="stylesheet" href="{{ profileStylesheet }}">{% endif %}
+    {% if showcase %}<link rel="stylesheet" href="/styles/showcase.css">{% endif %}
   </head>
   <body data-standard-theme="{{ standardTheme }}" data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
         data-layout="{{ siteAppearance.layout }}"{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
@@ -59,7 +60,7 @@
         {% if standardTheme == 'brinkhagen.default' %}
           <ul class="footer-links">
             <li><a href="{{ homePath }}">{{ labels.home }}</a></li>
-            <li><a href="{{ postsPath }}">{{ labels.posts }}</a></li>
+            <li><a href="{{ postsPath }}">{{ showcase ? labels.showcaseJournal : labels.posts }}</a></li>
             {% for item in navigation|slice(0, 3) %}
               <li><a href="{{ item.url }}">{{ item.title }}</a></li>
             {% endfor %}

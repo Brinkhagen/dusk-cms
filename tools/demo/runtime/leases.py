@@ -11,8 +11,10 @@ import secrets
 import sqlite3
 
 PREVIEW_PROFILES = frozenset(("default", "horizon", "studio", "journal"))
-PREVIEW_SITES = {f"preview-{profile}": profile for profile in sorted(PREVIEW_PROFILES)} | {"preview-flagship": "default"}
-PROFILES = PREVIEW_PROFILES | {"empty"}
+PREVIEW_SITES = {f"preview-{profile}": profile for profile in sorted(PREVIEW_PROFILES)} | {
+    "preview-flagship": "default", "preview-forma": "forma",
+}
+PROFILES = PREVIEW_PROFILES | {"empty", "forma"}
 LEASE_SECONDS = 24 * 60 * 60
 PROVISION_SECONDS = 180
 REQUEST_WINDOW_SECONDS = 60 * 60

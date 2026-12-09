@@ -1,6 +1,9 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
+  {% if showcase %}
+    {% include 'showcase/home.html.twig' %}
+  {% else %}
   {% set featured = posts|filter(post => post.cover)|first %}
   <header class="home-editorial{% if featured %} home-editorial-featured{% endif %}">
     <div class="home-heading">
@@ -41,5 +44,6 @@
         {% endfor %}
       </ul>
     </section>
+  {% endif %}
   {% endif %}
 {% endblock %}

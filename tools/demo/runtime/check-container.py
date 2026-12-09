@@ -95,6 +95,7 @@ def check_limits(host):
 
 
 for theme, title in (
+    ("forma", b"FORMA Studio"),
     ("flagship", b"The Common Room"), ("default", b"The Common Room"), ("horizon", b"Alder Landscape"),
     ("studio", b"Offset Practice"), ("journal", b"Quayline"),
 ):
@@ -109,13 +110,13 @@ for theme, title in (
         raise RuntimeError("A native example site did not become available.")
     check(request(hostname, "/admin/login")[0] == 404, "The public example exposed its administration.")
 
-first, email, password, handoff = start("default", "192.0.2.2")
-second, _, _, second_handoff = start("default", "192.0.3.2")
+first, email, password, handoff = start("forma", "192.0.2.2")
+second, _, _, second_handoff = start("forma", "192.0.3.2")
 check(first != second, "Instances reused an address.")
 check_limits(first)
 check_limits(second)
-check(b"The Common Room" in request(first, "/")[2], "The first instance has the wrong site.")
-check(b"The Common Room" in request(second, "/")[2], "The second instance has the wrong site.")
+check(b"FORMA Studio" in request(first, "/")[2], "The first instance has the wrong site.")
+check(b"FORMA Studio" in request(second, "/")[2], "The second instance has the wrong site.")
 check(request(first, "/setup")[0] == 404, "The installer was reachable.")
 check(request(first, "/admin/backups")[0] == 403, "The vault did not enforce owner authentication.")
 check(request(first, "/jobs/site-backup", method="POST")[0] == 403,
@@ -201,7 +202,7 @@ check(status == 204, "The demo owner could not mutate the real site.")
 check(b"Isolated editing fixture" in request(first, "/")[2], "Native edits were not published in the first instance.")
 check(b"Isolated editing fixture" not in request(second, "/")[2], "A second instance received foreign content.")
 status, _, _ = backup_action({"action": "restore", "id": backup_id, "email": email, "password": password})
-check(status == 200 and b"The Common Room" in request(first, "/")[2], "The demo owner could not restore the site.")
+check(status == 200 and b"FORMA Studio" in request(first, "/")[2], "The demo owner could not restore the site.")
 status, _, activity = request(first, "/admin/security/activity", headers=current)
 check(status == 200 and any(event["type"] == "backup.site_restored" for event in json.loads(activity)["events"]),
       "The security dashboard did not record the actual restore.")
@@ -225,5 +226,5 @@ empty, empty_email, empty_password, _ = start("empty", "192.0.4.2")
 empty_cookie = sign_in(empty, empty_email, empty_password)
 status, _, overview = request(empty, "/admin/overview", headers={"Cookie": empty_cookie})
 check(status == 200 and json.loads(overview) == {"pages": 0, "posts": 0}, "The empty demo included sample content.")
-check(b"The Common Room" not in request(empty, "/")[2], "The empty demo used sample branding.")
+check(b"FORMA Studio" not in request(empty, "/")[2], "The empty demo used sample branding.")
 print("Native previews, one-time and normal login, empty setup, isolated edits and expiry verified.")

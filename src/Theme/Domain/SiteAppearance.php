@@ -21,7 +21,7 @@ final readonly class SiteAppearance
             trim($name) === '' || !self::text($name, 80) || !self::text($tagline, 200)
             || !in_array($mode, ['system', 'light', 'dark'], true)
             || !in_array($palette, ['ink', 'paper', 'copper'], true)
-            || !in_array($layout, ['grid', 'list'], true)
+            || !in_array($layout, ['grid', 'list', 'showcase'], true)
             || ($logo !== null && !Uuid::isValid($logo, Uuid::FORMAT_RFC_4122))
         ) {
             throw new InvalidArgumentException('Invalid site appearance.');

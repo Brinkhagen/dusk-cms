@@ -33,9 +33,9 @@ try {
     const prefix = locale === 'de' ? '/de' : '';
     assert.equal((await page.goto(origin + prefix + '/')).status(), 200);
     assert.equal(await page.locator('html').getAttribute('lang'), locale);
-    assert.equal(await page.locator('body').getAttribute('data-standard-theme'), `brinkhagen.${profile}`);
+    assert.equal(await page.locator('body').getAttribute('data-standard-theme'), `brinkhagen.${profile === 'forma' ? 'default' : profile}`);
     assert.equal((await page.locator('.wordmark').textContent()).trim(), data.name);
-    assert.equal(await page.locator('h1').innerText(), data.name);
+    assert.equal(await page.locator('h1').innerText(), profile === 'forma' ? data.documents[0][locale].heading : data.name);
     assert.equal(await page.locator('.wordmark img').getAttribute('src'), '/site-logo');
     const logo = await fetch(new URL('/site-logo', origin));
     assert.equal(logo.headers.get('content-type'), 'image/webp');
@@ -48,6 +48,12 @@ try {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), [], profile + ' ' + locale + ' ' + colorScheme);
       if (evidence) {
+        await page.evaluate(async () => {
+          await Promise.all([...document.images].map(image => {
+            image.loading = 'eager';
+            return image.decode();
+          }));
+        });
         for (const width of [1440, 768, 390]) {
           await page.setViewportSize({ width, height: 900 });
           assert.ok(await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth));
@@ -77,7 +83,7 @@ try {
       assert.equal(transfer.body, current.lead);
       assert.equal((await page.goto(origin + prefix + route + current.slug)).status(), 200);
       assert.equal(await page.locator('h1').innerText(), current.title);
-      assert.equal(await page.locator('article h2').innerText(), current.heading);
+      assert.equal(await page.locator('article h2').first().innerText(), current.heading);
       assert.ok(await page.locator('article').getByText(current.detail, { exact: true }).isVisible());
       const alternate = page.getByRole('link', { name: locale === 'de' ? 'EN · English' : 'DE · Deutsch', exact: true });
       await alternate.first().click();

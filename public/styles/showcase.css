@@ -1,0 +1,108 @@
+body[data-layout="showcase"] {
+  --studio-gutter: clamp(1.15rem, 3.8vw, 4rem);
+  --gutter: var(--studio-gutter);
+  --display: "Helvetica Neue", Arial, system-ui, sans-serif;
+  --studio-width: 100rem;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+body[data-layout="showcase"][data-palette="ink"]:not([data-theme-profile]) {
+  --page: light-dark(#f5f4ef, #171819);
+  --surface: light-dark(#fdfcf8, #202123);
+  --text: light-dark(#171819, #f8f6ef);
+  --muted: light-dark(#545450, #bcbdc2);
+  --accent: light-dark(#233ec3, #a9b7ff);
+  --rule: light-dark(#c9c8c0, #494b52);
+}
+
+.masthead { background: var(--page); }
+.masthead-inner, main, .site-footer > div { max-inline-size: var(--studio-width); }
+.masthead-inner { flex-wrap: nowrap; gap: .75rem 1.5rem; min-block-size: 4.65rem; }
+.wordmark { font: 850 clamp(1.15rem, 2.45vw, 1.6rem)/1 var(--display); letter-spacing: -.055em; }
+.wordmark img { inline-size: 2rem; block-size: 2rem; border-radius: .2rem; }
+.desktop-navigation ul { justify-content: flex-end; gap: .2rem clamp(.8rem, 2.5vw, 2.4rem); }
+.desktop-navigation a { color: var(--text); white-space: nowrap; font-size: .9rem; font-weight: 620; }
+.desktop-navigation .locale-link { color: var(--accent); }
+main { padding-block: clamp(2.4rem, 6vw, 6rem); }
+
+.showcase-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr);
+  align-items: end;
+  gap: 1.5rem clamp(1.5rem, 5vw, 4.5rem);
+  margin-block-end: clamp(1.4rem, 3.6vw, 3.25rem);
+}
+.showcase-intro h1 {
+  font: 760 clamp(3rem, 7.7vw, 8rem)/.93 var(--display);
+  letter-spacing: -.067em;
+  max-inline-size: 14ch;
+  text-wrap: balance;
+}
+.showcase-intro-copy { padding-block-end: .15rem; color: var(--muted); }
+.showcase-intro-copy p { margin: 0 0 1.25rem; max-inline-size: 33ch; font-size: clamp(1rem, 1.6vw, 1.22rem); }
+.showcase-button {
+  display: inline-flex; min-block-size: 3rem; padding: .65rem .95rem; align-items: center; gap: .85rem;
+  background: var(--accent); color: var(--page); font-weight: 700; text-decoration: none;
+}
+.showcase-button:focus-visible { outline-color: var(--accent); }
+.showcase-button:hover { text-decoration: underline; }
+.showcase-hero-image {
+  display: block; inline-size: 100%; aspect-ratio: 2.32 / 1; object-fit: cover; object-position: center 54%;
+  background: var(--surface);
+}
+.showcase-section { margin-block-start: clamp(3rem, 8vw, 8rem); padding-block-start: clamp(1rem, 3vw, 2.5rem); border-block-start: 1px solid var(--rule); }
+.showcase-section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1rem; margin-block-end: clamp(1.1rem, 3vw, 2rem); }
+.showcase-section h2, .page-intro h1 {
+  margin: 0; font: 730 clamp(2.35rem, 5.2vw, 5.55rem)/.98 var(--display); letter-spacing: -.07em;
+}
+.showcase-section a { text-underline-offset: .28em; }
+.showcase-collection { display: grid; padding: 0; margin: 0; list-style: none; gap: clamp(1.4rem, 3vw, 3rem); }
+.showcase-work { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.showcase-work li:nth-child(odd):last-child { grid-column: 1 / -1; max-inline-size: 72%; }
+.showcase-work li:nth-child(even) { margin-block-start: clamp(1rem, 5vw, 5rem); }
+.showcase-journal { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.showcase-collection li { min-inline-size: 0; }
+.showcase-collection a { display: block; color: var(--text); text-decoration: none; }
+.showcase-collection a:hover .showcase-tile-title { text-decoration: underline; }
+.showcase-collection img { display: block; inline-size: 100%; height: auto; aspect-ratio: 1.58 / 1; object-fit: cover; }
+.showcase-tile-title {
+  display: flex; justify-content: space-between; gap: .7rem; align-items: baseline;
+  padding-block: .8rem .25rem; font: 680 clamp(1.35rem, 2.5vw, 2.45rem)/1.07 var(--display); letter-spacing: -.035em;
+}
+.showcase-tile-title > span { color: var(--accent); }
+.showcase-collection p { margin: .35rem 0 0; max-inline-size: 50ch; color: var(--muted); }
+.showcase-services {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2rem clamp(2rem, 8vw, 8rem);
+  background: var(--surface); padding: clamp(1.25rem, 5vw, 4.75rem);
+}
+.showcase-services-intro p { margin-block: 1.25rem; max-inline-size: 40ch; color: var(--muted); }
+.showcase-capabilities section { border-block-start: 1px solid var(--rule); padding-block: .9rem; }
+.showcase-capabilities h3 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 2.1rem); line-height: 1.1; letter-spacing: -.035em; }
+.showcase-capabilities p { margin: .45rem 0 0; color: var(--muted); }
+.story-default .page-intro { max-inline-size: 78rem; }
+[data-standard-theme="brinkhagen.default"] .story-default .page-intro h1 { font-weight: 730; }
+.story-default .prose h2 { font-size: clamp(1.75rem, 4vw, 3.1rem); font-weight: 700; letter-spacing: -.05em; }
+.story-default .story-cover img { border-radius: 0; }
+.site-footer { background: var(--surface); }
+.footer-name { font: 800 clamp(1.85rem, 5vw, 3.25rem)/1 var(--display); letter-spacing: -.065em; }
+
+@media (max-width: 51rem) {
+  .masthead-inner { min-block-size: 4rem; align-items: center; }
+  .masthead-inner .desktop-navigation { display: none; }
+  .mobile-navigation { display: block; width: auto; position: relative; }
+  .mobile-navigation summary { min-block-size: 2.75rem; cursor: pointer; display: list-item; padding: .5rem; }
+  .mobile-navigation-links {
+    position: absolute; z-index: 1; inset-inline-end: 0; inset-block-start: 100%; min-inline-size: 11rem;
+    background: var(--surface); border: 1px solid var(--rule); padding: .5rem;
+  }
+  .mobile-navigation-links ul { flex-direction: column; padding: 0; }
+  .showcase-intro { grid-template-columns: minmax(0, 1fr); }
+  .showcase-intro h1 { max-inline-size: 16ch; }
+  .showcase-hero-image { aspect-ratio: 1.48 / 1; }
+  .showcase-services { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 34rem) {
+  .showcase-work { grid-template-columns: minmax(0, 1fr); }
+  .showcase-work li:nth-child(n) { max-inline-size: none; margin-block-start: 0; }
+  .showcase-hero-image { aspect-ratio: 1.14 / 1; }
+}

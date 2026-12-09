@@ -433,7 +433,7 @@ export const securityStatusLabels = {
 export const appearanceChoices = {
   mode: { label: 'Website color mode', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Default palette', choices: { ink: 'Ink', paper: 'Paper', copper: 'Copper' } },
-  layout: { label: 'Post listing layout', choices: { grid: 'Grid', list: 'List' } },
+  layout: { label: 'Website layout', choices: { grid: 'Grid', list: 'List', showcase: 'Business showcase (Default 2027)' } },
 } as const;
 
 export const standardThemeDescriptions = {

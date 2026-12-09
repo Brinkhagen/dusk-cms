@@ -1,0 +1,175 @@
+{
+  "name": "FORMA Studio",
+  "images": {
+    "studio-hero": {
+      "en": "Folded cobalt sculpture in a sunlit concrete gallery",
+      "de": "Gefaltete kobaltblaue Skulptur in einer sonnigen Betongalerie"
+    },
+    "fieldwork": {
+      "en": "Fieldwork packaging studies in graphite, ivory and cobalt",
+      "de": "Verpackungsstudien für Fieldwork in Graphit, Elfenbein und Kobaltblau"
+    },
+    "offgrid": {
+      "en": "A tablet showing a contour map on a mineral surface",
+      "de": "Ein Tablet mit Höhenlinienkarte auf einer Steinfläche"
+    },
+    "interval": {
+      "en": "Cobalt glass and aluminium fins in an exhibition passage",
+      "de": "Kobaltblaues Glas und Aluminiumlamellen in einem Ausstellungsgang"
+    }
+  },
+  "documents": [
+    {
+      "kind": "page",
+      "image": "studio-hero",
+      "en": {
+        "slug": "studio", "title": "Studio",
+        "lead": "An independent design practice building brands, digital products and spaces for organisations ready for their next move.",
+        "heading": "Design for the next move.",
+        "detail": "FORMA works at the point where a business decision needs to become something people can see, use or visit. We bring strategy, identity and interaction into one design process.",
+        "sections": [{ "heading": "A small team with direct access", "detail": "The people who work through the brief also make the work. We set a clear decision at the end of each phase, from the first interviews to the final handover." }]
+      },
+      "de": {
+        "slug": "studio", "title": "Studio",
+        "lead": "Ein unabhängiges Designstudio für Marken, digitale Produkte und Räume. Für Unternehmen, die ihren nächsten Schritt gestalten wollen.",
+        "heading": "Design für den nächsten Schritt.",
+        "detail": "FORMA setzt an, wenn aus einer unternehmerischen Entscheidung etwas werden soll, das Menschen sehen, nutzen oder besuchen können. Wir verbinden Strategie, Identität und Interaktion in einem Gestaltungsprozess.",
+        "sections": [{ "heading": "Kleines Team, direkter Austausch", "detail": "Wer mit dir die Aufgabe bespricht, arbeitet auch an der Gestaltung. Jede Phase endet mit einer klaren Entscheidung, von den ersten Gesprächen bis zur Übergabe." }]
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "services", "title": "Services",
+        "lead": "We work across three disciplines. Each engagement starts with the business decision the design needs to support.",
+        "heading": "Brand strategy and identity",
+        "detail": "Positioning, naming, design systems and rollout guidance. We turn the strategy into a set of decisions a team can apply consistently.",
+        "sections": [
+          { "heading": "Digital products and websites", "detail": "We map actual journeys, prototype the harder decisions and design accessible interfaces ready for implementation." },
+          { "heading": "Exhibitions and spatial design", "detail": "We develop a visual language for the place, then test how visitors will understand it as they move through the space." }
+        ]
+      },
+      "de": {
+        "slug": "leistungen", "title": "Leistungen",
+        "lead": "Wir arbeiten in drei Disziplinen. Am Anfang steht immer die Geschäftsentscheidung, die das Design unterstützen soll.",
+        "heading": "Markenstrategie und Identität",
+        "detail": "Positionierung, Namen, Gestaltungssysteme und Einführung. Aus der Strategie entstehen Regeln, mit denen Teams eigenständig arbeiten können.",
+        "sections": [
+          { "heading": "Digitale Produkte und Websites", "detail": "Wir untersuchen Nutzungssituationen, prüfen schwierige Entscheidungen im Prototyp und entwerfen barrierearme Oberflächen für die Umsetzung." },
+          { "heading": "Ausstellungen und Räume", "detail": "Wir entwickeln eine visuelle Sprache für den Ort und testen, wie Menschen sie auf ihrem Weg durch den Raum verstehen." }
+        ]
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "contact", "title": "Contact",
+        "lead": "A useful first brief explains what is changing, who will use the work and what needs to be true at handover.",
+        "heading": "What to include in a project brief",
+        "detail": "Tell us what people do today, what should become easier, and which deadlines or existing systems shape the work. Name the people who will make the decisions.",
+        "sections": [{ "heading": "About this studio", "detail": "FORMA is a fictional studio created to demonstrate DUSK CMS. Its briefs and projects are examples." }]
+      },
+      "de": {
+        "slug": "kontakt", "title": "Kontakt",
+        "lead": "Ein gutes Briefing erklärt, was sich ändert, wer das Ergebnis nutzen wird und welche Voraussetzungen bei der Übergabe erfüllt sein sollen.",
+        "heading": "Was in ein Projektbriefing gehört",
+        "detail": "Beschreibe, wie Menschen heute vorgehen, was leichter werden soll und welche Termine oder Systeme den Rahmen setzen. Benenne auch die Personen, die Entscheidungen treffen.",
+        "sections": [{ "heading": "Über dieses Studio", "detail": "FORMA ist ein fiktives Studio für die DUSK-CMS-Demo. Die beschriebenen Aufträge und Projekte sind Beispiele." }]
+      }
+    },
+    {
+      "kind": "post",
+      "image": "fieldwork",
+      "en": {
+        "slug": "fieldwork", "title": "Fieldwork",
+        "lead": "A modular identity and packaging system for a fictional field-research supplier.",
+        "heading": "One system for different instruments",
+        "detail": "Product codes, measurements and handling notes had to remain readable on cartons of very different sizes. The design reserves a consistent information band and uses cobalt to identify calibration items.",
+        "topic": "work",
+        "sections": [{ "heading": "Tested at actual size", "detail": "We used folded paper dummies to check the order of information on a shelf, in transit and at the workbench." }]
+      },
+      "de": {
+        "slug": "fieldwork", "title": "Fieldwork",
+        "lead": "Ein modulares Erscheinungsbild und Verpackungssystem für einen fiktiven Anbieter von Feldforschungsgeräten.",
+        "heading": "Ein System für verschiedene Instrumente",
+        "detail": "Artikelnummern, Maße und Hinweise mussten auf unterschiedlich großen Kartons lesbar bleiben. Ein durchgehender Informationsstreifen schafft Ordnung. Kobaltblau kennzeichnet Zubehör für die Kalibrierung.",
+        "topic": "work",
+        "sections": [{ "heading": "In Originalgröße geprüft", "detail": "Mit gefalteten Papiermodellen haben wir geprüft, welche Angaben im Regal, beim Transport und an der Werkbank zuerst sichtbar sein müssen." }]
+      }
+    },
+    {
+      "kind": "post",
+      "image": "offgrid",
+      "en": {
+        "slug": "off-grid", "title": "Off Grid",
+        "lead": "A mapping interface for planning and checking trail routes in low-connectivity environments.",
+        "heading": "The route stays legible at a glance",
+        "detail": "The map separates route status from the terrain layer and uses independent text and shape indicators. Offline data is visibly dated so teams know when it was last checked.",
+        "topic": "work"
+      },
+      "de": {
+        "slug": "off-grid", "title": "Off Grid",
+        "lead": "Eine Kartenoberfläche zur Planung und Kontrolle von Routen in Regionen mit schwacher Netzabdeckung.",
+        "heading": "Die Route bleibt auf einen Blick lesbar",
+        "detail": "Die Karte trennt Routenstatus und Geländedaten. Texte und Formen kennzeichnen den Status unabhängig voneinander. Offline-Daten zeigen sichtbar an, wann sie zuletzt geprüft wurden.",
+        "topic": "work"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "interval",
+      "en": {
+        "slug": "interval", "title": "Interval",
+        "lead": "An exhibition identity and wayfinding study built around the rhythm of a disused industrial hall.",
+        "heading": "Make the route visible across the hall",
+        "detail": "Repeated aluminium fins guide the eye while translucent blue planes mark changes in use. A second reading layer at wheelchair eye height carries exhibit labels and distances.",
+        "topic": "work"
+      },
+      "de": {
+        "slug": "interval", "title": "Interval",
+        "lead": "Eine Ausstellungsgestaltung und ein Leitsystem, die den Rhythmus einer ehemaligen Industriehalle aufnehmen.",
+        "heading": "Orientierung über die ganze Halle hinweg",
+        "detail": "Wiederkehrende Aluminiumlamellen führen den Blick. Lichtdurchlässige blaue Flächen markieren Übergänge. Auf Sitzhöhe lassen sich die Beschriftung sowie Entfernungen ablesen.",
+        "topic": "work"
+      }
+    },
+    {
+      "kind": "post",
+      "image": null,
+      "en": {
+        "slug": "first-prototype", "title": "What belongs in the first prototype?",
+        "lead": "A practical way to decide what to test before a team commits to implementation.",
+        "heading": "Pick the decision that is still uncertain",
+        "detail": "Write down where the project could make the wrong assumption about behaviour. Prototype the smallest journey that makes the assumption visible, and agree beforehand what would change your mind.",
+        "topic": "journal"
+      },
+      "de": {
+        "slug": "erster-prototyp", "title": "Was gehört in den ersten Prototyp?",
+        "lead": "Eine Methode, mit der Teams vor der Umsetzung entscheiden können, was sie zuerst testen.",
+        "heading": "Beginne mit der offenen Entscheidung",
+        "detail": "Halte fest, an welcher Stelle das Projekt von einer falschen Annahme über das Verhalten ausgehen könnte. Baue den kleinsten Ablauf, der diese Annahme sichtbar macht. Vereinbare vorab, welches Ergebnis deine Entscheidung ändern würde.",
+        "topic": "journal"
+      }
+    },
+    {
+      "kind": "post",
+      "image": null,
+      "en": {
+        "slug": "useful-handover", "title": "A useful handover",
+        "lead": "What a design system needs so people can work with it after launch.",
+        "heading": "Show the decisions, not only the assets",
+        "detail": "Each pattern should name the problem it solves and show what happens when the content gets longer, the colour scheme changes, or a customer cannot complete a step.",
+        "topic": "journal"
+      },
+      "de": {
+        "slug": "gute-uebergabe", "title": "Eine Übergabe, mit der sich arbeiten lässt",
+        "lead": "Was ein Gestaltungssystem braucht, damit Teams es auch nach dem Start weiterverwenden können.",
+        "heading": "Entscheidungen nachvollziehbar machen",
+        "detail": "Jedes Muster sollte erklären, wofür es gedacht ist. Zeige auch, was passiert, wenn Inhalte länger werden, das Farbschema wechselt oder jemand einen Schritt abbrechen muss.",
+        "topic": "journal"
+      }
+    }
+  ]
+}

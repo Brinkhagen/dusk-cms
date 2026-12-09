@@ -118,6 +118,7 @@ try {
         !$identity->save(0, new SiteAppearance(name: $sample->name, logo: $logo))
         || !$navigation->save(0, array_values($destinations))
         || !$themes->change(0, $sample->theme, 'activate', null)
+        || ($argv[1] === 'forma' && !$themes->change(1, $sample->theme, 'configure', ['layout' => 'showcase'] + $sample->theme->defaults()))
     ) {
         throw new RuntimeException('The sample appearance changed unexpectedly.');
     }

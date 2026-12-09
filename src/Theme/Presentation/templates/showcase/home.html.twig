@@ -1,0 +1,60 @@
+{% set work = posts|filter(post => post.category == 'work') %}
+{% set journal = posts|filter(post => post.category != 'work') %}
+{% set statement = landing ? landing.blocks|filter(block => block.type == 'heading')|first : null %}
+{% set hero = landing ? landing.blocks|filter(block => block.type == 'image')|first : null %}
+<header class="showcase-hero">
+  <div class="showcase-intro">
+    <h1>{{ statement ? statement.value : siteAppearance.name }}</h1>
+    <div class="showcase-intro-copy">
+      {% if landing and landing.body %}<p>{{ landing.body }}</p>
+      {% elseif siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+      {% if work %}
+        <a class="showcase-button" href="#selected-work">{{ labels.showcaseWork }} <span aria-hidden="true">↘</span></a>
+      {% elseif landing %}
+        <a class="showcase-button" href="{{ landing.url }}">{{ landing.title }} <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </div>
+  {% if hero %}<img class="showcase-hero-image" src="/media/{{ hero.value }}" alt="{{ hero.alt }}"
+                    decoding="async" fetchpriority="high">{% endif %}
+</header>
+{% if work %}
+  <section class="showcase-section" id="selected-work" aria-labelledby="selected-work-title">
+    <div class="showcase-section-heading">
+      <h2 id="selected-work-title">{{ labels.showcaseWork }}</h2>
+      <a href="{{ postsPath }}?category=work">{{ labels.showcaseAllWork }} <span aria-hidden="true">↗</span></a>
+    </div>
+    {% include 'showcase/collection.html.twig' with {entries: work, collectionClass: 'showcase-work'} %}
+  </section>
+{% endif %}
+{% if services %}
+  <section class="showcase-section showcase-services" aria-labelledby="services-title">
+    <div class="showcase-services-intro">
+      <h2 id="services-title">{{ services.title }}</h2>
+      {% if services.body %}<p>{{ services.body }}</p>{% endif %}
+      <a href="{{ services.url }}">{{ labels.showcaseRead }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="showcase-capabilities">
+      {% for block in services.blocks %}
+        {% if block.type == 'heading' %}
+          {% set following = services.blocks[loop.index] ?? null %}
+          <section>
+            <h3>{{ block.value }}</h3>
+            {% if following and following.type == 'paragraph' %}<p>{{ following.value }}</p>{% endif %}
+          </section>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% if journal %}
+  <section class="showcase-section" aria-labelledby="journal-title">
+    <div class="showcase-section-heading">
+      <h2 id="journal-title">{{ labels.showcaseJournal }}</h2>
+      <a href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>
+    </div>
+    {% include 'showcase/collection.html.twig' with {entries: journal, collectionClass: 'showcase-journal'} %}
+  </section>
+{% elseif not work and not landing %}
+  <p class="home-empty">{{ labels.none }}</p>
+{% endif %}

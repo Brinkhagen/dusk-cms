@@ -26,5 +26,15 @@ European users](https://openai.com/en-GB/policies/eu-terms-of-use/) for the prov
 | Studio | logo.webp | Offset navy geometry on vermilion for an independent design studio. |
 | Journal | logo.webp | Coastal geometric monogram on navy for a waterfront magazine. |
 
+The fictional FORMA Studio sample adds an original mark and four images generated with the built-in OpenAI image generator using text prompts and no reference images. Its local sample files use the same licensing policy as the other DUSK samples.
+
+| File in `forma/` | Generation brief |
+| --- | --- |
+| studio-hero.webp | Folded cobalt metal sculpture in a sunlit concrete gallery. |
+| fieldwork.webp | Graphite, ivory and cobalt packaging studies on a nickel worktable. |
+| offgrid.webp | Tablet with an abstract contour map on a mineral surface. |
+| interval.webp | Exhibition passage with aluminium fins, cobalt glass and skylight. |
+| logo.webp | Simple geometric black F monogram on white. |
+
 The PNG originals remain in the image-generation workspace. The demo and native sample downloads use
 the same local WebP files. No third-party photos, fonts, analytics or remote image requests are included.

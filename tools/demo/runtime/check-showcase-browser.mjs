@@ -27,7 +27,10 @@ async function capture(view, name, appearance, width) {
   await view.locator('main').waitFor();
   await view.evaluate(() => document.fonts.ready);
   await view.evaluate(async () => {
-    await Promise.all([...document.images].map(image => image.decode().catch(() => undefined)));
+    await Promise.all([...document.images].map(image => {
+      image.loading = 'eager';
+      return image.decode();
+    }));
   });
   assert(await view.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow');
   if (width === 390 || width === 1440) {
@@ -51,16 +54,20 @@ try {
   await captureVariants(page, 'portal', mode => portalAppearance.selectOption(mode));
   const previewURL = await page.getByRole('link', { name: 'View website' }).getAttribute('href');
   assert.equal((await preview.goto(previewURL)).status(), 200);
-  await preview.getByRole('heading', { name: 'The Common Room', exact: true }).waitFor();
-  await preview.locator('.home-feature img').evaluate(image => image.decode());
+  await preview.getByRole('heading', { name: 'Design for the next move.', exact: true }).waitFor();
+  await preview.locator('.showcase-hero-image').evaluate(image => image.decode());
   await captureVariants(preview, 'flagship');
-  const featured = await preview.locator('.home-feature a').getAttribute('href');
+  const featured = await preview.locator('.showcase-work a').first().getAttribute('href');
   assert.equal((await preview.goto(new URL(featured, previewURL).href)).status(), 200);
   await captureVariants(preview, 'article');
   assert.equal((await preview.goto(new URL('/posts', previewURL).href)).status(), 200);
   await captureVariants(preview, 'archive');
   assert.equal((await preview.goto(new URL('/de/', previewURL).href)).status(), 200);
   assert.equal(await preview.locator('html').getAttribute('lang'), 'de');
+  await preview.getByRole('heading', { name: 'Design für den nächsten Schritt.', exact: true }).waitFor();
+  await captureVariants(preview, 'flagship-de');
+  assert.equal((await preview.goto(new URL('/de/pages/leistungen', previewURL).href)).status(), 200);
+  await captureVariants(preview, 'services-de');
   assert.equal((await preview.goto(new URL('/admin/login', previewURL).href)).status(), 404);
 
   await page.setViewportSize({ width: 1440, height: 900 });

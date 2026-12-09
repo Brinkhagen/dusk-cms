@@ -434,7 +434,7 @@ export const securityStatusLabels = {
 export const appearanceChoices = {
   mode: { label: 'Farbmodus der Website', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Standardfarbpalette', choices: { ink: 'Tinte', paper: 'Papier', copper: 'Kupfer' } },
-  layout: { label: 'Layout der Beitragsübersicht', choices: { grid: 'Raster', list: 'Liste' } },
+  layout: { label: 'Website-Layout', choices: { grid: 'Raster', list: 'Liste', showcase: 'Business-Website (Default 2027)' } },
 } satisfies Translations<typeof en.appearanceChoices>;
 
 export const standardThemeDescriptions = {

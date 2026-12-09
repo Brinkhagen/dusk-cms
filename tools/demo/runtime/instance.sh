@@ -12,7 +12,7 @@ stage() {
 
 if [[ "${1:-}" == configure ]]; then
   [[ "${DUSK_DEMO_ID:-}" =~ ^[a-f0-9]{32}$ ]]
-  [[ "${DUSK_DEMO_PROFILE:-}" =~ ^(default|horizon|studio|journal|empty)$ ]]
+  [[ "${DUSK_DEMO_PROFILE:-}" =~ ^(default|horizon|studio|journal|forma|empty)$ ]]
   owner="$(head -c 2049)"
   [[ ${#owner} -lt 2049 ]]
   for ((attempt=0; attempt<225; attempt++)); do

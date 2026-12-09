@@ -1,0 +1,13 @@
+<ul class="showcase-collection {{ collectionClass }}">
+  {% for entry in entries %}
+    <li>
+      <a href="{{ postsPath }}/{{ entry.slug }}" aria-labelledby="showcase-entry-{{ entry.id }}">
+        {% if entry.cover %}
+          {% include 'post-cover.html.twig' with {cover: entry.cover, lazy: true} only %}
+        {% endif %}
+        <span class="showcase-tile-title" id="showcase-entry-{{ entry.id }}">{{ entry.title }} <span aria-hidden="true">↗</span></span>
+      </a>
+      {% if entry.summary %}<p>{{ entry.summary }}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>

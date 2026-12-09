@@ -14,7 +14,7 @@
     {% if metadata.description %}<meta itemprop="description" content="{{ metadata.description }}">{% endif %}
 {% endblock %}
 {% block story_cover %}
-    {% if metadata.article and cover %}
+    {% if (metadata.article or showcase) and cover %}
       <figure class="story-cover"><img itemprop="image" src="{{ draftMediaPath }}{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
     {% endif %}
 {% endblock %}
@@ -27,7 +27,7 @@
         <h2>{{ block.value }}</h2>
       {% elseif block.type == 'paragraph' %}
         <p>{{ block.value | nl2br }}</p>
-      {% elseif block.type == 'image' and metadata.article and not covered %}
+      {% elseif block.type == 'image' and (metadata.article or showcase) and not covered %}
         {% set covered = true %}
       {% elseif block.type == 'image' %}
         <img src="{{ draftMediaPath }}{{ block.value }}" alt="{{ block.alt }}" loading="lazy" decoding="async">

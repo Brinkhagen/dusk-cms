@@ -100,9 +100,9 @@ Use local assets, stable layouts, efficient list rendering and server-side pagin
 
 ## 8. Acceptance criteria
 
-The Kickstarter showcase uses one native flagship website, DUSK Default 2027, with The Common Room as its bilingual editorial sample. The portal presents a current capture of the website with distinct links to the read-only preview and the private demo. A fresh installation is a separate choice. The site's photography, typography and color system are independent of the DUSK administration styling.
+The Kickstarter showcase uses DUSK Default 2027 with FORMA Studio, a fictional bilingual design practice. The portal presents a current browser capture with distinct links to the read-only preview and the private demo. A fresh installation is a separate choice. The site's photography, typography and color system are independent of the DUSK administration styling.
 
-The Ohio [Digital Agency](https://ohio.clbthemes.com/demo31/) and [Corporate](https://ohio.clbthemes.com/demo23/) previews inform the presentation benchmark. DUSK pairs its own large serif headline with an asymmetric photographic grid, a quiet warm-neutral palette and a directory driven by configured navigation. The Common Room imagery and copy were created for DUSK and are documented in the [sample provenance](tools/demo/content/PROVENANCE.md).
+Ohio's [Digital Agency](https://ohio.clbthemes.com/demo31/), [Design Studio](https://ohio.clbthemes.com/demo32/) and [Corporate](https://ohio.clbthemes.com/demo23/) previews informed the typography hierarchy, scale of the commissioned imagery, and direct navigation to work and services. FORMA has its own modern sans-serif identity, warm neutrals, a cobalt accent, an edge-to-edge image across the content column and a staggered sequence of case studies. The work, services and journal sections use native published content. The [sample provenance](tools/demo/content/PROVENANCE.md) documents the imagery.
 
 Portal visual review covers light, dark and system preferences. Review the portal, example home, archive, article, confirmation, native sign-in and dashboard at 1440, 768 and 390 CSS pixels. Use actual browser screenshots from a disposable instance and keep credentials hidden. The owner reviews the captures before the Kickstarter presentation is finalized.
 

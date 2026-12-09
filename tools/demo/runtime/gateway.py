@@ -34,7 +34,8 @@ HOP_HEADERS = {"connection", "transfer-encoding", "keep-alive", "proxy-authentic
                "te", "trailer", "upgrade", "proxy-connection", "expect"}
 PORTAL_COOKIE = "__Host-dusk-demo-form"
 CREATOR_COOKIE = "__Host-dusk-demo-creator"
-THEME_NAMES = {"default": "DUSK Default 2027", "horizon": "DUSK Horizon", "studio": "DUSK Studio", "journal": "DUSK Journal"}
+THEME_NAMES = {"default": "DUSK Default 2027", "horizon": "DUSK Horizon", "studio": "DUSK Studio", "journal": "DUSK Journal",
+               "forma": "DUSK Default 2027"}
 ROOT = Path(__file__).resolve().parent
 PORTAL_ASSETS = {
     "/portal.css": (ROOT / "portal.css", "text/css; charset=utf-8"),
@@ -48,7 +49,7 @@ HANDOFF_PATH = "/demo/handoff"
 COPY = {
     "en": {
         "title": "Make the website yours", "message": "Explore a site built with DUSK CMS, then make changes in your own private copy. Free for 24 hours, with no registration.",
-        "default": "The Common Room", "horizon": "Alder Landscape", "studio": "Offset Practice", "journal": "Quayline",
+        "forma": "FORMA Studio",
         "preview": "View website", "start": "Start interactive demo",
         "rules": "Use sample data only. Your changes are deleted after 24 hours. An infrastructure restart can end the session early. Demo capacity is limited.",
         "preparing": "Preparing your website and dashboard…",
@@ -66,7 +67,7 @@ COPY = {
     },
     "de": {
         "title": "Mach die Website zu deiner", "message": "Entdecke eine mit DUSK CMS erstellte Website und bearbeite sie in deiner eigenen Kopie. 24 Stunden kostenlos und ohne Registrierung.",
-        "default": "The Common Room", "horizon": "Alder Landscape", "studio": "Offset Practice", "journal": "Quayline",
+        "forma": "FORMA Studio",
         "preview": "Website ansehen", "start": "Interaktive Demo starten",
         "rules": "Verwende ausschließlich Beispieldaten. Deine Änderungen werden nach 24 Stunden gelöscht. Ein Neustart der Infrastruktur kann die Sitzung früher beenden. Demoplätze sind begrenzt.",
         "preparing": "Website und Dashboard werden vorbereitet …",
@@ -257,17 +258,17 @@ class RequestHandler(BaseHTTPRequestHandler):
             value = secrets.token_urlsafe(24)
             expiry = int(time.time()) + 600
             token = f"{expiry}.{self.token(value, expiry)}"
-            preview = f"https://preview-flagship.{self.server.domain}{landing}"
+            preview = f"https://preview-forma.{self.server.domain}{landing}"
             preparing = escape(self.copy["preparing"])
             content = (f'<p class="intro">{escape(self.copy["message"])}</p>'
                        f'<div class="profiles"><article><div class="profile-content">'
-                       f'<p>{THEME_NAMES["default"]}</p><h2>{escape(self.copy["default"])}</h2>'
+                       f'<p>{THEME_NAMES["forma"]}</p><h2>{escape(self.copy["forma"])}</h2>'
                        f'<div class="profile-actions"><a href="{preview}">{escape(self.copy["preview"])}</a>'
                        f'<form method="post" action="{landing}start" data-provision="{preparing}">'
-                       f'<input type="hidden" name="profile" value="default">'
+                       '<input type="hidden" name="profile" value="forma">'
                        f'<input type="hidden" name="form" value="{token}">'
                        f'<button type="submit">{escape(self.copy["start"])}</button></form></div></div>'
-                       f'<img src="/portal/default.jpg" width="1120" height="720" alt=""></article></div>'
+                       '<img src="/portal/forma.jpg" width="1120" height="720" alt=""></article></div>'
                        f'<section class="empty"><div><h2>{escape(self.copy["empty"])}</h2>'
                        f'<p>{escape(self.copy["empty_help"])}</p></div>'
                        f'<form method="post" action="{landing}start" data-provision="{preparing}">'
@@ -292,7 +293,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             cookie = SimpleCookie(self.headers.get("Cookie", ""))
             browser = cookie[PORTAL_COOKIE].value
             now = int(time.time())
-            if (profile not in ("default", "empty") or TOKEN.fullmatch(browser) is None or not expiry.isdecimal()
+            if (profile not in ("forma", "empty") or TOKEN.fullmatch(browser) is None or not expiry.isdecimal()
                     or not now <= int(expiry) <= now + 600
                     or not hmac.compare_digest(self.token(browser, int(expiry)), digest)):
                 raise ValueError("Invalid browser proof.")

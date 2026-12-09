@@ -574,7 +574,7 @@ try {
   step = 'choose native appearance settings';
   await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
   await identity.getByRole('combobox', { name: 'Default palette', exact: true }).selectOption('copper');
-  await identity.getByRole('combobox', { name: 'Post listing layout', exact: true }).selectOption('list');
+  await identity.getByRole('combobox', { name: 'Website layout', exact: true }).selectOption('list');
   step = 'save the native appearance settings';
   const saveIdentity = page.waitForResponse((response) =>
     new URL(response.url()).pathname === '/admin/site-identity' && response.request().method() === 'POST');
