@@ -46,7 +46,7 @@ try {
       await page.emulateMedia({ colorScheme });
       const { violations } = await new AxeBuilder({ page }).setLegacyMode()
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-      assert.deepEqual(violations.map(({ id }) => id), []);
+      assert.deepEqual(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), [], profile + ' ' + locale + ' ' + colorScheme);
       if (evidence) {
         for (const width of [1440, 768, 390]) {
           await page.setViewportSize({ width, height: 900 });

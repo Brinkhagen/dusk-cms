@@ -158,8 +158,8 @@ body[data-theme-profile="harbor"] {
   [data-standard-theme="brinkhagen.default"][data-layout="grid"] .archive-results .post-cards { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home-feature a, .home-directory a { transition: color .18s ease; }
-  .home-feature a:hover, .home-directory a:hover { color: var(--text); }
+  .home-feature a > span, .home-directory a > span { transition: transform .18s ease; }
+  .home-feature a:hover > span, .home-directory a:hover > span { transform: translateX(.18em); }
 }
 
 .mobile-navigation { display: none; }
