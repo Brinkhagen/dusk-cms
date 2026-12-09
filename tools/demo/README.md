@@ -4,7 +4,7 @@ The Kickstarter portal features the native bilingual DUSK product website. It al
 
 To configure a Business showcase, select the layout in Default 2027 and order the published pages in Menus. The first page supplies the introductory text, its first heading supplies the homepage headline and its first image supplies the hero. The second page supplies the capability section using heading and paragraph blocks. Posts in the `work` category appear as projects, and the other posts appear in the journal section. Existing Grid and List selections keep their original page composition.
 
-The separate flagship route lets the operator warm the current example before switching the portal. Run `DUSK_DEMO_REVIEW_EVIDENCE=/path/to/private/evidence node tools/demo/runtime/check-showcase-browser.mjs` against a disposable loopback HTTPS deployment of the demo gateway and operator. The fixture domain defaults to `review-dusk.test` and may be overridden with `DUSK_DEMO_REVIEW_DOMAIN`. Wire the domain and its subdomains through the same HTTPS ingress and origin rules as the demo. This fixture uses real CMS pages and sign-in and saves full-page PNGs without revealing credentials.
+The separate flagship route lets the operator warm the current example before switching the portal. Run `DUSK_DEMO_REVIEW_EVIDENCE=/path/to/private/evidence node tools/demo/runtime/check-showcase-browser.mjs` against a disposable loopback HTTPS deployment of the demo gateway and operator. The fixture domain defaults to `review-dusk.test` and may be overridden with `DUSK_DEMO_REVIEW_DOMAIN`. Bind the fixture and its subdomains to loopback HTTPS without a client-certificate challenge. This browser fixture tests the application, whereas check-ingress.py tests private origin mTLS separately. Never change the actual ingress client-certificate requirement to run the fixture. This fixture uses real CMS pages and sign-in and saves full-page PNGs without revealing credentials.
 
 The optional sample profiles use the same bundled themes and publishing code as the standard
 installation. Each profile includes three standalone pages, four published posts, paired English
@@ -30,7 +30,7 @@ independent document. To link translations on a standard site, use DUSK's **Add 
 workflow. Upload the logo to the Media Library and select it under **Website appearance**. The installation owner
 chooses the navigation and appearance.
 
-The standard developer ZIP does not ship these seed files and starts without sample content.
+The standard developer ZIP does not ship these seed files and starts without sample content. Fresh installations offer Default 2027. The package retains legacy rendering for upgrades, recovery and existing configured or active profiles.
 
 ## Protected rollout rehearsal
 

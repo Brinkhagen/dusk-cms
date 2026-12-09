@@ -140,6 +140,10 @@
             "value": "One workspace. More possibilities."
           },
           {
+            "type": "image",
+            "value": "workspace-concept"
+          },
+          {
             "type": "paragraph",
             "value": "Our roadmap brings publishing, security, performance and recovery into a coherent experience."
           },
@@ -422,6 +426,10 @@
           {
             "type": "heading",
             "value": "Ein Arbeitsbereich. Mehr Möglichkeiten."
+          },
+          {
+            "type": "image",
+            "value": "workspace-concept"
           },
           {
             "type": "paragraph",
@@ -2092,10 +2100,6 @@
             "value": "Preview theme\n/pages/theme-horizon"
           },
           {
-            "type": "link",
-            "value": "STUDIO. Work About Contact Ideas in motion . Independent creative practice / Selected work\n/pages/theme-studio"
-          },
-          {
             "type": "subheading",
             "value": "DUSK Studio"
           },
@@ -2122,10 +2126,6 @@
           {
             "type": "link",
             "value": "Preview theme\n/pages/theme-journal"
-          },
-          {
-            "type": "paragraph",
-            "value": "No matching concepts. Try another search."
           },
           {
             "type": "heading",
@@ -2168,10 +2168,6 @@
             "value": "Theme-Vorschau\n/de/pages/theme-horizon"
           },
           {
-            "type": "link",
-            "value": "STUDIO. Projekte Über uns Kontakt Ideen in Bewegung . Unabhängiges Kreativstudio / Ausgewählte Projekte\n/de/pages/theme-studio"
-          },
-          {
             "type": "subheading",
             "value": "DUSK Studio"
           },
@@ -2198,10 +2194,6 @@
           {
             "type": "link",
             "value": "Theme-Vorschau\n/de/pages/theme-journal"
-          },
-          {
-            "type": "paragraph",
-            "value": "Keine passenden Konzepte. Versuche eine andere Suche."
           },
           {
             "type": "heading",
@@ -2285,7 +2277,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Metadata, readable URLs and sitemap tools on the roadmap."
+            "value": "The developer preview includes published metadata, readable URLs and XML sitemaps. This sample keeps search indexing disabled."
           },
           {
             "type": "link",
@@ -2298,10 +2290,6 @@
           {
             "type": "paragraph",
             "value": "A future direction for commerce; scope is not committed."
-          },
-          {
-            "type": "paragraph",
-            "value": "No matching concepts. Try another search."
           },
           {
             "type": "heading",
@@ -2409,7 +2397,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Metadaten, lesbare URLs und Sitemap-Werkzeuge stehen auf der Roadmap."
+            "value": "Die Entwicklervorschau bietet Metadaten, lesbare URLs und XML-Sitemaps. In diesem Beispiel bleibt die Indexierung ausgeschaltet."
           },
           {
             "type": "link",
@@ -2422,10 +2410,6 @@
           {
             "type": "paragraph",
             "value": "Eine mögliche Richtung für Commerce; der Umfang ist noch offen."
-          },
-          {
-            "type": "paragraph",
-            "value": "Keine passenden Konzepte. Versuche eine andere Suche."
           },
           {
             "type": "heading",
@@ -2740,8 +2724,16 @@
             "value": "Common questions"
           },
           {
+            "type": "subheading",
+            "value": "Can I download a production release?"
+          },
+          {
             "type": "paragraph",
             "value": "Not yet. See the download page for release status."
+          },
+          {
+            "type": "link",
+            "value": "Download information\n/pages/download"
           },
           {
             "type": "paragraph",
@@ -2844,8 +2836,16 @@
             "value": "Häufige Fragen"
           },
           {
+            "type": "subheading",
+            "value": "Kann ich eine Produktivversion herunterladen?"
+          },
+          {
             "type": "paragraph",
             "value": "Noch nicht. Auf der Download-Seite findest du den Veröffentlichungsstand."
+          },
+          {
+            "type": "link",
+            "value": "Download-Informationen\n/de/pages/download"
           },
           {
             "type": "paragraph",
@@ -5040,6 +5040,10 @@
             "value": "Target environment"
           },
           {
+            "type": "paragraph",
+            "value": "PHP 8.5 or later, MariaDB or MySQL, and a web server with HTTPS and a separate public document root."
+          },
+          {
             "type": "heading",
             "value": "Before installing"
           },
@@ -5096,6 +5100,10 @@
             "value": "Zielumgebung"
           },
           {
+            "type": "paragraph",
+            "value": "PHP 8.5 oder neuer, MariaDB oder MySQL sowie ein Webserver mit HTTPS und separatem öffentlichem Webroot."
+          },
+          {
             "type": "heading",
             "value": "Vor der Installation"
           },
@@ -5145,7 +5153,7 @@
       "en": {
         "slug": "seo",
         "title": "DUSK SEO.",
-        "lead": "Metadata, readable URLs and sitemap tools on the roadmap.",
+        "lead": "The developer preview includes metadata, readable URLs and XML sitemaps. This sample keeps search indexing disabled.",
         "blocks": [
           {
             "type": "hero",
@@ -5169,7 +5177,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Metadata, readable URLs and sitemap tools on the roadmap."
+            "value": "The developer preview includes published metadata, readable URLs and XML sitemaps. This sample keeps search indexing disabled."
           },
           {
             "type": "paragraph",
@@ -5225,7 +5233,7 @@
       "de": {
         "slug": "seo",
         "title": "DUSK SEO.",
-        "lead": "Metadaten, lesbare URLs und Sitemap-Werkzeuge stehen auf der Roadmap.",
+        "lead": "Die Entwicklervorschau bietet Metadaten, lesbare URLs und XML-Sitemaps. In diesem Beispiel bleibt die Indexierung ausgeschaltet.",
         "blocks": [
           {
             "type": "hero",
@@ -5249,7 +5257,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Metadaten, lesbare URLs und Sitemap-Werkzeuge stehen auf der Roadmap."
+            "value": "Die Entwicklervorschau bietet Metadaten, lesbare URLs und XML-Sitemaps. In diesem Beispiel bleibt die Indexierung ausgeschaltet."
           },
           {
             "type": "paragraph",
@@ -5338,10 +5346,6 @@
           {
             "type": "link",
             "value": "Preview theme\n/pages/theme-horizon"
-          },
-          {
-            "type": "link",
-            "value": "STUDIO. Work About Contact Ideas in motion . Independent creative practice / Selected work\n/pages/theme-studio"
           },
           {
             "type": "subheading",
@@ -5636,10 +5640,6 @@
             "value": "Other official concepts"
           },
           {
-            "type": "link",
-            "value": "STUDIO. Work About Contact Ideas in motion . Independent creative practice / Selected work\n/pages/theme-studio"
-          },
-          {
             "type": "subheading",
             "value": "DUSK Studio"
           },
@@ -5790,10 +5790,6 @@
           {
             "type": "link",
             "value": "Preview theme\n/pages/theme-horizon"
-          },
-          {
-            "type": "link",
-            "value": "STUDIO. Work About Contact Ideas in motion . Independent creative practice / Selected work\n/pages/theme-studio"
           },
           {
             "type": "subheading",

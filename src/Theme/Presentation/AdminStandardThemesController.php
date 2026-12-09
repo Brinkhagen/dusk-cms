@@ -7,6 +7,7 @@ namespace Dusk\Theme\Presentation;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
+use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Theme\Domain\StandardTheme;
 use Dusk\Theme\Domain\ThemeView;
 use Dusk\Theme\Infrastructure\SiteIdentity;
@@ -33,6 +34,7 @@ final readonly class AdminStandardThemesController
         private SiteIdentity $identity,
         private DefaultTheme $renderer,
         private Pages $pages,
+        private SetupAuthorization $setup,
     ) {
     }
 
@@ -43,7 +45,16 @@ final readonly class AdminStandardThemesController
                 return AdminController::error(403);
             }
             $flagshipDemo = in_array(getenv('DUSK_DEMO_PROFILE', true), ['dusk', 'empty'], true);
-            $available = $flagshipDemo ? [StandardTheme::Default] : StandardTheme::cases();
+            $state = $this->themes->current();
+            $available = StandardTheme::cases();
+            if ($flagshipDemo) {
+                $available = [StandardTheme::Default];
+            } elseif ($this->setup->hasFlagshipThemePolicy()) {
+                // A restored site can still manage its selected and previously configured profiles.
+                $available = array_values(array_filter($available, static fn (StandardTheme $profile): bool =>
+                    $profile === StandardTheme::Default || $state['active'] === $profile
+                    || isset($state['settings'][$profile->value])));
+            }
             if ($theme !== null) {
                 $profile = StandardTheme::tryFrom($theme);
                 if ($profile === null || !in_array($profile, $available, true)) {
@@ -59,7 +70,6 @@ final readonly class AdminStandardThemesController
                 return $response;
             }
             if ($request->getRealMethod() !== 'POST') {
-                $state = $this->themes->current();
                 $identity = $this->identity->appearance();
                 if (!isset($state['settings'][StandardTheme::Default->value])) {
                     $state['settings'][StandardTheme::Default->value] = [
@@ -105,6 +115,12 @@ final readonly class AdminStandardThemesController
 
         if (!in_array($theme, $available, true)) {
             return AdminController::error(404);
+        }
+        if (
+            $theme !== StandardTheme::Default && is_array($data['options'])
+            && in_array($data['options']['layout'] ?? null, ['product', 'showcase'], true)
+        ) {
+            return AdminController::error(400);
         }
 
         return $this->themes->change($revision, $theme, $action, $data['options'])

@@ -227,6 +227,7 @@ export const messages = {
   blockLinkLabel: 'Linktext',
   blockLinkDestination: 'Lokaler Pfad oder HTTPS-Adresse',
   blockParagraph: 'Textblock',
+  blockTooLong: 'Dieser Block überschreitet die Zeichenbegrenzung.',
   blockImage: 'Bildblock',
   chooseBlockImage: 'Bild auswählen',
   currentBlockImage: 'Aktuelles Bild',

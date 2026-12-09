@@ -60,6 +60,13 @@ class LeaseTest(unittest.TestCase):
         self.assertEqual(rows[0], (active.id, "empty", "ready", active.expires))
         self.assertEqual(rows[1], (legacy, "dusk", "ready", 86500))
 
+    def test_short_idle_policy_can_be_renewed(self):
+        store = LeaseStore(self.store.path, bytes(32), lifetime=120, idle_seconds=10)
+        issued = store.issue(store.reserve("dusk", "192.0.2.1", 99).id, 100)
+        self.assertEqual(issued.expires, 110)
+        self.assertEqual(store.touch(issued.id, 106).expires, 116)
+        self.assertIsNone(store.touch(issued.id, 116))
+
     def test_capacity_is_serialized_across_concurrent_visitors(self):
         def try_reserving(index):
             try:

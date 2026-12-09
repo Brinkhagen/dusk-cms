@@ -52,8 +52,13 @@ def start(profile, address):
     origin = {"Origin": "https://" + domain, "Content-Type": "application/x-www-form-urlencoded"}
     check(request(domain, "/authorize", method="POST", headers=origin, data=data)[0] == 403,
           "The ready-page reference alone could authorize another browser.")
-    status, _, transfer = request(domain, "/authorize", method="POST", headers={**origin, "Cookie": creator}, data=data)
-    check(status == 200 and re.fullmatch(rb"[A-Za-z0-9_-]{43}", transfer), "The originating browser could not authorize.")
+    def authorize():
+        status, _, transfer = request(domain, "/authorize", method="POST",
+                                      headers={**origin, "Cookie": creator}, data=data)
+        check(status == 200 and re.fullmatch(rb"[A-Za-z0-9_-]{43}", transfer),
+              "The originating browser could not authorize.")
+        return transfer.decode()
+
     keep = next(value.split(";", 1)[0] for _, value in headers
                 if value.startswith("__Host-dusk-demo-resume="))
     status, returning_headers, returning = request(domain, "/de/", headers={"Cookie": keep})
@@ -70,7 +75,7 @@ def start(profile, address):
         data=urlencode({"destination": "dashboard", "form": form}))
     check(status == 303 and dict(resume_headers)["Location"] == f"https://{host}/admin/login",
           "Returning to the portal provisioned another demo or opened the wrong instance.")
-    return host, email, password, transfer.decode()
+    return host, email, password, authorize
 
 
 def sign_in(host, email, password):
@@ -137,7 +142,7 @@ check(request(first, "/jobs/site-backup", method="POST")[0] == 403,
       "The scheduler accepted a request without its credential.")
 
 login_origin = {"Origin": "https://" + domain, "Content-Type": "application/x-www-form-urlencoded"}
-handoff_form = urlencode({"grant": handoff, "destination": "website", "locale": "de"})
+handoff_form = urlencode({"grant": handoff(), "destination": "website", "locale": "de"})
 check(request(second, "/demo/handoff", method="POST", headers=login_origin, data=handoff_form)[0] == 403,
       "A handoff crossed the instance boundary.")
 check(request(first, "/demo/handoff", method="POST", headers={**login_origin, "Origin": "https://other.demo.test"},
@@ -163,7 +168,7 @@ current = {"Cookie": cookie}
 
 # The secondary action opens the other personal dashboard without revealing a password.
 status, headers, _ = request(second, "/demo/handoff", method="POST", headers=login_origin,
-    data=urlencode({"grant": second_handoff, "destination": "dashboard", "locale": "en"}))
+    data=urlencode({"grant": second_handoff(), "destination": "dashboard", "locale": "en"}))
 check(status == 303 and dict(headers).get("Location") == "/admin/login", "The dashboard action did not open the normal sign-in.")
 check(not any(value.startswith("__Host-DuskAdmin=") for _, value in headers), "The dashboard action signed in implicitly.")
 second_grant = next(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie" and value.startswith(ACCESS_COOKIE + "="))

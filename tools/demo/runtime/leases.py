@@ -166,7 +166,7 @@ class LeaseStore:
                        FROM lease_policy WHERE id = :id)
                    WHERE id = :id AND state = 'ready' AND deadline > :now
                    AND EXISTS (SELECT 1 FROM lease_policy WHERE id = :id AND hard_deadline IS NOT NULL
-                               AND min(hard_deadline, :now + idle_seconds) >= leases.deadline + 15)""",
+                               AND min(hard_deadline, :now + idle_seconds) >= leases.deadline + min(15, max(1, idle_seconds / 4)))""",
                 {"id": instance, "now": now},
             )
             row = connection.execute(

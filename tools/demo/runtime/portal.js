@@ -11,6 +11,7 @@
   document.documentElement.dataset.appearance = appearance;
 
   document.addEventListener('DOMContentLoaded', () => {
+    let handoffPending = false;
     for (const link of document.querySelectorAll('[data-handoff]')) {
       link.addEventListener('click', async event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
@@ -18,7 +19,8 @@
         const form = document.getElementById('handoff-' + link.dataset.handoff);
         if (!form) return;
         event.preventDefault();
-        if (link.getAttribute('aria-busy') === 'true') return;
+        if (handoffPending) return;
+        handoffPending = true;
         link.setAttribute('aria-busy', 'true');
         try {
           const response = await fetch('/authorize', {

@@ -77,6 +77,7 @@ body[data-layout="product"] > main { padding-block-start: 0; padding-block-end: 
   font-size: 14px; font-weight: 650; text-decoration: none;
 }
 .product-button:hover { text-decoration: underline; }
+.product-primary:focus-visible { outline-color: var(--dusk-product-violet); }
 .product-primary { background: var(--dusk-product-ink); color: var(--dusk-product-surface); }
 .product-secondary { border-color: var(--rule); background: var(--dusk-product-surface); color: var(--text); }
 .product-header-action { min-block-size: 40px; padding: 9px 16px; font-size: 13px; white-space: nowrap; }

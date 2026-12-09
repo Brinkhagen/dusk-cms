@@ -81,7 +81,9 @@ try {
   const websiteURL = await page.getByRole('link', { name: 'Visit website' }).getAttribute('href');
   const loginURL = await page.getByRole('link', { name: 'Open dashboard', exact: true }).getAttribute('href');
   assert.equal(new URL(websiteURL).origin, new URL(loginURL).origin);
+  const visitorSession = other.waitForResponse(response => new URL(response.url()).pathname === '/admin/session');
   await other.goto(loginURL);
+  assert.notEqual((await visitorSession).headers()['x-dusk-demo-instant'], 'available');
   await other.getByRole('heading', { name: 'Sign in', exact: true }).waitFor();
   assert.equal(await other.getByRole('button', { name: 'Instant Demo Login' }).count(), 0);
   await page.getByRole('link', { name: 'Open dashboard', exact: true }).click();
@@ -95,6 +97,7 @@ try {
   await instant.click();
   await page.waitForURL(new URL('/admin', loginURL).href);
   await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
+  await page.locator('.dashboard-cards').waitFor();
   await captureVariants(page, 'dashboard', adminMode);
   const viewWebsite = page.getByRole('link', { name: /view website/i }).first();
   assert.equal(new URL(await viewWebsite.getAttribute('href'), loginURL).origin, new URL(websiteURL).origin);

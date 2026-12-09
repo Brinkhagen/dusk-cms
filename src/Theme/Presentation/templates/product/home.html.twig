@@ -1,7 +1,7 @@
 {% set headline = (landing.blocks[0].type ?? null) == 'hero' ? landing.blocks[0] : null %}
 {% set heroImage = productContent.hero|filter(block => block.type == 'image')|first %}
 {% set actions = productContent.hero|filter(block => block.type == 'link') %}
-{% set heroCopy = productContent.hero|filter(block => block.type == 'paragraph') %}
+{% set heroCopy = productContent.hero|filter(block => block.type == 'paragraph')|merge([]) %}
 {% set principles = productContent.hero|filter(block => block.type == 'subheading') %}
 <header class="product-home-hero{% if heroImage %} has-image{% endif %}">
   <div>
@@ -55,9 +55,17 @@
         {% for block in section.items %}
           {% if block.type == 'subheading' %}
             {% set text = section.items[loop.index] ?? null %}
-            {% set more = section.items[loop.index + (text and text.type == 'paragraph' ? 1 : 0)] ?? null %}
+            {% set next = section.items|slice(loop.index) %}
+            {% set image = null %}
+            {% set more = null %}
+            {% set boundary = false %}
+            {% for item in next %}
+              {% if item.type == 'subheading' %}{% set boundary = true %}{% endif %}
+              {% if not boundary and not image and item.type == 'image' %}{% set image = item %}{% endif %}
+              {% if not boundary and not more and item.type == 'link' %}{% set more = item %}{% endif %}
+            {% endfor %}
             <article class="product-card">
-              {% if more and more.type == 'image' %}<img src="/media/{{ more.value }}" alt="{{ more.alt }}" loading="lazy" decoding="async">{% endif %}
+              {% if image %}<img src="/media/{{ image.value }}" alt="{{ image.alt }}" loading="lazy" decoding="async">{% endif %}
               <h3>{{ block.value }}</h3>
               {% if text and text.type == 'paragraph' %}<p>{{ text.value }}</p>{% endif %}
               {% if more and more.type == 'link' %}

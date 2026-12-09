@@ -10,6 +10,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class ContentBlocks
 {
     public const int MAX_BLOCKS = 80;
+    public const int MAX_LINK_BYTES = 2048;
     /** @var list<array{type: string, value: string}> */
     public array $items;
 
@@ -56,6 +57,9 @@ final readonly class ContentBlocks
             return false;
         }
         $path = $parts[1];
+        if (strlen($path) > self::MAX_LINK_BYTES) {
+            return false;
+        }
 
         return preg_match('~\A(?:/de)?/(?:pages/[a-z0-9-]+|posts(?:/[a-z0-9-]+)?)?\z~', $path) === 1
             || preg_match('~\Ahttps://(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[a-zA-Z0-9_./\x7e\x2d]*)?\z~D', $path) === 1;

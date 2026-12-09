@@ -115,11 +115,10 @@ try {
         }
     }
     if (
-        !$identity->save(0, new SiteAppearance(name: $sample->name, mode: $argv[1] === 'dusk' ? 'light' : 'system',
-            layout: $argv[1] === 'dusk' ? 'product' : 'grid', logo: $logo))
+        !$identity->save(0, new SiteAppearance(name: $sample->name, mode: 'light',
+            layout: match ($argv[1]) { 'dusk' => 'product', 'forma' => 'showcase', default => 'grid' }, logo: $logo))
         || !$navigation->save(0, array_values($destinations))
         || !$themes->change(0, $sample->theme, 'activate', null)
-        || ($argv[1] === 'forma' && !$themes->change(1, $sample->theme, 'configure', ['layout' => 'showcase'] + $sample->theme->defaults()))
     ) {
         throw new RuntimeException('The sample appearance changed unexpectedly.');
     }

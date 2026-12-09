@@ -142,6 +142,16 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/", host=INSTANCE + ".demo.test")[0], 410)
         self.assertEqual(len(self.requests), 1)
 
+    def test_retired_public_preview_redirects_only_read_only_routes(self):
+        self.server.domain = "demo.duskcms.org"
+        host = "preview-horizon.demo.duskcms.org"
+        status, headers, _ = self.request("GET", "/de/", host=host)
+        self.assertEqual(status, 308)
+        self.assertEqual(dict(headers)["Location"], "https://preview-dusk.demo.duskcms.org/de/")
+        self.assertEqual(self.request("GET", "/admin/login", host=host)[0], 404)
+        self.assertEqual(self.request("POST", "/", host=host)[0], 404)
+        self.assertEqual(self.requests, [])
+
     def test_portal_images_are_local_read_only_assets(self):
         for profile in ("dusk",):
             path = f"/portal/{profile}.jpg"

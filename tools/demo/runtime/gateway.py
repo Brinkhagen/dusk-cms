@@ -23,7 +23,7 @@ import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo_access import COOKIE as ACCESS_COOKIE, LIFETIME, DemoAccess
-from leases import BROWSER_TOKEN, IDLE_SECONDS, INSTANCE_ID, LEASE_SECONDS, PREVIEW_SITES
+from leases import BROWSER_TOKEN, IDLE_SECONDS, INSTANCE_ID, LEASE_SECONDS, PREVIEW_SITES, RETIRED_PREVIEWS
 
 log = logging.getLogger("dusk-demo")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
@@ -200,6 +200,11 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             suffix = "." + self.server.domain
             instance = host[:-len(suffix)] if host.endswith(suffix) else ""
+            if (self.server.domain == "demo.duskcms.org" and instance in RETIRED_PREVIEWS
+                    and self.preview_path(path)):
+                landing = "/de/" if self.language == "de" else "/"
+                self.reply(308, b"", [("Location", "https://preview-dusk.demo.duskcms.org" + landing)])
+                return
             if INSTANCE_ID.fullmatch(instance) is None and instance not in PREVIEW_SITES:
                 self.message(404, "expired")
                 return
@@ -419,7 +424,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             raise ValueError("Malformed operator response.")
         deadline = result["expires"]
         host = f"https://{instance}.{self.server.domain}"
-        creator = self.browser_cookie(CREATOR_COOKIE) or secrets.token_urlsafe(32)
+        creator = owner
         proof = self.server.access.issue(instance, deadline, email, password, creator)
         grant_end = min(deadline, int(time.time()) + LIFETIME)
         website = "/de/" if self.language == "de" else "/"

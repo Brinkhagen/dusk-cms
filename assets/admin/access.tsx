@@ -1,5 +1,5 @@
 import { AdminLanguagePicker } from './AdminLanguagePicker';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
 import brand from '../branding/logo.svg?no-inline';
@@ -31,9 +31,10 @@ export function SignIn() {
   const [preference, setPreference] = useState(readPreference);
   const [instant, setInstant] = useState(false);
   const [demo, setDemo] = useState(false);
+  const initialSession = useRef<Promise<void> | null>(null);
   useEffect(() => {
     const request = new AbortController();
-    void fetch('/admin/session', { cache: 'no-store', signal: request.signal })
+    initialSession.current = fetch('/admin/session', { cache: 'no-store', signal: request.signal })
       .then((response) => {
         if (response.ok && response.headers.get('X-Dusk-Demo-Instant') === 'available') setInstant(true);
         if (response.ok && response.headers.has('X-Dusk-Demo-Expires')) setDemo(true);
@@ -70,6 +71,7 @@ export function SignIn() {
     setBusy(true);
     setError(false);
     try {
+      await initialSession.current;
       if (await mutate('/admin/session', { email, password })) {
         location.replace('/admin');
         return;

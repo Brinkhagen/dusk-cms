@@ -25,7 +25,7 @@
       </figure>
     {% endif %}
   </header>
-  {% set recent = featured ? posts|filter(post => post.slug != featured.slug) : posts %}
+  {% set recent = featured ? posts|filter(post => not (post.id is same as(featured.id))) : posts %}
   {% if recent %}
     <section class="home-stories" aria-labelledby="latest-posts">
       <div class="section-heading">

@@ -1,6 +1,6 @@
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -698,6 +698,15 @@ try {
   await screen('themes');
   await page.getByRole('button', { name: 'Open theme gallery' }).click();
   const gallery = page.getByRole('region', { name: 'Standard themes' });
+  await gallery.getByRole('heading', { name: 'DUSK Default 2027', exact: true }).waitFor();
+  if (await gallery.getByRole('heading', { level: 3 }).count() !== 1) throw new Error();
+  if (await page.evaluate(async () => (await fetch('/admin/themes/brinkhagen.horizon/preview')).status) !== 404) {
+    throw new Error();
+  }
+  // The rest of the matrix uses the same content to exercise a pre-policy installation.
+  unlinkSync(join(fixture.state, '..', 'theme-policy'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Open theme gallery' }).click();
   const previewPage = await page.context().newPage();
   let foreignThemeRequest = false;
   previewPage.on('request', (request) => {

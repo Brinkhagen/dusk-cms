@@ -182,6 +182,7 @@ return static function (ContainerConfigurator $container): void {
         service(SiteIdentity::class),
         service(DefaultTheme::class),
         service(Pages::class),
+        service(SetupAuthorization::class),
     ])->tag('controller.service_arguments');
     $container->services()->set(SiteIdentity::class)->args([service(DatabaseConfigFile::class)]);
     $container->services()->set(AdminSiteIdentityController::class)->args([

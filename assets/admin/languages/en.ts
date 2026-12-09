@@ -223,6 +223,7 @@ export const messages = {
   blockLinkLabel: 'Link text',
   blockLinkDestination: 'Local path or HTTPS address',
   blockParagraph: 'Block paragraph',
+  blockTooLong: 'This block exceeds its character limit.',
   blockImage: 'Block image',
   chooseBlockImage: 'Choose an image',
   currentBlockImage: 'Current image',

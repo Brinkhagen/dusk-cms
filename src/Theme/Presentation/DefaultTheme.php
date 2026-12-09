@@ -87,6 +87,12 @@ final readonly class DefaultTheme
         $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
         $showcase = $theme === StandardTheme::Default && $siteAppearance->layout === 'showcase';
         $product = $theme === StandardTheme::Default && $siteAppearance->layout === 'product';
+        if ($showcase && $view === ThemeView::Posts && is_array($metadata)) {
+            $labels = $this->labels($language);
+            $metadata['title'] = ($data['category'] ?? null) === 'work'
+                ? $labels['showcaseWork'] : $labels['showcaseJournal'];
+            $data['metadata'] = $metadata;
+        }
         $menu = $this->navigation->menu($language);
         $landingPages = ($showcase || $product) && $view === ThemeView::Home && $status === 200
             ? $this->showcasePages($menu, $language) : [];
@@ -182,7 +188,7 @@ final readonly class DefaultTheme
         $sections = [];
         $title = null;
         $items = [];
-        foreach (array_slice($blocks, 1) as $block) {
+        foreach (($blocks[0]['type'] ?? null) === 'hero' ? array_slice($blocks, 1) : $blocks as $block) {
             if ($block['type'] === 'heading') {
                 if ($title !== null) {
                     $sections[] = ['title' => $title, 'items' => $items];
