@@ -94,7 +94,9 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends nginx
           fi
-          python3 tools/demo/runtime/check-ingress.py
+          npm ci
+          npx playwright install --with-deps chromium
+          DUSK_INGRESS_BROWSER=1 python3 tools/demo/runtime/check-ingress.py
       - name: Verify the isolated demo image and real DUSK sessions
         run: |
           bash scripts/build-developer-zip.sh

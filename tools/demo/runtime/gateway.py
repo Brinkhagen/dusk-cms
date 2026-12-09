@@ -234,8 +234,10 @@ class RequestHandler(BaseHTTPRequestHandler):
                              f'{escape(self.copy["start"])}</button></form></div></div></article>')
             content = (f"<p>{escape(self.copy['message'])}</p>"
                        f"<p>{escape(self.copy['rules'])}</p><div class=\"profiles\">{''.join(cards)}</div>")
+            # Native form navigation needs a same-origin Origin header in the browser.
             self.page(200, self.copy["title"], content, [("Set-Cookie",
-                f"{PORTAL_COOKIE}={value}; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict")])
+                f"{PORTAL_COOKIE}={value}; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict")],
+                referrer_policy="same-origin")
             return
         if self.command != "POST" or path != landing + "start":
             self.message(404, "expired")
@@ -356,7 +358,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         location = f"https://{self.server.domain}" + ("/de/" if self.language == "de" else "/")
         self.page(status, self.copy[code], f'<p><a href="{location}">{escape(self.copy["back"])}</a></p>', headers)
 
-    def page(self, status, title, content, headers=()):
+    def page(self, status, title, content, headers=(), *, referrer_policy="no-referrer"):
         home = f"https://{self.server.domain}"
         markup = (
             f'<!doctype html><html lang="{self.language}"><head><meta charset="utf-8">'
@@ -367,15 +369,16 @@ class RequestHandler(BaseHTTPRequestHandler):
         )
         self.reply(status, markup.encode(), [("Content-Type", "text/html; charset=utf-8"),
             ("Content-Security-Policy", f"default-src 'none'; style-src {home}; img-src 'self'; form-action 'self'; "
-                                       "base-uri 'none'; frame-ancestors 'none'"), *headers])
+                                       "base-uri 'none'; frame-ancestors 'none'"), *headers],
+                        referrer_policy=referrer_policy)
 
-    def reply(self, status, body, headers, content_length=None):
+    def reply(self, status, body, headers, content_length=None, *, referrer_policy="no-referrer"):
         self.send_response(status)
         for key, value in headers:
             self.send_header(key, value)
         self.send_header("Content-Length", content_length if content_length and content_length.isdecimal() else str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", referrer_policy)
         self.send_header("X-Robots-Tag", "noindex, nofollow")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
