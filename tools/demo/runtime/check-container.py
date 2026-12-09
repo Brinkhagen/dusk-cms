@@ -114,6 +114,14 @@ check(request(first, "/jobs/site-backup", method="POST")[0] == 403,
 cookie = sign_in(first, email, password)
 current = {"Cookie": cookie}
 check(request(first, "/admin", headers=current)[0] == 200, "The normal owner dashboard is not reachable.")
+session_status, session_headers, _ = request(first, "/admin/session", headers=current)
+deadline = dict(session_headers).get("X-Dusk-Demo-Expires", "")
+check(session_status == 200 and deadline.isdecimal() and 86340 <= int(deadline) - int(time.time()) <= 86400,
+      "The native shell did not receive the actual lease deadline.")
+for path in ("/admin/extensions/trusted-reference", "/admin/extensions/reviewed-php"):
+    check(request(first, path, headers=current)[0] == 403, "The demo owner could read an operator-only PHP feature.")
+    check(request(first, path, method="POST", headers={**current, "Origin": "https://" + first})[0] == 403,
+          "The demo owner could change an operator-only PHP feature.")
 check(request(second, "/admin/security/status", headers=current)[0] == 403, "Cookies crossed an instance boundary.")
 status, _, security = request(first, "/admin/security/status", headers=current)
 check(status == 200 and json.loads(security), "The native security dashboard did not return system checks.")

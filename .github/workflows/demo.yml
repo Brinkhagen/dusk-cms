@@ -88,6 +88,13 @@ jobs:
           python3 tools/demo/runtime/demo_operator.py --help
           python3 tools/demo/runtime/gateway.py --help
           python3 -m unittest discover -s tools/demo/runtime -v
+      - name: Verify the private HTTPS review ingress
+        run: |
+          if ! command -v nginx >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends nginx
+          fi
+          python3 tools/demo/runtime/check-ingress.py
       - name: Verify the isolated demo image and real DUSK sessions
         run: |
           bash scripts/build-developer-zip.sh
