@@ -661,7 +661,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Planned recovery and migration workflows."
+            "value": "The preview includes native backups and recovery. WordPress migration is in development."
           },
           {
             "type": "subheading",
@@ -685,7 +685,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Multilingual support is planned."
+            "value": "The preview includes bilingual administration and editable content translations."
           },
           {
             "type": "paragraph",
@@ -709,7 +709,7 @@
       "de": {
         "slug": "features",
         "title": "Funktionen",
-        "lead": "Entdecke das geplante DUSK-Erlebnis. Diese Funktionen stehen auf der Roadmap und sind nicht zwangsläufig bereits verfügbar.",
+        "lead": "Entdecke Funktionen der DUSK-Entwicklervorschau und die nächsten Schritte auf der Roadmap.",
         "blocks": [
           {
             "type": "hero",
@@ -769,7 +769,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Geplante Wiederherstellungs- und Migrationsabläufe."
+            "value": "Die Vorschau enthält native Backups und Wiederherstellung. Die WordPress-Migration ist in Entwicklung."
           },
           {
             "type": "subheading",
@@ -793,7 +793,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Mehrsprachige CMS-Funktionen sind geplant."
+            "value": "Die Vorschau enthält eine zweisprachige Administration und bearbeitbare Inhaltsübersetzungen."
           },
           {
             "type": "paragraph",
@@ -1261,7 +1261,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Multilingual support is planned."
+            "value": "The preview includes bilingual administration and editable content translations."
           },
           {
             "type": "link",
@@ -1361,7 +1361,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Mehrsprachige CMS-Funktionen sind geplant."
+            "value": "Die Vorschau enthält eine zweisprachige Administration und bearbeitbare Inhaltsübersetzungen."
           },
           {
             "type": "link",
@@ -1761,7 +1761,7 @@
       "en": {
         "slug": "getting-started",
         "title": "Getting started.",
-        "lead": "A guided introduction to the planned platform. This guide will be updated for the first release.",
+        "lead": "Start with the DUSK developer preview and try native publishing in a personal demo. Follow the repository for the current self-hosting guide.",
         "blocks": [
           {
             "type": "hero",
@@ -1825,7 +1825,7 @@
       "de": {
         "slug": "getting-started",
         "title": "Erste Schritte.",
-        "lead": "Ein geführter Einstieg in die geplante Plattform. Diese Anleitung wird zur ersten Veröffentlichung aktualisiert.",
+        "lead": "Steige mit der DUSK-Entwicklervorschau ein und probiere natives Publishing in einer persönlichen Demo aus. Die aktuelle Installationsanleitung liegt im Repository.",
         "blocks": [
           {
             "type": "hero",
@@ -2225,7 +2225,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Backup, restore and website migration for WordPress. Native DUSK integration is planned."
+            "value": "The native DUSK preview creates verified backups and restores site data and media. WordPress migration is in development."
           },
           {
             "type": "link",
@@ -2261,7 +2261,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Security controls and site diagnostics as part of the planned core experience."
+            "value": "The developer preview includes site diagnostics, login protections and an audit log."
           },
           {
             "type": "link",
@@ -2349,7 +2349,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Backups, Wiederherstellung und Website-Migration für WordPress. Eine native DUSK-Integration ist geplant."
+            "value": "Die native DUSK-Vorschau erstellt geprüfte Backups und stellt Website-Daten und Medien wieder her. Die WordPress-Migration ist in Entwicklung."
           },
           {
             "type": "link",
@@ -2385,7 +2385,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Sicherheitsfunktionen und Website-Diagnose als Teil des geplanten Kern-CMS."
+            "value": "Die Entwicklervorschau enthält Website-Diagnosen, Anmeldeschutz und ein Audit-Protokoll."
           },
           {
             "type": "link",
@@ -2961,7 +2961,7 @@
       "en": {
         "slug": "backup",
         "title": "DUSK Backup",
-        "lead": "Backup, restore and website migration for WordPress. Native DUSK integration is planned.",
+        "lead": "The native DUSK preview creates verified backups and restores site data and media. WordPress migration is in development.",
         "blocks": [
           {
             "type": "hero",
@@ -2985,7 +2985,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Backup, restore and website migration for WordPress. Native DUSK integration is planned."
+            "value": "The native DUSK preview creates verified backups and restores site data and media. WordPress migration is in development."
           },
           {
             "type": "paragraph",
@@ -3005,7 +3005,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Planned file and database backup workflows."
+            "value": "The native web administration provides backup creation, verification and recovery."
           },
           {
             "type": "subheading",
@@ -3025,7 +3025,7 @@
           },
           {
             "type": "paragraph",
-            "value": "DUSK Backup is being developed for WordPress. Native CMS integration is a separate future milestone; release, licensing and restore verification are not asserted by this prototype."
+            "value": "The DUSK developer preview includes tested recovery for native content and media. See the repository for the restore test matrix and supported scheduling profiles."
           },
           {
             "type": "heading",
@@ -3045,7 +3045,7 @@
       "de": {
         "slug": "backup",
         "title": "DUSK Backup",
-        "lead": "Backups, Wiederherstellung und Website-Migration für WordPress. Eine native DUSK-Integration ist geplant.",
+        "lead": "Die native DUSK-Vorschau erstellt geprüfte Backups und stellt Website-Daten und Medien wieder her. Die WordPress-Migration ist in Entwicklung.",
         "blocks": [
           {
             "type": "hero",
@@ -3069,7 +3069,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Backups, Wiederherstellung und Website-Migration für WordPress. Eine native DUSK-Integration ist geplant."
+            "value": "Die native DUSK-Vorschau erstellt geprüfte Backups und stellt Website-Daten und Medien wieder her. Die WordPress-Migration ist in Entwicklung."
           },
           {
             "type": "paragraph",
@@ -3089,7 +3089,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Geplante Abläufe für Datei- und Datenbank-Backups."
+            "value": "Die native Web-Administration bietet das Erstellen, Prüfen und Wiederherstellen von Backups."
           },
           {
             "type": "subheading",
@@ -3109,7 +3109,7 @@
           },
           {
             "type": "paragraph",
-            "value": "DUSK Backup wird für WordPress entwickelt. Die native CMS-Integration ist ein eigener künftiger Meilenstein. Diese Vorschau bestätigt keine Veröffentlichung oder abgeschlossene Lizenz- und Wiederherstellungsprüfung."
+            "value": "Die DUSK-Entwicklervorschau enthält geprüfte Wiederherstellung für native Inhalte und Medien. Das Repository dokumentiert die Wiederherstellungstests und unterstützten Zeitplanprofile."
           },
           {
             "type": "heading",
@@ -4325,7 +4325,7 @@
           },
           {
             "type": "paragraph",
-            "value": "No stable SDK contract is promised in this mockup. Examples and compatibility guarantees will be published with the SDK."
+            "value": "The developer preview includes SDK documentation and reference packages. The documented preview contracts apply until a stable release is available."
           }
         ],
         "topic": ""
@@ -4369,7 +4369,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Eine stabile SDK-Schnittstelle wird hier noch nicht versprochen. Beispiele und Kompatibilitätszusagen werden mit dem SDK veröffentlicht."
+            "value": "Die Entwicklervorschau enthält SDK-Dokumentation und Referenzpakete. Bis zur stabilen Veröffentlichung gelten die dokumentierten Verträge der Vorschau."
           }
         ],
         "topic": ""
@@ -4697,7 +4697,7 @@
           },
           {
             "type": "paragraph",
-            "value": "This website is available in English and German. Multilingual CMS functionality is still planned."
+            "value": "This site uses native DUSK routes and editable content in English and German. Try switching both the website and administration language in a personal demo."
           }
         ],
         "topic": ""
@@ -4717,7 +4717,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Diese Website ist auf Deutsch und Englisch verfügbar. Mehrsprachige Funktionen des CMS selbst sind weiterhin in Planung."
+            "value": "Diese Website nutzt native DUSK-Routen und bearbeitbare Inhalte auf Deutsch und Englisch. Die Sprache von Website und Administration lässt sich in der persönlichen Demo wechseln."
           }
         ],
         "topic": ""
@@ -4885,7 +4885,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Versioned ZIP packages and verification instructions are planned. No version number or checksum is fabricated in this preview."
+            "value": "The repository builds and checks developer-preview ZIP packages. The public release history will list approved versions and their checksums."
           },
           {
             "type": "heading",
@@ -4921,7 +4921,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Versionierte ZIP-Pakete und Prüfanleitungen sind geplant. Es werden keine Versionsnummern oder Prüfsummen vorgetäuscht."
+            "value": "Das Repository baut und prüft ZIP-Pakete der Entwicklervorschau. Die öffentliche Release-Übersicht führt freigegebene Versionen mit ihren Prüfsummen."
           },
           {
             "type": "heading",
@@ -5969,7 +5969,7 @@
           },
           {
             "type": "paragraph",
-            "value": "No stable SDK contract is promised in this mockup. Examples and compatibility guarantees will be published with the SDK."
+            "value": "The developer preview includes SDK documentation and reference packages. The documented preview contracts apply until a stable release is available."
           }
         ],
         "topic": ""
@@ -6013,7 +6013,7 @@
           },
           {
             "type": "paragraph",
-            "value": "Eine stabile SDK-Schnittstelle wird hier noch nicht versprochen. Beispiele und Kompatibilitätszusagen werden mit dem SDK veröffentlicht."
+            "value": "Die Entwicklervorschau enthält SDK-Dokumentation und Referenzpakete. Bis zur stabilen Veröffentlichung gelten die dokumentierten Verträge der Vorschau."
           }
         ],
         "topic": ""
