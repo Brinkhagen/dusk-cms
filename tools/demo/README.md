@@ -42,7 +42,9 @@ On December 9, 2026, the protected operator moved from eight to ten concurrent l
 
 The measured public profile uses `DUSK_DEMO_CAPACITY=10`. Keep the memory admission floor, per-instance isolation and rate limits. Monitor memory, provisioning latency and cleanup before adjusting capacity. Each operator reclaims retired previews only from its own container pool.
 
-For a rollout, stage the verified image and matching runtime, record the previous image and runtime configuration, and warm the flagship before switching. Smoke-test public HTTPS, closed privileged routes and existing leases immediately after the switch. On an unsuccessful check, restore the previous runtime files and image configuration, restart the dedicated services and verify the prior public portal. Preserve the private lease database and surviving containers during this rollback.
+For a rollout, stage the verified image and matching runtime, record the previous image, preview catalog and runtime configuration, and warm the flagship before switching. Smoke-test public HTTPS, closed privileged routes and existing leases immediately after the switch.
+
+On an unsuccessful check, pause the dedicated operator and remove the replacement read-only preview from its own pool. Restore the previous runtime and image configuration, then restart the dedicated services. The restored operator can rebuild its previous previews. Confirm each preview's running image ID, public response and access rules, then verify the prior public portal and surviving leases. Preserve the lease database and visitor containers throughout the rollback.
 
 ## Initialize an isolated demo installation
 
