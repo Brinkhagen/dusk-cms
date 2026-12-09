@@ -717,6 +717,14 @@ try {
     ['journal', 'DUSK Journal', 'journal'],
   ]) {
     step = `verify the bundled ${label} preview`;
+    if (id !== 'default') {
+      const configure = gallery.getByRole('button', { name: `Configure ${label}`, exact: true });
+      await configure.click();
+      await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('system');
+      await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();
+      await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+      await configure.click();
+    }
     const href = await gallery.getByRole('link', { name: `Preview ${label}`, exact: true }).getAttribute('href');
     if (!href) throw new Error();
     const previewResponse = await previewPage.goto(new URL(href, origin).href);
@@ -822,7 +830,7 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await gallery.getByRole('button', { name: 'Reset theme settings', exact: true }).click();
   await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
-  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'system') {
+  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'light') {
     throw new Error();
   }
   const evidenceDirectory = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;

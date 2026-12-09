@@ -46,6 +46,7 @@ cleanup() {
   exit "$result"
 }
 trap cleanup EXIT
+trap 'printf "Admin HTTP assertion failed at line %s.\n" "$LINENO" >&2' ERR
 
 mkdir "$temporary/site"
 cp -a bin composer.json config migrations public src vendor "$temporary/site"
@@ -72,7 +73,10 @@ fi
 cat >fixture.php <<'PHP'
 <?php
 $_SERVER['HTTPS'] = 'on';
-if (in_array($_SERVER['REQUEST_URI'] ?? '', ['/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css'], true)) {
+if (in_array($_SERVER['REQUEST_URI'] ?? '', [
+    '/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css',
+    '/styles/product.css', '/styles/product-appearance.js',
+], true)) {
     return false;
 }
 require __DIR__ . '/public/index.php';

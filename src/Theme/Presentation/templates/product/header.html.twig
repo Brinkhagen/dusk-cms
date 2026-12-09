@@ -9,8 +9,8 @@
     <div class="product-tools">
       {% if alternatePath is defined and alternatePath %}
         <span>{{ locale|upper }}</span>
-        <a href="{{ alternatePath }}" hreflang="{{ locale == 'en' ? 'de' : 'en' }}"
-           lang="{{ locale == 'en' ? 'de' : 'en' }}">{{ locale == 'en' ? 'DE' : 'EN' }}</a>
+        <a href="{{ alternatePath }}" lang="{{ locale == 'en' ? 'de' : 'en' }}"
+           hreflang="{{ locale == 'en' ? 'de' : 'en' }}">{{ locale == 'en' ? 'DE' : 'EN' }}</a>
       {% endif %}
       <label data-product-tools hidden>
         <span>{{ labels.productAppearance }}</span>
