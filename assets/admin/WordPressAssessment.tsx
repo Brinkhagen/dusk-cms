@@ -2,14 +2,18 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
 
-type Assessment = { pages: number; posts: number; attachments: number; skipped: number; layoutReview: number };
 const measures = {
   pages: copy.wordpressPages,
   posts: copy.wordpressPosts,
   attachments: copy.wordpressAttachments,
   skipped: copy.wordpressSkipped,
+  unsupportedType: copy.wordpressUnsupportedType,
+  unsupportedStatus: copy.wordpressUnsupportedStatus,
+  protectedContent: copy.wordpressProtectedContent,
   layoutReview: copy.wordpressLayouts,
 };
+type Measure = keyof typeof measures;
+type Assessment = Record<Measure, number> & { reportVersion: 1; wxrVersion: string };
 
 export function WordPressAssessment({ token, locale }: { token: () => Promise<string>; locale: 'en' | 'de' }) {
   const [report, setReport] = useState<Assessment>();
@@ -59,14 +63,20 @@ export function WordPressAssessment({ token, locale }: { token: () => Promise<st
       <button className="control justify-self-start" disabled={busy}>{copy.wordpressInspect}</button>
     </form>
     {error && <p role="alert">{error}</p>}
-    {report && <div className="mt-4" role="status">
-      <p className="font-semibold">{copy.wordpressReport}</p>
-      <dl className="mt-2 grid gap-2">
-        {(Object.keys(measures) as Array<keyof Assessment>).map((name) =>
-          <div className="flex flex-wrap justify-between gap-2 border-b border-line pb-2" key={name}>
-            <dt>{measures[name]}</dt><dd className="font-semibold">{report[name]}</dd>
-          </div>)}
-      </dl>
+    {report && <div className="mt-4 grid gap-3">
+      <div role="status">
+        <p className="font-semibold">{copy.wordpressReport}</p>
+        <dl className="mt-2 grid gap-2">
+          {(Object.keys(measures) as Measure[]).map((name) =>
+            <div className="flex flex-wrap justify-between gap-2 border-b border-line pb-2" key={name}>
+              <dt>{measures[name]}</dt><dd className="font-semibold">{report[name]}</dd>
+            </div>)}
+        </dl>
+      </div>
+      <a className="control justify-self-start" download="dusk-wordpress-assessment.json"
+        href={'data:application/json,' + encodeURIComponent(JSON.stringify(report, null, 2))}>
+        {copy.wordpressDownload}
+      </a>
     </div>}
   </details>;
 }
