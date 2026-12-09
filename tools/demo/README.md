@@ -123,22 +123,19 @@ On a disposable Docker host, use `bash tools/demo/runtime/check-container.sh IMA
 actual container, native login, owner-only apps, edits across two tenants and expiry tests.
 That fixture uses Unix sockets and the virtual name `demo.test`. It never exposes a public port.
 
-The sample [ingress configuration](runtime/nginx.conf.example) requires a dedicated TLS edge and
-the ingress must overwrite the gateway's client-address header. Before launch, prove the actual
-certificate and wildcard routing, ingress timeouts and rate limits, container and filesystem quotas,
-reboot recovery and operator off switch on the dedicated demo host. Stopping ingress immediately
-withdraws the portal and all tenant access. Keep the operator running while it reclaims expired
-instances. No public activation is authorized by this repository or its tests.
+The [ingress configuration](runtime/nginx.conf.example) requires a dedicated TLS edge that
+overwrites the gateway's client-address header. Before switching releases, verify the certificate,
+wildcard routing, request limits, filesystem quotas, recovery and operator off switch. Stopping ingress
+immediately withdraws the portal and tenant access. Keep the operator running to reclaim expired instances.
 
-The staging ingress requires a client certificate from the private review CA. Distribute reviewer
-credentials out of band. The demo administration displays the operator's real expiry deadline
-and blocks the bundled trusted-PHP and reviewed PHP approval surfaces on both API and screen.
-Restricted declarative packages use the usual native validation and lifecycle. Keep the review
-certificate requirement active until the owner explicitly approves the launch.
+The private staging ingress requires its configured review authentication. Distribute reviewer credentials
+out of band. The demo administration displays the operator's real expiry deadline and blocks bundled
+trusted PHP and reviewed PHP approval on both API and screen. Restricted declarative packages use the
+usual native validation and lifecycle.
 
-The portal offers the four native example profiles and an empty installation. Its thumbnail files
-are first-party captures of the actual public previews at 1120 × 720, with no external requests.
-The host gateway must have access to the repository's original logo and shared appearance tokens.
+The portal uses one [first-party flagship capture](runtime/portal-media/dusk.jpg), the original logo and
+shared appearance tokens. The [retired portal thumbnails](../../references/demo-launch) remain archived
+outside the gateway runtime for the launch record.
 
 After issuance, the portal sends a short-lived handoff in an HTTPS form body to the exact leased
 instance. The gateway binds it to a host-only HttpOnly cookie and removes that cookie before
