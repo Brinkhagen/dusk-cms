@@ -200,6 +200,12 @@ class Operator:
         except Exception:
             log.error("demo reclamation will retry")
 
+    def recover(self):
+        # A service restart keeps live sockets. A VM reboot clears their volatile mounts.
+        for lease in self.store.pending_instances():
+            if lease.state == "preparing" or not self.runtime.alive(lease.id):
+                self.destroy(lease.id, abandon=True)
+
     def sweep(self, *, build_previews: bool = True):
         for instance in self.store.attempts_to_remove(int(time.time())):
             self.destroy(instance)
@@ -319,6 +325,7 @@ def main():
         pool = hashlib.sha256(b"dusk-demo-container-pool\0" + key).hexdigest()[:12]
         runtime = DockerRuntime(sockets, arguments.image, arguments.domain, arguments.gateway_gid, pool)
         operator = Operator(LeaseStore(arguments.private / "leases.sqlite", key), runtime, locks, arguments.previews)
+        operator.recover()
         broker_path = arguments.run / "broker.sock"
         if broker_path.exists():
             if not broker_path.is_socket():

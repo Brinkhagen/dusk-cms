@@ -1,0 +1,32 @@
+[Unit]
+Description=Isolated DUSK demo guest
+After=network.target
+
+[Service]
+User=dusk-demovm
+Group=dusk-demovm
+SupplementaryGroups=kvm
+RuntimeDirectory=dusk-demo-vm
+RuntimeDirectoryMode=0700
+UMask=0077
+MemoryMax=9G
+CPUQuota=250%
+TasksMax=128
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rw
+ReadWritePaths=/srv/dusk-demo-vm/guest
+ExecStart=/usr/bin/qemu-system-x86_64 -accel kvm -machine q35 -cpu host -smp 3 -m 7680 -nodefaults -display none -monitor none -qmp unix:/run/dusk-demo-vm/control.sock,server=on,wait=off -boot order=c -drive file=/srv/dusk-demo-vm/guest/disk.qcow2,if=virtio,format=qcow2,cache=none -netdev user,id=front,restrict=on,ipv6=off,hostfwd=tcp:127.0.0.1:18224-:22,hostfwd=tcp:127.0.0.1:18083-:8443 -device virtio-net-pci,netdev=front,mac=52:54:00:d6:50:01
+ExecStop=/usr/bin/python3 /usr/local/libexec/dusk-demo-poweroff.py
+TimeoutStopSec=55
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

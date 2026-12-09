@@ -1,0 +1,23 @@
+[Unit]
+Description=DUSK demo unprivileged gateway
+Requires=dusk-demo-operator.service
+After=dusk-demo-operator.service
+PartOf=dusk-demo-operator.service
+
+[Service]
+User=dusk-gateway
+Group=dusk-gateway
+RuntimeDirectory=dusk-demo-edge
+RuntimeDirectoryMode=0750
+UMask=0007
+ExecStart=/usr/bin/python3 /opt/dusk-demo/tools/demo/runtime/gateway.py --socket /run/dusk-demo-edge/gateway.sock --run /run/dusk-demo-operator --domain demo.duskcms.org
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
