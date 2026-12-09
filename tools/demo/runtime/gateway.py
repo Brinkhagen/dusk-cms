@@ -346,11 +346,13 @@ class RequestHandler(BaseHTTPRequestHandler):
                        f'<p class="lease-note">{escape(self.lease_rules())}</p>'
                        '<p class="provision-status" role="status"></p>')
             # Native form navigation needs a same-origin Origin header in the browser.
-            if active:
+            form_target = ""
+            if active and INSTANCE_ID.fullmatch(active["id"]):
                 content = self.resume_actions(landing, token, active) + content
+                form_target = f'https://{active["id"]}.{self.server.domain}'
             self.page(200, self.copy["title"], content, [("Set-Cookie",
                 f"{PORTAL_COOKIE}={value}; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict"), *visitor_cookie],
-                referrer_policy="same-origin")
+                referrer_policy="same-origin", form_target=form_target)
             return
         if self.command != "POST" or path not in (landing + "start", landing + "resume") or urlsplit(self.path).query:
             self.message(404, "expired")

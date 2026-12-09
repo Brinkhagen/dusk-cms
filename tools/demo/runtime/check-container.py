@@ -60,6 +60,8 @@ def start(profile, address):
     check(status == 200 and b"Deine Demo fortsetzen" in returning
           and b'data-reference=' not in returning and b'<code>' not in returning,
           "The returning browser did not find its demo without disclosure.")
+    check(f"form-action 'self' https://{host};" in dict(returning_headers)["Content-Security-Policy"],
+          "The returning browser could not follow its own native redirect.")
     return_cookie = next(value.split(";", 1)[0] for _, value in returning_headers
                          if value.startswith("__Host-dusk-demo-form="))
     form = re.search(rb'name="form" value="([^"]+)"', returning)[1].decode()
