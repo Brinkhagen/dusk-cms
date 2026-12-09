@@ -2,7 +2,7 @@
 
 The optional sample profiles use the same bundled themes and publishing code as the standard
 installation. Each profile includes three standalone pages, four published posts, paired English
-and German revisions, a working native menu, localized alternative text, two local photographs
+and German revisions, a working native menu, localized alternative text, three local photographs
 and a native site logo.
 
 | Profile | Fictional site |

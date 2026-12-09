@@ -8,6 +8,10 @@
     "rain-garden": {
       "en": "Stone rainwater channel and grasses beside a timber workshop",
       "de": "Steinerne Regenwasserrinne und Gräser neben einer Werkstatt aus Holz"
+    },
+    "shade-courtyard": {
+      "en": "Dappled tree shade falls across a bench and brick paving in a courtyard",
+      "de": "Gefilterter Baumschatten fällt im Hof auf eine Sitzbank und das Ziegelpflaster"
     }
   },
   "documents": [
@@ -133,7 +137,7 @@
     },
     {
       "kind": "post",
-      "image": "pavilion",
+      "image": "shade-courtyard",
       "en": {
         "slug": "shade-study",
         "title": "A shade study for a public courtyard",

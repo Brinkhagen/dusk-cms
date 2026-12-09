@@ -8,6 +8,10 @@
     "blue-cover": {
       "en": "Embossed blue paper next to cream offcuts and olive ink proofs",
       "de": "Geprägtes blaues Papier neben cremefarbenen Resten und olivgrünen Andrucken"
+    },
+    "blue-edition": {
+      "en": "Blind-embossed blue catalogues fan out across archival paper",
+      "de": "Blindgeprägte blaue Kataloge liegen fächerförmig auf Archivpapier"
     }
   },
   "documents": [
@@ -133,7 +137,7 @@
     },
     {
       "kind": "post",
-      "image": "blue-cover",
+      "image": "blue-edition",
       "en": {
         "slug": "edition-in-blue",
         "title": "An edition built around one blue",

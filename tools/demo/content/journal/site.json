@@ -8,6 +8,10 @@
     "workboat": {
       "en": "Weathered green workboat tied with a thick rope beside the quay",
       "de": "Verwittertes grünes Arbeitsboot mit dickem Tau an der Kaimauer"
+    },
+    "winter-harbour": {
+      "en": "Small boats moored upstream in a winter harbour",
+      "de": "Flussaufwärts vertäute kleine Boote in einem winterlichen Hafen"
     }
   },
   "documents": [
@@ -133,7 +137,7 @@
     },
     {
       "kind": "post",
-      "image": "waterfront",
+      "image": "winter-harbour",
       "en": {
         "slug": "winter-moorings",
         "title": "How the quay changes in winter",

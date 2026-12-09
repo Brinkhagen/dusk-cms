@@ -8,6 +8,10 @@
     "worktable": {
       "en": "An open sketchbook, a blue cup and a pencil on an oak table",
       "de": "Ein offenes Skizzenbuch, eine blaue Tasse und ein Bleistift auf einem Eichentisch"
+    },
+    "listening-corner": {
+      "en": "Wooden chairs and a low table in a book-lined reading corner",
+      "de": "Holzstühle und ein niedriger Tisch in einer von Bücherregalen umgebenen Leseecke"
     }
   },
   "documents": [
@@ -133,7 +137,7 @@
     },
     {
       "kind": "post",
-      "image": "reading-room",
+      "image": "listening-corner",
       "en": {
         "slug": "listening-shelf",
         "title": "A shelf for listening",

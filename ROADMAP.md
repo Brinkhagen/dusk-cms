@@ -103,8 +103,12 @@ Normal installations remain clean with an optional, explicit sample import.
 
 The [native sample sites](https://github.com/Brinkhagen/dusk-cms/pull/92) passed their browser checks
 on [MariaDB and MySQL](https://github.com/Brinkhagen/dusk-cms/actions/runs/48076402936). The
-[isolated runtime](https://github.com/Brinkhagen/dusk-cms/pull/93) is a private candidate with a separate
-verification workflow. Public routing and access remain gated.
+[isolated runtime](https://github.com/Brinkhagen/dusk-cms/pull/93) was integrated after its container fixture passed.
+The [protected ingress and lease countdown](https://github.com/Brinkhagen/dusk-cms/pull/98) and
+[expanded sample sites](https://github.com/Brinkhagen/dusk-cms/pull/99) have separate review evidence.
+On December 9, 2026, the proposed demo hostname did not resolve and no dedicated demo virtual host
+was available on the development server. Hosted ingress, restart, resource and isolation acceptance
+remain open under [#75](https://github.com/Brinkhagen/dusk-cms/issues/75).
 
 The demo must enforce tenant and resource boundaries and have a tested, recoverable expiry/reset workflow before public
 access. Run security and abuse tests and obtain the maintainer's explicit launch approval. Keep `dev.duskcms.org`
