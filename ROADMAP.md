@@ -131,10 +131,13 @@ The owner-provided product website is the design and content source. The [source
 [#108](https://github.com/Brinkhagen/dusk-cms/issues/108) tracks the visual editor and staged WordPress migration.
 The first migration increment provides a bounded, read-only WXR assessment in the Pages administration.
 The [downloadable WXR report](docs/legacy.md#plan-a-migration-with-wxr) counts candidate pages and posts,
-attachment references, skipped records by reason and candidates with known page-builder metadata. It creates
-no drafts and fetches no files. The saved-draft preview renders the active native theme in an authenticated,
-non-cacheable iframe at three viewport widths. Live builder editing, approved migration writes, roundtrip
-fixtures and reports for completed imports remain acceptance work.
+attachment references, skipped records, layouts for review and drafts ready to import. The
+[reviewed batch import](docs/legacy.md#import-reviewed-drafts) offers native plain-text drafts and reports
+conflicts before publication. Media transfer and rich legacy layouts require their own migration work.
+
+The native editor supports keyboard block reordering with stable focus and an announced position. Its
+live preview renders unsaved text, structured blocks and selected images with the active theme in a
+private, non-cacheable response. Desktop, tablet and phone widths are available for live and saved drafts.
 
 [Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 

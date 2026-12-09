@@ -177,7 +177,7 @@ try {
   assert.equal(downloadedReport.suggestedFilename(), 'dusk-wordpress-assessment.json');
   assert.deepEqual(JSON.parse(readFileSync(await downloadedReport.path(), 'utf8')), {
     reportVersion: 1, wxrVersion: '1.2', pages: 1, posts: 0, attachments: 0, layoutReview: 0,
-    skipped: 1, unsupportedType: 0, unsupportedStatus: 0, protectedContent: 1,
+    skipped: 1, unsupportedType: 0, unsupportedStatus: 0, protectedContent: 1, draftsReady: 0, manualReview: 1,
   });
   const assessed = await page.evaluate(async () => await (await fetch('/admin/pages')).json());
   if (assessed.pages.length !== 0) throw new Error('The WordPress assessment created content.');
@@ -185,6 +185,59 @@ try {
   await activeScreen.getByLabel('Title', { exact: true }).fill('Browser fixture page');
   await activeScreen.getByLabel('URL slug').fill('browser-fixture-page');
   await activeScreen.getByLabel('Body', { exact: true }).fill('<strong>Fixture content</strong>');
+  step = 'render and move unsaved blocks in the live builder';
+  await activeScreen.getByRole('button', { name: 'Add heading', exact: true }).click();
+  await activeScreen.getByLabel('Block heading', { exact: true }).fill('Browser fixture section');
+  await activeScreen.getByRole('button', { name: 'Add paragraph', exact: true }).click();
+  await activeScreen.getByLabel('Block paragraph', { exact: true }).fill('Unsaved native visual content.');
+  const rows = activeScreen.locator('[data-block]');
+  assert.equal(await rows.count(),2);
+  const paragraphId = await rows.nth(1).getAttribute('data-block');
+  const paragraphRow = activeScreen.locator(`[data-block="${paragraphId}"]`);
+  const moveUp = paragraphRow.locator('button[data-move="-1"]');
+  await moveUp.focus();
+  await moveUp.press('Enter');
+  await activeScreen.getByText('Block moved to position 1 of 2.', { exact: true }).waitFor();
+  assert(await paragraphRow.evaluate(row => row.contains(document.activeElement)));
+  step = 'render unsaved content in the active theme';
+  const liveResponse = page.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).pathname === '/admin/pages/live-preview');
+  await activeScreen.getByRole('button', { name: 'Open live preview', exact: true }).click();
+  const liveHtml = await liveResponse;
+  assert.equal(liveHtml.status(),200);
+  assert.match(liveHtml.headers()['cache-control'],/no-store/);
+  assert.match(liveHtml.headers()['x-robots-tag'],/noindex, nofollow/);
+  assert.match(await liveHtml.text(),/Browser fixture page/);
+  const liveFrame = activeScreen.locator('iframe[title="Live draft preview"]');
+  const liveDocument = liveFrame.contentFrame();
+  await liveDocument.getByRole('heading', { name: 'Browser fixture page', exact: true }).waitFor();
+  await liveDocument.getByText('Unsaved native visual content.', { exact: true }).waitFor();
+  await liveDocument.getByRole('heading', { name: 'Browser fixture section', exact: true }).waitFor();
+  const draftViewport = activeScreen.getByLabel('Preview width', { exact: true });
+  const liveDesktop = await liveDocument.locator('html').evaluate(() => innerWidth);
+  await draftViewport.selectOption('tablet');
+  await page.waitForFunction(() => document.querySelector('iframe[title="Live draft preview"]')
+    ?.contentWindow?.innerWidth <= 768);
+  const liveTablet = await liveDocument.locator('html').evaluate(() => innerWidth);
+  await draftViewport.selectOption('phone');
+  await page.waitForFunction(() => document.querySelector('iframe[title="Live draft preview"]')
+    ?.contentWindow?.innerWidth <= 390);
+  const livePhone = await liveDocument.locator('html').evaluate(() => innerWidth);
+  assert(liveDesktop > liveTablet && liveTablet > livePhone && livePhone <= 390);
+  await paragraphRow.getByLabel('Block paragraph', { exact: true }).fill('Live block updates before saving.');
+  await liveDocument.getByText('Live block updates before saving.', { exact: true }).waitFor();
+  step = 'deny anonymous access to the private live preview';
+  const anonymousBuilder = await browser.newContext();
+  const anonymousLive = await anonymousBuilder.request.post(new URL('/admin/pages/live-preview', origin).href, {
+    data: { title: 'Anonymous fixture', body: 'Hidden', blocks: [] },
+    ignoreHTTPSErrors: true,
+  });
+  assert.equal(anonymousLive.status(),403);
+  await anonymousBuilder.close();
+  const savedPages = await page.evaluate(async () => await (await fetch('/admin/pages')).json());
+  assert.equal(savedPages.pages.length,0);
+  await activeScreen.getByRole('button', { name: 'Close draft preview', exact: true }).click();
+  step = 'initial draft and publication';
   await activeScreen.getByText('Search and sharing', { exact: true }).click();
   await activeScreen.getByLabel('Search title', { exact: true }).fill('Browser fixture SEO title');
   await activeScreen.getByLabel('Search description').fill('Browser fixture description');
@@ -1071,6 +1124,57 @@ try {
   await publicTheme.locator('.story-cover img').waitFor();
   await previewPage.close();
   await publicTheme.close();
+  step = 'import reviewed WordPress pages and posts as native drafts';
+  await collection('pages');
+  const wxrSummary = activeScreen.getByText('Check a WordPress export', { exact: true });
+  if ((await wxrSummary.locator('xpath=..').getAttribute('open')) === null) {
+    await wxrSummary.click();
+  }
+  const wxr = entries => '<rss xmlns:wp="http://wordpress.org/export/1.2/"' +
+    ' xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><wp:wxr_version>1.2</wp:wxr_version>' +
+    entries.map(({title,slug,type}) => '<item><title>' + title + '</title><wp:post_name>' + slug +
+      '</wp:post_name><wp:post_type>' + type + '</wp:post_type><wp:status>publish</wp:status>' +
+      '<content:encoded><![CDATA[<p>Text imported as a native block.</p>]]></content:encoded></item>').join('') +
+    '</channel></rss>';
+  const importFile = activeScreen.getByLabel('WordPress export (XML)', { exact: true });
+  async function reviewFile(entries) {
+    await importFile.setInputFiles({name:'reviewed-wordpress.xml',mimeType:'application/xml',buffer:Buffer.from(wxr(entries))});
+    await activeScreen.getByRole('button', { name: 'Check export', exact: true }).click();
+    await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).waitFor();
+  }
+  const sourcePage = {title:'Imported WXR page',slug:'imported-wxr-page',type:'page'};
+  const sourcePost = {title:'Imported WXR post',slug:'imported-wxr-post',type:'post'};
+  await reviewFile([sourcePage, sourcePost]);
+  const refusedDifferent = await page.evaluate(async (source) => {
+    const { csrf } = await (await fetch('/admin/pages')).json();
+    return (await fetch('/admin/pages/wordpress-import', {
+      method:'POST', headers:{'Content-Type':'application/xml','X-Dusk-CSRF':csrf}, body:source,
+    })).status;
+  }, wxr([sourcePost]));
+  assert.equal(refusedDifferent,409);
+  await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
+  await activeScreen.getByText('Drafts imported: 2', { exact: true }).waitFor();
+  const imported = await page.evaluate(async ([pageSlug,postSlug]) => {
+    const result = [];
+    for (const [collection,slug] of [['pages',pageSlug],['posts',postSlug]]) {
+      const { pages } = await (await fetch('/admin/'+collection)).json();
+      const item = pages.find(document=>document.slug===slug);
+      const { draft } = await (await fetch('/admin/'+collection+'/'+item.id)).json();
+      result.push({published:item.published,rendered:(await fetch('/'+collection+'/'+slug)).status,blocks:draft.blocks});
+    }
+    return result;
+  }, [sourcePage.slug,sourcePost.slug]);
+  for (const item of imported) {
+    assert.equal(item.published,false);
+    assert.equal(item.rendered,404);
+    assert.deepEqual(item.blocks,[{type:'paragraph',value:'Text imported as a native block.',alt:''}]);
+  }
+  step = 'roll back a WordPress import when an existing slug conflicts';
+  await reviewFile([{title:'Must be rolled back',slug:'wxr-rollback',type:'page'},sourcePage]);
+  await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
+  await activeScreen.getByText(/The import created no drafts\./).waitFor();
+  const remaining = await page.evaluate(async () => (await (await fetch('/admin/pages')).json()).pages);
+  assert(!remaining.some(document=>document.slug==='wxr-rollback'));
   if (adminEvidence) {
     await screen('dashboard');
     await page.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();

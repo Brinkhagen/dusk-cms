@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { copy } from './copy';
 
 export type ContentBlock = { type: 'hero' | 'heading' | 'subheading' | 'paragraph' | 'image' | 'link'; value: string };
+export type EditableBlock = ContentBlock & { editorId: string };
+export function editableBlock({ type, value }: ContentBlock): EditableBlock {
+  return { type, value, editorId: crypto.randomUUID() };
+}
 const maxBlocks = 80;
 type Choice = { id: string; width: number; height: number; alt: string };
 
 export function ContentBlocksEditor({ blocks, onChange, disabled }: {
-  blocks: ContentBlock[];
-  onChange: (blocks: ContentBlock[]) => void;
+  blocks: EditableBlock[];
+  onChange: (blocks: EditableBlock[]) => void;
   disabled: boolean;
 }) {
   const [images, setImages] = useState<Choice[]>([]);
@@ -15,6 +19,18 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const controls = useRef<HTMLFieldSetElement>(null);
+  const moved = useRef<{ id: string; direction: number } | null>(null);
+  useLayoutEffect(() => {
+    const pending = moved.current;
+    if (!pending) return;
+    moved.current = null;
+    const row = controls.current?.querySelector(`[data-block="${pending.id}"]`);
+    const button = row?.querySelector<HTMLButtonElement>(`[data-move="${pending.direction}"]:not(:disabled)`)
+      ?? row?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)');
+    button?.focus();
+  }, [blocks]);
 
   async function loadImages(cursor?: string) {
     setLoading(true);
@@ -35,7 +51,7 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
   }
 
   function add(type: ContentBlock['type']) {
-    onChange([...blocks, { type, value: '' }]);
+    onChange([...blocks, editableBlock({ type, value: '' })]);
     if (type === 'image' && !loading) void loadImages();
   }
 
@@ -52,14 +68,18 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
     const next = [...blocks];
     const target = index + shift;
     [next[index], next[target]] = [next[target], next[index]];
+    moved.current = { id: next[target].editorId, direction: shift };
+    setAnnouncement(copy.blockMoved.replace('{position}', String(target + 1)).replace('{total}', String(next.length)));
     onChange(next);
   }
 
   return (
-    <fieldset className="grid gap-3">
+    <fieldset className="grid gap-3" ref={controls}>
       <legend className="font-semibold">{copy.contentBlocks}</legend>
+      <p className="sr-only" role="status">{announcement}</p>
       {failed && <p role="alert">{copy.mediaLoadError}</p>}
-      {blocks.map((block, index) => <div key={index} className="grid gap-2 rounded-lg border border-line p-3">
+      {blocks.map((block, index) => <div key={block.editorId} data-block={block.editorId}
+        className="grid gap-2 rounded-lg border border-line p-3">
         {(block.type === 'hero' || block.type === 'heading' || block.type === 'subheading') && <label className="grid gap-1">
           {block.type === 'hero' ? copy.blockHero : block.type === 'heading' ? copy.blockHeading : copy.blockSubheading}
           <input className="control" required maxLength={400} value={block.value}
@@ -79,11 +99,11 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
               onChange={(event) => replace(index, block.value.split('\n')[0] + '\n' + event.target.value)} />
           </label>
         </div>}
-        {block.type === 'paragraph' && <label className="grid gap-1">
-          {copy.blockParagraph}
-          <textarea className="control min-h-24" required maxLength={4000} value={block.value}
+        {block.type === 'paragraph' && <div className="grid gap-1">
+          <label htmlFor={`paragraph-${block.editorId}`}>{copy.blockParagraph}</label>
+          <textarea id={`paragraph-${block.editorId}`} className="control min-h-24" required maxLength={4000} value={block.value}
             onChange={(event) => replaceText(index, event.target, 2000)} />
-        </label>}
+        </div>}
         {block.type === 'image' && <label className="grid gap-1">
           {copy.blockImage}
           <select className="control" required value={block.value} onChange={(event) => replace(index, event.target.value)}>
@@ -96,9 +116,9 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
           </select>
         </label>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="control" disabled={disabled || index === 0}
+          <button type="button" className="control" data-move="-1" disabled={disabled || index === 0}
             onClick={() => move(index, -1)}>{copy.moveBlockUp}</button>
-          <button type="button" className="control" disabled={disabled || index === blocks.length - 1}
+          <button type="button" className="control" data-move="1" disabled={disabled || index === blocks.length - 1}
             onClick={() => move(index, 1)}>{copy.moveBlockDown}</button>
           <button type="button" className="control" disabled={disabled}
             onClick={() => onChange(blocks.filter((_, position) => position !== index))}>{copy.removeBlock}</button>
