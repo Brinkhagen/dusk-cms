@@ -49,6 +49,16 @@ final readonly class AdminBoundary
             return;
         }
 
+        $demo = getenv('DUSK_DEMO_ID', true);
+        if (
+            is_string($demo) && preg_match('/\A[a-f0-9]{32}\z/', $demo) === 1
+            && in_array($request->attributes->get('_route'), ['admin_trusted_reference', 'admin_reviewed_php'], true)
+        ) {
+            $event->setResponse(AdminController::error(403));
+
+            return;
+        }
+
         try {
             if ($this->setup->installedAttempt() === null) {
                 $event->setResponse(AdminController::error(404));

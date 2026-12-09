@@ -81,6 +81,18 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/", host=INSTANCE + ".demo.test")[0], 410)
         self.assertEqual(len(self.requests), 1)
 
+    def test_portal_images_are_local_read_only_assets(self):
+        for profile in ("default", "horizon", "studio", "journal"):
+            path = f"/portal/{profile}.webp"
+            status, headers, body = self.request("HEAD", path)
+            self.assertEqual(status, 200)
+            self.assertEqual(dict(headers)["Content-Type"], "image/webp")
+            self.assertGreater(int(dict(headers)["Content-Length"]), 1024)
+            self.assertEqual(body, "")
+            self.assertEqual(self.request("POST", path)[0], 404)
+        self.assertEqual(self.request("HEAD", "/portal/unlisted.webp")[0], 404)
+        self.assertEqual(self.requests, [])
+
     def test_upstream_disconnect_returns_a_bounded_gateway_error(self):
         self.server.broker = lambda _: {"route": {"expires": int(time.time()) + 60}}
         destination = self.server.run / "sites" / INSTANCE

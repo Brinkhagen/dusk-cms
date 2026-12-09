@@ -9,7 +9,6 @@ use Dusk\Content\Domain\PageDraft;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Domain\SeoFields;
 use Dusk\Media\Infrastructure\MediaLibrary;
-use Dusk\Theme\Domain\SiteAppearance;
 use Dusk\Theme\Domain\StandardTheme;
 use Symfony\Component\Uid\Uuid;
 
@@ -25,7 +24,8 @@ final readonly class SampleSite
      */
     private function __construct(
         public StandardTheme $theme,
-        public SiteAppearance $appearance,
+        public string $name,
+        public string $logo,
         public array $documents,
         public array $media,
     ) {
@@ -39,8 +39,9 @@ final readonly class SampleSite
         }
         $directory = __DIR__ . '/content/' . $key;
         $manifest = json_decode(self::read($directory . '/site.json', 65536), true, depth: 8, flags: JSON_THROW_ON_ERROR);
-        $appearance = new SiteAppearance($manifest['name']);
-        $media = [];
+        $namespace = Uuid::fromString('a688a13b-fb43-503d-8ca6-b147bea4d577');
+        $logo = Uuid::v5($namespace, "$key:site-logo")->toRfc4122();
+        $media = [$logo => ['bytes' => self::read($directory . '/logo.webp', 32768), 'alt' => $manifest['name']]];
         $references = [];
         foreach ($manifest['images'] as $image => $labels) {
             if (preg_match('/\A[a-z]+(?:-[a-z]+)*\z/', $image) !== 1) {
@@ -49,8 +50,7 @@ final readonly class SampleSite
             $bytes = self::read($directory . '/' . $image . '.webp', MediaLibrary::MAX_BYTES);
             foreach (ContentLanguage::cases() as $language) {
                 $locale = $language->value;
-                $id = Uuid::v5(Uuid::fromString('a688a13b-fb43-503d-8ca6-b147bea4d577'), "$key:$image:$locale")
-                    ->toRfc4122();
+                $id = Uuid::v5($namespace, "$key:$image:$locale")->toRfc4122();
                 $alt = $labels[$locale];
                 if (!is_string($alt) || trim($alt) === '' || !mb_check_encoding($alt, 'UTF-8') || mb_strlen($alt) > 200) {
                     throw new InvalidArgumentException('Invalid sample alternative text.');
@@ -84,7 +84,7 @@ final readonly class SampleSite
             $documents[] = ['kind' => $kind, 'translations' => $translations];
         }
 
-        return new self($theme, $appearance, $documents, $media);
+        return new self($theme, $manifest['name'], $logo, $documents, $media);
     }
 
     private static function read(string $path, int $limit): string

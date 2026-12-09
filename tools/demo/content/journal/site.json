@@ -8,6 +8,10 @@
     "workboat": {
       "en": "Weathered green workboat tied with a thick rope beside the quay",
       "de": "Verwittertes grünes Arbeitsboot mit dickem Tau an der Kaimauer"
+    },
+    "winter-harbour": {
+      "en": "Small boats moored upstream in a winter harbour",
+      "de": "Flussaufwärts vertäute kleine Boote in einem winterlichen Hafen"
     }
   },
   "documents": [
@@ -48,6 +52,26 @@
         "lead": "Unsere Geschichten beginnen mit einem beobachtbaren Detail: einem Weg, einer Reparatur, einer Gezeitenänderung oder einem Handgriff, der zur täglichen Arbeit gehört.",
         "heading": "Quer durch eine Ausgabe lesen",
         "detail": "Beginne mit der aktuellen Geschichte und folge einer Kategorie zu verwandten Beiträgen. Die Themen unter jedem Artikel führen zurück ins Archiv. Unsere Bilder wurden für diese fiktiven Schauplätze geschaffen. Sie zeigen eine Atmosphäre und dokumentieren keine tatsächlichen Ereignisse.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "corrections",
+        "title": "Corrections and sources",
+        "lead": "How Quayline checks reporting and makes later corrections visible.",
+        "heading": "What we change after publication",
+        "detail": "We keep a dated note beside any correction that changes the meaning or chronology of a story. Spelling fixes may be made silently. When an estimate replaces a preliminary count, the note identifies the earlier count and explains the change.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "korrekturen",
+        "title": "Korrekturen und Quellen",
+        "lead": "So prüft Quayline seine Berichte und macht spätere Korrekturen sichtbar.",
+        "heading": "Was wir nach der Veröffentlichung ändern",
+        "detail": "Wenn eine Korrektur Bedeutung oder zeitliche Abfolge eines Beitrags ändert, vermerken wir sie mit Datum im Artikel. Rechtschreibfehler können wir still korrigieren. Ersetzt eine Schätzung eine vorläufige Zählung, erklären wir die Änderung und nennen den früheren Wert.",
         "topic": ""
       }
     },
@@ -109,6 +133,26 @@
         "heading": "Ein Weg, der offen bleibt",
         "detail": "Die Verbindung folgt der alten Betriebsstraße. Sie ist noch breit genug für einen Lieferwagen, dient aber auch als Fuß- und Radweg zwischen Bahnhof und Wasser. Abends fallen die Spiegelungen stärker auf als die Markierungen. Das Licht an jeder Tür macht den langen Kai zu einer Folge kurzer Wegstücke.",
         "topic": "orte"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "winter-harbour",
+      "en": {
+        "slug": "winter-moorings",
+        "title": "How the quay changes in winter",
+        "lead": "Winter moorings move the work of the quay upstream. We followed the crews who mark the shorter route.",
+        "heading": "A route built around daylight",
+        "detail": "At the first low tide of the week, the crew checks ladders and fastenings before moving the marker floats. Work pauses at dusk. The next morning starts with a second inspection so the marked route matches the shift in water level.",
+        "topic": "harbour"
+      },
+      "de": {
+        "slug": "winterliegeplaetze",
+        "title": "Wie sich der Kai im Winter verändert",
+        "lead": "Mit den Winterliegeplätzen wandert die Arbeit am Kai flussaufwärts. Wir haben die Mannschaft begleitet, die den kürzeren Weg markiert.",
+        "heading": "Eine Route nach Tageslicht",
+        "detail": "Beim ersten Niedrigwasser der Woche prüft die Mannschaft Leitern und Befestigungen, bevor sie die Markierungsbojen versetzt. Bei Einbruch der Dunkelheit endet die Arbeit. Am nächsten Morgen folgt eine zweite Kontrolle, damit der markierte Weg zum geänderten Wasserstand passt.",
+        "topic": "hafen"
       }
     }
   ]

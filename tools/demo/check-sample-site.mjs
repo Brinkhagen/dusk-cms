@@ -11,12 +11,12 @@ const data = JSON.parse(readFileSync(manifest, 'utf8'));
 const evidence = process.env.DUSK_DEMO_EVIDENCE_DIRECTORY;
 if (evidence) mkdirSync(evidence, { recursive: true });
 
-function archiveDocument(path) {
+function archiveEntry(path) {
   const extracted = spawnSync('python3', ['-c',
     'import sys, zipfile; sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))',
-    archive, path], { encoding: 'utf8' });
+    archive, path]);
   assert.equal(extracted.status, 0);
-  return JSON.parse(extracted.stdout);
+  return extracted.stdout;
 }
 
 const browser = await chromium.launch({
@@ -35,8 +35,11 @@ try {
     assert.equal(await page.locator('html').getAttribute('lang'), locale);
     assert.equal(await page.locator('body').getAttribute('data-standard-theme'), `brinkhagen.${profile}`);
     assert.equal((await page.locator('.wordmark').textContent()).trim(), data.name);
-    assert.equal(await page.locator('h1').innerText(),
-      profile === 'default' ? (locale === 'de' ? 'Startseite' : 'Home') : data.name);
+    assert.equal(await page.locator('h1').innerText(), data.name);
+    assert.equal(await page.locator('.wordmark img').getAttribute('src'), '/site-logo');
+    const logo = await fetch(new URL('/site-logo', origin));
+    assert.equal(logo.headers.get('content-type'), 'image/webp');
+    assert.deepEqual(Buffer.from(await logo.arrayBuffer()), archiveEntry('branding/logo.webp'));
     await page.locator('#content img').first().waitFor();
     assert.ok(await page.locator('#content img').first().evaluate((image) => image.naturalWidth === 1440));
     for (const colorScheme of ['light', 'dark']) {
@@ -44,9 +47,16 @@ try {
       const { violations } = await new AxeBuilder({ page }).setLegacyMode()
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(violations.map(({ id }) => id), []);
-      if (evidence) await page.screenshot({
-        path: join(evidence, `${profile}-home-${locale}-1440-${colorScheme}.png`), fullPage: true,
-      });
+      if (evidence) {
+        for (const width of [1440, 768, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          assert.ok(await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth));
+          await page.screenshot({
+            path: join(evidence, `${profile}-home-${locale}-${width}-${colorScheme}.png`), fullPage: true,
+          });
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
+      }
     }
     await page.setViewportSize({ width: 390, height: 900 });
     assert.ok(await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth));
@@ -62,7 +72,7 @@ try {
       const otherPrefix = locale === 'de' ? '' : '/de';
       const listing = document.kind === 'post' ? 'posts' : 'pages';
       const route = `/${listing}/`;
-      const transfer = archiveDocument(`${locale}/${document.kind}/${current.slug}.json`);
+      const transfer = JSON.parse(archiveEntry(`${locale}/${document.kind}/${current.slug}.json`));
       assert.equal(transfer.title, current.title);
       assert.equal(transfer.body, current.lead);
       assert.equal((await page.goto(origin + prefix + route + current.slug)).status(), 200);

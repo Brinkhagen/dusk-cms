@@ -11,6 +11,7 @@ use Dusk\Identity\Infrastructure\OwnerCredentials;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
 use Dusk\Media\Infrastructure\MediaLibrary;
 use Dusk\Shared\Infrastructure\Database\DatabaseConfigFile;
+use Dusk\Theme\Domain\SiteAppearance;
 use Dusk\Theme\Infrastructure\Navigation;
 use Dusk\Theme\Infrastructure\SiteIdentity;
 use Dusk\Theme\Infrastructure\StandardThemeSettings;
@@ -69,7 +70,7 @@ try {
         }
     }
 
-    $publication = $media->importWith(
+    [$publication, $logo] = $media->importWith(
         $sample->media,
         $actor,
         static function (Connection $transaction, array $newMedia) use ($sample, $pages, $actor): array {
@@ -100,7 +101,7 @@ try {
                 }
             }
 
-            return $entries;
+            return [$entries, $newMedia[$sample->logo]];
         },
     );
     $destinations = [];
@@ -114,7 +115,8 @@ try {
         }
     }
     if (
-        !$identity->save(0, $sample->appearance) || !$navigation->save(0, array_values($destinations))
+        !$identity->save(0, new SiteAppearance(name: $sample->name, logo: $logo))
+        || !$navigation->save(0, array_values($destinations))
         || !$themes->change(0, $sample->theme, 'activate', null)
     ) {
         throw new RuntimeException('The sample appearance changed unexpectedly.');

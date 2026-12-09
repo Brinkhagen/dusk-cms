@@ -8,6 +8,8 @@ server {
     server_name demo.duskcms.org *.demo.duskcms.org;
     ssl_certificate /etc/dusk-demo/fullchain.pem;
     ssl_certificate_key /etc/dusk-demo/privkey.pem;
+    ssl_client_certificate /etc/dusk-demo/review-ca.pem;
+    ssl_verify_client on;
     ssl_protocols TLSv1.2 TLSv1.3;
     add_header Strict-Transport-Security "max-age=31536000" always;
     access_log off;

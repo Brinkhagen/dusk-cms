@@ -15,10 +15,12 @@ PORT = 4449
 DOMAIN = "demo.test"
 
 
-def curl(tls, url, *args):
+def curl(tls, url, *args, authenticated=True):
+    review = ["--cert", str(tls.with_name("review.pem")), "--key", str(tls.with_name("review.key"))]
     return subprocess.run(
         ["curl", "--silent", "--show-error", "--noproxy", "*", "--cacert", str(tls),
-         "--resolve", f"{DOMAIN}:{PORT}:127.0.0.1", "--max-time", "5", *args, url],
+         "--resolve", f"{DOMAIN}:{PORT}:127.0.0.1", "--max-time", "5",
+         *(review if authenticated else []), *args, url],
         check=True, capture_output=True, text=True,
     ).stdout
 
@@ -30,10 +32,15 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
                     "-subj", f"/CN={DOMAIN}", "-addext", f"subjectAltName=DNS:{DOMAIN},DNS:*.{DOMAIN}",
                     "-keyout", str(key), "-out", str(cert)], check=True, capture_output=True)
+    review = work / "review.pem"
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                    "-subj", "/CN=DUSK fixture review", "-keyout", str(work / "review.key"), "-out", str(review)],
+                   check=True, capture_output=True)
     gateway_path = work / "gateway.sock"
     source = (ROOT / "nginx.conf.example").read_text().replace("listen 443 ssl;", f"listen 127.0.0.1:{PORT} ssl;")
     source = source.replace("demo.duskcms.org", DOMAIN)
     source = source.replace("/etc/dusk-demo/fullchain.pem", str(cert)).replace("/etc/dusk-demo/privkey.pem", str(key))
+    source = source.replace("/etc/dusk-demo/review-ca.pem", str(review))
     source = source.replace("/run/dusk-demo-edge/gateway.sock", str(gateway_path))
     config = work / "nginx.conf"
     paths = "\n".join(f"{name}_temp_path {work / name};" for name in
@@ -64,6 +71,9 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
             else:
                 raise RuntimeError("The private TLS ingress did not respond.")
             assert "200 OK" in page and "DUSK CMS ausprobieren" in page
+            denied = curl(cert, url + "/de/", "--output", "/dev/null", "--write-out", "%{http_code}",
+                          authenticated=False)
+            assert denied == "400"
             assert "strict-transport-security:" in page.lower()
             cookie = re.search(r"^Set-Cookie: ([^;]+)", page, re.MULTILINE | re.IGNORECASE)[1]
             form = re.search(r'name="form" value="([^"]+)"', page)[1]

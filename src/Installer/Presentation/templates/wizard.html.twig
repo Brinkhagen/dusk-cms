@@ -1,39 +1,45 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Set up DUSK</title>
-  <link rel="stylesheet" href="/styles/setup.css">
-</head>
-<body>
-  <main>
-    <h1>Set up DUSK</h1>
-    <form action="/setup" method="post">
+{% extends 'setup-layout.html.twig' %}
+{% block preferences %}
+    <nav class="setup-preferences" aria-label="{{ locale == 'de' ? 'Anzeige' : 'Display preferences' }}">
+      <details>
+        <summary aria-label="{{ locale == 'de' ? 'Sprache: Deutsch' : 'Language: English' }}">{{ locale|upper }}</summary>
+        <a href="/setup?lang=en&amp;appearance={{ mode }}" lang="en"{% if locale == 'en' %} aria-current="true"{% endif %}>English</a>
+        <a href="/setup?lang=de&amp;appearance={{ mode }}" lang="de"{% if locale == 'de' %} aria-current="true"{% endif %}>Deutsch</a>
+      </details>
+      <details>
+        <summary>{{ locale == 'de' ? 'Darstellung' : 'Appearance' }}</summary>
+        {% set modes = locale == 'de' ? {system: 'System', light: 'Hell', dark: 'Dunkel'} : {system: 'System', light: 'Light', dark: 'Dark'} %}
+        {% for key, label in modes %}
+          <a href="/setup?lang={{ locale }}&amp;appearance={{ key }}"{% if mode == key %} aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </details>
+    </nav>
+{% endblock %}
+{% block content %}
+    <h1>{{ locale == 'de' ? 'DUSK einrichten' : 'Set up DUSK' }}</h1>
+    <form action="{{ setupPath }}" method="post">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       {% if install %}
         <fieldset>
-          <legend>Database connection</legend>
-          <p>Use a local, dedicated MariaDB or MySQL database with an unused table prefix.</p>
+          <legend>{{ locale == 'de' ? 'Datenbankverbindung' : 'Database connection' }}</legend>
+          <p>{{ locale == 'de' ? 'Verwende eine lokale, eigene MariaDB- oder MySQL-Datenbank mit einem ungenutzten Tabellenpräfix.' : 'Use a local, dedicated MariaDB or MySQL database with an unused table prefix.' }}</p>
           <p><label>Host <input name="host" value="localhost" required maxlength="253"></label></p>
           <p><label>Port <input name="port" value="3306" inputmode="numeric" pattern="[0-9]{1,5}" required></label></p>
-          <p><label>Database <input name="database" required maxlength="64"></label></p>
-          <p><label>Username <input name="username" required maxlength="128"></label></p>
-          <p><label>Database password <input type="password" name="database_password" autocomplete="off" required maxlength="1024"></label></p>
-          <p><label>Table prefix <input name="prefix" value="dusk_" required maxlength="32"></label></p>
+          <p><label>{{ locale == 'de' ? 'Datenbank' : 'Database' }} <input name="database" required maxlength="64"></label></p>
+          <p><label>{{ locale == 'de' ? 'Benutzername' : 'Username' }} <input name="username" required maxlength="128"></label></p>
+          <p><label>{{ locale == 'de' ? 'Datenbankpasswort' : 'Database password' }} <input type="password" name="database_password" autocomplete="off" required maxlength="1024"></label></p>
+          <p><label>{{ locale == 'de' ? 'Tabellenpräfix' : 'Table prefix' }} <input name="prefix" value="dusk_" required maxlength="32"></label></p>
         </fieldset>
         <fieldset>
-          <legend>First administrator</legend>
-          <p><label>Email <input type="email" name="email" autocomplete="username" required maxlength="254"></label></p>
-          <p><label>Password <input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="1024"></label></p>
+          <legend>{{ locale == 'de' ? 'Erstes Administratorkonto' : 'First administrator' }}</legend>
+          <p><label>{{ locale == 'de' ? 'E-Mail' : 'Email' }} <input type="email" name="email" autocomplete="username" required maxlength="254"></label></p>
+          <p><label>{{ locale == 'de' ? 'Passwort' : 'Password' }} <input type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="1024"></label></p>
         </fieldset>
-        <button type="submit">Install DUSK</button>
+        <button type="submit">{{ locale == 'de' ? 'DUSK installieren' : 'Install DUSK' }}</button>
       {% else %}
-        <p>Enter the one-time setup token you prepared privately.</p>
-        <p><label>Setup token <input type="password" name="token" autocomplete="off" required minlength="64" maxlength="64"></label></p>
-        <button type="submit">Continue</button>
+        <p>{{ locale == 'de' ? 'Gib den einmaligen Einrichtungsschlüssel ein, den du privat vorbereitet hast.' : 'Enter the one-time setup token you prepared privately.' }}</p>
+        <p><label>{{ locale == 'de' ? 'Einrichtungsschlüssel' : 'Setup token' }} <input type="password" name="token" autocomplete="off" required minlength="64" maxlength="64"></label></p>
+        <button type="submit">{{ locale == 'de' ? 'Weiter' : 'Continue' }}</button>
       {% endif %}
     </form>
-  </main>
-</body>
-</html>
+{% endblock %}
