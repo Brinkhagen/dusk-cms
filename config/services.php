@@ -167,6 +167,7 @@ return static function (ContainerConfigurator $container): void {
             service(Pages::class),
             service(PortableMedia::class),
             service(MediaLibrary::class),
+            service(DefaultTheme::class),
         ])
         ->tag('controller.service_arguments');
     $container->services()

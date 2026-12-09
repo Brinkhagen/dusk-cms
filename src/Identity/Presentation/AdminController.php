@@ -245,7 +245,7 @@ final readonly class AdminController
             headers: self::HEADERS + [
                 'Content-Type' => 'text/html; charset=UTF-8',
                 'Content-Security-Policy' => "default-src 'none'; script-src 'self'; style-src 'self';"
-                    . " img-src 'self'; connect-src 'self';"
+                    . " img-src 'self'; connect-src 'self'; frame-src 'self';"
                     . " frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
             ],
         );

@@ -18,6 +18,8 @@ use Dusk\Content\Infrastructure\WordPressAssessment;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Media\Infrastructure\MediaLibrary;
+use Dusk\Theme\Domain\ThemeView;
+use Dusk\Theme\Presentation\DefaultTheme;
 use InvalidArgumentException;
 use JsonException;
 use OutOfBoundsException;
@@ -40,6 +42,7 @@ final readonly class AdminPagesController
         private Pages $pages,
         private PortableMedia $portableMedia,
         private MediaLibrary $media,
+        private DefaultTheme $theme,
     ) {
     }
 
@@ -57,6 +60,9 @@ final readonly class AdminPagesController
             }
             $action = $request->attributes->get('action');
             if ($request->getRealMethod() !== 'POST') {
+                if ($action === 'preview' && $id !== null) {
+                    return $this->preview($request, $id, $kind, $language);
+                }
                 if ($action === 'export' && $id !== null) {
                     return $this->export($id, $kind, $language);
                 }
@@ -113,6 +119,38 @@ final readonly class AdminPagesController
         } catch (Throwable) {
             return AdminController::error(503);
         }
+    }
+
+    private function preview(Request $request, string $id, ContentKind $kind, ContentLanguage $language): Response
+    {
+        if (!Uuid::isValid($id, Uuid::FORMAT_RFC_4122)) {
+            return AdminController::error(400);
+        }
+
+        $draft = $this->pages->draft($id, $kind, $language);
+        if ($draft === null) {
+            return AdminController::error(404);
+        }
+
+        $article = $kind === ContentKind::Post;
+        $draft['metadata'] = [
+            'title' => $draft['title'],
+            'description' => '',
+            'canonical' => null,
+            'alternate' => null,
+            'article' => $article,
+            'schema' => $article ? 'https://schema.org/Article' : 'https://schema.org/WebPage',
+            'index' => false,
+            'image' => null,
+        ];
+
+        return $this->theme->render(
+            ThemeView::Document,
+            $draft,
+            $request->getPathInfo(),
+            language: $language,
+            draftPreview: true,
+        );
     }
 
     private function assessWordPress(Request $request): Response

@@ -5,6 +5,7 @@ import { copy } from './copy';
 import { ContentBlocksEditor } from './ContentBlocksEditor';
 import type { ContentBlock } from './ContentBlocksEditor';
 import { WordPressAssessment } from './WordPressAssessment';
+import { DraftPreview } from './DraftPreview';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean; translated: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
@@ -255,7 +256,7 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
 
   return (
     <section aria-labelledby={`${formId}-pages-title`} aria-busy={busy}
-      className="mt-6 grid max-w-2xl gap-4 rounded-xl border border-line bg-surface p-6">
+      className="mt-6 grid max-w-2xl gap-4 rounded-xl border border-line bg-surface p-6 has-[iframe]:max-w-none">
       <h2 id={`${formId}-pages-title`} className="text-xl font-semibold">{copy.publishing}</h2>
       {!fixedCollection && <div className="flex flex-wrap gap-2">
         <button type="button" className="control" disabled={busy} aria-pressed={collection === 'pages'}
@@ -287,7 +288,7 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
           setTranslation(undefined);
           void load(undefined, !result.trashed);
         }}>{result.trashed ? copy.activeContent : copy.pageTrash}</button>
-        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : translation?.id ?? 'new'} className="grid gap-3"
+        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : translation?.id ?? 'new'} className="grid max-w-2xl gap-3"
           ref={draftForm} method="post" onInput={() => { edited.current = true; }}
           action={editing ? `${adminPath}/${editing.id}` : adminPath} onSubmit={create}>
           {translation && <p role="status">{copy.translatingContent} <strong>{translation.title}</strong></p>}
@@ -349,6 +350,8 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
               onClick={() => { if (mayDiscard()) { setEditing(null); setBlocks([]); setError(''); } }}>{copy.cancelPageEdit}</button>}
           </div>
         </form>}
+        {!result.trashed && editing && <DraftPreview key={editing.revision}
+          path={localePath(`${adminPath}/${editing.id}/preview`, language)} />}
         {!result.trashed && <details>
           <summary>{copy.pageTransferTitle}</summary>
           <form className="mt-3 grid gap-3" onSubmit={(event) => void importDraft(event)}>

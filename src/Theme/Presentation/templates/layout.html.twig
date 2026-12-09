@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% if metadata is defined %}{{ metadata.title }}{% else %}{% block title %}{% endblock %}{% endif %}</title>
     {% if metadata is defined %}
-      <meta name="robots" content="{{ metadata.index ? 'index, follow' : 'noindex, follow' }}">
+      <meta name="robots" content="{{ draftPreview ? 'noindex, nofollow' : (metadata.index ? 'index, follow' : 'noindex, follow') }}">
       {% if metadata.description %}
         <meta name="description" content="{{ metadata.description }}">
         <meta property="og:description" content="{{ metadata.description }}">
