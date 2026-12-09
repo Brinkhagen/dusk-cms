@@ -1,5 +1,6 @@
 """Verify the nginx example over local TLS without changing any installed service."""
 
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -42,11 +43,16 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
     source = source.replace("/etc/dusk-demo/fullchain.pem", str(cert)).replace("/etc/dusk-demo/privkey.pem", str(key))
     source = source.replace("/etc/dusk-demo/review-ca.pem", str(review))
     source = source.replace("/run/dusk-demo-edge/gateway.sock", str(gateway_path))
+    # The unprivileged fixture uses a non-standard port. Normalize only its exact browser origin.
+    source = source.replace("proxy_set_header Host $host;", f"proxy_set_header Host {DOMAIN};\n"
+                            "proxy_set_header Origin $dusk_fixture_origin;")
     config = work / "nginx.conf"
     paths = "\n".join(f"{name}_temp_path {work / name};" for name in
                       ("client_body", "proxy", "fastcgi", "uwsgi", "scgi"))
     config.write_text(f"pid {work / 'nginx.pid'};\nerror_log {work / 'error.log'};\n"
-                      f"events {{ worker_connections 64; }}\nhttp {{\n{paths}\n{source}\n}}\n")
+                      f"events {{ worker_connections 64; }}\nhttp {{\n{paths}\n"
+                      f'map $http_origin $dusk_fixture_origin {{ default $http_origin; '
+                      f'"https://127.0.0.1:{PORT}" "https://{DOMAIN}"; }}\n{source}\n}}\n')
     with Gateway(str(gateway_path), DOMAIN, work) as gateway:
         def broker(message, timeout=3):
             assert message["action"] == "provision" and message["address"] == "127.0.0.1"
@@ -75,12 +81,16 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
                           authenticated=False)
             assert denied == "400"
             assert "strict-transport-security:" in page.lower()
+            if os.environ.get("DUSK_INGRESS_BROWSER") == "1":
+                subprocess.run(["node", str(ROOT / "check-ingress-browser.mjs"),
+                                str(PORT), str(review), str(work / "review.key")], check=True)
             cookie = re.search(r"^Set-Cookie: ([^;]+)", page, re.MULTILINE | re.IGNORECASE)[1]
             form = re.search(r'name="form" value="([^"]+)"', page)[1]
             data = urlencode({"profile": "horizon", "form": form})
             created = curl(cert, url + "/de/start", "--include", "--header", "Origin: https://demo.test",
                            "--header", "X-Dusk-Client-IP: 192.0.2.1", "--cookie", cookie, "--data", data)
             assert "201 Created" in created and "no-store" in created.lower() and "DUSK-Anmeldung öffnen" in created
+            assert "referrer-policy: no-referrer" in created.lower()
             rejected = curl(cert, url + "/de/start", "--include", "--header", "Origin: https://demo.test",
                             "--cookie", cookie, "--data", data)
             assert "403 Forbidden" in rejected
