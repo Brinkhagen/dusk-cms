@@ -23,6 +23,33 @@ final readonly class Pages
     {
     }
 
+    /** @return array{pages: int, posts: int} */
+    public function publishedCounts(): array
+    {
+        $config = $this->configuration->resolve();
+        $items = $config->table('content_items');
+        $translations = $config->table('content_translations');
+        $revisions = $config->table('content_revisions');
+        $trash = $config->table('content_trash');
+        $connection = DatabaseConnection::open($config);
+        try {
+            $counts = $connection->fetchAllKeyValue(
+                "SELECT i.content_type, COUNT(*) FROM $items i
+                 WHERE EXISTS (SELECT 1 FROM $translations t
+                    JOIN $revisions r ON r.translation_id = t.id AND r.id = t.published_revision_id
+                    LEFT JOIN $trash x ON x.translation_id = t.id
+                    WHERE t.item_id = i.id AND x.translation_id IS NULL)
+                 GROUP BY i.content_type",
+            );
+            $pages = $counts[ContentKind::Page->value] ?? 0;
+            $posts = $counts[ContentKind::Post->value] ?? 0;
+
+            return ['pages' => is_numeric($pages) ? (int) $pages : 0, 'posts' => is_numeric($posts) ? (int) $posts : 0];
+        } finally {
+            $connection->close();
+        }
+    }
+
     public function create(
         PageDraft $draft,
         string $actor,

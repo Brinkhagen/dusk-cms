@@ -110,6 +110,10 @@ On December 9, 2026, the proposed demo hostname did not resolve and no dedicated
 was available on the development server. Hosted ingress, restart, resource and isolation acceptance
 remain open under [#75](https://github.com/Brinkhagen/dusk-cms/issues/75).
 
+[#95](https://github.com/Brinkhagen/dusk-cms/issues/95) tracks the shared premium administrative shell,
+dedicated permission-aware views, compact language controls and visual acceptance of the four sample sites.
+The same shared administration will serve normal installations and the isolated demo.
+
 The demo must enforce tenant and resource boundaries and have a tested, recoverable expiry/reset workflow before public
 access. Run security and abuse tests and obtain the maintainer's explicit launch approval. Keep `dev.duskcms.org`
 independent. The ordinary shared-hosting product does not depend on the demo or its enhanced hosting profile.

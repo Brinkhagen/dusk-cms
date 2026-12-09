@@ -224,10 +224,10 @@ german_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request "$base/de/pages/beispielseite")" == 200 ]]
 grep -Fq '<html lang="de">' "$temporary/body"
 grep -Fq "rel=\"canonical\" href=\"$DUSK_ADMIN_ORIGIN/de/pages/beispielseite\"" "$temporary/body"
-grep -Fq 'href="/pages/fixture-page" lang="en">English</a>' "$temporary/body"
+grep -Fq 'href="/pages/fixture-page" lang="en"' "$temporary/body"
 grep -Fq 'Deutscher Inhalt' "$temporary/body"
 [[ "$(request "$base/pages/fixture-page")" == 200 ]]
-grep -Fq 'href="/de/pages/beispielseite" lang="de">Deutsch</a>' "$temporary/body"
+grep -Fq 'href="/de/pages/beispielseite" lang="de"' "$temporary/body"
 [[ "$(request "$base/pages/beispielseite")" == 404 ]]
 [[ "$(request "$base/sitemap.xml")" == 200 ]]
 grep -Fq "<loc>$DUSK_ADMIN_ORIGIN/de/pages/beispielseite</loc>" "$temporary/body"

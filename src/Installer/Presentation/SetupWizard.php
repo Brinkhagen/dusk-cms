@@ -26,7 +26,8 @@ final readonly class SetupWizard
 {
     private const array HEADERS = [
         'Cache-Control' => 'no-store, private',
-        'Content-Security-Policy' => "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+        'Content-Security-Policy' => "default-src 'none'; style-src 'self'; form-action 'self';"
+            . " frame-ancestors 'none'; base-uri 'none'",
         'Content-Type' => 'text/html; charset=UTF-8',
         'Referrer-Policy' => 'strict-origin',
         'X-Content-Type-Options' => 'nosniff',

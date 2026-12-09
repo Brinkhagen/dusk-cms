@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light dark;
+  --dusk-canvas: light-dark(#f7f8fa, #111318);
+  --dusk-surface: light-dark(#ffffff, #1b1e25);
+  --dusk-raised: light-dark(#eff1f4, #262a33);
+  --dusk-ink: light-dark(#171a21, #f3f4f6);
+  --dusk-muted: light-dark(#526071, #b0b7c3);
+  --dusk-line: light-dark(#e2e5e9, #353b46);
+  --dusk-control: light-dark(#737d89, #737e90);
+  --dusk-action: light-dark(#20242d, #e9edf3);
+  --dusk-action-hover: light-dark(#343b47, #cdd5e1);
+  --dusk-on-action: light-dark(#ffffff, #171a21);
+  --dusk-focus: light-dark(#623dbc, #bc9cff);
+  --dusk-brand: light-dark(#643ac5, #bc9cff);
+  --dusk-danger: light-dark(#a92129, #fca5a5);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+
+:focus-visible { outline: 2px solid var(--dusk-focus); outline-offset: 3px; }

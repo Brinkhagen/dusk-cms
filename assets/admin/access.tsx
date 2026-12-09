@@ -2,6 +2,8 @@ import { AdminLanguagePicker } from './AdminLanguagePicker';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
+import brand from '../branding/logo.svg?no-inline';
+import { applyPreference, parsePreference, preferences, readPreference, savePreference } from './appearance';
 
 async function mutate(endpoint: string, credentials?: { email: string; password: string }) {
   const session = await fetch('/admin/session', { cache: 'no-store' });
@@ -26,6 +28,7 @@ async function mutate(endpoint: string, credentials?: { email: string; password:
 export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [preference, setPreference] = useState(readPreference);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -50,37 +53,55 @@ export function SignIn() {
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 px-4 py-8">
-      <div className="flex items-center gap-3">
-        <span className="brand-mark" aria-hidden="true">D</span>
-        <span className="font-bold">{copy.brand}</span>
+    <main className="auth-layout">
+      <div className="auth-tools">
+        <AdminLanguagePicker />
+        <label>
+          <span className="sr-only">{copy.appearance}</span>
+          <select className="control" value={preference} onChange={(event) => {
+            const value = parsePreference(event.target.value);
+            applyPreference(value);
+            savePreference(value);
+            setPreference(value);
+          }}>
+            {preferences.map((mode) => <option value={mode} key={mode}>{copy[mode]}</option>)}
+          </select>
+        </label>
       </div>
-      <form method="post" action="/admin/session" className="grid gap-4 rounded-xl border border-line bg-surface p-6" onSubmit={(event) => void submit(event)}>
-        <h1 className="text-2xl font-semibold">{copy.signIn}</h1>
-        <label className="grid gap-2">
+      <form method="post" action="/admin/session" aria-busy={busy}
+        className="auth-form grid min-w-0 gap-4" onSubmit={(event) => void submit(event)}>
+        <div className="mb-2 grid justify-items-center gap-2 text-center">
+          <img src={brand} alt={copy.brand} width="48" height="48" className="mb-2 size-12" />
+          <h1 className="text-2xl font-semibold tracking-tight">{copy.signIn}</h1>
+          <p className="text-sm text-muted">{copy.signInHint}</p>
+        </div>
+        <label className="grid gap-2 text-sm font-medium">
           {copy.email}
           <input className="control w-full" type="email" name="email" autoComplete="username" required maxLength={254} />
         </label>
-        <label className="grid gap-2">
+        <label className="grid gap-2 text-sm font-medium">
           {copy.password}
           <input className="control w-full" type="password" name="password"
             autoComplete="current-password" required maxLength={1024} />
         </label>
-        {error && <p role="alert">{copy.signInFailed}</p>}
-        <button className="control" disabled={busy}>{copy.signIn}</button>
+        {error && <p role="alert" className="text-sm text-[var(--dusk-danger)]">{copy.signInFailed}</p>}
+        <button className="primary-control mt-1" disabled={busy}>{busy ? copy.signingIn : copy.signIn}</button>
       </form>
-      <AdminLanguagePicker />
     </main>
   );
 }
 
-export function SignOut() {
+export function SignOut({ canLeave = () => true, onSignedOut }: {
+  canLeave?: () => boolean; onSignedOut?: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   async function submit() {
+    if (!canLeave()) return;
     setBusy(true);
     try {
       if (await mutate('/admin/logout')) {
+        onSignedOut?.();
         location.replace('/admin/login');
         return;
       }
@@ -99,13 +120,16 @@ export function SignOut() {
   );
 }
 
-export function ChangePassword() {
+export function ChangePassword({ canChange = () => true, onChanged }: {
+  canChange?: (form: HTMLFormElement) => boolean; onChanged?: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    if (!canChange(form)) return;
     const data = new FormData(form);
     const current = data.get('current_password');
     const password = data.get('password');
@@ -126,6 +150,7 @@ export function ChangePassword() {
         body: JSON.stringify({ current_password: current, password }),
       });
       if (result.status !== 204) throw new Error();
+      onChanged?.();
       location.replace('/admin/login');
     } catch {
       form.reset();

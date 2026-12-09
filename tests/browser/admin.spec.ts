@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const admin = '/build/admin/index.html';
-const canvas = { light: 'rgb(248, 250, 252)', dark: 'rgb(11, 13, 20)' };
+const canvas = { light: 'rgb(247, 248, 250)', dark: 'rgb(17, 19, 24)' };
 
 for (const width of [320, 768, 1024, 1440]) {
   for (const mode of ['light', 'dark'] as const) {
@@ -10,7 +10,7 @@ for (const width of [320, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
       await page.goto(admin);
-      await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
       await expect(page.locator('body')).toHaveCSS('background-color', canvas[mode]);
       expect(await page.locator('html').evaluate((element) => element.scrollWidth)).toBe(width);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -70,7 +70,7 @@ test('signs the owner in and out through the session API', async ({ page }) => {
   await page.route(/\/admin\/(session|logout)$/, async (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
-      await route.fulfill({ json: { csrf: authenticated ? 'logout-fixture' : 'login-fixture' } });
+      await route.fulfill({ json: { identity: authenticated ? { role: 'owner' } : null, csrf: authenticated ? 'logout-fixture' : 'login-fixture' } });
       return;
     }
     const token = request.headers()['x-dusk-csrf'];
@@ -99,7 +99,34 @@ test('signs the owner in and out through the session API', async ({ page }) => {
   await page.getByLabel('Password').fill('fixture-owner-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  await page.locator('summary[aria-label="Account"]').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   expect(authenticated).toBe(false);
+});
+
+test('keeps unsaved work while following routes and hides owner-only views for delegates', async ({ page }) => {
+  await page.route(/\/admin$/, async (route) => {
+    const shell = await route.fetch({ url: new URL(admin, route.request().url()).href });
+    const body = (await shell.text()).replaceAll('./assets/', '/build/admin/assets/');
+    await route.fulfill({ response: shell, body });
+  });
+  await page.route(/\/admin\/session$/, (route) =>
+    route.fulfill({ json: { identity: { role: 'administrator' }, csrf: 'session-fixture' } }));
+  await page.route(/\/admin\/pages\?/, (route) =>
+    route.fulfill({ json: { pages: [], before: null, csrf: 'content-fixture', trashed: false } }));
+
+  await page.goto('/admin#/pages');
+  const navigation = page.getByRole('navigation', { name: 'Navigation' });
+  await expect(navigation.getByRole('link', { name: 'Pages', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Manage pages' }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Unsaved draft fixture');
+  await navigation.getByRole('link', { name: 'Posts', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Posts', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Unsaved draft fixture');
+  await expect(navigation.getByRole('link', { name: 'Backups', exact: true })).toHaveCount(0);
+  await page.evaluate(() => { location.hash = '/backups'; });
+  await expect(page.getByText('This view is available only to the installation owner.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Manage backups' })).toHaveCount(0);
 });
