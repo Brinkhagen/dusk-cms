@@ -33,6 +33,6 @@ No application code, release configuration or existing brand assets are modified
 
 ## Reward components
 
-[All 16 component graphics and PNG export instructions](rewards/README.md), at 348 × 232 pixels. Separate from 1600 × 800 story artwork.
+[All 20 current component graphics and PNG export instructions](rewards-20/README.md), at 348 × 232 pixels. Separate from 1600 × 800 story artwork.
 
 [Production screenshot evidence and export notes](PRODUCTION.md).

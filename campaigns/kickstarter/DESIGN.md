@@ -22,4 +22,4 @@ See [campaign story](STORY.md), [launch checklist](LAUNCH.md), [image index](REA
 
 ## Reward component graphics
 
-Use a separate 3:2 series at exactly 348 × 232 px. Match the 16 Kickstarter component names and their numeric order; use a different clear outline icon for each component, a neutral white/frost card and the unchanged original mark. Do not depict a fictional delivered certificate or a named sponsor as real. Do not add a price, delivery date or tier unless approved. Export each image separately to PNG; the overview is only for internal review. See [reward artwork](rewards/README.md).
+Use a separate 3:2 series at exactly 348 × 232 px. Match the 20 current Kickstarter component names and their numeric order; use a different clear outline icon for each component, a neutral white/frost card and the unchanged original mark. Do not depict a fictional delivered certificate or a named sponsor as real. Do not add a price, delivery date or tier unless approved. Export each image separately to PNG; the overview is only for internal review. See [current reward artwork](rewards-20/README.md).

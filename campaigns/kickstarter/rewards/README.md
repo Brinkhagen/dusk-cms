@@ -1,3 +1,5 @@
+> **Superseded:** use the [current 20-image reward collection](../rewards-20/README.md), not these earlier 16 images.
+
 # Kickstarter reward component artwork
 
 16 individual graphics in the exact order supplied by BRINKHAGEN. 348 × 232 pixels, 3:2, light premium editorial layout, exact DUSK logo, neutral typography, restrained violet. These are reward illustrations, not delivered certificates or guarantees of availability. Titles match the Kickstarter component names. Reward terms, delivery dates and recognition consent must be confirmed separately.
