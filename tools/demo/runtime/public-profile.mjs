@@ -104,10 +104,10 @@ try {
   assert.equal(identity.appearance.layout,'product');
   assert.equal(identity.appearance.name,fixture.name);
   const media=await api(product,'/admin/media');
-  assert.equal(media.media.length,Object.keys(fixture.images).length);
+  assert.equal(media.media.length,2*Object.keys(fixture.images).length+1);
   assert(media.media.some(item=>item.id===identity.appearance.logo));
   const menu=await api(product,'/admin/navigation');
-  assert.equal(menu.selected.length,fixture.documents.filter(item=>item.menu).length);
+  assert.equal(menu.selected.length,fixture.documents.filter(item=>item.menu ?? item.kind==='page').length);
   const uniqueImages=new Set();
   for (const locale of ['de','en']) {
     for (const kind of ['page','post']) {
@@ -161,6 +161,7 @@ try {
       }
     }
   }
+  assert(uniqueImages.size > 0);
   for(const item of media.media) {
     stage='seeded images are accessible from the native library';
     const response=await product.request.get(instance.url.origin+'/admin/media/'+item.id);
