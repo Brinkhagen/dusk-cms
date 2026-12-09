@@ -72,6 +72,9 @@ article, .empty, .confirmation, .credentials { min-width: 0; background: var(--d
 article > img { display: block; width: 100%; height: auto; border-radius: 0 0 .85rem .85rem; border-top: 1px solid var(--dusk-line); }
 .profile-content, .empty, .confirmation, .credentials { padding: clamp(1rem, 3vw, 1.6rem); }
 .profile-content > p, .empty p, .lease-note { margin: 0; color: var(--dusk-muted); font-size: .92rem; }
+.profile-content .sample-content { margin: -.5rem 0 1rem; }
+.empty .active-profile { color: var(--dusk-ink); font-weight: 650; }
+.confirmed-profile { margin-bottom: .35rem; }
 .profile-actions, .confirmation-actions, .empty { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .profile-actions a, .confirmation-actions a { display: inline-flex; align-items: center; font-weight: 600; text-decoration: none; }
 .empty { justify-content: space-between; gap: 1rem; margin-block: 1.5rem 1rem; }

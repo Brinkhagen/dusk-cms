@@ -50,6 +50,7 @@ class GatewayTest(unittest.TestCase):
         thread.start()
         self.addCleanup(self.close_server, thread)
         self.requests = []
+        self.active_profile = None
         self.server.broker = self.broker
 
     def close_server(self, thread):
@@ -59,6 +60,8 @@ class GatewayTest(unittest.TestCase):
 
     def broker(self, data, timeout=3):
         self.requests.append(data)
+        if data["action"] == "owned" and self.active_profile:
+            return {"route": {"id": INSTANCE, "profile": self.active_profile, "expires": int(time.time()) + 1800}}
         if data["action"] in ("resolve", "owned"):
             return {"route": None}
         if data["action"] == "policy":
@@ -104,6 +107,7 @@ class GatewayTest(unittest.TestCase):
         self.assertIn('<details class="credentials"><summary>', body)
         self.assertIn('Dashboard öffnen', body)
         self.assertIn('Website besuchen', body)
+        self.assertIn('<h2 class="confirmed-profile">DUSK-Produktdemo</h2>', body)
         self.assertNotIn("password=", body)
         self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
         self.assertEqual(self.request("POST", "/de/start", headers=headers, body=form)[0], 403)
@@ -132,6 +136,31 @@ class GatewayTest(unittest.TestCase):
         status, headers, _ = self.request("POST", "/resume", headers={**origin, "Cookie": cookies}, body=form)
         self.assertEqual(status, 303)
         self.assertEqual(dict(headers)["Location"], "https://" + INSTANCE + ".demo.test/admin/login")
+
+    def test_returning_visitor_sees_active_profile_and_can_still_view_the_product(self):
+        for profile, text in (("empty", "Your empty installation is active."),
+                              ("dusk", "Your DUSK product demo is active."),
+                              ("journal", "Your previous demo is active.")):
+            with self.subTest(profile=profile):
+                self.active_profile = profile
+                status, _, body = self.request("GET", "/", headers={"Cookie": RESUME_COOKIE + "=" + "a" * 43})
+                self.assertEqual(status, 200)
+                self.assertIn(text, body)
+                self.assertIn('action="/resume"', body)
+                self.assertIn('href="https://preview-dusk.demo.test/"', body)
+                self.assertNotIn('action="/start"', body)
+
+    def test_empty_creation_identifies_a_fresh_installation(self):
+        _, headers, body = self.request("GET", "/")
+        cookies = "; ".join(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie")
+        proof = re.search(r'name="form" value="([^"]+)"', body)[1]
+        status, _, body = self.request("POST", "/start", headers={
+            "Origin": "https://demo.test", "Content-Type": "application/x-www-form-urlencoded",
+            "Cookie": cookies, "X-Dusk-Client-IP": "192.0.2.3",
+        }, body=urlencode({"profile": "empty", "form": proof}))
+        self.assertEqual(status, 201)
+        self.assertIn('<h2 class="confirmed-profile">Empty installation</h2>', body)
+        self.assertNotIn('<h2 class="confirmed-profile">DUSK product demo</h2>', body)
 
     def test_routes_fail_closed_and_preview_is_read_only(self):
         self.assertEqual(self.request("GET", "/", host="unknown.demo.test")[0], 404)
