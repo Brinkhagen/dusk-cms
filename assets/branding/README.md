@@ -23,11 +23,11 @@ These five PNGs are the unmodified embedded campaign images supplied by BRINKHAG
 | [Ecosystem](kickstarter/09-ecosystem.png) | Long-term product vision |
 | [Free forever](kickstarter/10-free-forever.png) | Open-source core commitment |
 
-Use the [live screenshots](#live-product-screenshots) for implemented workflows. The original Kickstarter milestone, funding and supporter reference files are outside the repository. The existing [vector banner](banner.svg), [light dashboard concept](dashboard-light.svg), [dark dashboard concept](dashboard-dark.svg), [ecosystem concept](ecosystem.svg) and [earlier social composition](social-preview.svg) are preserved as previous work.
+Use the [live screenshots](#live-product-screenshots) for implemented workflows and the [flagship presentation policy](#flagship-presentation-policy) for the next showcase release. The original Kickstarter milestone, funding and supporter reference files are outside the repository. The existing [vector banner](banner.svg), [light dashboard concept](dashboard-light.svg), [dark dashboard concept](dashboard-dark.svg), [ecosystem concept](ecosystem.svg) and [earlier social composition](social-preview.svg) are preserved as previous work.
 
 ## Live product screenshots
 
-Captured on December 9, 2026 through HTTPS in Chromium. The administration captures use one disposable public demo lease populated with the bundled sample. The four theme captures use the read-only public previews linked by the demo portal. Only the application viewport was captured. The files are WebP encodings of the originals, with no replaced UI, metrics, sample text or colors. The public demo was accepted in [#75](https://github.com/Brinkhagen/dusk-cms/issues/75) and [PR #107](https://github.com/Brinkhagen/dusk-cms/pull/107); the documentation was checked against main at `4172da5`. The shots show the publicly available demo profile on the capture date.
+Captured on December 9, 2026 through HTTPS in Chromium, using one disposable public demo lease populated with the bundled sample. Only the application viewport was captured. The files are WebP encodings of the originals, with no replaced UI, metrics, sample text or colors. The first public demo was accepted in [#75](https://github.com/Brinkhagen/dusk-cms/issues/75) and [PR #107](https://github.com/Brinkhagen/dusk-cms/pull/107); the documentation was checked against main at `4172da5`. These captures document the first public developer preview, not the refreshed flagship candidate.
 
 | Capture | Surface |
 | --- | --- |
@@ -36,12 +36,25 @@ Captured on December 9, 2026 through HTTPS in Chromium. The administration captu
 | [Mobile dashboard](showcase/admin-mobile.webp) | 390 × 844 phone |
 | [Publishing](showcase/publishing.webp) | Structured blocks in the native draft editor |
 | [Security checks](showcase/essentials-security.webp) | Real system checks in the native administration |
-| [Default 2027](showcase/theme-default.webp) | [The Common Room](https://preview-default.demo.duskcms.org/) |
-| [Horizon](showcase/theme-horizon.webp) | [Alder Landscape](https://preview-horizon.demo.duskcms.org/) |
-| [Studio](showcase/theme-studio.webp) | [Offset Practice](https://preview-studio.demo.duskcms.org/) |
-| [Journal](showcase/theme-journal.webp) | [Quayline](https://preview-journal.demo.duskcms.org/) |
 
 Keep disposable account details, instance URLs, tokens and browser chrome out of public captures. Preserve the actual application state and describe fixtures as sample content.
+
+## Flagship presentation policy
+
+[Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) supersedes the earlier four-theme showcase direction. Present DUSK Default 2027 as the single first-party flagship for future fresh installations, based on the original DUSK product website. Until the refreshed candidate in [PR #113](https://github.com/Brinkhagen/dusk-cms/pull/113) passes its technical and owner visual gates, describe it as under review and use dated, verified captures for the existing public preview.
+
+After the new public deployment is approved and verified, refresh the dashboard, publishing and flagship screenshots from that deployed revision and reconcile README, roadmap, demo, documentation and campaign claims. Keep the original campaign illustrations intact and clearly distinguish them from product screenshots. Do not present older theme concepts or sample websites as the current flagship.
+
+### Historical theme evidence
+
+The following captures document the earlier four-theme M5/M5.5 acceptance baseline. They are retained for provenance, not promoted as the future theme collection. Do not remove installed themes or historical evidence as part of a presentation update.
+
+| Capture | Historical sample |
+| --- | --- |
+| [Default 2027](showcase/theme-default.webp) | The Common Room |
+| [Horizon](showcase/theme-horizon.webp) | Alder Landscape |
+| [Studio](showcase/theme-studio.webp) | Offset Practice |
+| [Journal](showcase/theme-journal.webp) | Quayline |
 
 ## GitHub repository presentation
 

@@ -17,17 +17,19 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-> **Developer preview.** The [public interactive demo](https://github.com/Brinkhagen/dusk-cms/issues/75) launched on December 9, 2026. A stable production release is still ahead.
+> **Developer preview.** DUSK is in active development. The [public interactive demo](https://github.com/Brinkhagen/dusk-cms/issues/75) is available today; the refreshed flagship website and demo are [under review](https://github.com/Brinkhagen/dusk-cms/pull/113). A stable production release is still ahead.
 
 <p align="center"><img src="assets/branding/kickstarter/02-brand-philosophy.png" alt="Original DUSK campaign artwork with the horizon mark and the slogan Your website. Your data. Your freedom." width="920"></p>
 
-*Original Kickstarter brand artwork. Current language support and milestone status are documented below.*
+*Original DUSK campaign artwork.*
 
 ## Experience DUSK
 
-Open a personal, isolated demo instance for up to 24 hours. Edit sample content, change themes and explore the native administration in English or German. Light, Dark and System appearance modes are available.
+Explore the native administration in your own isolated, time-limited demo instance. Create and edit content, manage media and experience the bilingual workspace in Light, Dark or System mode.
 
 <p align="center"><a href="assets/branding/showcase/admin-light.webp"><img src="assets/branding/showcase/admin-light.webp" width="920" alt="Live DUSK dashboard in Light mode with published page and post counts, website and security status, themes and apps"></a></p>
+
+*Authentic dashboard capture from the first public developer preview, December 9, 2026. The refreshed showcase is under separate review.*
 
 [Dark dashboard](assets/branding/showcase/admin-dark.webp) · [Mobile dashboard](assets/branding/showcase/admin-mobile.webp) · [Screenshot sources](assets/branding/README.md#live-product-screenshots)
 
@@ -37,26 +39,27 @@ Write structured pages and posts, manage media, keep revision history and publis
 
 <p align="center"><a href="assets/branding/showcase/publishing.webp"><img src="assets/branding/showcase/publishing.webp" width="920" alt="Live DUSK Pages administration editing an existing sample draft with its title, content language and structured blocks"></a></p>
 
+*Native publishing workflow from the first public developer preview.*
+
 ## Native tools for your website
 
 The developer preview includes owner authorization, session management and [real security checks](assets/branding/showcase/essentials-security.webp), configurable public caching, SEO metadata and XML sitemaps, encrypted [content and media backups](docs/backups.md), bilingual publishing and native content transfer.
 
 [Verified scope and limits](docs/m5-verification.md) · [Bundled capabilities](docs/modules.md) · [Extension SDK](docs/extensions.md)
 
-## Four native themes
+## DUSK Default 2027
 
-The current developer package includes four free native themes. Select a theme to preview its public sample site.
+**One flagship theme. A flexible foundation for your own website.**
 
-<table>
-  <tr>
-    <td width="50%"><a href="https://preview-default.demo.duskcms.org/"><img src="assets/branding/showcase/theme-default.webp" width="440" alt="DUSK Default 2027 showing The Common Room reading-room website"><br><strong>DUSK Default 2027</strong></a></td>
-    <td width="50%"><a href="https://preview-horizon.demo.duskcms.org/"><img src="assets/branding/showcase/theme-horizon.webp" width="440" alt="DUSK Horizon showing the Alder Landscape business website"><br><strong>DUSK Horizon</strong></a></td>
-  </tr>
-  <tr>
-    <td><a href="https://preview-studio.demo.duskcms.org/"><img src="assets/branding/showcase/theme-studio.webp" width="440" alt="DUSK Studio showing the Offset Practice creative portfolio website"><br><strong>DUSK Studio</strong></a></td>
-    <td><a href="https://preview-journal.demo.duskcms.org/"><img src="assets/branding/showcase/theme-journal.webp" width="440" alt="DUSK Journal showing the Quayline editorial website"><br><strong>DUSK Journal</strong></a></td>
-  </tr>
-</table>
+The next showcase release is being built around DUSK Default 2027, a free, native multipurpose theme inspired by our [original DUSK product website](https://duskcms.org/). The approved direction is a clean, light-first design with responsive layouts, optional Dark and System modes, and genuine editable CMS content.
+
+- **A coherent design system:** consistent typography, layouts and appearance across the product experience.
+- **Your website, your content:** a reusable theme, with a bilingual DUSK sample website for the interactive demo and a clean start for normal installations.
+- **Open to extensions:** the native theme and extension architecture remains independent of the bundled theme.
+
+The refreshed flagship is currently under technical and visual review. The intended distribution will include one first-party theme once the packaging, upgrade and fallback gates have passed. Existing installations and content must remain intact. The original public demo remains available during the transition.
+
+[Explore the original DUSK design](https://duskcms.org/) · [Product direction](https://github.com/Brinkhagen/dusk-cms/issues/112) · [Follow the implementation](https://github.com/Brinkhagen/dusk-cms/pull/113)
 
 ## One CMS. An open ecosystem.
 
@@ -76,6 +79,6 @@ DUSK uses PHP 8.5+, Symfony 7.4 LTS, Twig, React, TypeScript and MariaDB or MySQ
 
 <p align="center"><img src="assets/branding/kickstarter/10-free-forever.png" alt="Original DUSK campaign artwork about the free, open-source, self-hosted and independent core" width="920"></p>
 
-The core is licensed under [GPL-3.0-or-later](LICENSE), with no mandatory subscription, cloud account or telemetry service. Optional third-party products and services can carry their own costs.
+DUSK is an independent CMS, not a WordPress fork. The core is licensed under [GPL-3.0-or-later](LICENSE), with no mandatory subscription, cloud account or telemetry service. Optional third-party products and services can carry their own costs.
 
 <p align="center"><strong>Built in Germany.</strong> An independent open-source initiative by <a href="https://www.brinkhagen.de/">BRINKHAGEN</a>.</p>

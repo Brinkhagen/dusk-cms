@@ -2,6 +2,8 @@
 
 DUSK is an installable developer preview with a [public interactive demo](https://demo.duskcms.org/). Publishing, the native Extension SDK and bundled essentials have passed their developer-preview criteria. The [roadmap](../ROADMAP.md) records accepted evidence and the remaining production release gates.
 
+The [flagship direction in #112](https://github.com/Brinkhagen/dusk-cms/issues/112) supersedes the earlier four-theme showcase for future releases. The refreshed DUSK Default 2027 website and demo are [under review](https://github.com/Brinkhagen/dusk-cms/pull/113); the current public preview remains available. Historical roadmap entries describe the accepted baseline, not the intended future distribution.
+
 ## Architecture and product
 
 | Guide | Purpose |
