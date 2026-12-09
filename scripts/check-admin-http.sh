@@ -46,6 +46,7 @@ cleanup() {
   exit "$result"
 }
 trap cleanup EXIT
+trap 'printf "Admin HTTP assertion failed at line %s.\n" "$LINENO" >&2' ERR
 
 mkdir "$temporary/site"
 cp -a bin composer.json config migrations public src vendor "$temporary/site"
@@ -72,7 +73,10 @@ fi
 cat >fixture.php <<'PHP'
 <?php
 $_SERVER['HTTPS'] = 'on';
-if (in_array($_SERVER['REQUEST_URI'] ?? '', ['/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css'], true)) {
+if (in_array($_SERVER['REQUEST_URI'] ?? '', [
+    '/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css',
+    '/styles/product.css', '/styles/product-appearance.js',
+], true)) {
     return false;
 }
 require __DIR__ . '/public/index.php';
@@ -596,6 +600,9 @@ grep -Fq 'href="/pages/fixture-page" aria-current="page"' "$temporary/body"
 [[ "$(request "$base/admin/themes")" == 200 ]]
 gallery_csrf="$(jq -er .csrf "$temporary/body")"
 jq -e '.active == "brinkhagen.default"' "$temporary/body" >/dev/null
+jq -e '.available == ["brinkhagen.default"]' "$temporary/body" >/dev/null
+[[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 404 ]]
+mv -- var/setup/theme-policy "$temporary/new-install-theme-policy"
 [[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 200 ]]
 grep -qi '^X-Robots-Tag: noindex, nofollow' "$temporary/headers"
 grep -Fq 'data-standard-theme="brinkhagen.horizon"' "$temporary/body"
@@ -898,6 +905,25 @@ prepared_id="$(jq -er .id "$temporary/body")"
 backup_csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(page_mutation "$backup_csrf" "{\"action\":\"verify\",\"id\":\"$prepared_id\"}" /admin/backups)" == 200 ]]
 jq -e '.records > 0 and .files == 2' "$temporary/body" >/dev/null
+# Exercise the largest valid multibyte block collection with escaped surrogate pairs.
+php -r '
+    $draft = ["slug" => "unicode-limit", "title" => "Unicode limit", "body" => "",
+        "blocks" => array_fill(0, 80, ["type" => "paragraph", "value" => str_repeat("😀", 2000)])];
+    $json = json_encode($draft, JSON_THROW_ON_ERROR);
+    file_put_contents($argv[1], $json);
+    $draft["slug"] = "unicode-oversized";
+    file_put_contents($argv[2], json_encode($draft, JSON_THROW_ON_ERROR) . str_repeat(" ", 210000));
+' "$temporary/unicode.json" "$temporary/oversized.json"
+[[ "$(request "$base/admin/pages")" == 200 ]]
+unicode_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $unicode_csrf" \
+  -H 'Content-Type: application/json' --data-binary "@$temporary/unicode.json" "$base/admin/pages")" == 201 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+unicode_csrf="$(jq -er .csrf "$temporary/body")"
+[[ "$(request -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $unicode_csrf" \
+  -H 'Content-Type: application/json' --data-binary "@$temporary/oversized.json" "$base/admin/pages")" == 400 ]]
+[[ "$(request "$base/admin/pages")" == 200 ]]
+jq -e '[.pages[].slug] | index("unicode-limit") != null and index("unicode-oversized") == null' "$temporary/body" >/dev/null
 [[ "$(request "$base/admin/session")" == 200 ]]
 csrf="$(jq -er .csrf "$temporary/body")"
 [[ "$(request -X POST -H "Origin: $DUSK_ADMIN_ORIGIN" -H "X-Dusk-CSRF: $csrf" "$base/admin/logout")" == 204 ]]

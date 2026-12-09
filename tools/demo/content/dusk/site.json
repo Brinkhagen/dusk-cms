@@ -1,0 +1,6483 @@
+{
+  "name": "DUSK CMS",
+  "images": {
+    "dashboard-en": {
+      "en": "DUSK administration with actual content and system status",
+      "de": "DUSK-Administration mit echten Inhalten und Systemstatus"
+    },
+    "dashboard-de": {
+      "en": "DUSK administration with actual content and system status",
+      "de": "DUSK-Administration mit echten Inhalten und Systemstatus"
+    },
+    "horizon-concept": {
+      "en": "Concept illustration for DUSK Horizon",
+      "de": "Konzeptillustration für DUSK Horizon"
+    },
+    "journal-concept": {
+      "en": "Concept illustration for DUSK Journal",
+      "de": "Konzeptillustration für DUSK Journal"
+    },
+    "workspace-concept": {
+      "en": "Concept illustration for the DUSK workspace",
+      "de": "Konzeptillustration für den DUSK-Arbeitsbereich"
+    },
+    "logo": {
+      "en": "DUSK horizon mark on a light background",
+      "de": "DUSK-Horizontzeichen auf hellem Hintergrund"
+    }
+  },
+  "documents": [
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "home",
+        "title": "Home",
+        "lead": "A modern, independent content management system. Designed for creators, developers and businesses. Self-hosted. Free forever.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Your website. Your data. Your freedom."
+          },
+          {
+            "type": "image",
+            "value": "dashboard-en"
+          },
+          {
+            "type": "link",
+            "value": "Discover DUSK\n/pages/cms"
+          },
+          {
+            "type": "link",
+            "value": "View on GitHub\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "paragraph",
+            "value": "THE FUTURE OF OPEN SOURCE PUBLISHING"
+          },
+          {
+            "type": "paragraph",
+            "value": "Currently in development Open source, from day one."
+          },
+          {
+            "type": "subheading",
+            "value": "Open source"
+          },
+          {
+            "type": "paragraph",
+            "value": "Built in the open"
+          },
+          {
+            "type": "subheading",
+            "value": "Self-hosted"
+          },
+          {
+            "type": "paragraph",
+            "value": "Your infrastructure"
+          },
+          {
+            "type": "subheading",
+            "value": "Free forever"
+          },
+          {
+            "type": "paragraph",
+            "value": "No license fees"
+          },
+          {
+            "type": "subheading",
+            "value": "Built in Germany"
+          },
+          {
+            "type": "paragraph",
+            "value": "Open to the world"
+          },
+          {
+            "type": "heading",
+            "value": "Everything essential. Working together."
+          },
+          {
+            "type": "paragraph",
+            "value": "A publishing platform designed around ownership, clarity and flexibility."
+          },
+          {
+            "type": "subheading",
+            "value": "Create with clarity"
+          },
+          {
+            "type": "paragraph",
+            "value": "Pages, articles and media in a considered workspace."
+          },
+          {
+            "type": "link",
+            "value": "Explore publishing\n/pages/features"
+          },
+          {
+            "type": "subheading",
+            "value": "Extend your way"
+          },
+          {
+            "type": "paragraph",
+            "value": "A native ecosystem of themes and extensions, designed for choice."
+          },
+          {
+            "type": "link",
+            "value": "Browse concepts\n/pages/plugins"
+          },
+          {
+            "type": "subheading",
+            "value": "Stay in control"
+          },
+          {
+            "type": "paragraph",
+            "value": "Self-hosted software, open source and a security-focused development process."
+          },
+          {
+            "type": "link",
+            "value": "Our approach\n/pages/security"
+          },
+          {
+            "type": "heading",
+            "value": "One workspace. More possibilities."
+          },
+          {
+            "type": "image",
+            "value": "workspace-concept"
+          },
+          {
+            "type": "paragraph",
+            "value": "Our roadmap brings publishing, security, performance and recovery into a coherent experience."
+          },
+          {
+            "type": "link",
+            "value": "Explore planned features\n/pages/features"
+          },
+          {
+            "type": "heading",
+            "value": "Make it your own."
+          },
+          {
+            "type": "paragraph",
+            "value": "Three official theme concepts. Different styles, the same freedom."
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "A calm, professional foundation for businesses and independent studios."
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "link",
+            "value": "DUSK Horizon\n/pages/theme-horizon"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "A flexible canvas for creative portfolios and agencies."
+          },
+          {
+            "type": "link",
+            "value": "DUSK Studio\n/pages/theme-studio"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "A typography-led concept for writers and editorial publishing."
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "link",
+            "value": "DUSK Journal\n/pages/theme-journal"
+          },
+          {
+            "type": "heading",
+            "value": "Meet the DUSK family."
+          },
+          {
+            "type": "paragraph",
+            "value": "One open-source vision. A growing family of independent tools."
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK CMS"
+          },
+          {
+            "type": "paragraph",
+            "value": "A modern, self-hosted publishing platform. The foundation of the DUSK ecosystem."
+          },
+          {
+            "type": "link",
+            "value": "Explore CMS\n/pages/cms"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native DUSK backups and recovery. WordPress migration is in development."
+          },
+          {
+            "type": "link",
+            "value": "Explore Backup\n/pages/backup"
+          },
+          {
+            "type": "subheading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "A visual website builder with flexible layouts."
+          },
+          {
+            "type": "link",
+            "value": "Explore Builder\n/pages/builder"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "A guided migration experience for existing websites."
+          },
+          {
+            "type": "link",
+            "value": "Explore Converter\n/pages/converter"
+          },
+          {
+            "type": "heading",
+            "value": "Developed in the open."
+          },
+          {
+            "type": "paragraph",
+            "value": "Follow the journey, contribute your ideas and help shape the platform."
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Follow milestones and planned capabilities."
+          },
+          {
+            "type": "link",
+            "value": "View roadmap\n/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Developers"
+          },
+          {
+            "type": "paragraph",
+            "value": "Learn how the ecosystem is intended to work."
+          },
+          {
+            "type": "link",
+            "value": "Developer hub\n/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Community"
+          },
+          {
+            "type": "paragraph",
+            "value": "Find ways to contribute and support the project."
+          },
+          {
+            "type": "link",
+            "value": "Get involved\n/pages/community"
+          },
+          {
+            "type": "heading",
+            "value": "The future starts here."
+          },
+          {
+            "type": "paragraph",
+            "value": "Your website. Your data. Your freedom."
+          },
+          {
+            "type": "link",
+            "value": "Get DUSK\n/pages/download"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "home",
+        "title": "Startseite",
+        "lead": "Ein modernes, unabhängiges Content-Management-System. Für Kreative, Entwickler und Unternehmen. Selbst gehostet. Dauerhaft kostenlos.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Deine Website. Deine Daten. Deine Freiheit."
+          },
+          {
+            "type": "image",
+            "value": "dashboard-de"
+          },
+          {
+            "type": "link",
+            "value": "DUSK entdecken\n/de/pages/cms"
+          },
+          {
+            "type": "link",
+            "value": "Auf GitHub ansehen\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "paragraph",
+            "value": "DIE ZUKUNFT DES OPEN-SOURCE-PUBLISHINGS"
+          },
+          {
+            "type": "paragraph",
+            "value": "Derzeit in Entwicklung Open Source von Anfang an."
+          },
+          {
+            "type": "subheading",
+            "value": "Open Source"
+          },
+          {
+            "type": "paragraph",
+            "value": "Offen entwickelt"
+          },
+          {
+            "type": "subheading",
+            "value": "Selbst gehostet"
+          },
+          {
+            "type": "paragraph",
+            "value": "Deine Infrastruktur"
+          },
+          {
+            "type": "subheading",
+            "value": "Dauerhaft kostenlos"
+          },
+          {
+            "type": "paragraph",
+            "value": "Keine Lizenzgebühren"
+          },
+          {
+            "type": "subheading",
+            "value": "Entwickelt in Deutschland"
+          },
+          {
+            "type": "paragraph",
+            "value": "Offen für die Welt"
+          },
+          {
+            "type": "heading",
+            "value": "Alles Wichtige. Gemeinsam gedacht."
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine Publishing-Plattform für Eigenständigkeit, Klarheit und Flexibilität."
+          },
+          {
+            "type": "subheading",
+            "value": "Klarheit beim Erstellen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Seiten, Artikel und Medien in einem durchdachten Arbeitsbereich."
+          },
+          {
+            "type": "link",
+            "value": "Publishing entdecken\n/de/pages/features"
+          },
+          {
+            "type": "subheading",
+            "value": "Erweitere nach deinen Ideen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein natives Ökosystem aus Themes und Erweiterungen für echte Wahlfreiheit."
+          },
+          {
+            "type": "link",
+            "value": "Konzepte ansehen\n/de/pages/plugins"
+          },
+          {
+            "type": "subheading",
+            "value": "Behalte die Kontrolle"
+          },
+          {
+            "type": "paragraph",
+            "value": "Selbst gehostete Software, Open Source und ein sicherheitsorientierter Entwicklungsprozess."
+          },
+          {
+            "type": "link",
+            "value": "Unser Ansatz\n/de/pages/security"
+          },
+          {
+            "type": "heading",
+            "value": "Ein Arbeitsbereich. Mehr Möglichkeiten."
+          },
+          {
+            "type": "image",
+            "value": "workspace-concept"
+          },
+          {
+            "type": "paragraph",
+            "value": "Unsere Roadmap verbindet Publishing, Sicherheit, Performance und Wiederherstellung zu einem stimmigen Gesamterlebnis."
+          },
+          {
+            "type": "link",
+            "value": "Geplante Funktionen entdecken\n/de/pages/features"
+          },
+          {
+            "type": "heading",
+            "value": "Mach es zu deinem."
+          },
+          {
+            "type": "paragraph",
+            "value": "Drei offizielle Theme-Konzepte. Unterschiedliche Stile, dieselbe Freiheit."
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios."
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "link",
+            "value": "DUSK Horizon\n/de/pages/theme-horizon"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine flexible Bühne für kreative Portfolios und Agenturen."
+          },
+          {
+            "type": "link",
+            "value": "DUSK Studio\n/de/pages/theme-studio"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing."
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "link",
+            "value": "DUSK Journal\n/de/pages/theme-journal"
+          },
+          {
+            "type": "heading",
+            "value": "Entdecke die DUSK-Familie."
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine Open-Source-Vision. Eine wachsende Familie unabhängiger Werkzeuge."
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK CMS"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine moderne, selbst gehostete Publishing-Plattform. Das Fundament des DUSK-Ökosystems."
+          },
+          {
+            "type": "link",
+            "value": "CMS entdecken\n/de/pages/cms"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native DUSK-Backups und Wiederherstellung. Die WordPress-Migration ist in Entwicklung."
+          },
+          {
+            "type": "link",
+            "value": "Backup entdecken\n/de/pages/backup"
+          },
+          {
+            "type": "subheading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein visueller Website-Builder mit flexiblen Layouts."
+          },
+          {
+            "type": "link",
+            "value": "Builder entdecken\n/de/pages/builder"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein geführter Migrationsprozess für bestehende Websites."
+          },
+          {
+            "type": "link",
+            "value": "Converter entdecken\n/de/pages/converter"
+          },
+          {
+            "type": "heading",
+            "value": "Offen entwickelt."
+          },
+          {
+            "type": "paragraph",
+            "value": "Verfolge die Entwicklung, bringe deine Ideen ein und gestalte die Plattform mit."
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Verfolge Meilensteine und geplante Funktionen."
+          },
+          {
+            "type": "link",
+            "value": "Roadmap ansehen\n/de/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Entwickler"
+          },
+          {
+            "type": "paragraph",
+            "value": "Erfahre, wie das Ökosystem funktionieren soll."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklerportal\n/de/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Community"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke Wege, mitzuwirken und das Projekt zu unterstützen."
+          },
+          {
+            "type": "link",
+            "value": "Mitmachen\n/de/pages/community"
+          },
+          {
+            "type": "heading",
+            "value": "Die Zukunft beginnt hier."
+          },
+          {
+            "type": "paragraph",
+            "value": "Deine Website. Deine Daten. Deine Freiheit."
+          },
+          {
+            "type": "link",
+            "value": "DUSK entdecken\n/de/pages/download"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "features",
+        "title": "Features",
+        "lead": "Explore the intended DUSK experience. These are roadmap capabilities, not a claim that every feature is already available.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Everything essential."
+          },
+          {
+            "type": "heading",
+            "value": "Create. Manage. Publish."
+          },
+          {
+            "type": "paragraph",
+            "value": "A coherent toolset for everyday work."
+          },
+          {
+            "type": "subheading",
+            "value": "Pages & posts"
+          },
+          {
+            "type": "paragraph",
+            "value": "Create and organize website content."
+          },
+          {
+            "type": "subheading",
+            "value": "Media library"
+          },
+          {
+            "type": "paragraph",
+            "value": "Manage images and documents in a central library."
+          },
+          {
+            "type": "subheading",
+            "value": "Appearance"
+          },
+          {
+            "type": "paragraph",
+            "value": "Use native themes and customize the presentation."
+          },
+          {
+            "type": "subheading",
+            "value": "Extensions"
+          },
+          {
+            "type": "paragraph",
+            "value": "Extend functionality through a native API."
+          },
+          {
+            "type": "subheading",
+            "value": "Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Account, session and diagnostic controls."
+          },
+          {
+            "type": "subheading",
+            "value": "Backups"
+          },
+          {
+            "type": "paragraph",
+            "value": "The preview includes native backups and recovery. WordPress migration is in development."
+          },
+          {
+            "type": "subheading",
+            "value": "SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "Metadata, sitemap and search-friendly URLs."
+          },
+          {
+            "type": "subheading",
+            "value": "Performance"
+          },
+          {
+            "type": "paragraph",
+            "value": "Caching and resource optimization."
+          },
+          {
+            "type": "subheading",
+            "value": "Languages"
+          },
+          {
+            "type": "paragraph",
+            "value": "The preview includes bilingual administration and editable content translations."
+          },
+          {
+            "type": "paragraph",
+            "value": "Feature availability will be documented against released versions, rather than marketing promises."
+          },
+          {
+            "type": "heading",
+            "value": "Follow the roadmap."
+          },
+          {
+            "type": "paragraph",
+            "value": "See how we plan to deliver these capabilities."
+          },
+          {
+            "type": "link",
+            "value": "Development roadmap\n/pages/roadmap"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "features",
+        "title": "Funktionen",
+        "lead": "Entdecke Funktionen der DUSK-Entwicklervorschau und die nächsten Schritte auf der Roadmap.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Alles Wesentliche."
+          },
+          {
+            "type": "heading",
+            "value": "Erstellen. Verwalten. Veröffentlichen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein stimmiges Werkzeugset für die tägliche Arbeit."
+          },
+          {
+            "type": "subheading",
+            "value": "Seiten & Beiträge"
+          },
+          {
+            "type": "paragraph",
+            "value": "Website-Inhalte erstellen und organisieren."
+          },
+          {
+            "type": "subheading",
+            "value": "Medienbibliothek"
+          },
+          {
+            "type": "paragraph",
+            "value": "Bilder und Dokumente zentral verwalten."
+          },
+          {
+            "type": "subheading",
+            "value": "Design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native Themes verwenden und die Darstellung anpassen."
+          },
+          {
+            "type": "subheading",
+            "value": "Erweiterungen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Funktionen über eine native API erweitern."
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Konten, Sitzungen und Diagnosefunktionen verwalten."
+          },
+          {
+            "type": "subheading",
+            "value": "Backups"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Vorschau enthält native Backups und Wiederherstellung. Die WordPress-Migration ist in Entwicklung."
+          },
+          {
+            "type": "subheading",
+            "value": "SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "Metadaten, Sitemap und suchmaschinenfreundliche URLs."
+          },
+          {
+            "type": "subheading",
+            "value": "Performance"
+          },
+          {
+            "type": "paragraph",
+            "value": "Caching und Ressourcenoptimierung."
+          },
+          {
+            "type": "subheading",
+            "value": "Sprachen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Vorschau enthält eine zweisprachige Administration und bearbeitbare Inhaltsübersetzungen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Verfügbarkeit von Funktionen wird für veröffentlichte Versionen dokumentiert, statt durch Marketingversprechen vorweggenommen."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge die Roadmap."
+          },
+          {
+            "type": "paragraph",
+            "value": "Erfahre, wie wir diese Funktionen umsetzen wollen."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklungsroadmap\n/de/pages/roadmap"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "docs",
+        "title": "Documentation",
+        "lead": "Documentation that grows alongside the software. Explore the guide structure for users, administrators and developers.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Everything you need to get started."
+          },
+          {
+            "type": "heading",
+            "value": "Start here"
+          },
+          {
+            "type": "subheading",
+            "value": "Getting started"
+          },
+          {
+            "type": "paragraph",
+            "value": "Understand the platform and first steps."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/getting-started"
+          },
+          {
+            "type": "subheading",
+            "value": "Installation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prepare the environment and setup."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Publishing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Learn the planned content workflow."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/publishing"
+          },
+          {
+            "type": "subheading",
+            "value": "Maintenance & security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Understand update and recovery practices."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Developers"
+          },
+          {
+            "type": "paragraph",
+            "value": "Explore native APIs and extension architecture."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Need help?"
+          },
+          {
+            "type": "paragraph",
+            "value": "Find the right support channel."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/support"
+          },
+          {
+            "type": "heading",
+            "value": "Help improve the documentation."
+          },
+          {
+            "type": "paragraph",
+            "value": "Contributions can help make DUSK more accessible."
+          },
+          {
+            "type": "link",
+            "value": "Get involved\n/pages/contribute"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "docs",
+        "title": "Dokumentation",
+        "lead": "Dokumentation, die mit der Software wächst. Entdecke die geplanten Anleitungen für Nutzer, Administratoren und Entwickler.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Alles für deinen Einstieg."
+          },
+          {
+            "type": "heading",
+            "value": "Hier starten"
+          },
+          {
+            "type": "subheading",
+            "value": "Erste Schritte"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Plattform und die ersten Schritte verstehen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/getting-started"
+          },
+          {
+            "type": "subheading",
+            "value": "Installation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Umgebung und Einrichtung vorbereiten."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Publishing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Den geplanten Inhaltsworkflow kennenlernen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/publishing"
+          },
+          {
+            "type": "subheading",
+            "value": "Wartung & Sicherheit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Update- und Wiederherstellungsverfahren verstehen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Entwickler"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native APIs und Erweiterungsarchitektur entdecken."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Brauchst du Hilfe?"
+          },
+          {
+            "type": "paragraph",
+            "value": "Finde den passenden Hilfeweg."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/support"
+          },
+          {
+            "type": "heading",
+            "value": "Hilf, die Dokumentation zu verbessern."
+          },
+          {
+            "type": "paragraph",
+            "value": "Beiträge können DUSK zugänglicher machen."
+          },
+          {
+            "type": "link",
+            "value": "Mitmachen\n/de/pages/contribute"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "roadmap",
+        "title": "Roadmap",
+        "lead": "Follow the intended milestones from foundation to a public release. Sequence is indicative, not a release-date guarantee.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "The road ahead."
+          },
+          {
+            "type": "paragraph",
+            "value": "M0 through M5 are formally complete. M5.5 runs with an isolated public demo. M6 is in progress with WordPress export assessment and saved-draft preview. The full builder, migration and marketplace are later milestones."
+          },
+          {
+            "type": "heading",
+            "value": "Development phases"
+          },
+          {
+            "type": "subheading",
+            "value": "Foundation & engineering"
+          },
+          {
+            "type": "paragraph",
+            "value": "Project structure, build pipeline and hosting boundaries."
+          },
+          {
+            "type": "subheading",
+            "value": "Secure installation & identity"
+          },
+          {
+            "type": "paragraph",
+            "value": "Setup authorization, account creation and administration access."
+          },
+          {
+            "type": "subheading",
+            "value": "Publishing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Content model, pages, posts, media and editor workflows."
+          },
+          {
+            "type": "subheading",
+            "value": "Extensions & themes"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native SDK and theme system."
+          },
+          {
+            "type": "subheading",
+            "value": "Built-in essentials"
+          },
+          {
+            "type": "paragraph",
+            "value": "Security, performance, SEO and recovery capabilities."
+          },
+          {
+            "type": "subheading",
+            "value": "Builder & migration"
+          },
+          {
+            "type": "paragraph",
+            "value": "Visual builder and migration tools."
+          },
+          {
+            "type": "subheading",
+            "value": "Distribution & beta"
+          },
+          {
+            "type": "paragraph",
+            "value": "Verified packages, documentation, compatibility and feedback."
+          },
+          {
+            "type": "heading",
+            "value": "Follow actual progress."
+          },
+          {
+            "type": "paragraph",
+            "value": "Review changes directly in the public source repository."
+          },
+          {
+            "type": "link",
+            "value": "Changelog\n/posts/changelog"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "roadmap",
+        "title": "Roadmap",
+        "lead": "Verfolge die geplanten Meilensteine vom Fundament bis zur öffentlichen Veröffentlichung. Die Reihenfolge ist eine Orientierung, keine Terminzusage.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Der Weg nach vorne."
+          },
+          {
+            "type": "paragraph",
+            "value": "M0 bis M5 sind formal abgeschlossen. M5.5 ist mit einer isolierten öffentlichen Demo verfügbar. M6 läuft: Prüfbericht für WordPress-Exporte und Vorschau gespeicherter Entwürfe. Der vollständige Builder, die Migration und der Marketplace sind weitere Meilensteine."
+          },
+          {
+            "type": "heading",
+            "value": "Entwicklungsphasen"
+          },
+          {
+            "type": "subheading",
+            "value": "Fundament & Entwicklung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Projektstruktur, Build-Pipeline und Hosting-Grenzen."
+          },
+          {
+            "type": "subheading",
+            "value": "Sichere Installation & Identität"
+          },
+          {
+            "type": "paragraph",
+            "value": "Einrichtungsautorisierung, Kontoerstellung und Admin-Zugriff."
+          },
+          {
+            "type": "subheading",
+            "value": "Publishing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Inhaltsmodell, Seiten, Beiträge, Medien und Editor-Abläufe."
+          },
+          {
+            "type": "subheading",
+            "value": "Erweiterungen & Themes"
+          },
+          {
+            "type": "paragraph",
+            "value": "Natives SDK und Theme-System."
+          },
+          {
+            "type": "subheading",
+            "value": "Integrierte Grundfunktionen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Sicherheit, Performance, SEO und Wiederherstellung."
+          },
+          {
+            "type": "subheading",
+            "value": "Builder & Migration"
+          },
+          {
+            "type": "paragraph",
+            "value": "Visueller Builder und Migrationswerkzeuge."
+          },
+          {
+            "type": "subheading",
+            "value": "Verteilung & Beta"
+          },
+          {
+            "type": "paragraph",
+            "value": "Geprüfte Pakete, Dokumentation, Kompatibilität und Feedback."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge den tatsächlichen Fortschritt."
+          },
+          {
+            "type": "paragraph",
+            "value": "Sieh dir Änderungen direkt im öffentlichen Quellcode-Repository an."
+          },
+          {
+            "type": "link",
+            "value": "Änderungsprotokoll\n/de/posts/changelog"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "community",
+        "title": "Community hub",
+        "lead": "DUSK is an independent initiative seeking a global community of users, designers, developers and contributors.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Build the future together."
+          },
+          {
+            "type": "link",
+            "value": "Get involved\n/pages/contribute"
+          },
+          {
+            "type": "heading",
+            "value": "Find your place"
+          },
+          {
+            "type": "subheading",
+            "value": "Source & issues"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review source and follow issue discussions."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Community forum"
+          },
+          {
+            "type": "paragraph",
+            "value": "A dedicated discussion space is planned."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/forum"
+          },
+          {
+            "type": "subheading",
+            "value": "Documentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Help improve guides and translations."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/docs"
+          },
+          {
+            "type": "subheading",
+            "value": "Languages"
+          },
+          {
+            "type": "paragraph",
+            "value": "The preview includes bilingual administration and editable content translations."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/localization"
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Understand upcoming milestones."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Supporters"
+          },
+          {
+            "type": "paragraph",
+            "value": "Find ways to support the project."
+          },
+          {
+            "type": "heading",
+            "value": "Everyone can contribute."
+          },
+          {
+            "type": "paragraph",
+            "value": "Code, design, testing, feedback and documentation all matter."
+          },
+          {
+            "type": "link",
+            "value": "Contribution guide\n/pages/contribute"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "community",
+        "title": "Community-Portal",
+        "lead": "DUSK ist eine unabhängige Initiative, die eine globale Community aus Nutzern, Designern, Entwicklern und Mitwirkenden aufbauen möchte.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Gestalten wir gemeinsam die Zukunft."
+          },
+          {
+            "type": "link",
+            "value": "Mitmachen\n/de/pages/contribute"
+          },
+          {
+            "type": "heading",
+            "value": "Finde deinen Platz"
+          },
+          {
+            "type": "subheading",
+            "value": "Quellcode & Issues"
+          },
+          {
+            "type": "paragraph",
+            "value": "Sieh dir den Quellcode an und verfolge Diskussionen zu Issues."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Community-Forum"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein eigener Diskussionsbereich ist geplant."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/forum"
+          },
+          {
+            "type": "subheading",
+            "value": "Dokumentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Hilf, Anleitungen und Übersetzungen zu verbessern."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/docs"
+          },
+          {
+            "type": "subheading",
+            "value": "Sprachen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Vorschau enthält eine zweisprachige Administration und bearbeitbare Inhaltsübersetzungen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/localization"
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Lerne die kommenden Meilensteine kennen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Unterstützer"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke Möglichkeiten, das Projekt zu unterstützen."
+          },
+          {
+            "type": "heading",
+            "value": "Jeder kann mitwirken."
+          },
+          {
+            "type": "paragraph",
+            "value": "Code, Design, Tests, Feedback und Dokumentation sind wichtig."
+          },
+          {
+            "type": "link",
+            "value": "Leitfaden zum Mitmachen\n/de/pages/contribute"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "about",
+        "title": "About DUSK",
+        "lead": "We believe publishing tools should empower people, not lock them into a platform.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Your website. Your freedom."
+          },
+          {
+            "type": "heading",
+            "value": "Initiated by BRINKHAGEN."
+          },
+          {
+            "type": "paragraph",
+            "value": "DUSK CMS is an independent open-source initiative by BRINKHAGEN, based in Germany."
+          },
+          {
+            "type": "paragraph",
+            "value": "Our motivation is to build modern software that combines thoughtful design, reliable engineering and genuine user independence."
+          },
+          {
+            "type": "link",
+            "value": "Contact the project\n/pages/contact"
+          },
+          {
+            "type": "heading",
+            "value": "What we believe"
+          },
+          {
+            "type": "subheading",
+            "value": "Free forever"
+          },
+          {
+            "type": "paragraph",
+            "value": "Core software without license fees."
+          },
+          {
+            "type": "subheading",
+            "value": "Open source"
+          },
+          {
+            "type": "paragraph",
+            "value": "Transparency and the freedom to examine and modify software."
+          },
+          {
+            "type": "subheading",
+            "value": "Independence"
+          },
+          {
+            "type": "paragraph",
+            "value": "Control over hosting, content and data."
+          },
+          {
+            "type": "heading",
+            "value": "More about DUSK"
+          },
+          {
+            "type": "link",
+            "value": "License Open-source licensing direction.\n/pages/license"
+          },
+          {
+            "type": "subheading",
+            "value": "License"
+          },
+          {
+            "type": "paragraph",
+            "value": "Open-source licensing direction."
+          },
+          {
+            "type": "link",
+            "value": "Roadmap Development milestones.\n/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Development milestones."
+          },
+          {
+            "type": "link",
+            "value": "Brand assets Logo and visual identity.\n/pages/branding"
+          },
+          {
+            "type": "subheading",
+            "value": "Brand assets"
+          },
+          {
+            "type": "paragraph",
+            "value": "Logo and visual identity."
+          },
+          {
+            "type": "subheading",
+            "value": "Supporters"
+          },
+          {
+            "type": "paragraph",
+            "value": "Project support and sponsorship."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "about",
+        "title": "Über DUSK",
+        "lead": "Wir glauben, dass Publishing-Werkzeuge Menschen unabhängig machen und nicht an eine Plattform binden sollten.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Deine Website. Deine Freiheit."
+          },
+          {
+            "type": "heading",
+            "value": "Initiiert von BRINKHAGEN."
+          },
+          {
+            "type": "paragraph",
+            "value": "DUSK CMS ist eine unabhängige Open-Source-Initiative von BRINKHAGEN mit Sitz in Deutschland."
+          },
+          {
+            "type": "paragraph",
+            "value": "Unser Antrieb ist moderne Software, die durchdachtes Design, zuverlässige Entwicklung und echte Unabhängigkeit vereint."
+          },
+          {
+            "type": "link",
+            "value": "Projekt kontaktieren\n/de/pages/contact"
+          },
+          {
+            "type": "heading",
+            "value": "Woran wir glauben"
+          },
+          {
+            "type": "subheading",
+            "value": "Dauerhaft kostenlos"
+          },
+          {
+            "type": "paragraph",
+            "value": "Kernsoftware ohne Lizenzgebühren."
+          },
+          {
+            "type": "subheading",
+            "value": "Open Source"
+          },
+          {
+            "type": "paragraph",
+            "value": "Transparenz und die Freiheit, Software zu prüfen und zu verändern."
+          },
+          {
+            "type": "subheading",
+            "value": "Unabhängigkeit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Kontrolle über Hosting, Inhalte und Daten."
+          },
+          {
+            "type": "heading",
+            "value": "Mehr über DUSK"
+          },
+          {
+            "type": "link",
+            "value": "Lizenz Ausrichtung der Open-Source-Lizenzierung.\n/de/pages/license"
+          },
+          {
+            "type": "subheading",
+            "value": "Lizenz"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ausrichtung der Open-Source-Lizenzierung."
+          },
+          {
+            "type": "link",
+            "value": "Roadmap Entwicklungsmeilensteine.\n/de/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entwicklungsmeilensteine."
+          },
+          {
+            "type": "link",
+            "value": "Markenmaterialien Logo und visuelle Identität.\n/de/pages/branding"
+          },
+          {
+            "type": "subheading",
+            "value": "Markenmaterialien"
+          },
+          {
+            "type": "paragraph",
+            "value": "Logo und visuelle Identität."
+          },
+          {
+            "type": "subheading",
+            "value": "Unterstützer"
+          },
+          {
+            "type": "paragraph",
+            "value": "Projektförderung und Sponsoring."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "security",
+        "title": "Security",
+        "lead": "DUSK is being designed with secure installation, protected configuration and deliberate trust boundaries.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Security is foundational."
+          },
+          {
+            "type": "heading",
+            "value": "Development principles"
+          },
+          {
+            "type": "subheading",
+            "value": "Secure setup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Private authorization and HTTPS-based setup are design priorities."
+          },
+          {
+            "type": "subheading",
+            "value": "Defense in depth"
+          },
+          {
+            "type": "paragraph",
+            "value": "Protected files, session boundaries and authorization checks."
+          },
+          {
+            "type": "subheading",
+            "value": "Recovery"
+          },
+          {
+            "type": "paragraph",
+            "value": "Independent backups and tested restore paths."
+          },
+          {
+            "type": "subheading",
+            "value": "Extension trust"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native extensions require clearly documented security boundaries."
+          },
+          {
+            "type": "subheading",
+            "value": "Verification"
+          },
+          {
+            "type": "paragraph",
+            "value": "Automated checks and release-specific security review."
+          },
+          {
+            "type": "subheading",
+            "value": "Responsible disclosure"
+          },
+          {
+            "type": "paragraph",
+            "value": "A private reporting channel must be established before production launch."
+          },
+          {
+            "type": "paragraph",
+            "value": "Do not send secrets or vulnerability details through this mockup or public issue threads. A verified private disclosure route must be configured before launch."
+          },
+          {
+            "type": "link",
+            "value": "Vulnerability reporting policy\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/SECURITY.md"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "security",
+        "title": "Sicherheit",
+        "lead": "DUSK wird mit sicherer Installation, geschützter Konfiguration und bewusst gesetzten Vertrauensgrenzen entwickelt.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Sicherheit ist das Fundament."
+          },
+          {
+            "type": "heading",
+            "value": "Entwicklungsgrundsätze"
+          },
+          {
+            "type": "subheading",
+            "value": "Sichere Einrichtung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Private Autorisierung und HTTPS-basierte Einrichtung sind Designprioritäten."
+          },
+          {
+            "type": "subheading",
+            "value": "Mehrschichtiger Schutz"
+          },
+          {
+            "type": "paragraph",
+            "value": "Geschützte Dateien, Sitzungsgrenzen und Berechtigungsprüfungen."
+          },
+          {
+            "type": "subheading",
+            "value": "Wiederherstellung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Unabhängige Backups und getestete Wiederherstellungsverfahren."
+          },
+          {
+            "type": "subheading",
+            "value": "Vertrauen in Erweiterungen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native Erweiterungen benötigen klar dokumentierte Sicherheitsgrenzen."
+          },
+          {
+            "type": "subheading",
+            "value": "Prüfung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Automatisierte Prüfungen und versionsbezogene Sicherheitskontrollen."
+          },
+          {
+            "type": "subheading",
+            "value": "Verantwortungsvolle Offenlegung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Vor dem Produktivstart muss ein privater Meldekanal eingerichtet werden."
+          },
+          {
+            "type": "paragraph",
+            "value": "Sende keine vertraulichen Daten oder Schwachstellendetails über diese Vorschau oder öffentliche Issues. Vor Veröffentlichung muss ein verifizierter privater Meldeweg eingerichtet werden."
+          },
+          {
+            "type": "link",
+            "value": "Richtlinie zur Meldung von Schwachstellen\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/SECURITY.md"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "getting-started",
+        "title": "Getting started.",
+        "lead": "Start with the DUSK developer preview and try native publishing in a personal demo. Follow the repository for the current self-hosting guide.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Getting started."
+          },
+          {
+            "type": "heading",
+            "value": "Your first steps"
+          },
+          {
+            "type": "link",
+            "value": "Understand DUSK Learn about the publishing platform.\n/pages/cms"
+          },
+          {
+            "type": "subheading",
+            "value": "Understand DUSK"
+          },
+          {
+            "type": "paragraph",
+            "value": "Learn about the publishing platform."
+          },
+          {
+            "type": "link",
+            "value": "Prepare hosting Review target system requirements.\n/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "Prepare hosting"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review target system requirements."
+          },
+          {
+            "type": "link",
+            "value": "Install DUSK Follow the release-specific setup path.\n/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Install DUSK"
+          },
+          {
+            "type": "paragraph",
+            "value": "Follow the release-specific setup path."
+          },
+          {
+            "type": "link",
+            "value": "Create content Explore the intended publishing experience.\n/pages/publishing"
+          },
+          {
+            "type": "subheading",
+            "value": "Create content"
+          },
+          {
+            "type": "paragraph",
+            "value": "Explore the intended publishing experience."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "getting-started",
+        "title": "Erste Schritte.",
+        "lead": "Steige mit der DUSK-Entwicklervorschau ein und probiere natives Publishing in einer persönlichen Demo aus. Die aktuelle Installationsanleitung liegt im Repository.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Erste Schritte."
+          },
+          {
+            "type": "heading",
+            "value": "Deine ersten Schritte"
+          },
+          {
+            "type": "link",
+            "value": "DUSK verstehen Lerne die Publishing-Plattform kennen.\n/de/pages/cms"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK verstehen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Lerne die Publishing-Plattform kennen."
+          },
+          {
+            "type": "link",
+            "value": "Hosting vorbereiten Prüfe die angestrebten Systemanforderungen.\n/de/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "Hosting vorbereiten"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe die angestrebten Systemanforderungen."
+          },
+          {
+            "type": "link",
+            "value": "DUSK installieren Folge dem versionsbezogenen Einrichtungsablauf.\n/de/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK installieren"
+          },
+          {
+            "type": "paragraph",
+            "value": "Folge dem versionsbezogenen Einrichtungsablauf."
+          },
+          {
+            "type": "link",
+            "value": "Inhalte erstellen Entdecke das geplante Publishing-Erlebnis.\n/de/pages/publishing"
+          },
+          {
+            "type": "subheading",
+            "value": "Inhalte erstellen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke das geplante Publishing-Erlebnis."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "contact",
+        "title": "Contact",
+        "lead": "Questions about DUSK, press, partnerships or the project? Choose the appropriate route below.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Let’s talk."
+          },
+          {
+            "type": "paragraph",
+            "value": "This sandbox does not send messages. Contact information belongs to the official DUSK website."
+          },
+          {
+            "type": "heading",
+            "value": "Send a message"
+          },
+          {
+            "type": "paragraph",
+            "value": "Form design preview · messages are not transmitted."
+          },
+          {
+            "type": "paragraph",
+            "value": "The form is not active yet. It does not send email or store messages."
+          },
+          {
+            "type": "link",
+            "value": "Technical support Find guides and support resources.\n/pages/support"
+          },
+          {
+            "type": "subheading",
+            "value": "Technical support"
+          },
+          {
+            "type": "paragraph",
+            "value": "Find guides and support resources."
+          },
+          {
+            "type": "link",
+            "value": "Security disclosure Review private reporting guidance.\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Security disclosure"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review private reporting guidance."
+          },
+          {
+            "type": "link",
+            "value": "Development feedback Find the public source repository.\n/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Development feedback"
+          },
+          {
+            "type": "paragraph",
+            "value": "Find the public source repository."
+          },
+          {
+            "type": "link",
+            "value": "Press & branding Explore the official visual identity.\n/pages/branding"
+          },
+          {
+            "type": "subheading",
+            "value": "Press & branding"
+          },
+          {
+            "type": "paragraph",
+            "value": "Explore the official visual identity."
+          },
+          {
+            "type": "paragraph",
+            "value": "Verified email addresses and the legal operator details must be supplied before the site goes live."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "contact",
+        "title": "Kontakt",
+        "lead": "Fragen zu DUSK, Presse, Partnerschaften oder dem Projekt? Wähle unten den passenden Weg.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Lass uns sprechen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Diese Demo versendet keine Nachrichten. Die Kontaktwege gehören zur offiziellen DUSK-Website."
+          },
+          {
+            "type": "heading",
+            "value": "Nachricht senden"
+          },
+          {
+            "type": "paragraph",
+            "value": "Formularvorschau · Nachrichten werden nicht übertragen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Das Formular ist noch nicht freigeschaltet. Es sendet keine E-Mails und speichert keine Nachrichten."
+          },
+          {
+            "type": "link",
+            "value": "Technische Hilfe Finde Anleitungen und Hilferessourcen.\n/de/pages/support"
+          },
+          {
+            "type": "subheading",
+            "value": "Technische Hilfe"
+          },
+          {
+            "type": "paragraph",
+            "value": "Finde Anleitungen und Hilferessourcen."
+          },
+          {
+            "type": "link",
+            "value": "Sicherheitsmeldung Lies die Hinweise zum privaten Meldeweg.\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheitsmeldung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Lies die Hinweise zum privaten Meldeweg."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklungsfeedback Finde das öffentliche Quellcode-Repository.\n/de/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Entwicklungsfeedback"
+          },
+          {
+            "type": "paragraph",
+            "value": "Finde das öffentliche Quellcode-Repository."
+          },
+          {
+            "type": "link",
+            "value": "Presse & Marke Entdecke die offizielle visuelle Identität.\n/de/pages/branding"
+          },
+          {
+            "type": "subheading",
+            "value": "Presse & Marke"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke die offizielle visuelle Identität."
+          },
+          {
+            "type": "paragraph",
+            "value": "Verifizierte E-Mail-Adressen und rechtliche Betreiberangaben müssen vor dem öffentlichen Start ergänzt werden."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "themes",
+        "title": "Themes",
+        "lead": "Find the right foundation for your website. Official theme concepts for business, creative work and publishing.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Beautiful by nature."
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "A calm, professional foundation for businesses and independent studios."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-horizon"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "A flexible canvas for creative portfolios and agencies."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-studio"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "A typography-led concept for writers and editorial publishing."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-journal"
+          },
+          {
+            "type": "heading",
+            "value": "Design for the open web."
+          },
+          {
+            "type": "paragraph",
+            "value": "Learn how future native themes are intended to work."
+          },
+          {
+            "type": "link",
+            "value": "Developer resources\n/pages/developers"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "themes",
+        "title": "Themes",
+        "lead": "Finde die passende Grundlage für deine Website. Offizielle Theme-Konzepte für Unternehmen, kreative Arbeit und Publishing.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Von Natur aus schön."
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-horizon"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine flexible Bühne für kreative Portfolios und Agenturen."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-studio"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-journal"
+          },
+          {
+            "type": "heading",
+            "value": "Design für das offene Web."
+          },
+          {
+            "type": "paragraph",
+            "value": "Erfahre, wie künftige native Themes funktionieren sollen."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklerressourcen\n/de/pages/developers"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "plugins",
+        "title": "Plugins",
+        "lead": "Explore the planned DUSK ecosystem. This is a concept catalog, not a live plugin marketplace.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Extend your possibilities."
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "The native DUSK preview creates verified backups and restores site data and media. WordPress migration is in development."
+          },
+          {
+            "type": "link",
+            "value": "View details\n/pages/backup"
+          },
+          {
+            "type": "subheading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Visual page building and reusable layouts."
+          },
+          {
+            "type": "link",
+            "value": "View details\n/pages/builder"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "A guided path from existing publishing systems."
+          },
+          {
+            "type": "link",
+            "value": "View details\n/pages/converter"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "The developer preview includes site diagnostics, login protections and an audit log."
+          },
+          {
+            "type": "link",
+            "value": "View details\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "The developer preview includes published metadata, readable URLs and XML sitemaps. This sample keeps search indexing disabled."
+          },
+          {
+            "type": "link",
+            "value": "View details\n/pages/seo"
+          },
+          {
+            "type": "subheading",
+            "value": "DuskCommerce"
+          },
+          {
+            "type": "paragraph",
+            "value": "A future direction for commerce; scope is not committed."
+          },
+          {
+            "type": "heading",
+            "value": "Built for developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Extension SDK"
+          },
+          {
+            "type": "paragraph",
+            "value": "Explore the intended native extension model."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Directory standards"
+          },
+          {
+            "type": "paragraph",
+            "value": "Compatibility, review and distribution principles."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/directory-rules"
+          },
+          {
+            "type": "subheading",
+            "value": "Contribute"
+          },
+          {
+            "type": "paragraph",
+            "value": "Help shape the extension ecosystem."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/contribute"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "plugins",
+        "title": "Plugins",
+        "lead": "Entdecke das geplante DUSK-Ökosystem. Das Verzeichnis zeigt Konzepte, keinen aktiven Plugin-Marktplatz.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Erweitere deine Möglichkeiten."
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die native DUSK-Vorschau erstellt geprüfte Backups und stellt Website-Daten und Medien wieder her. Die WordPress-Migration ist in Entwicklung."
+          },
+          {
+            "type": "link",
+            "value": "Details ansehen\n/de/pages/backup"
+          },
+          {
+            "type": "subheading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Visueller Seitenaufbau und wiederverwendbare Layouts."
+          },
+          {
+            "type": "link",
+            "value": "Details ansehen\n/de/pages/builder"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein geführter Weg von bestehenden Publishing-Systemen."
+          },
+          {
+            "type": "link",
+            "value": "Details ansehen\n/de/pages/converter"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Entwicklervorschau enthält Website-Diagnosen, Anmeldeschutz und ein Audit-Protokoll."
+          },
+          {
+            "type": "link",
+            "value": "Details ansehen\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Entwicklervorschau bietet Metadaten, lesbare URLs und XML-Sitemaps. In diesem Beispiel bleibt die Indexierung ausgeschaltet."
+          },
+          {
+            "type": "link",
+            "value": "Details ansehen\n/de/pages/seo"
+          },
+          {
+            "type": "subheading",
+            "value": "DuskCommerce"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine mögliche Richtung für Commerce; der Umfang ist noch offen."
+          },
+          {
+            "type": "heading",
+            "value": "Für Entwickler konzipiert"
+          },
+          {
+            "type": "subheading",
+            "value": "Erweiterungs-SDK"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke das geplante native Erweiterungsmodell."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Verzeichnisstandards"
+          },
+          {
+            "type": "paragraph",
+            "value": "Grundsätze für Kompatibilität, Prüfung und Verteilung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/directory-rules"
+          },
+          {
+            "type": "subheading",
+            "value": "Mitmachen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Gestalte das Erweiterungsökosystem mit."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/contribute"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "post",
+      "menu": true,
+      "en": {
+        "slug": "news",
+        "title": "News",
+        "lead": "Development status for the DUSK project. This demo lets you try available features in an isolated workspace.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "News from the open web."
+          },
+          {
+            "type": "heading",
+            "value": "The interactive demo"
+          },
+          {
+            "type": "paragraph",
+            "value": "Edit content on your own demo website. The portal shows the current maximum session length and inactivity limit."
+          }
+        ],
+        "topic": "project-news"
+      },
+      "de": {
+        "slug": "news",
+        "title": "Neuigkeiten",
+        "lead": "Entwicklungsstand des DUSK-Projekts. Diese Demo zeigt die bereits verfügbaren Funktionen im geschützten Arbeitsbereich.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Neuigkeiten aus dem offenen Web."
+          },
+          {
+            "type": "heading",
+            "value": "Die interaktive Demo"
+          },
+          {
+            "type": "paragraph",
+            "value": "Bearbeite Inhalte in deiner eigenen Demo-Website. Im Portal stehen die maximale Laufzeit und die Inaktivitätsfrist."
+          }
+        ],
+        "topic": "project-news"
+      }
+    },
+    {
+      "kind": "post",
+      "menu": true,
+      "en": {
+        "slug": "changelog",
+        "title": "Changelog",
+        "lead": "Official release notes will appear here after versioned releases. Development history is available in the source repository.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Changes, in the open."
+          },
+          {
+            "type": "link",
+            "value": "View repository\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "heading",
+            "value": "Release notes"
+          },
+          {
+            "type": "paragraph",
+            "value": "This mockup does not invent versions, commits or release dates. The release archive will be populated from verified packages."
+          },
+          {
+            "type": "heading",
+            "value": "Keep exploring"
+          },
+          {
+            "type": "subheading",
+            "value": "Release archive"
+          },
+          {
+            "type": "paragraph",
+            "value": "Official releases and package verification."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/releases"
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Planned milestones."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Developer portal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Architecture and planned SDK."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/developers"
+          }
+        ],
+        "topic": "project-news"
+      },
+      "de": {
+        "slug": "changelog",
+        "title": "Änderungsprotokoll",
+        "lead": "Offizielle Versionshinweise erscheinen nach versionierten Veröffentlichungen. Die Entwicklungshistorie ist im Quellcode-Repository verfügbar.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Änderungen. Offen dokumentiert."
+          },
+          {
+            "type": "link",
+            "value": "Repository ansehen\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "heading",
+            "value": "Versionshinweise"
+          },
+          {
+            "type": "paragraph",
+            "value": "Es werden keine Versionen, Commits oder Veröffentlichungstermine erfunden. Das Versionsarchiv wird mit geprüften Paketen gefüllt."
+          },
+          {
+            "type": "heading",
+            "value": "Weiter entdecken"
+          },
+          {
+            "type": "subheading",
+            "value": "Versionsarchiv"
+          },
+          {
+            "type": "paragraph",
+            "value": "Offizielle Versionen und Paketprüfung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/releases"
+          },
+          {
+            "type": "subheading",
+            "value": "Roadmap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Geplante Meilensteine."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/roadmap"
+          },
+          {
+            "type": "subheading",
+            "value": "Entwicklerportal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Architektur und geplantes SDK."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/developers"
+          }
+        ],
+        "topic": "project-news"
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "support",
+        "title": "Support",
+        "lead": "Find installation guidance, technical resources and the appropriate contact path.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "How can we help?"
+          },
+          {
+            "type": "heading",
+            "value": "Find the right answer"
+          },
+          {
+            "type": "subheading",
+            "value": "Documentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Browse guides and planned help articles."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/docs"
+          },
+          {
+            "type": "subheading",
+            "value": "Installation help"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review setup and hosting requirements."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "Community support"
+          },
+          {
+            "type": "paragraph",
+            "value": "Explore the planned discussion space."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/forum"
+          },
+          {
+            "type": "subheading",
+            "value": "Report a bug"
+          },
+          {
+            "type": "paragraph",
+            "value": "Use the source repository for appropriate public issues."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Security issue"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review responsible reporting guidance."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Contact"
+          },
+          {
+            "type": "paragraph",
+            "value": "Find the right project contact route."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/contact"
+          },
+          {
+            "type": "heading",
+            "value": "Common questions"
+          },
+          {
+            "type": "subheading",
+            "value": "Can I download a production release?"
+          },
+          {
+            "type": "paragraph",
+            "value": "Not yet. See the download page for release status."
+          },
+          {
+            "type": "link",
+            "value": "Download information\n/pages/download"
+          },
+          {
+            "type": "paragraph",
+            "value": "No commercial support service is currently offered on this website."
+          },
+          {
+            "type": "paragraph",
+            "value": "Review the repository instructions. Security-sensitive issues should not be posted publicly."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "support",
+        "title": "Hilfe",
+        "lead": "Finde Installationshinweise, technische Ressourcen und den passenden Kontaktweg.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Wie können wir helfen?"
+          },
+          {
+            "type": "heading",
+            "value": "Finde die richtige Antwort"
+          },
+          {
+            "type": "subheading",
+            "value": "Dokumentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke Anleitungen und geplante Hilfeartikel."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/docs"
+          },
+          {
+            "type": "subheading",
+            "value": "Installationshilfe"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe Einrichtungs- und Hosting-Anforderungen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "Community-Hilfe"
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke den geplanten Diskussionsbereich."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/forum"
+          },
+          {
+            "type": "subheading",
+            "value": "Fehler melden"
+          },
+          {
+            "type": "paragraph",
+            "value": "Nutze das Quellcode-Repository für geeignete öffentliche Issues."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheitsproblem"
+          },
+          {
+            "type": "paragraph",
+            "value": "Lies die Hinweise zur verantwortungsvollen Meldung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Kontakt"
+          },
+          {
+            "type": "paragraph",
+            "value": "Finde den passenden Projektkontakt."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/contact"
+          },
+          {
+            "type": "heading",
+            "value": "Häufige Fragen"
+          },
+          {
+            "type": "subheading",
+            "value": "Kann ich eine Produktivversion herunterladen?"
+          },
+          {
+            "type": "paragraph",
+            "value": "Noch nicht. Auf der Download-Seite findest du den Veröffentlichungsstand."
+          },
+          {
+            "type": "link",
+            "value": "Download-Informationen\n/de/pages/download"
+          },
+          {
+            "type": "paragraph",
+            "value": "Auf dieser Website wird derzeit kein kommerzieller Support angeboten."
+          },
+          {
+            "type": "paragraph",
+            "value": "Lies die Hinweise im Repository. Sicherheitskritische Probleme sollten nicht öffentlich gemeldet werden."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "hosting",
+        "title": "Hosting",
+        "lead": "DUSK is intended for your own infrastructure, not a mandatory hosting subscription.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Choose where you build."
+          },
+          {
+            "type": "heading",
+            "value": "Hosting paths"
+          },
+          {
+            "type": "subheading",
+            "value": "Shared hosting"
+          },
+          {
+            "type": "paragraph",
+            "value": "A target environment, subject to secure document root and runtime support."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "VPS & dedicated"
+          },
+          {
+            "type": "paragraph",
+            "value": "A flexible option for administrators managing their own stack."
+          },
+          {
+            "type": "subheading",
+            "value": "Secure deployment"
+          },
+          {
+            "type": "paragraph",
+            "value": "HTTPS, file protection and recovery planning."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/install"
+          },
+          {
+            "type": "paragraph",
+            "value": "This preview lists no affiliated or verified hosting partners. Compatibility will be tested before recommendations are made."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "hosting",
+        "title": "Hosting",
+        "lead": "DUSK ist für deine eigene Infrastruktur vorgesehen, nicht für ein verpflichtendes Hosting-Abo.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Entscheide selbst, wo du entwickelst."
+          },
+          {
+            "type": "heading",
+            "value": "Hosting-Möglichkeiten"
+          },
+          {
+            "type": "subheading",
+            "value": "Shared Hosting"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine Zielumgebung, abhängig von sicherem Webverzeichnis und unterstützter Laufzeit."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "VPS & eigene Server"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine flexible Option für Administratoren, die ihren eigenen Stack betreiben."
+          },
+          {
+            "type": "subheading",
+            "value": "Sichere Bereitstellung"
+          },
+          {
+            "type": "paragraph",
+            "value": "HTTPS, Dateischutz und Wiederherstellungsplanung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/install"
+          },
+          {
+            "type": "paragraph",
+            "value": "Diese Vorschau führt keine verbundenen oder geprüften Hosting-Partner auf. Die Kompatibilität wird vor Empfehlungen getestet."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": true,
+      "en": {
+        "slug": "backup",
+        "title": "DUSK Backup",
+        "lead": "The native DUSK preview creates verified backups and restores site data and media. WordPress migration is in development.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Professional backup. Open by design."
+          },
+          {
+            "type": "link",
+            "value": "All extensions\n/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Backup & migration"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "The native DUSK preview creates verified backups and restores site data and media. WordPress migration is in development."
+          },
+          {
+            "type": "paragraph",
+            "value": "Development and distribution are subject to testing, documented compatibility and applicable licensing. This page presents the intended product direction."
+          },
+          {
+            "type": "link",
+            "value": "Follow development\n/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Planned capabilities"
+          },
+          {
+            "type": "subheading",
+            "value": "Back up"
+          },
+          {
+            "type": "paragraph",
+            "value": "The native web administration provides backup creation, verification and recovery."
+          },
+          {
+            "type": "subheading",
+            "value": "Restore and migrate"
+          },
+          {
+            "type": "paragraph",
+            "value": "Recovery and site transfer workflows require verification."
+          },
+          {
+            "type": "subheading",
+            "value": "Verify"
+          },
+          {
+            "type": "paragraph",
+            "value": "Security, integrity and compatibility testing before distribution."
+          },
+          {
+            "type": "paragraph",
+            "value": "The DUSK developer preview includes tested recovery for native content and media. See the repository for the restore test matrix and supported scheduling profiles."
+          },
+          {
+            "type": "heading",
+            "value": "Follow the journey."
+          },
+          {
+            "type": "paragraph",
+            "value": "Release information will be published when verified."
+          },
+          {
+            "type": "link",
+            "value": "Release archive\n/pages/releases"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "backup",
+        "title": "DUSK Backup",
+        "lead": "Die native DUSK-Vorschau erstellt geprüfte Backups und stellt Website-Daten und Medien wieder her. Die WordPress-Migration ist in Entwicklung.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Professionelle Backups. Offen konzipiert."
+          },
+          {
+            "type": "link",
+            "value": "Alle Erweiterungen\n/de/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Backup & Migration"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Backup"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die native DUSK-Vorschau erstellt geprüfte Backups und stellt Website-Daten und Medien wieder her. Die WordPress-Migration ist in Entwicklung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Entwicklung und Verteilung hängen von Tests, dokumentierter Kompatibilität und den geltenden Lizenzbedingungen ab. Diese Seite stellt die geplante Produktausrichtung vor."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklung verfolgen\n/de/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Geplante Funktionen"
+          },
+          {
+            "type": "subheading",
+            "value": "Sichern"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die native Web-Administration bietet das Erstellen, Prüfen und Wiederherstellen von Backups."
+          },
+          {
+            "type": "subheading",
+            "value": "Wiederherstellen und migrieren"
+          },
+          {
+            "type": "paragraph",
+            "value": "Wiederherstellung und Website-Transfer müssen geprüft werden."
+          },
+          {
+            "type": "subheading",
+            "value": "Prüfen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Sicherheits-, Integritäts- und Kompatibilitätstests vor der Verteilung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die DUSK-Entwicklervorschau enthält geprüfte Wiederherstellung für native Inhalte und Medien. Das Repository dokumentiert die Wiederherstellungstests und unterstützten Zeitplanprofile."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge die Entwicklung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionsinformationen werden nach Prüfung veröffentlicht."
+          },
+          {
+            "type": "link",
+            "value": "Versionsarchiv\n/de/pages/releases"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "cms",
+        "title": "DUSK CMS",
+        "lead": "DUSK CMS is being built as a modern, self-hosted alternative for people who want to own their websites.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Publishing, without compromises."
+          },
+          {
+            "type": "link",
+            "value": "Get DUSK\n/pages/download"
+          },
+          {
+            "type": "link",
+            "value": "Development roadmap\n/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "A thoughtful foundation."
+          },
+          {
+            "type": "paragraph",
+            "value": "The planned experience, from first installation to everyday publishing."
+          },
+          {
+            "type": "subheading",
+            "value": "Create with clarity"
+          },
+          {
+            "type": "paragraph",
+            "value": "Pages, articles and media in a considered workspace."
+          },
+          {
+            "type": "link",
+            "value": "Explore publishing\n/pages/features"
+          },
+          {
+            "type": "subheading",
+            "value": "Extend your way"
+          },
+          {
+            "type": "paragraph",
+            "value": "A native ecosystem of themes and extensions, designed for choice."
+          },
+          {
+            "type": "link",
+            "value": "Browse concepts\n/pages/plugins"
+          },
+          {
+            "type": "subheading",
+            "value": "Stay in control"
+          },
+          {
+            "type": "paragraph",
+            "value": "Self-hosted software, open source and a security-focused development process."
+          },
+          {
+            "type": "link",
+            "value": "Our approach\n/pages/security"
+          },
+          {
+            "type": "heading",
+            "value": "Built to grow with you."
+          },
+          {
+            "type": "paragraph",
+            "value": "Discover the native ecosystem."
+          },
+          {
+            "type": "subheading",
+            "value": "Themes"
+          },
+          {
+            "type": "paragraph",
+            "value": "Shape the look and feel of your site."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/themes"
+          },
+          {
+            "type": "subheading",
+            "value": "Extensions"
+          },
+          {
+            "type": "paragraph",
+            "value": "Extend the platform with new capabilities."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/plugins"
+          },
+          {
+            "type": "subheading",
+            "value": "Documentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Installation and usage resources."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/docs"
+          },
+          {
+            "type": "heading",
+            "value": "See where we are headed."
+          },
+          {
+            "type": "paragraph",
+            "value": "Track progress before the first public release."
+          },
+          {
+            "type": "link",
+            "value": "View roadmap\n/pages/roadmap"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "cms",
+        "title": "DUSK CMS",
+        "lead": "DUSK CMS entsteht als moderne, selbst gehostete Alternative für Menschen, die ihre Websites selbst kontrollieren möchten.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Publishing ohne Kompromisse."
+          },
+          {
+            "type": "link",
+            "value": "DUSK entdecken\n/de/pages/download"
+          },
+          {
+            "type": "link",
+            "value": "Entwicklungsroadmap\n/de/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Ein durchdachtes Fundament."
+          },
+          {
+            "type": "paragraph",
+            "value": "Das geplante Erlebnis von der ersten Installation bis zur täglichen Veröffentlichung."
+          },
+          {
+            "type": "subheading",
+            "value": "Klarheit beim Erstellen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Seiten, Artikel und Medien in einem durchdachten Arbeitsbereich."
+          },
+          {
+            "type": "link",
+            "value": "Publishing entdecken\n/de/pages/features"
+          },
+          {
+            "type": "subheading",
+            "value": "Erweitere nach deinen Ideen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein natives Ökosystem aus Themes und Erweiterungen für echte Wahlfreiheit."
+          },
+          {
+            "type": "link",
+            "value": "Konzepte ansehen\n/de/pages/plugins"
+          },
+          {
+            "type": "subheading",
+            "value": "Behalte die Kontrolle"
+          },
+          {
+            "type": "paragraph",
+            "value": "Selbst gehostete Software, Open Source und ein sicherheitsorientierter Entwicklungsprozess."
+          },
+          {
+            "type": "link",
+            "value": "Unser Ansatz\n/de/pages/security"
+          },
+          {
+            "type": "heading",
+            "value": "Wächst mit dir."
+          },
+          {
+            "type": "paragraph",
+            "value": "Entdecke das native Ökosystem."
+          },
+          {
+            "type": "subheading",
+            "value": "Themes"
+          },
+          {
+            "type": "paragraph",
+            "value": "Gestalte das Erscheinungsbild deiner Website."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/themes"
+          },
+          {
+            "type": "subheading",
+            "value": "Erweiterungen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Erweitere die Plattform um neue Funktionen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/plugins"
+          },
+          {
+            "type": "subheading",
+            "value": "Dokumentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ressourcen zur Installation und Nutzung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/docs"
+          },
+          {
+            "type": "heading",
+            "value": "Sieh, wohin die Reise geht."
+          },
+          {
+            "type": "paragraph",
+            "value": "Verfolge den Fortschritt vor der ersten öffentlichen Version."
+          },
+          {
+            "type": "link",
+            "value": "Roadmap ansehen\n/de/pages/roadmap"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "accessibility",
+        "title": "Accessibility",
+        "lead": "A clear and accessible experience for everyone.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Accessibility."
+          },
+          {
+            "type": "heading",
+            "value": "Publication checklist"
+          },
+          {
+            "type": "paragraph",
+            "value": "The visual prototype includes semantic navigation, keyboard controls, responsive layouts and contrast-conscious styling. A full accessibility audit and public statement remain necessary."
+          },
+          {
+            "type": "heading",
+            "value": "Related information"
+          },
+          {
+            "type": "link",
+            "value": "Contact Project enquiries.\n/pages/contact"
+          },
+          {
+            "type": "subheading",
+            "value": "Contact"
+          },
+          {
+            "type": "paragraph",
+            "value": "Project enquiries."
+          },
+          {
+            "type": "link",
+            "value": "License Open-source information.\n/pages/license"
+          },
+          {
+            "type": "subheading",
+            "value": "License"
+          },
+          {
+            "type": "paragraph",
+            "value": "Open-source information."
+          },
+          {
+            "type": "link",
+            "value": "Security Security principles.\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Security principles."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "accessibility",
+        "title": "Barrierefreiheit",
+        "lead": "Ein klares und zugängliches Erlebnis für alle.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Barrierefreiheit."
+          },
+          {
+            "type": "heading",
+            "value": "Veröffentlichungscheckliste"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Website nutzt semantische Navigation, Tastatursteuerung, responsive Layouts und kontrastbewusste Gestaltung. Eine vollständige Prüfung und öffentliche Erklärung stehen noch aus."
+          },
+          {
+            "type": "heading",
+            "value": "Weitere Informationen"
+          },
+          {
+            "type": "link",
+            "value": "Kontakt Projektanfragen.\n/de/pages/contact"
+          },
+          {
+            "type": "subheading",
+            "value": "Kontakt"
+          },
+          {
+            "type": "paragraph",
+            "value": "Projektanfragen."
+          },
+          {
+            "type": "link",
+            "value": "Lizenz Open-Source-Informationen.\n/de/pages/license"
+          },
+          {
+            "type": "subheading",
+            "value": "Lizenz"
+          },
+          {
+            "type": "paragraph",
+            "value": "Open-Source-Informationen."
+          },
+          {
+            "type": "link",
+            "value": "Sicherheit Sicherheitsgrundsätze.\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Sicherheitsgrundsätze."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "architecture",
+        "title": "A modern foundation.",
+        "lead": "The chosen architectural direction is a modular monolith, with a PHP runtime and a prebuilt admin frontend.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "A modern foundation."
+          },
+          {
+            "type": "heading",
+            "value": "Core components"
+          },
+          {
+            "type": "subheading",
+            "value": "Runtime"
+          },
+          {
+            "type": "paragraph",
+            "value": "PHP 8.5+ with Symfony 7.4 LTS."
+          },
+          {
+            "type": "subheading",
+            "value": "Administration"
+          },
+          {
+            "type": "paragraph",
+            "value": "TypeScript and React."
+          },
+          {
+            "type": "subheading",
+            "value": "Public rendering"
+          },
+          {
+            "type": "paragraph",
+            "value": "Server-rendered Twig templates."
+          },
+          {
+            "type": "subheading",
+            "value": "Database"
+          },
+          {
+            "type": "paragraph",
+            "value": "MariaDB or MySQL through Doctrine DBAL."
+          },
+          {
+            "type": "paragraph",
+            "value": "Architecture choices are not a guarantee of implemented or production-verified capabilities. Follow the source for actual progress."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "architecture",
+        "title": "Ein modernes Fundament.",
+        "lead": "Die gewählte Architekturrichtung ist ein modularer Monolith mit PHP-Laufzeit und vorgebautem Admin-Frontend.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Ein modernes Fundament."
+          },
+          {
+            "type": "heading",
+            "value": "Kernkomponenten"
+          },
+          {
+            "type": "subheading",
+            "value": "Laufzeit"
+          },
+          {
+            "type": "paragraph",
+            "value": "PHP 8.5+ mit Symfony 7.4 LTS."
+          },
+          {
+            "type": "subheading",
+            "value": "Administration"
+          },
+          {
+            "type": "paragraph",
+            "value": "TypeScript und React."
+          },
+          {
+            "type": "subheading",
+            "value": "Öffentliche Darstellung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Serverseitig gerenderte Twig-Templates."
+          },
+          {
+            "type": "subheading",
+            "value": "Datenbank"
+          },
+          {
+            "type": "paragraph",
+            "value": "MariaDB oder MySQL über Doctrine DBAL."
+          },
+          {
+            "type": "paragraph",
+            "value": "Architekturentscheidungen garantieren keine bereits implementierten oder produktiv geprüften Funktionen. Verfolge den Quellcode für den tatsächlichen Fortschritt."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "builder",
+        "title": "DuskBuilder",
+        "lead": "Visual page building and reusable layouts.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DuskBuilder."
+          },
+          {
+            "type": "link",
+            "value": "All extensions\n/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Design"
+          },
+          {
+            "type": "heading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Visual page building and reusable layouts."
+          },
+          {
+            "type": "paragraph",
+            "value": "Development and distribution are subject to testing, documented compatibility and applicable licensing. This page presents the intended product direction."
+          },
+          {
+            "type": "link",
+            "value": "Follow development\n/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Planned capabilities"
+          },
+          {
+            "type": "subheading",
+            "value": "Visual layout"
+          },
+          {
+            "type": "paragraph",
+            "value": "Plan and arrange website components."
+          },
+          {
+            "type": "subheading",
+            "value": "Reusable sections"
+          },
+          {
+            "type": "paragraph",
+            "value": "A consistent design system for site building."
+          },
+          {
+            "type": "subheading",
+            "value": "Responsive design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Preview layouts for different screen sizes."
+          },
+          {
+            "type": "heading",
+            "value": "Follow the journey."
+          },
+          {
+            "type": "paragraph",
+            "value": "Release information will be published when verified."
+          },
+          {
+            "type": "link",
+            "value": "Release archive\n/pages/releases"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "builder",
+        "title": "DuskBuilder",
+        "lead": "Visueller Seitenaufbau und wiederverwendbare Layouts.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DuskBuilder."
+          },
+          {
+            "type": "link",
+            "value": "Alle Erweiterungen\n/de/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Design"
+          },
+          {
+            "type": "heading",
+            "value": "DuskBuilder"
+          },
+          {
+            "type": "paragraph",
+            "value": "Visueller Seitenaufbau und wiederverwendbare Layouts."
+          },
+          {
+            "type": "paragraph",
+            "value": "Entwicklung und Verteilung hängen von Tests, dokumentierter Kompatibilität und den geltenden Lizenzbedingungen ab. Diese Seite stellt die geplante Produktausrichtung vor."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklung verfolgen\n/de/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Geplante Funktionen"
+          },
+          {
+            "type": "subheading",
+            "value": "Visuelles Layout"
+          },
+          {
+            "type": "paragraph",
+            "value": "Website-Komponenten planen und anordnen."
+          },
+          {
+            "type": "subheading",
+            "value": "Wiederverwendbare Bereiche"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein einheitliches Designsystem für den Website-Aufbau."
+          },
+          {
+            "type": "subheading",
+            "value": "Responsives Design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Layouts für verschiedene Bildschirmgrößen ansehen."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge die Entwicklung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionsinformationen werden nach Prüfung veröffentlicht."
+          },
+          {
+            "type": "link",
+            "value": "Versionsarchiv\n/de/pages/releases"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "converter",
+        "title": "DUSK Converter",
+        "lead": "A guided path from existing publishing systems.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Converter."
+          },
+          {
+            "type": "link",
+            "value": "All extensions\n/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "Migration"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "A guided path from existing publishing systems."
+          },
+          {
+            "type": "paragraph",
+            "value": "Development and distribution are subject to testing, documented compatibility and applicable licensing. This page presents the intended product direction."
+          },
+          {
+            "type": "link",
+            "value": "Follow development\n/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Planned capabilities"
+          },
+          {
+            "type": "subheading",
+            "value": "Content mapping"
+          },
+          {
+            "type": "paragraph",
+            "value": "Plan how pages, posts and metadata are transferred."
+          },
+          {
+            "type": "subheading",
+            "value": "Media transfer"
+          },
+          {
+            "type": "paragraph",
+            "value": "Preserve media references and assets."
+          },
+          {
+            "type": "subheading",
+            "value": "Migration verification"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review and validate the resulting site."
+          },
+          {
+            "type": "heading",
+            "value": "Follow the journey."
+          },
+          {
+            "type": "paragraph",
+            "value": "Release information will be published when verified."
+          },
+          {
+            "type": "link",
+            "value": "Release archive\n/pages/releases"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "converter",
+        "title": "DUSK Converter",
+        "lead": "Ein geführter Weg von bestehenden Publishing-Systemen.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Converter."
+          },
+          {
+            "type": "link",
+            "value": "Alle Erweiterungen\n/de/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "Migration"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK Converter"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein geführter Weg von bestehenden Publishing-Systemen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Entwicklung und Verteilung hängen von Tests, dokumentierter Kompatibilität und den geltenden Lizenzbedingungen ab. Diese Seite stellt die geplante Produktausrichtung vor."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklung verfolgen\n/de/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Geplante Funktionen"
+          },
+          {
+            "type": "subheading",
+            "value": "Inhaltszuordnung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Plane die Übertragung von Seiten, Beiträgen und Metadaten."
+          },
+          {
+            "type": "subheading",
+            "value": "Medienübertragung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Medienverweise und Dateien erhalten."
+          },
+          {
+            "type": "subheading",
+            "value": "Migrationsprüfung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die resultierende Website überprüfen und validieren."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge die Entwicklung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionsinformationen werden nach Prüfung veröffentlicht."
+          },
+          {
+            "type": "link",
+            "value": "Versionsarchiv\n/de/pages/releases"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "developers",
+        "title": "Developers",
+        "lead": "A native, extensible platform with a modern PHP foundation and a clear separation between core and extensions.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Build for the open web."
+          },
+          {
+            "type": "link",
+            "value": "Browse source\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "link",
+            "value": "Contribute\n/pages/contribute"
+          },
+          {
+            "type": "heading",
+            "value": "Developer resources"
+          },
+          {
+            "type": "subheading",
+            "value": "Architecture"
+          },
+          {
+            "type": "paragraph",
+            "value": "Planned PHP and Symfony architecture."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/architecture"
+          },
+          {
+            "type": "subheading",
+            "value": "Extension development"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native APIs, lifecycle and permissions are in planning."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/extension-sdk"
+          },
+          {
+            "type": "subheading",
+            "value": "Theme development"
+          },
+          {
+            "type": "paragraph",
+            "value": "Templates and theme packaging are in planning."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/theme-sdk"
+          },
+          {
+            "type": "subheading",
+            "value": "Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review the project security approach."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Directory guidelines"
+          },
+          {
+            "type": "paragraph",
+            "value": "Requirements for future directory submissions."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/directory-rules"
+          },
+          {
+            "type": "subheading",
+            "value": "Contribute"
+          },
+          {
+            "type": "paragraph",
+            "value": "Get involved in the source repository."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/contribute"
+          },
+          {
+            "type": "heading",
+            "value": "Technology direction"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "developers",
+        "title": "Entwickler",
+        "lead": "Eine native, erweiterbare Plattform auf moderner PHP-Basis mit klarer Trennung von Kern und Erweiterungen.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Entwickle für das offene Web."
+          },
+          {
+            "type": "link",
+            "value": "Quellcode ansehen\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "link",
+            "value": "Mitmachen\n/de/pages/contribute"
+          },
+          {
+            "type": "heading",
+            "value": "Entwicklerressourcen"
+          },
+          {
+            "type": "subheading",
+            "value": "Architektur"
+          },
+          {
+            "type": "paragraph",
+            "value": "Geplante Architektur mit PHP und Symfony."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/architecture"
+          },
+          {
+            "type": "subheading",
+            "value": "Erweiterungsentwicklung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native APIs, Lebenszyklus und Berechtigungen sind in Planung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/extension-sdk"
+          },
+          {
+            "type": "subheading",
+            "value": "Theme-Entwicklung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Templates und Theme-Pakete sind in Planung."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/theme-sdk"
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Informiere dich über den Sicherheitsansatz des Projekts."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Verzeichnisrichtlinien"
+          },
+          {
+            "type": "paragraph",
+            "value": "Anforderungen für künftige Einreichungen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/directory-rules"
+          },
+          {
+            "type": "subheading",
+            "value": "Mitmachen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Beteilige dich am Quellcode-Repository."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/contribute"
+          },
+          {
+            "type": "heading",
+            "value": "Technologische Ausrichtung"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "download",
+        "title": "Download",
+        "lead": "Download DUSK when the first public package is ready, or follow development in the source repository.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Make it yours."
+          },
+          {
+            "type": "heading",
+            "value": "DUSK CMS"
+          },
+          {
+            "type": "paragraph",
+            "value": "Installable package for your own web hosting. No license fee, no mandatory subscription."
+          },
+          {
+            "type": "link",
+            "value": "System requirements\n/pages/requirements"
+          },
+          {
+            "type": "heading",
+            "value": "Source code"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review the public repository, follow changes and participate in development. Source snapshots are not production installers."
+          },
+          {
+            "type": "link",
+            "value": "View repository\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "link",
+            "value": "Release archive\n/pages/releases"
+          },
+          {
+            "type": "paragraph",
+            "value": "No installation file is distributed yet. Downloads will be enabled after a verified release."
+          },
+          {
+            "type": "heading",
+            "value": "Get started, your way."
+          },
+          {
+            "type": "paragraph",
+            "value": "Everything needed to prepare your own installation."
+          },
+          {
+            "type": "subheading",
+            "value": "Requirements"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review planned hosting and runtime requirements."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "Installation guide"
+          },
+          {
+            "type": "paragraph",
+            "value": "Read the intended installation workflow."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Release archive"
+          },
+          {
+            "type": "paragraph",
+            "value": "Version history and official packages."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/releases"
+          },
+          {
+            "type": "heading",
+            "value": "Frequently asked questions"
+          },
+          {
+            "type": "paragraph",
+            "value": "The core CMS is intended to remain free and open source. Hosting and third-party services may have their own costs."
+          },
+          {
+            "type": "paragraph",
+            "value": "An installable release is not available here yet. Follow the source repository and roadmap."
+          },
+          {
+            "type": "paragraph",
+            "value": "Shared-hosting compatibility is an engineering goal. Supported environments will be listed after testing."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "download",
+        "title": "Download",
+        "lead": "Lade DUSK herunter, sobald das erste öffentliche Paket bereitsteht, oder verfolge die Entwicklung im Quellcode-Repository.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Mach es zu deinem."
+          },
+          {
+            "type": "heading",
+            "value": "DUSK CMS"
+          },
+          {
+            "type": "paragraph",
+            "value": "Installierbares Paket für dein eigenes Webhosting. Keine Lizenzgebühren, kein Pflichtabo."
+          },
+          {
+            "type": "link",
+            "value": "Systemanforderungen\n/de/pages/requirements"
+          },
+          {
+            "type": "heading",
+            "value": "Quellcode"
+          },
+          {
+            "type": "paragraph",
+            "value": "Sieh dir das öffentliche Repository an, verfolge Änderungen und beteilige dich an der Entwicklung. Quellcode-Snapshots sind keine produktionsreifen Installationspakete."
+          },
+          {
+            "type": "link",
+            "value": "Repository ansehen\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "link",
+            "value": "Versionsarchiv\n/de/pages/releases"
+          },
+          {
+            "type": "paragraph",
+            "value": "Auf dieser Projektwebsite wird noch keine Installationsdatei angeboten. Der Download wird erst nach einer geprüften Veröffentlichung freigeschaltet."
+          },
+          {
+            "type": "heading",
+            "value": "Starte auf deine Weise."
+          },
+          {
+            "type": "paragraph",
+            "value": "Alles zur Vorbereitung deiner eigenen Installation."
+          },
+          {
+            "type": "subheading",
+            "value": "Systemanforderungen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe die geplanten Hosting- und Laufzeitanforderungen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/requirements"
+          },
+          {
+            "type": "subheading",
+            "value": "Installationsanleitung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Lies den geplanten Installationsablauf."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Versionsarchiv"
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionshistorie und offizielle Pakete."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/releases"
+          },
+          {
+            "type": "heading",
+            "value": "Häufig gestellte Fragen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Das Kern-CMS soll kostenlos und Open Source bleiben. Hosting und Dienste Dritter können eigene Kosten verursachen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine installierbare Veröffentlichung wird hier noch nicht angeboten. Verfolge das Quellcode-Repository und die Roadmap."
+          },
+          {
+            "type": "paragraph",
+            "value": "Shared-Hosting-Kompatibilität ist ein Entwicklungsziel. Unterstützte Umgebungen werden nach entsprechenden Tests aufgeführt."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "extension-sdk",
+        "title": "Extension SDK.",
+        "lead": "Native extension lifecycle, permissions and documented integration points.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Extension SDK."
+          },
+          {
+            "type": "heading",
+            "value": "Preview documentation"
+          },
+          {
+            "type": "subheading",
+            "value": "Getting started"
+          },
+          {
+            "type": "paragraph",
+            "value": "Package format and local development."
+          },
+          {
+            "type": "subheading",
+            "value": "Reference"
+          },
+          {
+            "type": "paragraph",
+            "value": "Documented interfaces and integration points."
+          },
+          {
+            "type": "subheading",
+            "value": "Compatibility"
+          },
+          {
+            "type": "paragraph",
+            "value": "Versioning, security boundaries and review."
+          },
+          {
+            "type": "paragraph",
+            "value": "The developer preview includes SDK documentation and reference packages. The documented preview contracts apply until a stable release is available."
+          },
+          {
+            "type": "link",
+            "value": "Explore the Extension SDK and reference packages\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "extension-sdk",
+        "title": "Erweiterungs-SDK.",
+        "lead": "Lebenszyklus nativer Erweiterungen, Berechtigungen und dokumentierte Integrationspunkte.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Erweiterungs-SDK."
+          },
+          {
+            "type": "heading",
+            "value": "Dokumentation der Vorschau"
+          },
+          {
+            "type": "subheading",
+            "value": "Erste Schritte"
+          },
+          {
+            "type": "paragraph",
+            "value": "Paketformat und lokale Entwicklung."
+          },
+          {
+            "type": "subheading",
+            "value": "Referenz"
+          },
+          {
+            "type": "paragraph",
+            "value": "Dokumentierte Schnittstellen und Integrationspunkte."
+          },
+          {
+            "type": "subheading",
+            "value": "Kompatibilität"
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionierung, Sicherheitsgrenzen und Prüfung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Entwicklervorschau enthält SDK-Dokumentation und Referenzpakete. Bis zur stabilen Veröffentlichung gelten die dokumentierten Verträge der Vorschau."
+          },
+          {
+            "type": "link",
+            "value": "Erweiterungs-SDK und Referenzpakete ansehen\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "forum",
+        "title": "Forum",
+        "lead": "A dedicated forum is planned for community support and discussion. This preview does not accept or publish posts.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Ask. Share. Learn."
+          },
+          {
+            "type": "heading",
+            "value": "Planned categories"
+          },
+          {
+            "type": "link",
+            "value": "Installation & updates Setup and release-specific questions.\n/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Installation & updates"
+          },
+          {
+            "type": "paragraph",
+            "value": "Setup and release-specific questions."
+          },
+          {
+            "type": "link",
+            "value": "Publishing Content and media workflows.\n/pages/publishing"
+          },
+          {
+            "type": "subheading",
+            "value": "Publishing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Content and media workflows."
+          },
+          {
+            "type": "link",
+            "value": "Themes & design Native theme concepts and customization.\n/pages/themes"
+          },
+          {
+            "type": "subheading",
+            "value": "Themes & design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native theme concepts and customization."
+          },
+          {
+            "type": "link",
+            "value": "Plugins & development Extension ideas and technical feedback.\n/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Plugins & development"
+          },
+          {
+            "type": "paragraph",
+            "value": "Extension ideas and technical feedback."
+          },
+          {
+            "type": "link",
+            "value": "Security Responsible reporting and security guidance.\n/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsible reporting and security guidance."
+          },
+          {
+            "type": "paragraph",
+            "value": "Use the public GitHub repository for appropriate public development issues. Do not post private security details publicly."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "forum",
+        "title": "Forum",
+        "lead": "Ein eigenes Forum für Community-Hilfe und Diskussionen ist geplant. Diese Vorschau nimmt keine Beiträge an und veröffentlicht keine.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Fragen. Teilen. Lernen."
+          },
+          {
+            "type": "heading",
+            "value": "Geplante Kategorien"
+          },
+          {
+            "type": "link",
+            "value": "Installation & Updates Fragen zur Einrichtung und zu einzelnen Versionen.\n/de/pages/install"
+          },
+          {
+            "type": "subheading",
+            "value": "Installation & Updates"
+          },
+          {
+            "type": "paragraph",
+            "value": "Fragen zur Einrichtung und zu einzelnen Versionen."
+          },
+          {
+            "type": "link",
+            "value": "Publishing Abläufe für Inhalte und Medien.\n/de/pages/publishing"
+          },
+          {
+            "type": "subheading",
+            "value": "Publishing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Abläufe für Inhalte und Medien."
+          },
+          {
+            "type": "link",
+            "value": "Themes & Design Native Theme-Konzepte und Anpassung.\n/de/pages/themes"
+          },
+          {
+            "type": "subheading",
+            "value": "Themes & Design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Native Theme-Konzepte und Anpassung."
+          },
+          {
+            "type": "link",
+            "value": "Plugins & Entwicklung Erweiterungsideen und technisches Feedback.\n/de/pages/developers"
+          },
+          {
+            "type": "subheading",
+            "value": "Plugins & Entwicklung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Erweiterungsideen und technisches Feedback."
+          },
+          {
+            "type": "link",
+            "value": "Sicherheit Verantwortungsvolle Meldungen und Sicherheitshinweise.\n/de/pages/security"
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Verantwortungsvolle Meldungen und Sicherheitshinweise."
+          },
+          {
+            "type": "paragraph",
+            "value": "Nutze das öffentliche GitHub-Repository für geeignete öffentliche Entwicklungsfragen. Veröffentliche keine vertraulichen Sicherheitsdetails."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "install",
+        "title": "Install on your own terms.",
+        "lead": "A preview of the intended self-hosted installation process. Do not treat this as a verified release installation manual.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Install on your own terms."
+          },
+          {
+            "type": "heading",
+            "value": "The intended workflow"
+          },
+          {
+            "type": "subheading",
+            "value": "Prepare the host"
+          },
+          {
+            "type": "paragraph",
+            "value": "Check the supported PHP, database and HTTPS environment."
+          },
+          {
+            "type": "subheading",
+            "value": "Obtain a verified package"
+          },
+          {
+            "type": "paragraph",
+            "value": "Download the release ZIP only from an official distribution channel."
+          },
+          {
+            "type": "subheading",
+            "value": "Configure the document root"
+          },
+          {
+            "type": "paragraph",
+            "value": "Expose only the intended public directory; keep private files protected."
+          },
+          {
+            "type": "subheading",
+            "value": "Create the database and owner"
+          },
+          {
+            "type": "paragraph",
+            "value": "Follow the release instructions and secure authorization workflow."
+          },
+          {
+            "type": "subheading",
+            "value": "Verify the installation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Check HTTPS, access controls, updates and independent backups."
+          },
+          {
+            "type": "heading",
+            "value": "Check the requirements."
+          },
+          {
+            "type": "paragraph",
+            "value": "Installation instructions will be finalized for the public package."
+          },
+          {
+            "type": "link",
+            "value": "System requirements\n/pages/requirements"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "install",
+        "title": "Installiere nach deinen Vorstellungen.",
+        "lead": "Eine Vorschau des geplanten Self-Hosting-Installationsablaufs. Dies ist keine geprüfte Anleitung für eine veröffentlichte Version.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Installiere nach deinen Vorstellungen."
+          },
+          {
+            "type": "heading",
+            "value": "Der geplante Ablauf"
+          },
+          {
+            "type": "subheading",
+            "value": "Hosting vorbereiten"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe die unterstützte PHP-, Datenbank- und HTTPS-Umgebung."
+          },
+          {
+            "type": "subheading",
+            "value": "Geprüftes Paket beziehen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Lade die Versions-ZIP nur über einen offiziellen Verteilungskanal herunter."
+          },
+          {
+            "type": "subheading",
+            "value": "Webverzeichnis konfigurieren"
+          },
+          {
+            "type": "paragraph",
+            "value": "Gib nur das vorgesehene öffentliche Verzeichnis frei und schütze private Dateien."
+          },
+          {
+            "type": "subheading",
+            "value": "Datenbank und Hauptkonto anlegen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Folge der Versionsanleitung und dem sicheren Autorisierungsablauf."
+          },
+          {
+            "type": "subheading",
+            "value": "Installation prüfen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe HTTPS, Zugriffskontrollen, Updates und unabhängige Backups."
+          },
+          {
+            "type": "heading",
+            "value": "Prüfe die Anforderungen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Installationsanleitung wird für das öffentliche Paket fertiggestellt."
+          },
+          {
+            "type": "link",
+            "value": "Systemanforderungen\n/de/pages/requirements"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "localization",
+        "title": "Languages",
+        "lead": "DUSK is designed with an international community in mind. This website is available in English and German.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Open to the world."
+          },
+          {
+            "type": "heading",
+            "value": "Language direction"
+          },
+          {
+            "type": "paragraph",
+            "value": "This site uses native DUSK routes and editable content in English and German. Try switching both the website and administration language in a personal demo."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "localization",
+        "title": "Sprachen",
+        "lead": "DUSK ist für eine internationale Community konzipiert. Die Website ist auf Englisch und Deutsch verfügbar.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Offen für die Welt."
+          },
+          {
+            "type": "heading",
+            "value": "Sprachübersicht"
+          },
+          {
+            "type": "paragraph",
+            "value": "Diese Website nutzt native DUSK-Routen und bearbeitbare Inhalte auf Deutsch und Englisch. Die Sprache von Website und Administration lässt sich in der persönlichen Demo wechseln."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "publishing",
+        "title": "From idea to publication.",
+        "lead": "A preview of how content is intended to be created, organized and published.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "From idea to publication."
+          },
+          {
+            "type": "heading",
+            "value": "Your content workflow"
+          },
+          {
+            "type": "subheading",
+            "value": "Create pages"
+          },
+          {
+            "type": "paragraph",
+            "value": "Structure long-lived website content."
+          },
+          {
+            "type": "subheading",
+            "value": "Write articles"
+          },
+          {
+            "type": "paragraph",
+            "value": "Organize editorial posts and publication states."
+          },
+          {
+            "type": "subheading",
+            "value": "Manage media"
+          },
+          {
+            "type": "paragraph",
+            "value": "Use assets within your content."
+          },
+          {
+            "type": "subheading",
+            "value": "Choose a theme"
+          },
+          {
+            "type": "paragraph",
+            "value": "Select a visual foundation."
+          },
+          {
+            "type": "subheading",
+            "value": "Preview"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review presentation before publishing."
+          },
+          {
+            "type": "subheading",
+            "value": "Publish"
+          },
+          {
+            "type": "paragraph",
+            "value": "Manage changes and publication status."
+          },
+          {
+            "type": "paragraph",
+            "value": "The exact editor controls and steps will be confirmed against released software."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "publishing",
+        "title": "Von der Idee zur Veröffentlichung.",
+        "lead": "Eine Vorschau, wie Inhalte erstellt, organisiert und veröffentlicht werden sollen.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Von der Idee zur Veröffentlichung."
+          },
+          {
+            "type": "heading",
+            "value": "Dein Inhaltsworkflow"
+          },
+          {
+            "type": "subheading",
+            "value": "Seiten erstellen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Dauerhafte Website-Inhalte strukturieren."
+          },
+          {
+            "type": "subheading",
+            "value": "Artikel schreiben"
+          },
+          {
+            "type": "paragraph",
+            "value": "Redaktionelle Beiträge und Veröffentlichungszustände organisieren."
+          },
+          {
+            "type": "subheading",
+            "value": "Medien verwalten"
+          },
+          {
+            "type": "paragraph",
+            "value": "Dateien in deinen Inhalten verwenden."
+          },
+          {
+            "type": "subheading",
+            "value": "Theme auswählen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine visuelle Grundlage auswählen."
+          },
+          {
+            "type": "subheading",
+            "value": "Vorschau"
+          },
+          {
+            "type": "paragraph",
+            "value": "Darstellung vor der Veröffentlichung prüfen."
+          },
+          {
+            "type": "subheading",
+            "value": "Veröffentlichen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Änderungen und Veröffentlichungsstatus verwalten."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die genauen Editor-Funktionen und Schritte werden anhand veröffentlichter Software bestätigt."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "releases",
+        "title": "Releases",
+        "lead": "Official version packages, checksums and release notes will be listed here once published.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Every version, documented."
+          },
+          {
+            "type": "heading",
+            "value": "Release channels"
+          },
+          {
+            "type": "link",
+            "value": "GitHub\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "paragraph",
+            "value": "The repository builds and checks developer-preview ZIP packages. The public release history will list approved versions and their checksums."
+          },
+          {
+            "type": "heading",
+            "value": "Follow development."
+          },
+          {
+            "type": "paragraph",
+            "value": "Read the planned milestones and actual source history."
+          },
+          {
+            "type": "link",
+            "value": "Changelog\n/posts/changelog"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "releases",
+        "title": "Versionen",
+        "lead": "Offizielle Versionspakete, Prüfsummen und Versionshinweise werden hier nach Veröffentlichung aufgeführt.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Jede Version. Dokumentiert."
+          },
+          {
+            "type": "heading",
+            "value": "Veröffentlichungskanäle"
+          },
+          {
+            "type": "link",
+            "value": "GitHub\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "paragraph",
+            "value": "Das Repository baut und prüft ZIP-Pakete der Entwicklervorschau. Die öffentliche Release-Übersicht führt freigegebene Versionen mit ihren Prüfsummen."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge die Entwicklung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Lies die geplanten Meilensteine und die tatsächliche Quellcode-Historie."
+          },
+          {
+            "type": "link",
+            "value": "Änderungsprotokoll\n/de/posts/changelog"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "requirements",
+        "title": "Requirements",
+        "lead": "The intended environment for DUSK CMS. Final support and exact database versions require release testing.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "System requirements."
+          },
+          {
+            "type": "heading",
+            "value": "Target environment"
+          },
+          {
+            "type": "paragraph",
+            "value": "PHP 8.5 or later, MariaDB or MySQL, and a web server with HTTPS and a separate public document root."
+          },
+          {
+            "type": "heading",
+            "value": "Before installing"
+          },
+          {
+            "type": "subheading",
+            "value": "Secure web root"
+          },
+          {
+            "type": "paragraph",
+            "value": "Keep private application files outside the public document root."
+          },
+          {
+            "type": "subheading",
+            "value": "Hosting access"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ensure access to database setup, configuration and logs."
+          },
+          {
+            "type": "subheading",
+            "value": "Recovery plan"
+          },
+          {
+            "type": "paragraph",
+            "value": "Keep independent backups and verify recovery procedures."
+          },
+          {
+            "type": "heading",
+            "value": "Prepare your installation."
+          },
+          {
+            "type": "paragraph",
+            "value": "A release-specific guide will be available before public distribution."
+          },
+          {
+            "type": "link",
+            "value": "Installation guide\n/pages/install"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "requirements",
+        "title": "Systemanforderungen",
+        "lead": "Die angestrebte Umgebung für DUSK CMS. Die endgültige Unterstützung und genauen Datenbankversionen müssen noch getestet werden.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Systemanforderungen."
+          },
+          {
+            "type": "heading",
+            "value": "Zielumgebung"
+          },
+          {
+            "type": "paragraph",
+            "value": "PHP 8.5 oder neuer, MariaDB oder MySQL sowie ein Webserver mit HTTPS und separatem öffentlichem Webroot."
+          },
+          {
+            "type": "heading",
+            "value": "Vor der Installation"
+          },
+          {
+            "type": "subheading",
+            "value": "Sicheres Webverzeichnis"
+          },
+          {
+            "type": "paragraph",
+            "value": "Private Anwendungsdateien außerhalb des öffentlichen Webverzeichnisses aufbewahren."
+          },
+          {
+            "type": "subheading",
+            "value": "Hosting-Zugang"
+          },
+          {
+            "type": "paragraph",
+            "value": "Zugang zu Datenbankeinrichtung, Konfiguration und Protokollen sicherstellen."
+          },
+          {
+            "type": "subheading",
+            "value": "Wiederherstellungsplan"
+          },
+          {
+            "type": "paragraph",
+            "value": "Unabhängige Backups aufbewahren und die Wiederherstellung testen."
+          },
+          {
+            "type": "heading",
+            "value": "Bereite deine Installation vor."
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine versionsbezogene Anleitung wird vor der öffentlichen Verteilung bereitgestellt."
+          },
+          {
+            "type": "link",
+            "value": "Installationsanleitung\n/de/pages/install"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "seo",
+        "title": "DUSK SEO.",
+        "lead": "The developer preview includes metadata, readable URLs and XML sitemaps. This sample keeps search indexing disabled.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK SEO."
+          },
+          {
+            "type": "link",
+            "value": "All extensions\n/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "Publishing"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "The developer preview includes published metadata, readable URLs and XML sitemaps. This sample keeps search indexing disabled."
+          },
+          {
+            "type": "paragraph",
+            "value": "Development and distribution are subject to testing, documented compatibility and applicable licensing. This page presents the intended product direction."
+          },
+          {
+            "type": "link",
+            "value": "Follow development\n/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Planned capabilities"
+          },
+          {
+            "type": "subheading",
+            "value": "Metadata"
+          },
+          {
+            "type": "paragraph",
+            "value": "Control search-facing titles and descriptions."
+          },
+          {
+            "type": "subheading",
+            "value": "Sitemap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Plan discoverable site structure."
+          },
+          {
+            "type": "subheading",
+            "value": "Readable URLs"
+          },
+          {
+            "type": "paragraph",
+            "value": "Maintain predictable publication paths."
+          },
+          {
+            "type": "heading",
+            "value": "Follow the journey."
+          },
+          {
+            "type": "paragraph",
+            "value": "Release information will be published when verified."
+          },
+          {
+            "type": "link",
+            "value": "Release archive\n/pages/releases"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "seo",
+        "title": "DUSK SEO.",
+        "lead": "Die Entwicklervorschau bietet Metadaten, lesbare URLs und XML-Sitemaps. In diesem Beispiel bleibt die Indexierung ausgeschaltet.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK SEO."
+          },
+          {
+            "type": "link",
+            "value": "Alle Erweiterungen\n/de/pages/plugins"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "Publishing"
+          },
+          {
+            "type": "heading",
+            "value": "DUSK SEO"
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Entwicklervorschau bietet Metadaten, lesbare URLs und XML-Sitemaps. In diesem Beispiel bleibt die Indexierung ausgeschaltet."
+          },
+          {
+            "type": "paragraph",
+            "value": "Entwicklung und Verteilung hängen von Tests, dokumentierter Kompatibilität und den geltenden Lizenzbedingungen ab. Diese Seite stellt die geplante Produktausrichtung vor."
+          },
+          {
+            "type": "link",
+            "value": "Entwicklung verfolgen\n/de/pages/roadmap"
+          },
+          {
+            "type": "heading",
+            "value": "Geplante Funktionen"
+          },
+          {
+            "type": "subheading",
+            "value": "Metadaten"
+          },
+          {
+            "type": "paragraph",
+            "value": "Titel und Beschreibungen für Suchmaschinen steuern."
+          },
+          {
+            "type": "subheading",
+            "value": "Sitemap"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine gut auffindbare Website-Struktur planen."
+          },
+          {
+            "type": "subheading",
+            "value": "Lesbare URLs"
+          },
+          {
+            "type": "paragraph",
+            "value": "Nachvollziehbare Veröffentlichungspfade erhalten."
+          },
+          {
+            "type": "heading",
+            "value": "Verfolge die Entwicklung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionsinformationen werden nach Prüfung veröffentlicht."
+          },
+          {
+            "type": "link",
+            "value": "Versionsarchiv\n/de/pages/releases"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "showcase",
+        "title": "Showcase",
+        "lead": "A future showcase of real websites built with DUSK. Until verified sites are available, explore the official theme concepts.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "The web, made your way."
+          },
+          {
+            "type": "heading",
+            "value": "Design concepts"
+          },
+          {
+            "type": "paragraph",
+            "value": "Sample sites, not real DUSK deployments."
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "A calm, professional foundation for businesses and independent studios."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-horizon"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "A flexible canvas for creative portfolios and agencies."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-studio"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "A typography-led concept for writers and editorial publishing."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Real showcase submissions will open after public releases and a documented review process."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "showcase",
+        "title": "Showcase",
+        "lead": "Hier sollen echte Websites gezeigt werden, die mit DUSK erstellt wurden. Bis geprüfte Beispiele vorliegen, kannst du die offiziellen Theme-Konzepte entdecken.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Das Web nach deinen Vorstellungen."
+          },
+          {
+            "type": "heading",
+            "value": "Designkonzepte"
+          },
+          {
+            "type": "paragraph",
+            "value": "Beispiel-Websites, keine echten DUSK-Installationen."
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-horizon"
+          },
+          {
+            "type": "link",
+            "value": "STUDIO. Projekte Über uns Kontakt Ideen in Bewegung . Unabhängiges Kreativstudio / Ausgewählte Projekte\n/de/pages/theme-studio"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine flexible Bühne für kreative Portfolios und Agenturen."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-studio"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Echte Einreichungen werden nach öffentlichen Versionen und einem dokumentierten Prüfprozess ermöglicht."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "contribute",
+        "title": "Contribute",
+        "lead": "Help shape a free and independent publishing platform. Choose a contribution path that suits you.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Your ideas belong here."
+          },
+          {
+            "type": "link",
+            "value": "Visit GitHub\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "heading",
+            "value": "Ways to contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Code"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review and contribute through the repository."
+          },
+          {
+            "type": "subheading",
+            "value": "Testing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Help verify reproducible behavior and compatibility."
+          },
+          {
+            "type": "subheading",
+            "value": "Design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Share considered UX and accessibility feedback."
+          },
+          {
+            "type": "subheading",
+            "value": "Documentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Improve guides and onboarding."
+          },
+          {
+            "type": "subheading",
+            "value": "Translations"
+          },
+          {
+            "type": "paragraph",
+            "value": "Help prepare multilingual resources."
+          },
+          {
+            "type": "subheading",
+            "value": "Community"
+          },
+          {
+            "type": "paragraph",
+            "value": "Share feedback and support other contributors."
+          },
+          {
+            "type": "paragraph",
+            "value": "Check the repository contribution instructions and license before submitting code. Community rules will be published before a public forum opens."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "contribute",
+        "title": "Mitmachen",
+        "lead": "Gestalte eine freie und unabhängige Publishing-Plattform mit. Wähle die Art der Beteiligung, die zu dir passt.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Deine Ideen haben hier Platz."
+          },
+          {
+            "type": "link",
+            "value": "GitHub besuchen\nhttps://github.com/Brinkhagen/dusk-cms"
+          },
+          {
+            "type": "heading",
+            "value": "Möglichkeiten zum Mitmachen"
+          },
+          {
+            "type": "subheading",
+            "value": "Code"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe den Quellcode und wirke über das Repository mit."
+          },
+          {
+            "type": "subheading",
+            "value": "Tests"
+          },
+          {
+            "type": "paragraph",
+            "value": "Hilf, reproduzierbares Verhalten und Kompatibilität zu prüfen."
+          },
+          {
+            "type": "subheading",
+            "value": "Design"
+          },
+          {
+            "type": "paragraph",
+            "value": "Teile fundiertes Feedback zu UX und Barrierefreiheit."
+          },
+          {
+            "type": "subheading",
+            "value": "Dokumentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Verbessere Anleitungen und den Einstieg."
+          },
+          {
+            "type": "subheading",
+            "value": "Übersetzungen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Hilf, mehrsprachige Ressourcen vorzubereiten."
+          },
+          {
+            "type": "subheading",
+            "value": "Community"
+          },
+          {
+            "type": "paragraph",
+            "value": "Teile Feedback und unterstütze andere Mitwirkende."
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe die Mitwirkungsanleitung und Lizenz des Repositorys, bevor du Code einreichst. Community-Regeln werden vor Eröffnung eines öffentlichen Forums veröffentlicht."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "theme-horizon",
+        "title": "DUSK Horizon.",
+        "lead": "A calm, professional foundation for businesses and independent studios.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Horizon."
+          },
+          {
+            "type": "link",
+            "value": "All themes\n/pages/themes"
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "heading",
+            "value": "Designed for business."
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsive layout, considered typography and a flexible visual foundation are design goals for this theme."
+          },
+          {
+            "type": "paragraph",
+            "value": "The preview uses sample content. No installable theme package is available."
+          },
+          {
+            "type": "heading",
+            "value": "Other official concepts"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "A flexible canvas for creative portfolios and agencies."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-studio"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "A typography-led concept for writers and editorial publishing."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-journal"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "theme-horizon",
+        "title": "DUSK Horizon.",
+        "lead": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Horizon."
+          },
+          {
+            "type": "link",
+            "value": "Alle Themes\n/de/pages/themes"
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "heading",
+            "value": "Für Unternehmen gestaltet."
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsive Layouts, durchdachte Typografie und eine flexible visuelle Grundlage sind Designziele dieses Themes."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Vorschau verwendet Beispielinhalte. Ein installierbares Theme-Paket ist noch nicht verfügbar."
+          },
+          {
+            "type": "heading",
+            "value": "Weitere offizielle Konzepte"
+          },
+          {
+            "type": "link",
+            "value": "STUDIO. Projekte Über uns Kontakt Ideen in Bewegung . Unabhängiges Kreativstudio / Ausgewählte Projekte\n/de/pages/theme-studio"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine flexible Bühne für kreative Portfolios und Agenturen."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-studio"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-journal"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "theme-journal",
+        "title": "DUSK Journal.",
+        "lead": "A typography-led concept for writers and editorial publishing.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Journal."
+          },
+          {
+            "type": "link",
+            "value": "All themes\n/pages/themes"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "heading",
+            "value": "Designed for editorial."
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsive layout, considered typography and a flexible visual foundation are design goals for this theme."
+          },
+          {
+            "type": "paragraph",
+            "value": "The preview uses sample content. No installable theme package is available."
+          },
+          {
+            "type": "heading",
+            "value": "Other official concepts"
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "A calm, professional foundation for businesses and independent studios."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-horizon"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "A flexible canvas for creative portfolios and agencies."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-studio"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "theme-journal",
+        "title": "DUSK Journal.",
+        "lead": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Journal."
+          },
+          {
+            "type": "link",
+            "value": "Alle Themes\n/de/pages/themes"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "heading",
+            "value": "Für redaktionelle Inhalte gestaltet."
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsive Layouts, durchdachte Typografie und eine flexible visuelle Grundlage sind Designziele dieses Themes."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Vorschau verwendet Beispielinhalte. Ein installierbares Theme-Paket ist noch nicht verfügbar."
+          },
+          {
+            "type": "heading",
+            "value": "Weitere offizielle Konzepte"
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-horizon"
+          },
+          {
+            "type": "link",
+            "value": "STUDIO. Projekte Über uns Kontakt Ideen in Bewegung . Unabhängiges Kreativstudio / Ausgewählte Projekte\n/de/pages/theme-studio"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Studio"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine flexible Bühne für kreative Portfolios und Agenturen."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-studio"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "theme-studio",
+        "title": "DUSK Studio.",
+        "lead": "A flexible canvas for creative portfolios and agencies.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Studio."
+          },
+          {
+            "type": "link",
+            "value": "All themes\n/pages/themes"
+          },
+          {
+            "type": "heading",
+            "value": "Designed for portfolio."
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsive layout, considered typography and a flexible visual foundation are design goals for this theme."
+          },
+          {
+            "type": "paragraph",
+            "value": "The preview uses sample content. No installable theme package is available."
+          },
+          {
+            "type": "heading",
+            "value": "Other official concepts"
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "A calm, professional foundation for businesses and independent studios."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-horizon"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "A typography-led concept for writers and editorial publishing."
+          },
+          {
+            "type": "link",
+            "value": "Preview theme\n/pages/theme-journal"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "theme-studio",
+        "title": "DUSK Studio.",
+        "lead": "Eine flexible Bühne für kreative Portfolios und Agenturen.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "DUSK Studio."
+          },
+          {
+            "type": "link",
+            "value": "Alle Themes\n/de/pages/themes"
+          },
+          {
+            "type": "heading",
+            "value": "Für Portfolios gestaltet."
+          },
+          {
+            "type": "paragraph",
+            "value": "Responsive Layouts, durchdachte Typografie und eine flexible visuelle Grundlage sind Designziele dieses Themes."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Vorschau verwendet Beispielinhalte. Ein installierbares Theme-Paket ist noch nicht verfügbar."
+          },
+          {
+            "type": "heading",
+            "value": "Weitere offizielle Konzepte"
+          },
+          {
+            "type": "image",
+            "value": "horizon-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Horizon"
+          },
+          {
+            "type": "paragraph",
+            "value": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-horizon"
+          },
+          {
+            "type": "image",
+            "value": "journal-concept"
+          },
+          {
+            "type": "subheading",
+            "value": "DUSK Journal"
+          },
+          {
+            "type": "paragraph",
+            "value": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing."
+          },
+          {
+            "type": "link",
+            "value": "Theme-Vorschau\n/de/pages/theme-journal"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "theme-sdk",
+        "title": "Theme SDK.",
+        "lead": "Native template structure, assets and reusable theme components.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Theme SDK."
+          },
+          {
+            "type": "heading",
+            "value": "Preview documentation"
+          },
+          {
+            "type": "subheading",
+            "value": "Getting started"
+          },
+          {
+            "type": "paragraph",
+            "value": "Package format and local development."
+          },
+          {
+            "type": "subheading",
+            "value": "Reference"
+          },
+          {
+            "type": "paragraph",
+            "value": "Documented interfaces and integration points."
+          },
+          {
+            "type": "subheading",
+            "value": "Compatibility"
+          },
+          {
+            "type": "paragraph",
+            "value": "Versioning, security boundaries and review."
+          },
+          {
+            "type": "paragraph",
+            "value": "The developer preview includes SDK documentation and reference packages. The documented preview contracts apply until a stable release is available."
+          },
+          {
+            "type": "link",
+            "value": "Explore the native Theme SDK\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "theme-sdk",
+        "title": "Theme-SDK.",
+        "lead": "Native Template-Struktur, Assets und wiederverwendbare Theme-Komponenten.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Theme-SDK."
+          },
+          {
+            "type": "heading",
+            "value": "Dokumentation der Vorschau"
+          },
+          {
+            "type": "subheading",
+            "value": "Erste Schritte"
+          },
+          {
+            "type": "paragraph",
+            "value": "Paketformat und lokale Entwicklung."
+          },
+          {
+            "type": "subheading",
+            "value": "Referenz"
+          },
+          {
+            "type": "paragraph",
+            "value": "Dokumentierte Schnittstellen und Integrationspunkte."
+          },
+          {
+            "type": "subheading",
+            "value": "Kompatibilität"
+          },
+          {
+            "type": "paragraph",
+            "value": "Versionierung, Sicherheitsgrenzen und Prüfung."
+          },
+          {
+            "type": "paragraph",
+            "value": "Die Entwicklervorschau enthält SDK-Dokumentation und Referenzpakete. Bis zur stabilen Veröffentlichung gelten die dokumentierten Verträge der Vorschau."
+          },
+          {
+            "type": "link",
+            "value": "Natives Theme-SDK ansehen\nhttps://github.com/Brinkhagen/dusk-cms/blob/main/docs/extensions.md"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "branding",
+        "title": "Brand assets",
+        "lead": "Our visual identity brings together a horizon-inspired mark, clear typography and restrained violet accents.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Recognizably DUSK."
+          },
+          {
+            "type": "heading",
+            "value": "DUSK CMS"
+          },
+          {
+            "type": "image",
+            "value": "logo"
+          },
+          {
+            "type": "paragraph",
+            "value": "Primary logo / light background"
+          },
+          {
+            "type": "heading",
+            "value": "Brand palette"
+          },
+          {
+            "type": "paragraph",
+            "value": "Midnight #0B0D14 · Graphite #171B29 · Frost #F8FAFC · DUSK Violet #8B5CF6"
+          },
+          {
+            "type": "paragraph",
+            "value": "Typography: Inter, with a system sans-serif fallback."
+          },
+          {
+            "type": "heading",
+            "value": "Usage"
+          },
+          {
+            "type": "subheading",
+            "value": "Consistency"
+          },
+          {
+            "type": "paragraph",
+            "value": "Keep the mark intact and preserve clear space."
+          },
+          {
+            "type": "subheading",
+            "value": "Press materials"
+          },
+          {
+            "type": "paragraph",
+            "value": "Verified screenshots and media kits will follow."
+          },
+          {
+            "type": "subheading",
+            "value": "Media contact"
+          },
+          {
+            "type": "paragraph",
+            "value": "Use the contact page for press enquiries."
+          },
+          {
+            "type": "link",
+            "value": "Explore\n/pages/contact"
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "branding",
+        "title": "Markenmaterialien",
+        "lead": "Unsere visuelle Identität verbindet ein vom Horizont inspiriertes Zeichen, klare Typografie und zurückhaltende violette Akzente.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Unverkennbar DUSK."
+          },
+          {
+            "type": "heading",
+            "value": "DUSK CMS"
+          },
+          {
+            "type": "image",
+            "value": "logo"
+          },
+          {
+            "type": "paragraph",
+            "value": "Hauptlogo / heller Hintergrund"
+          },
+          {
+            "type": "heading",
+            "value": "Markenfarben"
+          },
+          {
+            "type": "paragraph",
+            "value": "Midnight #0B0D14 · Graphite #171B29 · Frost #F8FAFC · DUSK Violet #8B5CF6"
+          },
+          {
+            "type": "paragraph",
+            "value": "Typografie: Inter mit systemeigener serifenloser Ersatzschrift."
+          },
+          {
+            "type": "heading",
+            "value": "Verwendung"
+          },
+          {
+            "type": "subheading",
+            "value": "Konsistenz"
+          },
+          {
+            "type": "paragraph",
+            "value": "Verändere das Zeichen nicht und halte den Schutzraum ein."
+          },
+          {
+            "type": "subheading",
+            "value": "Pressematerialien"
+          },
+          {
+            "type": "paragraph",
+            "value": "Geprüfte Screenshots und Medienpakete folgen."
+          },
+          {
+            "type": "subheading",
+            "value": "Pressekontakt"
+          },
+          {
+            "type": "paragraph",
+            "value": "Nutze die Kontaktseite für Presseanfragen."
+          },
+          {
+            "type": "link",
+            "value": "Entdecken\n/de/pages/contact"
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "license",
+        "title": "License",
+        "lead": "DUSK CMS is intended to be released under GPL-3.0-or-later. Specific components and third-party dependencies may have their own license terms.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Freedom by design."
+          },
+          {
+            "type": "heading",
+            "value": "License information"
+          },
+          {
+            "type": "link",
+            "value": "Source repository Review the actual license and notices in the repository.\n/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Source repository"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review the actual license and notices in the repository."
+          },
+          {
+            "type": "link",
+            "value": "Extensions Future directory licensing requirements.\n/pages/directory-rules"
+          },
+          {
+            "type": "subheading",
+            "value": "Extensions"
+          },
+          {
+            "type": "paragraph",
+            "value": "Future directory licensing requirements."
+          },
+          {
+            "type": "paragraph",
+            "value": "The actual release package and included notices control the license information. Third-party rights and notices must be reviewed separately."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "license",
+        "title": "Lizenz",
+        "lead": "DUSK CMS soll unter GPL-3.0-or-later veröffentlicht werden. Einzelne Komponenten und Abhängigkeiten Dritter können eigene Lizenzbedingungen haben.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Freiheit als Prinzip."
+          },
+          {
+            "type": "heading",
+            "value": "Lizenzinformationen"
+          },
+          {
+            "type": "link",
+            "value": "Quellcode-Repository Prüfe die tatsächliche Lizenz und Hinweise im Repository.\n/de/pages/contribute"
+          },
+          {
+            "type": "subheading",
+            "value": "Quellcode-Repository"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe die tatsächliche Lizenz und Hinweise im Repository."
+          },
+          {
+            "type": "link",
+            "value": "Erweiterungen Künftige Lizenzanforderungen für das Verzeichnis.\n/de/pages/directory-rules"
+          },
+          {
+            "type": "subheading",
+            "value": "Erweiterungen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Künftige Lizenzanforderungen für das Verzeichnis."
+          },
+          {
+            "type": "paragraph",
+            "value": "Maßgeblich sind das tatsächliche Veröffentlichungspaket und die enthaltenen Lizenzhinweise. Rechte und Hinweise Dritter müssen separat geprüft werden."
+          }
+        ],
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "menu": false,
+      "en": {
+        "slug": "directory-rules",
+        "title": "A trustworthy directory.",
+        "lead": "The planned review process is intended to support reliable discovery, transparent licensing and compatibility.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "A trustworthy directory."
+          },
+          {
+            "type": "heading",
+            "value": "Review principles"
+          },
+          {
+            "type": "subheading",
+            "value": "Licensing"
+          },
+          {
+            "type": "paragraph",
+            "value": "Document applicable licenses and notices."
+          },
+          {
+            "type": "subheading",
+            "value": "Security"
+          },
+          {
+            "type": "paragraph",
+            "value": "Review trust boundaries and known risks."
+          },
+          {
+            "type": "subheading",
+            "value": "Compatibility"
+          },
+          {
+            "type": "paragraph",
+            "value": "Declare supported versions and tested environments."
+          },
+          {
+            "type": "subheading",
+            "value": "Documentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Provide setup, usage and maintenance guidance."
+          },
+          {
+            "type": "subheading",
+            "value": "Maintainer identity"
+          },
+          {
+            "type": "paragraph",
+            "value": "Make project ownership and support routes transparent."
+          },
+          {
+            "type": "subheading",
+            "value": "Updates"
+          },
+          {
+            "type": "paragraph",
+            "value": "Publish version and change information."
+          },
+          {
+            "type": "paragraph",
+            "value": "These are proposed criteria, not final marketplace policies."
+          }
+        ],
+        "topic": ""
+      },
+      "de": {
+        "slug": "directory-rules",
+        "title": "Ein vertrauenswürdiges Verzeichnis.",
+        "lead": "Der geplante Prüfprozess soll verlässliche Auffindbarkeit, transparente Lizenzierung und Kompatibilität fördern.",
+        "blocks": [
+          {
+            "type": "hero",
+            "value": "Ein vertrauenswürdiges Verzeichnis."
+          },
+          {
+            "type": "heading",
+            "value": "Prüfgrundsätze"
+          },
+          {
+            "type": "subheading",
+            "value": "Lizenzierung"
+          },
+          {
+            "type": "paragraph",
+            "value": "Dokumentiere geltende Lizenzen und Hinweise."
+          },
+          {
+            "type": "subheading",
+            "value": "Sicherheit"
+          },
+          {
+            "type": "paragraph",
+            "value": "Prüfe Vertrauensgrenzen und bekannte Risiken."
+          },
+          {
+            "type": "subheading",
+            "value": "Kompatibilität"
+          },
+          {
+            "type": "paragraph",
+            "value": "Gib unterstützte Versionen und getestete Umgebungen an."
+          },
+          {
+            "type": "subheading",
+            "value": "Dokumentation"
+          },
+          {
+            "type": "paragraph",
+            "value": "Stelle Anleitungen für Einrichtung, Nutzung und Wartung bereit."
+          },
+          {
+            "type": "subheading",
+            "value": "Identität der Verantwortlichen"
+          },
+          {
+            "type": "paragraph",
+            "value": "Mache Projektverantwortung und Supportwege transparent."
+          },
+          {
+            "type": "subheading",
+            "value": "Updates"
+          },
+          {
+            "type": "paragraph",
+            "value": "Veröffentliche Versions- und Änderungsinformationen."
+          },
+          {
+            "type": "paragraph",
+            "value": "Dies sind vorgeschlagene Kriterien, keine endgültigen Marktplatzrichtlinien."
+          }
+        ],
+        "topic": ""
+      }
+    }
+  ]
+}

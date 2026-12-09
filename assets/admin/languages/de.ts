@@ -4,7 +4,9 @@ type Translations<T> = { [K in keyof T]: T[K] extends string ? string : Translat
 
 export const messages = {
   dashboard: 'Dashboard',
+  demoInstantLogin: 'Direkt zur Demo',
   demoTime: 'Demo-Restzeit',
+  demoExpiryWarning: 'Sichere deine Arbeit. Die Demo läuft in Kürze ab.',
   demoEnded: 'Demo abgelaufen',
   groupContent: 'Inhalte',
   groupExtensions: 'Erweiterungen',
@@ -113,6 +115,8 @@ export const messages = {
   performanceHit: 'Die Seite kam aus dem Cache.',
   performanceMiss: 'Die Seite wurde ohne Cache-Treffer gerendert.',
   performanceUncached: 'Der Render-Cache ist deaktiviert oder nicht verfügbar.',
+  dashboardCacheEnabled: 'Cache aktiv',
+  dashboardCacheOff: 'Cache aus',
   changePassword: 'Passwort ändern',
   currentPassword: 'Aktuelles Passwort',
   newPassword: 'Neues Passwort',
@@ -218,7 +222,12 @@ export const messages = {
   olderMedia: 'Ältere Bilder',
   contentBlocks: 'Inhaltsblöcke',
   blockHeading: 'Blocküberschrift',
+  blockHero: 'Seitenaufmacher',
+  blockSubheading: 'Block-Zwischenüberschrift',
+  blockLinkLabel: 'Linktext',
+  blockLinkDestination: 'Lokaler Pfad oder HTTPS-Adresse',
   blockParagraph: 'Textblock',
+  blockTooLong: 'Dieser Block überschreitet die Zeichenbegrenzung.',
   blockImage: 'Bildblock',
   chooseBlockImage: 'Bild auswählen',
   currentBlockImage: 'Aktuelles Bild',
@@ -226,6 +235,9 @@ export const messages = {
   moveBlockDown: 'Nach unten',
   removeBlock: 'Block entfernen',
   addHeading: 'Überschrift hinzufügen',
+  addHero: 'Aufmacher hinzufügen',
+  addSubheading: 'Zwischenüberschrift hinzufügen',
+  addLink: 'Link hinzufügen',
   addParagraph: 'Absatz hinzufügen',
   addImage: 'Bild hinzufügen',
   loadBlockImages: 'Bilder aus der Mediathek laden',
@@ -431,7 +443,7 @@ export const securityStatusLabels = {
 export const appearanceChoices = {
   mode: { label: 'Farbmodus der Website', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Standardfarbpalette', choices: { ink: 'Tinte', paper: 'Papier', copper: 'Kupfer' } },
-  layout: { label: 'Layout der Beitragsübersicht', choices: { grid: 'Raster', list: 'Liste' } },
+  layout: { label: 'Website-Layout', choices: { product: 'DUSK Default 2027', grid: 'Raster', list: 'Liste', showcase: 'Business-Website (Default 2027)' } },
 } satisfies Translations<typeof en.appearanceChoices>;
 
 export const standardThemeDescriptions = {

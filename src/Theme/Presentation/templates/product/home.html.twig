@@ -1,0 +1,98 @@
+{% set headline = (landing.blocks[0].type ?? null) == 'hero' ? landing.blocks[0] : null %}
+{% set heroImage = productContent.hero|filter(block => block.type == 'image')|first %}
+{% set actions = productContent.hero|filter(block => block.type == 'link') %}
+{% set heroCopy = productContent.hero|filter(block => block.type == 'paragraph')|merge([]) %}
+{% set principles = productContent.hero|filter(block => block.type == 'subheading') %}
+<header class="product-home-hero{% if heroImage %} has-image{% endif %}">
+  <div>
+    <p class="product-eyebrow">{{ heroCopy[0].value ?? siteAppearance.name }}</p>
+    <h1>
+      {% for phrase in (headline ? headline.value : siteAppearance.name)|split('. ') %}
+        {% if loop.last and not loop.first %}<em>{{ phrase }}</em>
+        {% elseif loop.last %}{{ phrase }}
+        {% else %}{{ phrase }}.<br>{% endif %}
+      {% endfor %}
+    </h1>
+    {% if landing and landing.body %}<p class="product-lead">{{ landing.body }}</p>
+    {% elseif siteAppearance.tagline %}<p class="product-lead">{{ siteAppearance.tagline }}</p>{% endif %}
+    {% if actions %}
+      <div class="product-actions">
+        {% for action in actions %}
+          {% set link = action.value|split("\n", 2) %}
+          <a class="product-button {{ loop.first ? 'product-primary' : 'product-secondary' }}" href="{{ link[1] }}"{% if link[1] starts with 'https://' %} rel="external noopener"{% endif %}>{{ link[0] }} <span aria-hidden="true">→</span></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if heroCopy[1] is defined %}<p class="product-microstatus">{{ heroCopy[1].value }}</p>{% endif %}
+  </div>
+  {% if heroImage %}
+    <figure class="product-visual">
+      <figcaption>{{ heroImage.alt }}</figcaption>
+      <img src="/media/{{ heroImage.value }}" alt="" decoding="async" fetchpriority="high">
+    </figure>
+  {% endif %}
+</header>
+{% if principles %}
+  <ul class="product-principles">
+    {% for block in productContent.hero %}
+      {% if block.type == 'subheading' %}
+        {% set description = productContent.hero[loop.index] ?? null %}
+        <li><strong>{{ block.value }}</strong>{% if description and description.type == 'paragraph' %}<span>{{ description.value }}</span>{% endif %}</li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% endif %}
+{% for section in productContent.sections %}
+  {% set cards = section.items|filter(block => block.type == 'subheading') %}
+  {% set introduction = section.items|first %}
+  <section class="product-section">
+    <div class="product-section-heading">
+      <h2>{{ section.title }}</h2>
+      {% if introduction and introduction.type == 'paragraph' %}<p>{{ introduction.value }}</p>{% endif %}
+    </div>
+    {% if cards %}
+      <div class="product-cards">
+        {% for block in section.items %}
+          {% if block.type == 'subheading' %}
+            {% set text = section.items[loop.index] ?? null %}
+            {% set next = section.items|slice(loop.index) %}
+            {% set image = null %}
+            {% set more = null %}
+            {% set boundary = false %}
+            {% for item in next %}
+              {% if item.type == 'subheading' %}{% set boundary = true %}{% endif %}
+              {% if not boundary and not image and item.type == 'image' %}{% set image = item %}{% endif %}
+              {% if not boundary and not more and item.type == 'link' %}{% set more = item %}{% endif %}
+            {% endfor %}
+            <article class="product-card">
+              {% if image %}<img src="/media/{{ image.value }}" alt="{{ image.alt }}" loading="lazy" decoding="async">{% endif %}
+              <h3>{{ block.value }}</h3>
+              {% if text and text.type == 'paragraph' %}<p>{{ text.value }}</p>{% endif %}
+              {% if more and more.type == 'link' %}
+                {% set link = more.value|split("\n", 2) %}
+                <a href="{{ link[1] }}">{{ link[0] }} <span aria-hidden="true">→</span></a>
+              {% endif %}
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      {% for block in section.items %}
+        {% if block.type == 'image' %}<img class="product-section-image" src="/media/{{ block.value }}" alt="{{ block.alt }}" loading="lazy" decoding="async">
+        {% elseif block.type == 'paragraph' and not loop.first %}<p>{{ block.value }}</p>
+        {% elseif block.type == 'link' %}
+          {% set link = block.value|split("\n", 2) %}
+          <a class="product-button product-secondary" href="{{ link[1] }}">{{ link[0] }} <span aria-hidden="true">→</span></a>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  </section>
+{% endfor %}
+{% if posts %}
+  <section class="product-section" aria-labelledby="latest-posts">
+    <div class="product-section-heading"><h2 id="latest-posts">{{ labels.recent }}</h2></div>
+    {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
+  </section>
+{% elseif not landing %}
+  <p class="home-empty">{{ labels.none }}</p>
+{% endif %}

@@ -83,6 +83,22 @@ final readonly class SetupAuthorization
         });
     }
 
+    public function markFlagshipInstallation(): void
+    {
+        $this->locked(function (): void {
+            $this->write('flagship', 'theme-policy');
+        });
+    }
+
+    public function hasFlagshipThemePolicy(): bool
+    {
+        return $this->locked(function (): bool {
+            $path = $this->directory . '/theme-policy';
+
+            return $this->checkFile($path) && file_get_contents($path, length: 10) === 'flagship';
+        });
+    }
+
     public function complete(string $attempt): void
     {
         $this->locked(function () use ($attempt): void {
@@ -169,7 +185,7 @@ final readonly class SetupAuthorization
         return true;
     }
 
-    private function write(string $state): void
+    private function write(string $state, string $target = 'state'): void
     {
         $source = $this->directory . '/state.' . bin2hex(random_bytes(16));
         $mask = umask(0077);
@@ -191,7 +207,7 @@ final readonly class SetupAuthorization
                 fclose($file);
             }
 
-            if (!@rename($source, $this->directory . '/state')) {
+            if (!@rename($source, $this->directory . '/' . $target)) {
                 throw new RuntimeException('Cannot publish setup state.');
             }
         } finally {

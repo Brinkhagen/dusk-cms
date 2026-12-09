@@ -8,7 +8,7 @@
       </details>
       <details>
         <summary>{{ locale == 'de' ? 'Darstellung' : 'Appearance' }}</summary>
-        {% set modes = locale == 'de' ? {system: 'System', light: 'Hell', dark: 'Dunkel'} : {system: 'System', light: 'Light', dark: 'Dark'} %}
+        {% set modes = locale == 'de' ? {light: 'Hell', dark: 'Dunkel', system: 'System'} : {light: 'Light', dark: 'Dark', system: 'System'} %}
         {% for key, label in modes %}
           <a href="/setup?lang={{ locale }}&amp;appearance={{ key }}"{% if mode == key %} aria-current="true"{% endif %}>{{ label }}</a>
         {% endfor %}

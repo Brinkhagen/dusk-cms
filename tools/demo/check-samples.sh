@@ -36,7 +36,15 @@ export DUSK_DEMO_PROVISION=1
 unset DUSK_ALLOW_INDEXING
 port="${DUSK_DEMO_TEST_PORT:-4380}"
 
-for profile in default horizon studio journal; do
+profiles=(default horizon studio journal forma dusk)
+if [[ -n "${DUSK_DEMO_TEST_PROFILE:-}" ]]; then
+  case "$DUSK_DEMO_TEST_PROFILE" in
+    default|horizon|studio|journal|forma|dusk) profiles=("$DUSK_DEMO_TEST_PROFILE") ;;
+    *) exit 2 ;;
+  esac
+fi
+
+for profile in "${profiles[@]}"; do
   export DUSK_DB_PREFIX="dusk_demo_$(php -r 'echo bin2hex(random_bytes(8));')_"
   prefixes+=("$DUSK_DB_PREFIX")
   site="$scratch/$profile"

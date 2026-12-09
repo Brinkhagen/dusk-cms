@@ -45,6 +45,8 @@ Keep disposable account details, instance URLs, tokens and browser chrome out of
 
 After the new public deployment is approved and verified, refresh the dashboard, publishing and flagship screenshots from that deployed revision and reconcile README, roadmap, demo, documentation and campaign claims. Keep the original campaign illustrations intact and clearly distinguish them from product screenshots. Do not present older theme concepts or sample websites as the current flagship.
 
+The [flagship review screenshot](showcase/flagship-review.webp) is a viewport crop of the actual protected DUSK homepage in Chromium on December 9, 2026. Its dashboard image is the seeded screenshot of the native administration. This capture represents the candidate under review.
+
 ### Historical theme evidence
 
 The following captures document the earlier four-theme M5/M5.5 acceptance baseline. They are retained for provenance, not promoted as the future theme collection. Do not remove installed themes or historical evidence as part of a presentation update.

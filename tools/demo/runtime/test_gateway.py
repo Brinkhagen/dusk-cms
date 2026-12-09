@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import re
@@ -8,12 +9,35 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlencode
 
-from gateway import Gateway, PORTAL_COOKIE, UnixHTTPConnection
+from demo_access import DemoAccess
+from gateway import Gateway, PORTAL_COOKIE, RESUME_COOKIE, UnixHTTPConnection
 
 DOMAIN = "demo.test"
 INSTANCE = "f" * 32
+
+
+class DemoAccessTest(unittest.TestCase):
+    def test_expiry_restart_and_concurrent_redemption(self):
+        access = DemoAccess()
+        with patch("demo_access.time.time", return_value=200):
+            reference = access.issue(INSTANCE, 1000, "owner@example.test", "fixture-password", "creator")
+            self.assertIsNone(access.authorize("a" * 32, reference, "creator"))
+            self.assertIsNone(access.authorize(INSTANCE, reference, "another-browser"))
+            timeout = access.authorize(INSTANCE, reference, "creator")
+        with patch("demo_access.time.time", return_value=230):
+            self.assertIsNone(access.handoff(INSTANCE, timeout))
+            fresh = access.authorize(INSTANCE, reference, "creator")
+            browser, _ = access.handoff(INSTANCE, fresh)
+            self.assertIsNone(access.handoff(INSTANCE, fresh))
+            self.assertIsNone(DemoAccess().consume(INSTANCE, browser))
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                grants = list(pool.map(lambda _: access.consume(INSTANCE, browser), range(32)))
+            self.assertEqual(grants.count(("owner@example.test", "fixture-password")), 1)
+        with patch("demo_access.time.time", return_value=500):
+            self.assertIsNone(access.authorize(INSTANCE, reference, "creator"))
 
 
 class GatewayTest(unittest.TestCase):
@@ -35,10 +59,14 @@ class GatewayTest(unittest.TestCase):
 
     def broker(self, data, timeout=3):
         self.requests.append(data)
-        if data["action"] == "resolve":
+        if data["action"] in ("resolve", "owned"):
             return {"route": None}
+        if data["action"] == "policy":
+            return {"lifetime": 7200, "idle_seconds": 1800}
+        if data["action"] == "resume":
+            return {"route": {"id": INSTANCE, "expires": int(time.time()) + 1800}}
         return {"id": INSTANCE, "email": "owner@example.test", "password": "a" * 25,
-                "expires": int(time.time()) + 86400}
+                "expires": int(time.time()) + 1800}
 
     def request(self, method, path, *, host=DOMAIN, headers=None, body=None):
         connection = UnixHTTPConnection(Path(self.server.server_address), timeout=5)
@@ -52,12 +80,17 @@ class GatewayTest(unittest.TestCase):
     def test_bilingual_portal_and_one_time_same_origin_provisioning(self):
         status, headers, body = self.request("GET", "/de/")
         self.assertEqual(status, 200)
-        self.assertIn("DUSK CMS ausprobieren", body)
-        self.assertIn("https://preview-journal.demo.test/de/", body)
-        cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
-        self.assertTrue(cookie.startswith(PORTAL_COOKIE))
+        self.assertIn("Mach die Website zu deiner", body)
+        self.assertIn("https://preview-dusk.demo.test/de/", body)
+        cookies = [value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie"]
+        cookie = "; ".join(cookies)
+        self.assertTrue(any(value.startswith(PORTAL_COOKIE) for value in cookies))
+        self.assertTrue(any(value.startswith(RESUME_COOKIE) for value in cookies))
+        self.assertIn("2 Stunden", body)
+        self.assertIn("30 Minuten", body)
+        self.requests.clear()
         proof = re.search(r'name="form" value="([^"]+)"', body)[1]
-        form = urlencode({"profile": "studio", "form": proof})
+        form = urlencode({"profile": "dusk", "form": proof})
         headers = {"Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie,
                    "X-Dusk-Client-IP": "192.0.2.3"}
         self.assertEqual(self.request("POST", "/de/start", headers={**headers, "Origin": "https://other.demo.test"},
@@ -66,11 +99,39 @@ class GatewayTest(unittest.TestCase):
         headers["Origin"] = "https://demo.test"
         status, response_headers, body = self.request("POST", "/de/start", headers=headers, body=form)
         self.assertEqual(status, 201)
-        self.assertIn("DUSK-Anmeldung öffnen", body)
+        self.assertIn("Normale Anmeldung öffnen", body)
         self.assertIn("https://" + INSTANCE + ".demo.test/admin/login", body)
+        self.assertIn('<details class="credentials"><summary>', body)
+        self.assertIn('Dashboard öffnen', body)
+        self.assertIn('Website besuchen', body)
+        self.assertNotIn("password=", body)
         self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
         self.assertEqual(self.request("POST", "/de/start", headers=headers, body=form)[0], 403)
         self.assertEqual(len(self.requests), 1)
+        reference = re.search(r'data-reference="([^"]+)"', body)[1]
+        creator = next(value.split(";", 1)[0] for _, value in response_headers
+                       if value.startswith("__Host-dusk-demo-creator="))
+        fields = urlencode({"instance": INSTANCE, "reference": reference})
+        self.assertEqual(self.request("POST", "/authorize", headers=headers, body=fields)[0], 403)
+        self.assertEqual(self.request("POST", "/authorize", headers={**headers, "Cookie": creator,
+                                      "Origin": "https://other.demo.test"}, body=fields)[0], 403)
+        status, response_headers, transfer = self.request("POST", "/authorize",
+            headers={**headers, "Cookie": creator}, body=fields)
+        self.assertEqual(status, 200)
+        self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
+        self.assertRegex(transfer, r"^[A-Za-z0-9_-]{43}$")
+
+    def test_returning_browser_cannot_change_the_destination_instance(self):
+        status, headers, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        cookies = "; ".join(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie")
+        proof = re.search(r'name="form" value="([^"]+)"', body)[1]
+        form = urlencode({"destination": "dashboard", "form": proof})
+        origin = {"Origin": "https://demo.test", "Content-Type": "application/x-www-form-urlencoded"}
+        self.assertEqual(self.request("POST", "/resume", headers=origin, body=form)[0], 403)
+        status, headers, _ = self.request("POST", "/resume", headers={**origin, "Cookie": cookies}, body=form)
+        self.assertEqual(status, 303)
+        self.assertEqual(dict(headers)["Location"], "https://" + INSTANCE + ".demo.test/admin/login")
 
     def test_routes_fail_closed_and_preview_is_read_only(self):
         self.assertEqual(self.request("GET", "/", host="unknown.demo.test")[0], 404)
@@ -81,16 +142,27 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(self.request("GET", "/", host=INSTANCE + ".demo.test")[0], 410)
         self.assertEqual(len(self.requests), 1)
 
+    def test_retired_public_preview_redirects_only_read_only_routes(self):
+        self.server.domain = "demo.duskcms.org"
+        host = "preview-horizon.demo.duskcms.org"
+        status, headers, _ = self.request("GET", "/de/", host=host)
+        self.assertEqual(status, 308)
+        self.assertEqual(dict(headers)["Location"], "https://preview-dusk.demo.duskcms.org/de/")
+        self.assertEqual(self.request("GET", "/admin/login", host=host)[0], 404)
+        self.assertEqual(self.request("POST", "/", host=host)[0], 404)
+        self.assertEqual(self.requests, [])
+
     def test_portal_images_are_local_read_only_assets(self):
-        for profile in ("default", "horizon", "studio", "journal"):
-            path = f"/portal/{profile}.webp"
+        for profile in ("dusk",):
+            path = f"/portal/{profile}.jpg"
             status, headers, body = self.request("HEAD", path)
             self.assertEqual(status, 200)
-            self.assertEqual(dict(headers)["Content-Type"], "image/webp")
+            self.assertEqual(dict(headers)["Content-Type"], "image/jpeg")
             self.assertGreater(int(dict(headers)["Content-Length"]), 1024)
             self.assertEqual(body, "")
             self.assertEqual(self.request("POST", path)[0], 404)
-        self.assertEqual(self.request("HEAD", "/portal/unlisted.webp")[0], 404)
+        self.assertEqual(self.request("HEAD", "/portal/unlisted.jpg")[0], 404)
+        self.assertEqual(self.request("HEAD", "/portal/forma.jpg")[0], 404)
         self.assertEqual(self.requests, [])
 
     def test_upstream_disconnect_returns_a_bounded_gateway_error(self):
@@ -129,7 +201,7 @@ class GatewayTest(unittest.TestCase):
                     client.request("GET", "/", headers={"Host": DOMAIN})
                     with client.getresponse() as response:
                         self.assertEqual(response.status, 200)
-                        self.assertIn(b"Explore DUSK CMS", response.read())
+                        self.assertIn(b"Make the website yours", response.read())
                     break
                 except OSError:
                     self.assertIsNone(process.poll())

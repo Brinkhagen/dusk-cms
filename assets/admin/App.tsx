@@ -115,6 +115,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
   const [route, setRoute] = useState(currentRoute);
   const [visited, setVisited] = useState<Screen[]>([route]);
   const [expires, setExpires] = useState<number>();
+  const [idleSeconds, setIdleSeconds] = useState<number>();
   const [role, setRole] = useState<'owner' | 'administrator' | null>();
   const drawer = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -132,6 +133,8 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
         const data = await response.json() as { identity?: { role?: string } };
         const deadline = response.headers.get('X-Dusk-Demo-Expires');
         if (deadline && /^\d{1,10}$/.test(deadline)) setExpires(Number(deadline));
+        const idle = response.headers.get('X-Dusk-Demo-Idle');
+        if (idle && /^\d{1,4}$/.test(idle)) setIdleSeconds(Number(idle));
         const value = data.identity?.role;
         setRole(value === 'owner' || value === 'administrator' ? value : null);
       } catch {
@@ -205,8 +208,8 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             <span className="text-sm font-semibold">{copy.administration}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            {expires !== undefined && <DemoClock expires={expires} />}
-            <a className="control" href="/" target="_blank" rel="noopener">{copy.viewWebsite}</a>
+            {expires !== undefined && <DemoClock expires={expires} idleSeconds={idleSeconds} onActivity={setExpires} />}
+            <a className={route === 'dashboard' ? 'primary-control' : 'control'} href="/" target="_blank" rel="noopener">{copy.viewWebsite}</a>
             <PreferenceMenu label={copy.quickActions} summary={<Icon path="M12 4v16M4 12h16" />}>
               <a className="menu-link" href="#/pages">{copy.managePages}</a>
               <a className="menu-link" href="#/posts">{copy.managePosts}</a>

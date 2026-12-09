@@ -1,10 +1,15 @@
 <nav class="{{ navigationClass }}" aria-label="{{ labels.navigation }}">
   <ul>
-    <li><a href="{{ homePath }}"{% if currentPath == homePath %} aria-current="page"{% endif %}>{{ labels.home }}</a></li>
-    <li><a href="{{ postsPath }}"{% if currentPath == postsPath %} aria-current="page"{% endif %}>{{ labels.posts }}</a></li>
+    {% if not showcase %}
+      <li><a href="{{ homePath }}"{% if currentPath == homePath %} aria-current="page"{% endif %}>{{ labels.home }}</a></li>
+      <li><a href="{{ postsPath }}"{% if currentPath == postsPath %} aria-current="page"{% endif %}>{{ labels.posts }}</a></li>
+    {% else %}
+      <li><a href="{{ postsPath }}?category=work"{% if category is defined and category == 'work' %} aria-current="page"{% endif %}>{{ labels.showcaseProjects }}</a></li>
+    {% endif %}
     {% for item in navigation %}
       <li><a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
     {% endfor %}
+    {% if showcase %}<li><a href="{{ postsPath }}"{% if currentPath == postsPath and (category is not defined or not category) %} aria-current="page"{% endif %}>{{ labels.showcaseJournal }}</a></li>{% endif %}
     {% if alternatePath is defined and alternatePath %}
       {% set alternateCode = locale == 'en' ? 'DE' : 'EN' %}
       <li><a class="locale-link" href="{{ alternatePath }}" lang="{{ locale == 'en' ? 'de' : 'en' }}"

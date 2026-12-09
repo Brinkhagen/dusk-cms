@@ -73,7 +73,7 @@ final readonly class PublicPageController
                 // Pass a presentation projection of the current publication, excluding media and metadata.
                 $text = [$page['body']];
                 foreach ($page['blocks'] as $block) {
-                    if ($block['type'] === 'heading' || $block['type'] === 'paragraph') {
+                    if (in_array($block['type'], ['hero', 'heading', 'subheading', 'paragraph'], true)) {
                         $text[] = $block['value'];
                     }
                 }

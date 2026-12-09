@@ -1,5 +1,7 @@
 # Demo sample provenance
 
+The DUSK product sample uses the DUSK logo and three concept illustrations from the owner-provided HTML archive documented in the [source inventory](../../../docs/dusk-website-port.md). The dashboard artwork comes from the real Light-mode DUSK administration in a disposable browser fixture. Image captions identify the concept artwork. The SVG original stays in the design source, and the editable media fixture uses a raster encoding of that mark.
+
 The four fictional sites and their German and English copy were created for DUSK CMS. The twelve photos and
 four logos were generated with the built-in OpenAI image generator using text prompts and no reference images.
 The images depict fictional places and brands. The photos were resized to 1440 × 960 and the logos to 144 × 144.
@@ -25,6 +27,16 @@ European users](https://openai.com/en-GB/policies/eu-terms-of-use/) for the prov
 | Horizon | logo.webp | Cream architectural monogram on evergreen for a landscape practice. |
 | Studio | logo.webp | Offset navy geometry on vermilion for an independent design studio. |
 | Journal | logo.webp | Coastal geometric monogram on navy for a waterfront magazine. |
+
+The fictional FORMA Studio sample adds an original mark and four images generated with the built-in OpenAI image generator using text prompts and no reference images. Its local sample files use the same licensing policy as the other DUSK samples.
+
+| File in `forma/` | Generation brief |
+| --- | --- |
+| studio-hero.webp | Folded cobalt metal sculpture in a sunlit concrete gallery. |
+| fieldwork.webp | Graphite, ivory and cobalt packaging studies on a nickel worktable. |
+| offgrid.webp | Tablet with an abstract contour map on a mineral surface. |
+| interval.webp | Exhibition passage with aluminium fins, cobalt glass and skylight. |
+| logo.webp | Simple geometric black F monogram on white. |
 
 The PNG originals remain in the image-generation workspace. The demo and native sample downloads use
 the same local WebP files. No third-party photos, fonts, analytics or remote image requests are included.

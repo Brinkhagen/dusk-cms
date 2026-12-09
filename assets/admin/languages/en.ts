@@ -1,6 +1,8 @@
 export const messages = {
   dashboard: 'Dashboard',
+  demoInstantLogin: 'Instant demo login',
   demoTime: 'Demo remaining',
+  demoExpiryWarning: 'Save your work. Your demo expires soon.',
   demoEnded: 'Demo expired',
   groupContent: 'Content',
   groupExtensions: 'Extensions',
@@ -109,6 +111,8 @@ export const messages = {
   performanceHit: 'Rendered page served from cache.',
   performanceMiss: 'Rendered page was uncached.',
   performanceUncached: 'Render cache unavailable or disabled.',
+  dashboardCacheEnabled: 'Cache enabled',
+  dashboardCacheOff: 'Cache off',
   changePassword: 'Change password',
   currentPassword: 'Current password',
   newPassword: 'New password',
@@ -214,7 +218,12 @@ export const messages = {
   olderMedia: 'Older images',
   contentBlocks: 'Content blocks',
   blockHeading: 'Block heading',
+  blockHero: 'Display heading',
+  blockSubheading: 'Block subheading',
+  blockLinkLabel: 'Link text',
+  blockLinkDestination: 'Local path or HTTPS address',
   blockParagraph: 'Block paragraph',
+  blockTooLong: 'This block exceeds its character limit.',
   blockImage: 'Block image',
   chooseBlockImage: 'Choose an image',
   currentBlockImage: 'Current image',
@@ -222,6 +231,9 @@ export const messages = {
   moveBlockDown: 'Move down',
   removeBlock: 'Remove block',
   addHeading: 'Add heading',
+  addHero: 'Add display heading',
+  addSubheading: 'Add subheading',
+  addLink: 'Add link',
   addParagraph: 'Add paragraph',
   addImage: 'Add image',
   loadBlockImages: 'Load library images',
@@ -430,7 +442,7 @@ export const securityStatusLabels = {
 export const appearanceChoices = {
   mode: { label: 'Website color mode', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Default palette', choices: { ink: 'Ink', paper: 'Paper', copper: 'Copper' } },
-  layout: { label: 'Post listing layout', choices: { grid: 'Grid', list: 'List' } },
+  layout: { label: 'Website layout', choices: { product: 'DUSK Default 2027', grid: 'Grid', list: 'List', showcase: 'Business showcase (Default 2027)' } },
 } as const;
 
 export const standardThemeDescriptions = {

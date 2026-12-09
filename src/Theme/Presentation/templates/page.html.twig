@@ -1,9 +1,10 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ title }}{% endblock %}
 {% set cover = blocks|filter(block => block.type == 'image')|first %}
+{% set productHeading = product and (blocks[0].type ?? null) == 'hero' ? blocks[0] : null %}
 {% block story_intro %}
     <header class="page-intro">
-      <h1 itemprop="{{ metadata.article ? 'headline' : 'name' }}">{{ title }}</h1>
+      <h1 itemprop="{{ metadata.article ? 'headline' : 'name' }}">{{ productHeading ? productHeading.value : title }}</h1>
       {% if readingMinutes is defined and readingMinutes is not null %}
         <p class="reading-time">{{ readingMinutes }} {{ labels.reading }}</p>
       {% endif %}
@@ -14,7 +15,7 @@
     {% if metadata.description %}<meta itemprop="description" content="{{ metadata.description }}">{% endif %}
 {% endblock %}
 {% block story_cover %}
-    {% if metadata.article and cover %}
+    {% if (metadata.article or showcase) and cover %}
       <figure class="story-cover"><img itemprop="image" src="{{ draftMediaPath }}{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
     {% endif %}
 {% endblock %}
@@ -23,11 +24,17 @@
     <div class="prose">
     {% if body %}<p>{{ body | nl2br }}</p>{% endif %}
     {% for block in blocks %}
-      {% if block.type == 'heading' %}
+      {% if productHeading and loop.first and block.type == 'hero' %}
+      {% elseif block.type == 'heading' or block.type == 'hero' %}
         <h2>{{ block.value }}</h2>
+      {% elseif block.type == 'subheading' %}
+        <h3>{{ block.value }}</h3>
+      {% elseif block.type == 'link' %}
+        {% set link = block.value|split("\n", 2) %}
+        <p><a href="{{ link[1] }}"{% if link[1] starts with 'https://' %} rel="external noopener"{% endif %}>{{ link[0] }}</a></p>
       {% elseif block.type == 'paragraph' %}
         <p>{{ block.value | nl2br }}</p>
-      {% elseif block.type == 'image' and metadata.article and not covered %}
+      {% elseif block.type == 'image' and (metadata.article or showcase) and not covered %}
         {% set covered = true %}
       {% elseif block.type == 'image' %}
         <img src="{{ draftMediaPath }}{{ block.value }}" alt="{{ block.alt }}" loading="lazy" decoding="async">
@@ -49,7 +56,7 @@
     {% endif %}
 {% endblock %}
 {% block main %}
-  <article class="story story-default" itemscope itemtype="{{ metadata.schema }}">
+  <article class="story story-default{{ metadata.article ? ' story-article' : ' story-page' }}" itemscope itemtype="{{ metadata.schema }}">
     {{ block('story_intro') }}
     {{ block('story_metadata') }}
     {{ block('story_cover') }}

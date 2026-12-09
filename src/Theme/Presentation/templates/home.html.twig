@@ -1,16 +1,51 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
-  <header class="page-intro home-editorial">
-    <h1>{{ siteAppearance.name }}</h1>
-    {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
-  </header>
-  {% if posts %}
-    <section aria-labelledby="latest-posts">
-      <h2 id="latest-posts">{{ labels.recent }}</h2>
-      {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
-    </section>
+  {% if product %}
+    {% include 'product/home.html.twig' %}
+  {% elseif showcase %}
+    {% include 'showcase/home.html.twig' %}
   {% else %}
+  {% set featured = posts|filter(post => post.cover)|first %}
+  <header class="home-editorial{% if featured %} home-editorial-featured{% endif %}">
+    <div class="home-heading">
+      <h1>{{ siteAppearance.name }}</h1>
+      {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+      {% if navigation %}
+        <a class="home-archive" href="{{ navigation[0].url }}">{{ navigation[0].title }} <span aria-hidden="true">↗</span></a>
+      {% elseif posts %}
+        <a class="home-archive" href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+    {% if featured %}
+      <figure class="home-feature">
+        <img src="/media/{{ featured.cover.id }}" alt="{{ featured.cover.alt }}" width="{{ featured.cover.width }}"
+             height="{{ featured.cover.height }}" fetchpriority="high" decoding="async">
+        <figcaption><a href="{{ postsPath }}/{{ featured.slug }}">{{ featured.title }} <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    {% endif %}
+  </header>
+  {% set recent = featured ? posts|filter(post => not (post.id is same as(featured.id))) : posts %}
+  {% if recent %}
+    <section class="home-stories" aria-labelledby="latest-posts">
+      <div class="section-heading">
+        <h2 id="latest-posts">{{ labels.recent }}</h2>
+        <a href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>
+      </div>
+      {% include 'post-cards.html.twig' with {posts: recent, postsPath: postsPath} only %}
+    </section>
+  {% elseif not featured %}
     <p class="home-empty">{{ labels.none }}</p>
+  {% endif %}
+  {% if navigation|length > 1 %}
+    <section class="home-directory" aria-labelledby="home-directory-title">
+      <h2 id="home-directory-title">{{ labels.explore }}</h2>
+      <ul>
+        {% for item in navigation|slice(1) %}
+          <li><a href="{{ item.url }}">{{ item.title }} <span aria-hidden="true">↗</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
   {% endif %}
 {% endblock %}

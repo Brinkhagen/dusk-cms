@@ -75,7 +75,7 @@ try {
         $actor,
         static function (Connection $transaction, array $newMedia) use ($sample, $pages, $actor): array {
             $entries = [];
-            foreach ($sample->documents as ['kind' => $kind, 'translations' => $translations]) {
+            foreach ($sample->documents as ['kind' => $kind, 'menu' => $menu, 'translations' => $translations]) {
                 $id = null;
                 foreach (ContentLanguage::cases() as $language) {
                     $data = $translations[$language->value];
@@ -97,7 +97,7 @@ try {
                         translationOf: $id,
                         transaction: $transaction,
                     );
-                    $entries[] = [$id, $kind, $language];
+                    $entries[] = [$id, $kind, $language, $menu];
                 }
             }
 
@@ -105,17 +105,18 @@ try {
         },
     );
     $destinations = [];
-    foreach ($publication as [$id, $kind, $language]) {
+    foreach ($publication as [$id, $kind, $language, $menu]) {
         $draft = $pages->draft($id, $kind, $language);
         if ($draft === null || !$pages->publish($id, $draft['revision'], $kind, $language)) {
             throw new RuntimeException('The sample publication was interrupted.');
         }
-        if ($kind === ContentKind::Page) {
+        if ($menu) {
             $destinations[$id] = $id;
         }
     }
     if (
-        !$identity->save(0, new SiteAppearance(name: $sample->name, logo: $logo))
+        !$identity->save(0, new SiteAppearance(name: $sample->name, mode: 'light',
+            layout: match ($argv[1]) { 'dusk' => 'product', 'forma' => 'showcase', default => 'grid' }, logo: $logo))
         || !$navigation->save(0, array_values($destinations))
         || !$themes->change(0, $sample->theme, 'activate', null)
     ) {

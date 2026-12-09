@@ -6,6 +6,7 @@ type Options = { mode: string; palette: string; layout: string };
 type Gallery = {
   revision: number;
   active: ThemeId;
+  available: ThemeId[];
   settings: Partial<Record<ThemeId, Options>>;
   csrf: string;
 };
@@ -73,8 +74,9 @@ export function StandardThemes() {
   }
 
   const theme = themes.find(({ id }) => id === selected);
+  const defaultLayout = theme?.sample === 'journal' ? 'list' : 'grid';
   const options = theme && (gallery?.settings[theme.id]
-    ?? { mode: 'system', palette: 'ink', layout: theme.sample === 'journal' ? 'list' : 'grid' });
+    ?? { mode: 'light', palette: 'ink', layout: theme.sample === 'default' ? 'product' : defaultLayout });
 
   return (
     <section aria-labelledby="standard-themes-title" aria-busy={busy}
@@ -87,7 +89,7 @@ export function StandardThemes() {
       {gallery === null && <p>{copy.siteAppearanceOwner}</p>}
       {gallery && <>
         <ul className="grid gap-4 sm:grid-cols-2">
-          {themes.map(({ id, name, sample }) => (
+          {themes.filter(({ id }) => gallery.available.includes(id)).map(({ id, name, sample }) => (
             <li key={id} className="grid min-w-0 content-start gap-3 rounded-xl border border-line p-4">
               <div aria-hidden="true" className="standard-theme-thumbnail" data-sample={sample}>
                 <span /><span /><span /><span />
@@ -125,8 +127,11 @@ export function StandardThemes() {
             {Object.entries(siteAppearanceChoices).map(([field, { label, choices }]) => (
               <label key={field} className="grid min-w-0 gap-1">
                 {label}
-                <select className="control" name={field} defaultValue={options[field as keyof Options]}>
-                  {Object.entries(choices).map(([key, text]) => <option value={key} key={key}>{text}</option>)}
+                <select className="control" name={field} defaultValue={field === 'layout' && theme.sample !== 'default' && ['showcase', 'product'].includes(options.layout)
+                    ? defaultLayout : options[field as keyof Options]}>
+                  {Object.entries(choices)
+                    .filter(([key]) => field !== 'layout' || theme.sample === 'default' || key === 'grid' || key === 'list')
+                    .map(([key, text]) => <option value={key} key={key}>{text}</option>)}
                 </select>
               </label>
             ))}

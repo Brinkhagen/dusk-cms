@@ -170,12 +170,12 @@ final readonly class SetupWizard
         $query = $request->query->all();
         $locale = ($query['lang'] ?? null) === 'de' ? 'de' : 'en';
         $mode = $query['appearance'] ?? null;
-        $mode = $mode === 'light' || $mode === 'dark' ? $mode : 'system';
+        $mode = $mode === 'system' || $mode === 'dark' ? $mode : 'light';
         $parameters = [];
         if ($locale === 'de') {
             $parameters['lang'] = $locale;
         }
-        if ($mode !== 'system') {
+        if ($mode !== 'light') {
             $parameters['appearance'] = $mode;
         }
 

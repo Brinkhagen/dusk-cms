@@ -34,6 +34,10 @@ use Throwable;
 
 final readonly class AdminPagesController
 {
+    // 80 paragraphs of 2,000 astral code points can require 1,920,000 JSON bytes
+    // when an API client escapes surrogate pairs. Leave room for the draft envelope.
+    private const int MAX_DRAFT_BODY_BYTES = 2_097_152;
+
     private const string SCOPE = 'page-publication';
 
     public function __construct(
@@ -84,7 +88,11 @@ final readonly class AdminPagesController
             if ($request->getContentTypeFormat() !== 'json') {
                 return AdminController::error(400);
             }
-            $limit = $action === 'import' ? PortableMedia::MAX_BODY_BYTES : 262144;
+            $limit = match ($action) {
+                'import' => PortableMedia::MAX_BODY_BYTES,
+                'list', 'draft' => self::MAX_DRAFT_BODY_BYTES,
+                default => 262_144,
+            };
             $body = stream_get_contents($request->getContent(true), $limit + 1);
             if ($body === false || strlen($body) > $limit) {
                 return AdminController::error(400);

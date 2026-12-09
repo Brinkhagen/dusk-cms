@@ -1,0 +1,54 @@
+{% set progress = navigation|filter(page => page.url ends with '/roadmap')|first %}
+<div class="product-announce">
+  <div class="product-wrap">
+    {% if progress %}
+      <span class="product-dot" aria-hidden="true"></span>
+      <span>{{ labels.productDevelopment }}</span>
+      <a href="{{ progress.url }}">{{ labels.productProgress }} <span aria-hidden="true">→</span></a>
+    {% endif %}
+    <div class="product-tools">
+      {% if alternatePath is defined and alternatePath %}
+        <span>{{ locale|upper }}</span>
+        <a href="{{ alternatePath }}" lang="{{ locale == 'en' ? 'de' : 'en' }}"
+           hreflang="{{ locale == 'en' ? 'de' : 'en' }}">{{ locale == 'en' ? 'DE' : 'EN' }}</a>
+      {% endif %}
+      <label data-product-tools hidden>
+        <span>{{ labels.productAppearance }}</span>
+        <select data-product-appearance>
+          <option value="light">{{ labels.productLight }}</option>
+          <option value="dark">{{ labels.productDark }}</option>
+          <option value="system">{{ labels.productSystem }}</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
+<header class="product-header">
+  <div class="product-wrap product-header-inner">
+    <a class="product-brand" href="{{ homePath }}">
+      {% if siteAppearance.logo %}<img src="/site-logo" alt="" width="36" height="36">{% endif %}
+      {{ siteAppearance.name }}
+    </a>
+    {% set priorities = navigation|filter(page => not (page.url ends with '/pages/home'))|slice(0, 6) %}
+    {% if navigation %}
+      <nav class="product-nav" aria-label="{{ labels.navigation }}">
+        {% for item in priorities %}
+          <a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+        {% endfor %}
+      </nav>
+      <details class="product-menu">
+        <summary>{{ labels.menu }}</summary>
+        <nav aria-label="{{ labels.navigation }}">
+          {% for item in navigation %}
+            <a href="{{ item.url }}"{% if currentPath == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          {% endfor %}
+          <a href="{{ postsPath }}">{{ labels.posts }}</a>
+        </nav>
+      </details>
+      {% set start = navigation|filter(page => page.url ends with '/getting-started')|first %}
+      {% if start %}<a class="product-button product-primary product-header-action" href="{{ start.url }}">{{ start.title }} <span aria-hidden="true">→</span></a>{% endif %}
+    {% else %}
+      <a href="{{ postsPath }}">{{ labels.posts }}</a>
+    {% endif %}
+  </div>
+</header>

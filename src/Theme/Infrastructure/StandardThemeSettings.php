@@ -143,7 +143,8 @@ final readonly class StandardThemeSettings
             !is_array($value) || count($value) !== 3
             || !is_string($mode = $value['mode'] ?? null) || !in_array($mode, ['system', 'light', 'dark'], true)
             || !is_string($palette = $value['palette'] ?? null) || !in_array($palette, ['ink', 'paper', 'copper'], true)
-            || !is_string($layout = $value['layout'] ?? null) || !in_array($layout, ['grid', 'list'], true)
+            || !is_string($layout = $value['layout'] ?? null)
+            || !in_array($layout, ['grid', 'list', 'showcase', 'product'], true)
         ) {
             throw new InvalidArgumentException('Invalid standard theme options.');
         }

@@ -1,6 +1,6 @@
 import { createServer } from 'node:https';
 import { request } from 'node:http';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -88,6 +88,9 @@ try {
     await page.emulateMedia({ colorScheme: null });
   }
   step = 'checking the internal installer locale and appearance';
+  await page.emulateMedia({ colorScheme: 'dark' });
+  if (await page.locator('html').getAttribute('data-appearance') !== 'light') throw new Error();
+  await page.emulateMedia({ colorScheme: null });
   await page.locator('summary[aria-label="Language: English"]').click();
   await page.getByRole('link', { name: 'Deutsch', exact: true }).click();
   await page.getByRole('heading', { name: 'DUSK einrichten', exact: true }).waitFor();
@@ -434,6 +437,8 @@ try {
   await allowTheme.check();
   await activate.click();
   await deactivate.waitFor();
+  await blocksReader.reload();
+  await blocksReader.locator('[data-product-appearance]').selectOption('system');
   for (const [mode, expected] of [['light', 'rgb(245, 250, 244)'], ['dark', 'rgb(20, 30, 23)']]) {
     step = `restricted theme palette in ${mode} mode`;
     await blocksReader.emulateMedia({ colorScheme: mode });
@@ -574,7 +579,7 @@ try {
   step = 'choose native appearance settings';
   await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('dark');
   await identity.getByRole('combobox', { name: 'Default palette', exact: true }).selectOption('copper');
-  await identity.getByRole('combobox', { name: 'Post listing layout', exact: true }).selectOption('list');
+  await identity.getByRole('combobox', { name: 'Website layout', exact: true }).selectOption('list');
   step = 'save the native appearance settings';
   const saveIdentity = page.waitForResponse((response) =>
     new URL(response.url()).pathname === '/admin/site-identity' && response.request().method() === 'POST');
@@ -691,6 +696,17 @@ try {
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
   step = 'verify the bundled standard themes and private gallery previews';
   await screen('themes');
+  const availableThemes = await page.evaluate(async () => {
+    const response = await fetch('/admin/themes');
+    if (!response.ok) throw new Error();
+    return (await response.json()).available;
+  });
+  if (JSON.stringify(availableThemes) !== '["brinkhagen.default"]') throw new Error();
+  if (await page.evaluate(async () => (await fetch('/admin/themes/brinkhagen.horizon/preview')).status) !== 404) {
+    throw new Error();
+  }
+  // The rest of the matrix uses the same content to exercise a pre-policy installation.
+  unlinkSync(join(fixture.state, '..', 'theme-policy'));
   await page.getByRole('button', { name: 'Open theme gallery' }).click();
   const gallery = page.getByRole('region', { name: 'Standard themes' });
   const previewPage = await page.context().newPage();
@@ -712,6 +728,14 @@ try {
     ['journal', 'DUSK Journal', 'journal'],
   ]) {
     step = `verify the bundled ${label} preview`;
+    if (id !== 'default') {
+      const configure = gallery.getByRole('button', { name: `Configure ${label}`, exact: true });
+      await configure.click();
+      await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('system');
+      await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();
+      await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
+      await configure.click();
+    }
     const href = await gallery.getByRole('link', { name: `Preview ${label}`, exact: true }).getAttribute('href');
     if (!href) throw new Error();
     const previewResponse = await previewPage.goto(new URL(href, origin).href);
@@ -817,7 +841,7 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await gallery.getByRole('button', { name: 'Reset theme settings', exact: true }).click();
   await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
-  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'system') {
+  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'light') {
     throw new Error();
   }
   const evidenceDirectory = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
@@ -828,6 +852,9 @@ try {
   const ownerDashboard = await ownerContext.newPage();
   const sharedAdminStyle = new Map();
   async function checkSharedAdminAppearance(view, name, scope, theme) {
+    const preference = view.getByRole('combobox', { name: 'Appearance', exact: true });
+    const previous = await preference.inputValue();
+    await preference.selectOption('system');
     for (const colorScheme of ['light', 'dark']) {
       await view.emulateMedia({ colorScheme });
       const current = await view.evaluate(() => ({
@@ -853,6 +880,7 @@ try {
     if (sharedAdminStyle.get(`${name}-light`) === sharedAdminStyle.get(`${name}-dark`)) {
       throw new Error('System appearance did not respond to the browser color preference.');
     }
+    await preference.selectOption(previous);
   }
   if (evidenceDirectory) {
     mkdirSync(evidenceDirectory, { recursive: true });

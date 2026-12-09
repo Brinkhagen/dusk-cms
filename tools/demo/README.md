@@ -1,5 +1,11 @@
 # Bilingual DUSK samples
 
+The Kickstarter portal features the native bilingual DUSK product website. It also offers a separate empty site. The review candidate provisions only the DUSK product site and an empty installation. The former FORMA, Common Room and older read-only demo environments are retired by the candidate operator. Compatibility samples and existing installation theme IDs remain available for upgrade and recovery tests. Personal leases already in progress keep their stored deadlines. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease. A separate two-hour host-only portal cookie lets the same browser resume its existing instance after a return visit or gateway restart. The operator stores only a keyed fingerprint of that cookie. A resume click refreshes the idle deadline and opens the existing site or native dashboard. Active native sign-in survives closing the browser for the remaining lease, subject to normal DUSK session revocation and expiry. The resume cookie does not authenticate the dashboard. Keep the optional sign-in details if you intend to sign in again after ending your session.
+
+To configure a Business showcase, select the layout in Default 2027 and order the published pages in Menus. The first page supplies the introductory text, its first heading supplies the homepage headline and its first image supplies the hero. The second page supplies the capability section using heading and paragraph blocks. Posts in the `work` category appear as projects, and the other posts appear in the journal section. Existing Grid and List selections keep their original page composition.
+
+The separate flagship route lets the operator warm the current example before switching the portal. Run `DUSK_DEMO_REVIEW_EVIDENCE=/path/to/private/evidence node tools/demo/runtime/check-showcase-browser.mjs` against a disposable loopback HTTPS deployment of the demo gateway and operator. The fixture domain defaults to `review-dusk.test` and may be overridden with `DUSK_DEMO_REVIEW_DOMAIN`. Bind the fixture and its subdomains to loopback HTTPS without a client-certificate challenge. This browser fixture tests the application, whereas check-ingress.py tests private origin mTLS separately. Never change the actual ingress client-certificate requirement to run the fixture. This fixture uses real CMS pages and sign-in and saves full-page PNGs without revealing credentials.
+
 The optional sample profiles use the same bundled themes and publishing code as the standard
 installation. Each profile includes three standalone pages, four published posts, paired English
 and German revisions, a working native menu, localized alternative text, three local photographs
@@ -24,7 +30,15 @@ independent document. To link translations on a standard site, use DUSK's **Add 
 workflow. Upload the logo to the Media Library and select it under **Website appearance**. The installation owner
 chooses the navigation and appearance.
 
-The standard developer ZIP does not ship these seed files and starts without sample content.
+The standard developer ZIP does not ship these seed files and starts without sample content. Fresh installations offer Default 2027. The package retains legacy rendering for upgrades, recovery and existing configured or active profiles.
+
+## Protected rollout rehearsal
+
+The existing public demo stays on its approved revision until owner approval. In the new deployment the public edge serves the portal and the separate read-only flagship without visitor credentials. The origin-to-edge authentication stays enabled. The flagship routes serve only public content and assets. Administration, setup and POST methods stay closed there, including when all personal slots are occupied. The capacity response links to the read-only example and the portal resume screen.
+
+On December 9, 2026, the protected operator moved from eight to ten concurrent leases after a dedicated-guest test. Eight pre-existing leases were retained. Two newly provisioned test tenants filled the remaining slots in 14.69 seconds. The operator refused extra allocations yet still served the anonymous, read-only preview at its internal ingress. A mix of 100 real homepage, preview and authenticated database-backed overview requests with ten workers passed. Median latency was 24 ms and p95 was 152 ms at the internal ingress. The 3-vCPU guest had at least 3,472 MiB available RAM during the test, with a peak sampled CPU utilization of 85.1%. This workload is a bounded preflight, not a public traffic guarantee. The normal worker removed the test tenants and left the pre-existing leases available.
+
+Use `DUSK_DEMO_CAPACITY=10` for the measured dedicated profile. Keep the memory admission floor, per-instance isolation, rate limits and the rollback revision. Monitor memory, provisioning latency and cleanup before adjusting capacity. Retired previews are scoped to this operator's own container pool. Existing visitor leases and public infrastructure must stay in place until the rollout gate.
 
 ## Initialize an isolated demo installation
 
@@ -71,14 +85,22 @@ creation responses are kept out of operator logs. Sample previews use separate c
 
 Private routes are issued only after setup, sample publication and an HTTP health check. A one-time
 browser form and exact portal origin gate provisioning. Rate limits count a keyed network bucket,
-with a global creation cap and an eight-instance concurrency limit. Failed attempts also consume
-the request budget. Secure cookies remain host-specific. Visitors cannot use one instance's session
+with a global creation cap and a configurable concurrency limit of eight by default. Up to three
+requests may provision simultaneously. The worker refuses new allocations if the guest has less
+than 512 MiB above its configured memory floor (1024 MiB minimum). Failed allocations also consume
+the network budget once reserved. Secure cookies remain host-specific. Visitors cannot use one instance's session
 on another instance. The examples expose public content only. The installer is blocked at the edge.
 An instance owner can use its native scheduled backup endpoint with its own configured bearer
 credential. Scheduling ends when the instance expires.
 
-The operator stores lease deadlines in private SQLite state. The 24-hour lease starts at credential
-issuance. An expired host stops routing immediately. The worker repeatedly attempts to remove its
+The operator stores lease deadlines in private SQLite state. The default policy for a new instance is
+two hours from issuance with a 30-minute inactivity deadline. Configure it through
+`--lifetime-seconds`, `--idle-seconds`, and `--capacity` on the operator. Maximum lifetime is bounded
+at 7200 seconds and the idle deadline must be shorter than the maximum. Existing instances keep
+their stored deadlines. The gateway counts owner-authorized page navigations, explicit resume
+actions and trusted interactions in a visible dashboard. Static assets, polling, previews and
+anonymous requests do not extend a lease. Countdown and warning messages reflect the earlier
+deadline. The previous operator can read the effective deadline from the original table during rollback. An expired host stops routing immediately. The worker repeatedly attempts to remove its
 container and socket mount, including after interrupted provisioning or failed cleanup. Capacity is
 released only after successful removal. Use the operator log's fixed events to detect persistent
 reclamation errors, then investigate using the private container and mount inventory. Keep all
@@ -109,3 +131,15 @@ credentials out of band. The demo administration displays the operator's real ex
 and blocks the bundled trusted-PHP and reviewed PHP approval surfaces on both API and screen.
 Restricted declarative packages use the usual native validation and lifecycle. Keep the review
 certificate requirement active until the owner explicitly approves the launch.
+
+The portal offers the four native example profiles and an empty installation. Its thumbnail files
+are first-party captures of the actual public previews at 1120 × 720, with no external requests.
+The host gateway must have access to the repository's original logo and shared appearance tokens.
+
+After issuance, the portal sends a short-lived handoff in an HTTPS form body to the exact leased
+instance. The gateway binds it to a host-only HttpOnly cookie and removes that cookie before
+forwarding tenant traffic. A matching browser can consume the grant once. The gateway then uses
+the native DUSK login endpoint to obtain an ordinary authenticated session, including its normal
+CSRF check, session rotation and audit trail. The grant expires within five minutes and is discarded
+on gateway restart. The manual credentials are shown only on request in the issuance response.
+Neither passwords nor grants travel in URLs. The security boundary is independent of the portal UI.

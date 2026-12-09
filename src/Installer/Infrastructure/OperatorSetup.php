@@ -72,6 +72,7 @@ final readonly class OperatorSetup
     ): void {
         // Every failure after this point leaves a durable marker for explicit operator recovery.
         new MigrationRunner()->migrateRegistered($config, $this->registryPath);
+        $this->authorization->markFlagshipInstallation();
         new InitialOwner()->create($config, $email, $password, $attempt);
         $files?->publish($attempt);
         $this->authorization->complete($attempt);

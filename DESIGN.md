@@ -10,7 +10,7 @@ DUSK should feel calm, fast, approachable and coherent. Prefer clarity over deco
 
 ## 2. Appearance and design tokens
 
-Support **Light**, **Dark** and **System** from the first admin release. System is the default for new users. Follow OS changes while System is active; a manual choice overrides them. Persist authenticated preferences per user, with a local fallback for the initial paint and signed-out screens. Avoid a flash of the wrong theme; do not require a network request or third-party service to resolve appearance. Respect the user's reduced-motion preference. The public website theme is independent of admin appearance; the builder preview must show the site's actual styling.
+Support **Light**, **Dark** and **System**. Light is the default for new users and fresh sites. Follow OS changes while System is selected. Preserve explicit preferences and resolve appearance without external services. Respect the user's reduced-motion preference. The public website theme is independent of admin appearance; the builder preview shows the site's actual styling.
 
 Use semantic CSS custom properties shared by the installer, administration and sign-in. The public
 themes use their own palettes. The private references in #95 guide hierarchy and spacing. Use the
@@ -99,6 +99,12 @@ Use React and TypeScript for interactive admin screens and a shared component la
 Use local assets, stable layouts, efficient list rendering and server-side pagination when appropriate. Measure bundle size, loading and interactions on realistic low-end hosting and devices; establish CI budgets after the first measured baseline. Do not trade accessibility or security for superficial speed.
 
 ## 8. Acceptance criteria
+
+The Kickstarter showcase uses DUSK Default 2027 with the owner-provided bilingual DUSK product website as its design and content reference. The portal presents a current browser capture with distinct links to the read-only preview and private demo. An empty installation is a separate choice. The public theme and shared administration retain independent appearance controls.
+
+The [source mapping](docs/dusk-website-port.md) records the first-party HTML inventory and identifies the sourced design tokens, translated content, and demo-only limitations. FORMA remains an optional sample.
+
+Portal visual review covers light, dark and system preferences. Review the portal, example home, archive, article, confirmation, native sign-in and dashboard at 1440, 768 and 390 CSS pixels. Use actual browser screenshots from a disposable instance and keep credentials hidden. The owner reviews the captures before the Kickstarter presentation is finalized.
 
 Before a screen or native UI component is considered complete:
 

@@ -67,6 +67,9 @@ final class RevisionBlocks
             if (!is_string($type) || !is_string($value) || !is_string($alt)) {
                 throw new UnexpectedValueException('Invalid stored content block.');
             }
+            if ($type === 'link' && !ContentBlocks::isPublicLink($value)) {
+                throw new UnexpectedValueException('Invalid stored link.');
+            }
 
             return ['type' => $type, 'value' => $value, 'alt' => $alt];
         }, $rows);

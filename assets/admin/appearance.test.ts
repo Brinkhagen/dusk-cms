@@ -6,7 +6,7 @@ describe('parsePreference', () => {
     expect(parsePreference(value)).toBe(value);
   });
 
-  it.each([null, '', 'sepia', 'DARK'])('falls back to system for %s', (value) => {
-    expect(parsePreference(value)).toBe('system');
+  it.each([null, '', 'sepia', 'DARK'])('falls back to light for %s', (value) => {
+    expect(parsePreference(value)).toBe('light');
   });
 });

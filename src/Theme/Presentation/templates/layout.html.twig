@@ -26,10 +26,19 @@
     {% endif %}
     <link rel="stylesheet" href="{{ stylesheet }}">
     {% if profileStylesheet %}<link rel="stylesheet" href="{{ profileStylesheet }}">{% endif %}
+    {% if showcase %}<link rel="stylesheet" href="/styles/showcase.css">{% endif %}
+    {% if product %}
+      <script src="/styles/product-appearance.js"></script>
+      <link rel="stylesheet" href="/styles/product.css">
+    {% endif %}
   </head>
   <body data-standard-theme="{{ standardTheme }}" data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
         data-layout="{{ siteAppearance.layout }}"{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
     <a class="skip" href="#content">{{ labels.skip }}</a>
+    {% if demoWebsite %}<div class="demo-navigation"><a href="/admin">{{ demoDashboard }}</a></div>{% endif %}
+    {% if product %}
+      {% include 'product/header.html.twig' %}
+    {% else %}
     <header class="masthead">
       <div class="masthead-inner">
         <a class="wordmark" href="{{ homePath }}">
@@ -43,17 +52,33 @@
         </details>
       </div>
     </header>
+    {% endif %}
     {% for notice in extensionNotices %}
       <aside class="extension-notice" aria-label="{{ labels.notice }}">{{ notice }}</aside>
     {% endfor %}
     <main id="content">{% block main %}{% endblock %}</main>
+    {% if product %}
+      {% include 'product/footer.html.twig' %}
+    {% else %}
     <footer class="site-footer">
-      <div>
-        <p class="footer-name">{{ siteAppearance.name }}</p>
-        {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
-        {% if trustedCredit %}<p>{{ trustedCredit }}</p>{% endif %}
-        {% for credit in reviewedCredits %}<p>{{ credit }}</p>{% endfor %}
+      <div class="footer-inner">
+        <div>
+          <p class="footer-name">{{ siteAppearance.name }}</p>
+          {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+          {% if trustedCredit %}<p>{{ trustedCredit }}</p>{% endif %}
+          {% for credit in reviewedCredits %}<p>{{ credit }}</p>{% endfor %}
+        </div>
+        {% if standardTheme == 'brinkhagen.default' %}
+          <ul class="footer-links">
+            <li><a href="{{ homePath }}">{{ labels.home }}</a></li>
+            <li><a href="{{ postsPath }}">{{ showcase ? labels.showcaseJournal : labels.posts }}</a></li>
+            {% for item in navigation|slice(0, 3) %}
+              <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
       </div>
     </footer>
+    {% endif %}
   </body>
 </html>

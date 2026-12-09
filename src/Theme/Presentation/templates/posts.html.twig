@@ -1,15 +1,22 @@
 {% extends 'layout.html.twig' %}
-{% block title %}{{ labels.posts }}{% endblock %}
+{% set archiveTitle = showcase ? (category == 'work' ? labels.showcaseWork : labels.showcaseJournal) : labels.posts %}
+{% block title %}{{ archiveTitle }}{% endblock %}
 {% block main %}
-  <header class="page-intro"><h1>{{ labels.posts }}</h1></header>
+  <header class="page-intro"><h1>{{ archiveTitle }}</h1></header>
   {% if category or tag %}
     <p>{% if category %}{{ labels.category }}: {{ category }}. {% endif %}{% if tag %}{{ labels.tag }}: {{ tag }}. {% endif %}
       <a href="{{ postsPath }}">{{ labels.all }}</a>
     </p>
   {% endif %}
   {% if posts %}
-    <section aria-label="{{ labels.posts }}">
-      {% block results %}{% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}{% endblock %}
+    <section class="archive-results" aria-label="{{ labels.posts }}">
+      {% block results %}
+        {% if showcase %}
+          {% include 'showcase/collection.html.twig' with {entries: posts, collectionClass: 'showcase-journal'} %}
+        {% else %}
+          {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
+        {% endif %}
+      {% endblock %}
     </section>
   {% else %}
     <p>{{ labels.none }}</p>

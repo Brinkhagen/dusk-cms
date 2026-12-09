@@ -11,6 +11,7 @@ for (const width of [320, 768, 1024, 1440]) {
       await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
       await page.goto(admin);
       await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+      await page.getByLabel('Appearance').selectOption(mode);
       await expect(page.locator('body')).toHaveCSS('background-color', canvas[mode]);
       expect(await page.locator('html').evaluate((element) => element.scrollWidth)).toBe(width);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -23,7 +24,9 @@ test('follows OS changes in System and persists explicit overrides', async ({ pa
   await page.goto(admin);
   const control = page.getByLabel('Appearance');
   const body = page.locator('body');
-  await expect(control).toHaveValue('system');
+  await expect(control).toHaveValue('light');
+  await expect(body).toHaveCSS('background-color', canvas.light);
+  await control.selectOption('system');
   await expect(body).toHaveCSS('background-color', canvas.dark);
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(body).toHaveCSS('background-color', canvas.light);

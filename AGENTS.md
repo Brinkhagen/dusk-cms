@@ -25,7 +25,15 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [DESIGN.md](D
 - Keep the public installer disabled until its explicit security release gate passes. Keep security-sensitive capabilities unexposed until their relevant authorization, failure and recovery checks pass. Use HTTPS, private state outside the document root, and the isolated development database. Keep credentials and recovery material out of GitHub and shared logs.
 - The development host's operator tooling is separate from product requirements. The standard customer workflow must still work on shared hosting without root, SSH or a command line.
 
+## Autonomous delivery
+
+- Carry approved development and deployments through testing, protected merges, verified activation and documentation. Use the existing authorizations for their stated scope. Ask only when a genuine blocker requires a maintainer decision.
+- Check every required CI result and resolve review threads through evidence before merging. Deploy the verified revision, preserve rollback and existing security controls, and roll back automatically when a live acceptance check fails. Keep other sites and ongoing visitor data protected.
+- The owner authorized autonomous public demo delivery in [PR #113](https://github.com/Brinkhagen/dusk-cms/pull/113#issuecomment-7554268447). The normal public installer, version 1.0 release and unrelated production projects retain their separate release requirements.
+
 ## Roadmap execution
+
+- Maintain one featured native website in the public Kickstarter demo, with a genuine, current browser capture and a separate empty demo choice. Preserve existing theme selections and recovery until legacy upgrade and fallback behavior have been verified. Keep portal and admin evidence free of sign-in credentials. Capture light and dark screenshots at 1440, 768 and 390 CSS pixels for owner review before final Kickstarter publication.
 
 - Start from the current origin/main and use a dedicated branch for each reviewable increment. Record what worked, what is still open, and the next dependency in the roadmap or relevant development guide.
 - When the owner authorizes autonomous merging, review the complete diff and require successful results for every required and relevant check on the current PR head. Use a protected squash merge and honor unresolved review threads. Continue from the resulting main revision. If a merge is blocked, continue with independent work and preserve the blocked PR.
