@@ -18,7 +18,7 @@ import subprocess
 import threading
 import time
 
-from leases import CapacityError, ExistingLease, IDLE_SECONDS, INSTANCE_ID, LEASE_SECONDS, LeaseStore, PREVIEW_SITES
+from leases import CapacityError, ExistingLease, IDLE_SECONDS, INSTANCE_ID, LEASE_SECONDS, LeaseStore, PREVIEW_SITES, RETIRED_PREVIEWS
 
 log = logging.getLogger("dusk-demo")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
@@ -28,7 +28,7 @@ PHASES = {"filesystem", "database_init", "database_start", "owner_database", "ow
 
 
 def known_id(instance: str) -> str:
-    if INSTANCE_ID.fullmatch(instance) is None and instance not in PREVIEW_SITES:
+    if INSTANCE_ID.fullmatch(instance) is None and instance not in PREVIEW_SITES and instance not in RETIRED_PREVIEWS:
         raise ValueError("Invalid instance.")
     return instance
 
@@ -242,6 +242,16 @@ class Operator:
         for instance in self.store.attempts_to_remove(int(time.time())):
             self.destroy(instance)
         if self.previews and build_previews:
+            for instance in RETIRED_PREVIEWS:
+                if not self.runtime.directory(instance).exists():
+                    continue
+                try:
+                    with self.exclusive(instance, False):
+                        self.runtime.remove(instance)
+                except BlockingIOError:
+                    continue
+                except Exception:
+                    log.error("retired demo preview reclamation will retry")
             for instance, profile in PREVIEW_SITES.items():
                 if self.runtime.healthy(instance):
                     self.ready_previews.add(instance)
@@ -345,7 +355,7 @@ def main():
     parser.add_argument("--domain", required=True)
     parser.add_argument("--gateway-gid", type=int, required=True)
     parser.add_argument("--previews", action="store_true")
-    parser.add_argument("--capacity", type=int, default=8)
+    parser.add_argument("--capacity", type=int, default=os.environ.get("DUSK_DEMO_CAPACITY", "8"))
     parser.add_argument("--lifetime-seconds", type=int, default=LEASE_SECONDS)
     parser.add_argument("--idle-seconds", type=int, default=IDLE_SECONDS)
     parser.add_argument("--memory-floor-mib", type=int, default=1024)

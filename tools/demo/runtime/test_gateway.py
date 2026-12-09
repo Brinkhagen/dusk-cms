@@ -143,7 +143,7 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(len(self.requests), 1)
 
     def test_portal_images_are_local_read_only_assets(self):
-        for profile in ("default", "horizon", "studio", "journal", "forma", "dusk"):
+        for profile in ("dusk",):
             path = f"/portal/{profile}.jpg"
             status, headers, body = self.request("HEAD", path)
             self.assertEqual(status, 200)
@@ -152,6 +152,7 @@ class GatewayTest(unittest.TestCase):
             self.assertEqual(body, "")
             self.assertEqual(self.request("POST", path)[0], 404)
         self.assertEqual(self.request("HEAD", "/portal/unlisted.jpg")[0], 404)
+        self.assertEqual(self.request("HEAD", "/portal/forma.jpg")[0], 404)
         self.assertEqual(self.requests, [])
 
     def test_upstream_disconnect_returns_a_bounded_gateway_error(self):

@@ -37,15 +37,14 @@ CREATOR_COOKIE = "__Host-dusk-demo-creator"
 RESUME_COOKIE = "__Host-dusk-demo-resume"
 ACTIVITY_COOKIE = "__Host-dusk-demo-activity"
 ACTIVITY_PATH = "/demo/activity"
-THEME_NAMES = {"default": "DUSK Default 2027", "horizon": "DUSK Horizon", "studio": "DUSK Studio", "journal": "DUSK Journal",
-               "forma": "DUSK Default 2027", "dusk": "DUSK Default 2027"}
 ROOT = Path(__file__).resolve().parent
 PORTAL_ASSETS = {
     "/portal.css": (ROOT / "portal.css", "text/css; charset=utf-8"),
     "/portal.js": (ROOT / "portal.js", "text/javascript; charset=utf-8"),
     "/portal/logo.svg": (ROOT.parents[2] / "assets" / "branding" / "logo.svg", "image/svg+xml"),
     "/portal/core.css": (ROOT.parents[2] / "public" / "styles" / "admin-core.css", "text/css; charset=utf-8"),
-} | {f"/portal/{theme}.jpg": (ROOT / "portal-media" / f"{theme}.jpg", "image/jpeg") for theme in THEME_NAMES}
+    "/portal/dusk.jpg": (ROOT / "portal-media" / "dusk.jpg", "image/jpeg"),
+}
 NATIVE_SESSION = "__Host-DuskAdmin"
 INSTANT_PATH = "/demo/instant"
 HANDOFF_PATH = "/demo/handoff"
@@ -331,7 +330,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                                                        "Path=/; Secure; HttpOnly; SameSite=Lax"))
             content = (f'<p class="intro">{escape(self.copy["message"])}</p>'
                        f'<div class="profiles"><article><div class="profile-content">'
-                       f'<p>{THEME_NAMES["dusk"]}</p><h2>{escape(self.copy["dusk"])}</h2>'
+                       f'<p>DUSK Default 2027</p><h2>{escape(self.copy["dusk"])}</h2>'
                        f'<div class="profile-actions"><a href="{preview}">{escape(self.copy["preview"])}</a>'
                        f'<form method="post" action="{landing}start" data-provision="{preparing}">'
                        '<input type="hidden" name="profile" value="dusk">'
@@ -450,7 +449,7 @@ class RequestHandler(BaseHTTPRequestHandler):
     def countdown(self, deadline):
         expires = datetime.fromtimestamp(deadline, timezone.utc)
         return (f'<div class="expiry"><span>{escape(self.copy["expiry"])}</span>'
-                f'<output data-deadline="{deadline}" data-warning="{escape(self.copy["warning"])}" aria-live="off"></output>'
+                f'<output data-deadline="{deadline}" data-warning="{escape(self.copy["warning"])}" data-expired="{escape(self.copy["expired"])}" aria-live="off"></output>'
                 f'<time datetime="{expires.isoformat()}">{expires:%Y-%m-%d %H:%M UTC}</time>'
                 f'<p>{escape(self.copy["idle_info"])}</p><p data-expiry-warning role="status" hidden></p></div>')
 

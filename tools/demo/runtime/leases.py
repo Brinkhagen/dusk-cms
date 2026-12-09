@@ -10,11 +10,10 @@ import re
 import secrets
 import sqlite3
 
-PREVIEW_PROFILES = frozenset(("default", "horizon", "studio", "journal"))
-PREVIEW_SITES = {f"preview-{profile}": profile for profile in sorted(PREVIEW_PROFILES)} | {
-    "preview-flagship": "default", "preview-forma": "forma", "preview-dusk": "dusk",
-}
-PROFILES = PREVIEW_PROFILES | {"empty", "forma", "dusk"}
+PREVIEW_SITES = {"preview-dusk": "dusk"}
+RETIRED_PREVIEWS = ("preview-default", "preview-horizon", "preview-studio", "preview-journal",
+                    "preview-flagship", "preview-forma")
+PROFILES = frozenset(("dusk", "empty"))
 LEASE_SECONDS = 2 * 60 * 60
 IDLE_SECONDS = 30 * 60
 MAX_INSTANCES = 16

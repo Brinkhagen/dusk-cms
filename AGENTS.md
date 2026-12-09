@@ -4,7 +4,7 @@
 
 DUSK is BRINKHAGEN's independent, community-funded, self-hosted CMS. It is not a WordPress fork. Core features must stay free; no mandatory SaaS, telemetry or paid dependency. Use English for source code, comments, commits, issues and public docs; respond to the project owner in German when requested.
 
-Read [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [DESIGN.md](DESIGN.md), [docs/decisions.md](docs/decisions.md), and the relevant security/database/extension/deployment documents before implementing. The repository is early-stage: do not claim absent features are implemented. The next milestone is M1 unless the user explicitly changes scope.
+Read [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [DESIGN.md](DESIGN.md), [docs/decisions.md](docs/decisions.md), and the relevant security/database/extension/deployment documents before implementing. M0 through M5 are complete at developer-preview scope and M5.5 is publicly available. Follow the active roadmap milestone, currently M6, unless the user explicitly changes scope. Describe feature availability only when supported by accepted evidence.
 
 ## Working method
 
@@ -50,7 +50,7 @@ Run the repository's existing checks before and after changes. Current foundatio
 - php tests/platform-requirements.php (synthetic capability tests)
 - php scripts/check-platform.php (actual CLI environment; fails on unsupported hosts)
 
-When M1 adds locked manifests, run Composer validation/install/audit, PHPStan, PHPUnit, format checks, npm ci, typecheck/lint/Vitest/build, and Playwright where the affected scope requires them. Use the actual documented commands; never claim absent commands ran. Test both supported DB engines and PHP versions before support claims. If tools or services are unavailable, explain what could not run and how to reproduce. Do not hand-edit generated lockfiles. Build release assets only from reviewed, locked sources.
+Use the locked manifests to run Composer validation/install/audit, PHPStan, PHPUnit, format checks, npm ci, typecheck/lint/Vitest/build, and Playwright where the affected scope requires them. Use the actual documented commands; never claim absent commands ran. Test both supported DB engines and PHP versions before support claims. If tools or services are unavailable, explain what could not run and how to reproduce. Do not hand-edit generated lockfiles. Build release assets only from reviewed, locked sources.
 
 ## Definition of done
 

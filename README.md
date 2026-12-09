@@ -1,119 +1,84 @@
-<p align="center">
-  <img src="assets/branding/banner.svg" alt="DUSK CMS — The modern, open-source alternative to WordPress. Free forever. Community-funded. Built for the future. In early development." width="100%">
-</p>
+<p align="center"><img src="assets/branding/logo.svg" width="56" height="56" alt="DUSK horizon mark"></p>
 
 <h1 align="center">DUSK CMS</h1>
-<p align="center"><strong>Own your website. Create without limits.</strong></p>
+<p align="center"><strong>Your website. Your data. Your freedom.</strong></p>
+<p align="center">A modern, independent, self-hosted alternative to WordPress.<br>Free forever. Community-funded. Built for the future.</p>
+
 <p align="center">
-  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-171B29?style=flat-square"></a>
-  <a href="https://github.com/Brinkhagen/dusk-cms/actions/workflows/foundation.yml"><img alt="Foundation CI checks" src="https://github.com/Brinkhagen/dusk-cms/actions/workflows/foundation.yml/badge.svg"></a>
-  <a href="ROADMAP.md"><img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-6D28D9?style=flat-square"></a>
-  <img alt="Self-hosted" src="https://img.shields.io/badge/platform-self--hosted-171B29?style=flat-square">
+  <a href="https://github.com/Brinkhagen/dusk-cms/actions/workflows/application.yml"><img alt="Application CI" src="https://github.com/Brinkhagen/dusk-cms/actions/workflows/application.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Brinkhagen/dusk-cms/actions/workflows/demo.yml"><img alt="Demo sample CI" src="https://github.com/Brinkhagen/dusk-cms/actions/workflows/demo.yml/badge.svg?branch=main"></a>
 </p>
+
 <p align="center">
-  <a href="#the-vision">Vision</a> ·
-  <a href="#the-experience">Design</a> ·
-  <a href="#the-ecosystem">Ecosystem</a> ·
-  <a href="ROADMAP.md">Roadmap</a> ·
-  <a href="docs/README.md">Documentation</a> ·
+  <a href="https://demo.duskcms.org/"><strong>Try the interactive demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://duskcms.org/">Website</a> &nbsp;·&nbsp;
+  <a href="docs/README.md">Documentation</a> &nbsp;·&nbsp;
+  <a href="ROADMAP.md">Roadmap</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-> **Early development.** DUSK is currently establishing its architecture and engineering foundation. There is no installable CMS release yet. The images below are design concepts, and all product capabilities are planned.
+> **Developer preview.** DUSK is in active development. The [public interactive demo](https://github.com/Brinkhagen/dusk-cms/issues/75) is available today; the refreshed flagship website and demo are [under review](https://github.com/Brinkhagen/dusk-cms/pull/113). A stable production release is still ahead.
 
-## The vision
+<p align="center"><img src="assets/branding/kickstarter/02-brand-philosophy.png" alt="Original DUSK campaign artwork with the horizon mark and the slogan Your website. Your data. Your freedom." width="920"></p>
 
-DUSK CMS is an independent, community-funded alternative to WordPress, built from the ground up by BRINKHAGEN. Our goal is a publishing experience that feels like premium software while remaining free, open source and self-hosted.
+*Original DUSK campaign artwork.*
 
-- **Your website, your data.** No required cloud account, subscription or telemetry.
-- **Everything essential, built in.** Common publishing, security, performance and maintenance capabilities should not require a pile of extra plugins.
-- **Open by design.** A modular core, documented extension contracts and a public development roadmap.
+## Experience DUSK
 
-## The experience
+Explore the native administration in your own isolated, time-limited demo instance. Create and edit content, manage media and experience the bilingual workspace in Light, Dark or System mode.
 
-<p align="center"><img src="assets/branding/dashboard-dark.svg" alt="Dark mode administration design concept with example navigation, content and unmeasured site health. Not an implemented interface." width="100%"></p>
+<p align="center"><a href="assets/branding/showcase/admin-light.webp"><img src="assets/branding/showcase/admin-light.webp" width="920" alt="Live DUSK dashboard in Light mode with published page and post counts, website and security status, themes and apps"></a></p>
 
-<p align="center"><em>Administration design concept — illustrative content and controls, not a live product.</em><br>
-<a href="assets/branding/dashboard-light.svg">View light mode concept</a> · <a href="DESIGN.md">Explore the design system</a></p>
+*Authentic dashboard capture from the first public developer preview, December 9, 2026. The refreshed showcase is under separate review.*
 
-Light, Dark and System appearance modes, accessible controls, responsive layouts and one consistent component library for native extensions are part of the design baseline.
+[Dark dashboard](assets/branding/showcase/admin-dark.webp) · [Mobile dashboard](assets/branding/showcase/admin-mobile.webp) · [Screenshot sources](assets/branding/README.md#live-product-screenshots)
 
-## What we are building
+## Create. Manage. Publish.
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<strong>Create &amp; publish</strong><br>
-Pages, posts, custom content types, revisions, media and a visual editor.
-</td>
-<td width="50%" valign="top">
-<strong>Security by design</strong><br>
-Granular permissions, secure authentication, validated uploads and signed updates.
-</td>
-</tr>
-<tr>
-<td valign="top">
-<strong>Performance &amp; SEO</strong><br>
-Efficient rendering, caching, search-friendly URLs and metadata. Benchmarks will verify performance claims.
-</td>
-<td valign="top">
-<strong>Extend &amp; customize</strong><br>
-Native plugins, themes, REST APIs and a shared UI system.
-</td>
-</tr>
-<tr>
-<td valign="top">
-<strong>Install &amp; maintain</strong><br>
-A guided ZIP installation, backups, recovery, import/export and multilingual publishing.
-</td>
-<td valign="top">
-<strong>Move forward</strong><br>
-WordPress data migration and optional, independently tested compatibility research.
-</td>
-</tr>
-</table>
+Write structured pages and posts, manage media, keep revision history and publish when ready. An authenticated preview shows a saved draft in the active theme at three responsive widths. Live visual builder editing is in development.
 
-[Read the planned native capabilities →](docs/modules.md)
+<p align="center"><a href="assets/branding/showcase/publishing.webp"><img src="assets/branding/showcase/publishing.webp" width="920" alt="Live DUSK Pages administration editing an existing sample draft with its title, content language and structured blocks"></a></p>
 
-## The ecosystem
+*Native publishing workflow from the first public developer preview.*
 
-<p align="center"><img src="assets/branding/ecosystem.svg" alt="Planned DUSK ecosystem: CMS, DuskBuilder, DuskCommerce, DUSK Legacy, DUSK Converter and DUSK Marketplace." width="100%"></p>
+## Native tools for your website
 
-DUSK CMS is the foundation. The planned ecosystem includes visual editing, native commerce, an optional WordPress compatibility layer, extension conversion and independent package distribution. All are development goals, not available releases. DUSK is not a WordPress fork; compatibility will be documented only after testing.
+The developer preview includes owner authorization, session management and [real security checks](assets/branding/showcase/essentials-security.webp), configurable public caching, SEO metadata and XML sitemaps, encrypted [content and media backups](docs/backups.md), bilingual publishing and native content transfer.
 
-[Native extensions](docs/extensions.md) · [DUSK Legacy](docs/legacy.md) · [Marketplace &amp; Converter](docs/marketplace.md)
+[Verified scope and limits](docs/m5-verification.md) · [Bundled capabilities](docs/modules.md) · [Extension SDK](docs/extensions.md)
 
-## Built to last
+## DUSK Default 2027
 
-**PHP 8.5+ · Symfony 7.4 LTS · TypeScript · React · Twig · MariaDB / MySQL**
+**One flagship theme. A flexible foundation for your own website.**
 
-A modular monolith, server-rendered public pages and compiled admin assets are the accepted architecture. Ordinary PHP hosting is a deployment goal, without mandatory Node.js, Docker or cloud services at runtime. Security and accessibility targets are OWASP ASVS 5.0 Level 2 and WCAG 2.2 AA; neither is a claim of certification.
+The next showcase release is being built around DUSK Default 2027, a free, native multipurpose theme inspired by our [original DUSK product website](https://duskcms.org/). The approved direction is a clean, light-first design with responsive layouts, optional Dark and System modes, and genuine editable CMS content.
 
-[Architecture](ARCHITECTURE.md) · [Security architecture](docs/security-architecture.md) · [Engineering standards](docs/engineering.md)
+- **A coherent design system:** consistent typography, layouts and appearance across the product experience.
+- **Your website, your content:** a reusable theme, with a bilingual DUSK sample website for the interactive demo and a clean start for normal installations.
+- **Open to extensions:** the native theme and extension architecture remains independent of the bundled theme.
 
-## From foundation to release
+The refreshed flagship is currently under technical and visual review. The intended distribution will include one first-party theme once the packaging, upgrade and fallback gates have passed. Existing installations and content must remain intact. The original public demo remains available during the transition.
 
-- **Foundation:** architecture, design, license and initial CI checks established.
-- **Engineering scaffold:** start the Symfony kernel and verify its health endpoint using the [development guide](docs/development.md).
-- **Then:** secure installation, publishing, native extensions, visual editing and distribution.
-- **Later:** public beta, verified performance comparisons and expanded ecosystem research.
+[Explore the original DUSK design](https://duskcms.org/) · [Product direction](https://github.com/Brinkhagen/dusk-cms/issues/112) · [Follow the implementation](https://github.com/Brinkhagen/dusk-cms/pull/113)
 
-The [roadmap](ROADMAP.md) defines acceptance criteria rather than promised dates. The [first foundation CI run](https://github.com/Brinkhagen/dusk-cms/actions/runs/47212719455) passed documentation and PHP 8.5/8.6 platform checks; those are not CMS integration or security certification results.
+## One CMS. An open ecosystem.
 
-## Build with us
+<p align="center"><img src="assets/branding/kickstarter/09-ecosystem.png" alt="Original DUSK campaign artwork showing the long-term vision for Builder, Commerce, Legacy, Converter and Marketplace" width="920"></p>
 
-DUSK is an open project. Star the repository, follow development, discuss ideas and help shape the future of self-hosted publishing.
+*Original Kickstarter artwork for the long-term product vision.*
 
-[Open issues](https://github.com/Brinkhagen/dusk-cms/issues) · [Community discussions](https://github.com/Brinkhagen/dusk-cms/discussions) · [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md)
+Publishing, the native Extension SDK and bundled essentials are complete at developer-preview scope. The next milestone covers DuskBuilder and DUSK Converter. Saved-draft previews and read-only WordPress WXR assessment are available. Migration writes, roundtrip verification and full visual editing remain acceptance work. Distribution, the marketplace and the public release have separate [roadmap gates](ROADMAP.md).
 
-Community funding through crowdfunding, voluntary contributions and GitHub Sponsors is planned. No funding channels have been announced. See our [funding strategy](docs/funding.md) and [documentation index](docs/README.md), including development and Codex instructions.
+## Develop and contribute
 
-## License
+DUSK uses PHP 8.5+, Symfony 7.4 LTS, Twig, React, TypeScript and MariaDB or MySQL. Public pages render on the server. Node.js builds the administration assets. Ordinary shared-hosting support is subject to [representative installation, upgrade and recovery checks](ROADMAP.md#m6-builder-and-wordpress-migration).
 
-Project-owned software and documentation are licensed under **GPL-3.0-or-later** unless explicitly stated otherwise. See [LICENSE](LICENSE). Third-party components and trademarks retain their own terms.
+[Local development](docs/development.md) · [Architecture](ARCHITECTURE.md) · [Deployment](docs/deployment.md) · [Security policy](SECURITY.md) · [Issues](https://github.com/Brinkhagen/dusk-cms/issues) · [Discussions](https://github.com/Brinkhagen/dusk-cms/discussions)
 
----
+## Free forever
 
-<p align="center"><strong>Free forever. Community-funded. Built for the future.</strong><br>
-An independent open-source project by <a href="https://www.brinkhagen.de">BRINKHAGEN</a>.</p>
-<p align="center"><sub>WordPress and other third-party names are used for identification only. DUSK is not affiliated with or endorsed by their respective owners.</sub></p>
+<p align="center"><img src="assets/branding/kickstarter/10-free-forever.png" alt="Original DUSK campaign artwork about the free, open-source, self-hosted and independent core" width="920"></p>
+
+DUSK is an independent CMS, not a WordPress fork. The core is licensed under [GPL-3.0-or-later](LICENSE), with no mandatory subscription, cloud account or telemetry service. Optional third-party products and services can carry their own costs.
+
+<p align="center"><strong>Built in Germany.</strong> An independent open-source initiative by <a href="https://www.brinkhagen.de/">BRINKHAGEN</a>.</p>

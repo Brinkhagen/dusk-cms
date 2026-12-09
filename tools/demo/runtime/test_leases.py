@@ -16,7 +16,7 @@ class LeaseTest(unittest.TestCase):
         self.store = LeaseStore(Path(self.temporary.name) / "demo.sqlite", bytes(32), capacity=2)
 
     def test_expiry_runs_from_issuance_and_cleanup_retries(self):
-        a = self.store.reserve("studio", "192.0.2.1", 10)
+        a = self.store.reserve("dusk", "192.0.2.1", 10)
         self.assertIsNone(self.store.resolve(a.id, 11))
         live = self.store.issue(a.id, 100)
         self.assertEqual(live.deadline, 100 + LEASE_SECONDS)
@@ -63,7 +63,7 @@ class LeaseTest(unittest.TestCase):
     def test_capacity_is_serialized_across_concurrent_visitors(self):
         def try_reserving(index):
             try:
-                return self.store.reserve("default", f"192.0.{index}.1", 50)
+                return self.store.reserve("dusk", f"192.0.{index}.1", 50)
             except CapacityError:
                 return None
 
@@ -75,13 +75,13 @@ class LeaseTest(unittest.TestCase):
         self.assertIsNone(self.store.issue(expired.id, timestamp))
         self.assertTrue(self.store.claim_removal(expired.id, timestamp))
         with self.assertRaises(CapacityError):
-            self.store.reserve("horizon", "192.0.2.1", timestamp)
+            self.store.reserve("dusk", "192.0.2.1", timestamp)
         self.store.released(expired.id)
-        self.assertNotEqual(self.store.reserve("horizon", "192.0.2.1", timestamp).id, spare.id)
+        self.assertNotEqual(self.store.reserve("dusk", "192.0.2.1", timestamp).id, spare.id)
 
     def test_operator_restart_preserves_live_leases_and_pending_reclamation(self):
-        live = self.store.reserve("studio", "192.0.2.1", 10)
-        abandoned = self.store.reserve("journal", "192.0.3.1", 10)
+        live = self.store.reserve("dusk", "192.0.2.1", 10)
+        abandoned = self.store.reserve("dusk", "192.0.3.1", 10)
         issued = self.store.issue(live.id, 20)
         self.assertTrue(self.store.claim_removal(abandoned.id, 25, abandon=True))
         reopened = LeaseStore(Path(self.temporary.name) / "demo.sqlite", bytes(32), capacity=2)
@@ -89,15 +89,15 @@ class LeaseTest(unittest.TestCase):
         self.assertIsNone(reopened.resolve(abandoned.id, 30))
         self.assertEqual(reopened.attempts_to_remove(30), [abandoned.id])
         with self.assertRaises(CapacityError):
-            reopened.reserve("horizon", "192.0.4.1", 30)
+            reopened.reserve("dusk", "192.0.4.1", 30)
         reopened.released(abandoned.id)
-        self.assertIsNotNone(reopened.reserve("horizon", "192.0.4.1", 30))
+        self.assertIsNotNone(reopened.reserve("dusk", "192.0.4.1", 30))
 
     def test_operator_reclaims_lost_guest_leases_without_touching_live_sessions(self):
         self.store.capacity = 3
-        live = self.store.reserve("studio", "192.0.2.1", 10)
-        lost = self.store.reserve("journal", "192.0.3.1", 10)
-        unfinished = self.store.reserve("default", "192.0.4.1", 10)
+        live = self.store.reserve("dusk", "192.0.2.1", 10)
+        lost = self.store.reserve("dusk", "192.0.3.1", 10)
+        unfinished = self.store.reserve("dusk", "192.0.4.1", 10)
         for lease in (live, lost):
             self.store.issue(lease.id, 20)
         runtime = Mock()
@@ -109,16 +109,18 @@ class LeaseTest(unittest.TestCase):
     def test_network_budget_counts_failed_attempts_and_merges_mapped_addresses(self):
         now = 70
         for address in ("192.0.2.1", "::ffff:192.0.2.2", "192.0.2.3"):
-            lease = self.store.reserve("journal", address, now)
+            lease = self.store.reserve("dusk", address, now)
             self.assertTrue(self.store.claim_removal(lease.id, now, abandon=True))
             self.store.released(lease.id)
         with self.assertRaises(CapacityError):
-            self.store.reserve("journal", "192.0.2.254", now + PROVISION_SECONDS)
-        self.assertIsNotNone(self.store.reserve("journal", "192.0.2.254", now + 3600))
+            self.store.reserve("dusk", "192.0.2.254", now + PROVISION_SECONDS)
+        self.assertIsNotNone(self.store.reserve("dusk", "192.0.2.254", now + 3600))
+        with self.assertRaises(ValueError):
+            self.store.reserve("forma", "192.0.2.1", now)
         with self.assertRaises(ValueError):
             self.store.reserve("unknown", "192.0.2.2", now)
         with self.assertRaises(ValueError):
-            self.store.reserve("journal", "fe80::1%host", now)
+            self.store.reserve("dusk", "fe80::1%host", now)
 
 
 if __name__ == "__main__":

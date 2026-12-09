@@ -42,7 +42,7 @@ def start(profile, address):
         "Origin": "https://" + domain, "Cookie": cookie,
         "X-Dusk-Client-IP": address, "Content-Type": "application/x-www-form-urlencoded",
     }, data=data)
-    check(status == 201 and dict(headers)["Cache-Control"] == "no-store", "Demo issuance failed.")
+    check(status == 201 and dict(headers)["Cache-Control"] == "no-store", f"Demo issuance failed (HTTP {status}).")
     host = re.search(rb'https://([a-f0-9]{32}\.demo\.test)/admin/login', body)[1].decode()
     email, password = [value.decode() for value in re.findall(rb'<code>([^<>]+)</code>', body)]
     creator = next(value.split(";", 1)[0] for _, value in headers
@@ -94,22 +94,19 @@ def check_limits(host):
           "The demo container did not apply memory, CPU or process limits.")
 
 
-for theme, title in (
-    ("dusk", b"Deine Freiheit."),
-    ("forma", b"FORMA Studio"),
-    ("flagship", b"The Common Room"), ("default", b"The Common Room"), ("horizon", b"Alder Landscape"),
-    ("studio", b"Offset Practice"), ("journal", b"Quayline"),
-):
-    hostname = f"preview-{theme}.{domain}"
-    until = time.monotonic() + 180
-    while time.monotonic() < until:
-        status, _, page = request(hostname, "/de/")
-        if status == 200 and title in page:
-            break
-        time.sleep(2)
-    else:
-        raise RuntimeError("A native example site did not become available.")
-    check(request(hostname, "/admin/login")[0] == 404, "The public example exposed its administration.")
+hostname = "preview-dusk." + domain
+deadline = time.monotonic() + 180
+while time.monotonic() < deadline:
+    status, _, page = request(hostname, "/de/")
+    if status == 200 and b"Deine Freiheit." in page:
+        break
+    time.sleep(2)
+else:
+    raise RuntimeError("The flagship preview did not become available.")
+for path in ("/admin/login", "/setup"):
+    check(request(hostname, path)[0] == 404, "The read-only preview exposed a privileged route.")
+for theme in ("default", "horizon", "studio", "journal", "forma", "flagship"):
+    check(request(f"preview-{theme}.{domain}", "/")[0] == 404, "A retired preview was reachable.")
 
 first, email, password, handoff = start("dusk", "192.0.2.2")
 second, _, _, second_handoff = start("dusk", "192.0.3.2")

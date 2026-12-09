@@ -80,9 +80,12 @@
         const remaining = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
         deadline.textContent = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
           .map(value => String(value).padStart(2, '0')).join(':');
-        if (remaining <= 300 && warning.hidden) {
-          warning.hidden = false;
-          warning.textContent = deadline.dataset.warning;
+        if (remaining <= 300) {
+          const message = remaining === 0 ? deadline.dataset.expired : deadline.dataset.warning;
+          if (warning.textContent !== message) {
+            warning.hidden = false;
+            warning.textContent = message;
+          }
         }
       };
       update();
