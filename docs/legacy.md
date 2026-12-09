@@ -1,6 +1,14 @@
 # DUSK Legacy and WordPress migration
 
-Status: research and future implementation; no compatibility claimed. Reference: [WordPress source](https://github.com/WordPress/WordPress) and [developer documentation](https://developer.wordpress.org/). DUSK core has no runtime dependency on WordPress.
+The native Pages administration can assess a WordPress export. Legacy execution and the migration write path remain research and development work. See the [WordPress source](https://github.com/WordPress/WordPress) and [developer documentation](https://developer.wordpress.org/). DUSK core has no runtime dependency on WordPress.
+
+## Plan a migration with WXR
+
+Open **Pages → Check a WordPress export**, select a UTF-8 WXR 1.0, 1.1 or 1.2 XML file, then choose **Check export**. The assessment accepts up to 4 MiB and 5,000 records. It rejects document type declarations and ambiguous migration fields. The assessment creates no drafts, fetches no referenced files and executes no embedded code.
+
+The report counts candidate pages and posts, attachment references and candidates with known page-builder metadata. An attachment count means you need the original media files. Review each flagged page-builder layout. DUSK is still assessing support for those builders. Records outside the migration scope have one reason each. Content type takes precedence, followed by password protection and publication status. The three reason counts sum to the skipped total.
+
+Choose **Download assessment (JSON)** to save the count-only report. Schema version 1 includes the WXR version and aggregate counts. Source filenames, document text, identifiers, URLs, credentials and metadata values stay out of the report.
 
 ## Strategy
 
