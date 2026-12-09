@@ -37,9 +37,13 @@ enum StandardTheme: string
     public function defaults(): array
     {
         return [
-            'mode' => 'system',
+            'mode' => 'light',
             'palette' => 'ink',
-            'layout' => $this === self::Journal ? 'list' : 'grid',
+            'layout' => match ($this) {
+                self::Default => 'product',
+                self::Journal => 'list',
+                default => 'grid',
+            },
         ];
     }
 }

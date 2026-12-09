@@ -4,14 +4,14 @@ export type Preference = (typeof preferences)[number];
 const storageKey = 'dusk.appearance';
 
 export function parsePreference(value: string | null): Preference {
-  return preferences.find((preference) => preference === value) ?? 'system';
+  return preferences.find((preference) => preference === value) ?? 'light';
 }
 
 export function readPreference(): Preference {
   try {
     return parsePreference(localStorage.getItem(storageKey));
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 

@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
                                 str(PORT), str(review), str(work / "review.key")], check=True)
             cookie = re.search(r"^Set-Cookie: ([^;]+)", page, re.MULTILINE | re.IGNORECASE)[1]
             form = re.search(r'name="form" value="([^"]+)"', page)[1]
-            data = urlencode({"profile": "forma", "form": form})
+            data = urlencode({"profile": "dusk", "form": form})
             created = curl(cert, url + "/de/start", "--include", "--header", "Origin: https://demo.test",
                            "--header", "X-Dusk-Client-IP: 192.0.2.1", "--cookie", cookie, "--data", data)
             assert "201 Created" in created and "no-store" in created.lower() and "Normale Anmeldung öffnen" in created

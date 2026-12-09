@@ -1,7 +1,9 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
-  {% if showcase %}
+  {% if product %}
+    {% include 'product/home.html.twig' %}
+  {% elseif showcase %}
     {% include 'showcase/home.html.twig' %}
   {% else %}
   {% set featured = posts|filter(post => post.cover)|first %}

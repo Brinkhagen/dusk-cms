@@ -122,7 +122,7 @@ The ordinary shared-hosting product has no dependency on the demo operator.
 
 [Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) defines the flagship showcase after the M5.5 launch. The release gate includes the bilingual flagship site, genuine browser screenshots, the empty demo, a browser-bound native sign-in and private-lease lifecycle verification. Keep legacy theme selections and existing installs functional while the single-default distribution and upgrade plans are verified.
 
-The revised design review uses FORMA Studio, an editable native business and agency site with services, projects and a journal. The review runs in the separate protected environment. The existing public rollout stays available while the owner reviews the candidate.
+The current review uses the owner-provided DUSK product website as the design and content source. The public landing page and its native editable counterpart have a documented source inventory. The review runs in the separate protected environment. The existing rollout stays available during owner review. FORMA Studio remains an optional sample.
 
 ### M6 builder and WordPress migration
 

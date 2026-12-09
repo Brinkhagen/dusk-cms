@@ -74,7 +74,8 @@ export function StandardThemes() {
 
   const theme = themes.find(({ id }) => id === selected);
   const options = theme && (gallery?.settings[theme.id]
-    ?? { mode: 'system', palette: 'ink', layout: theme.sample === 'journal' ? 'list' : 'grid' });
+    ?? { mode: 'light', palette: 'ink',
+      layout: theme.sample === 'default' ? 'product' : theme.sample === 'journal' ? 'list' : 'grid' });
 
   return (
     <section aria-labelledby="standard-themes-title" aria-busy={busy}

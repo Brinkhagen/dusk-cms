@@ -221,6 +221,9 @@ export const messages = {
   olderMedia: 'Ältere Bilder',
   contentBlocks: 'Inhaltsblöcke',
   blockHeading: 'Blocküberschrift',
+  blockSubheading: 'Block-Zwischenüberschrift',
+  blockLinkLabel: 'Linktext',
+  blockLinkDestination: 'Lokaler Pfad oder HTTPS-Adresse',
   blockParagraph: 'Textblock',
   blockImage: 'Bildblock',
   chooseBlockImage: 'Bild auswählen',
@@ -229,6 +232,8 @@ export const messages = {
   moveBlockDown: 'Nach unten',
   removeBlock: 'Block entfernen',
   addHeading: 'Überschrift hinzufügen',
+  addSubheading: 'Zwischenüberschrift hinzufügen',
+  addLink: 'Link hinzufügen',
   addParagraph: 'Absatz hinzufügen',
   addImage: 'Bild hinzufügen',
   loadBlockImages: 'Bilder aus der Mediathek laden',
@@ -434,7 +439,7 @@ export const securityStatusLabels = {
 export const appearanceChoices = {
   mode: { label: 'Farbmodus der Website', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Standardfarbpalette', choices: { ink: 'Tinte', paper: 'Papier', copper: 'Kupfer' } },
-  layout: { label: 'Website-Layout', choices: { grid: 'Raster', list: 'Liste', showcase: 'Business-Website (Default 2027)' } },
+  layout: { label: 'Website-Layout', choices: { product: 'DUSK Default 2027', grid: 'Raster', list: 'Liste', showcase: 'Business-Website (Default 2027)' } },
 } satisfies Translations<typeof en.appearanceChoices>;
 
 export const standardThemeDescriptions = {

@@ -86,8 +86,9 @@ final readonly class DefaultTheme
         $metadata = $data['metadata'] ?? null;
         $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
         $showcase = $theme === StandardTheme::Default && $siteAppearance->layout === 'showcase';
+        $product = $theme === StandardTheme::Default && $siteAppearance->layout === 'product';
         $menu = $this->navigation->menu($language);
-        $landingPages = $showcase && $view === ThemeView::Home && $status === 200
+        $landingPages = ($showcase || $product) && $view === ThemeView::Home && $status === 200
             ? $this->showcasePages($menu, $language) : [];
 
         $context = [
@@ -97,8 +98,10 @@ final readonly class DefaultTheme
             'profileStylesheet' => $profileStylesheet,
             'navigation' => $menu,
             'showcase' => $showcase,
+            'product' => $product,
             'landing' => $landingPages[0] ?? null,
             'services' => $landingPages[1] ?? null,
+            'productContent' => $product ? $this->productContent($landingPages[0]['blocks'] ?? []) : [],
             'locale' => $language->value,
             'homePath' => $language->prefix() . '/',
             'postsPath' => $language->prefix() . '/posts',
@@ -123,6 +126,7 @@ final readonly class DefaultTheme
             'X-Robots-Tag' => $draftPreview ? 'noindex, nofollow'
                 : ($status === 200 && $index ? 'index, follow' : 'noindex, follow'),
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'self';"
+                . ($product ? " script-src 'self';" : '')
                 . ($draftPreview ? " frame-ancestors 'self';" : " frame-ancestors 'none';") . " base-uri 'none'",
         ];
 
@@ -167,6 +171,37 @@ final readonly class DefaultTheme
         return $sections;
     }
 
+    /**
+     * @param list<array{type: string, value: string, alt: string}> $blocks
+     * @return array{hero: list<array{type: string, value: string, alt: string}>,
+     *     sections: list<array{title: string, items: list<array{type: string, value: string, alt: string}>}>}
+     */
+    private function productContent(array $blocks): array
+    {
+        $hero = [];
+        $sections = [];
+        $title = null;
+        $items = [];
+        foreach (array_slice($blocks, 1) as $block) {
+            if ($block['type'] === 'heading') {
+                if ($title !== null) {
+                    $sections[] = ['title' => $title, 'items' => $items];
+                }
+                $title = $block['value'];
+                $items = [];
+            } elseif ($title === null) {
+                $hero[] = $block;
+            } else {
+                $items[] = $block;
+            }
+        }
+        if ($title !== null) {
+            $sections[] = ['title' => $title, 'items' => $items];
+        }
+
+        return ['hero' => $hero, 'sections' => $sections];
+    }
+
     /** @return array<string, string> */
     private function labels(ContentLanguage $language): array
     {
@@ -181,6 +216,11 @@ final readonly class DefaultTheme
             'showcaseWork' => 'Ausgewählte Projekte', 'showcaseAllWork' => 'Alle Projekte',
             'showcaseJournal' => 'Journal',
             'showcaseRead' => 'Mehr erfahren', 'showcaseProjects' => 'Projekte',
+            'productDevelopment' => 'DUSK befindet sich in Entwicklung.',
+            'productProgress' => 'Fortschritt ansehen',
+            'productWorkspace' => 'DUSK-Administration',
+            'productAppearance' => 'Darstellung', 'productLight' => 'Hell', 'productDark' => 'Dunkel',
+            'productSystem' => 'System',
         ] : [
             'home' => 'Home', 'posts' => 'Posts', 'skip' => 'Skip to content',
             'navigation' => 'Primary navigation', 'menu' => 'Menu', 'notice' => 'Site notice',
@@ -191,6 +231,11 @@ final readonly class DefaultTheme
             'explore' => 'Explore more', 'moreStories' => 'More stories',
             'showcaseWork' => 'Selected work', 'showcaseAllWork' => 'All work', 'showcaseJournal' => 'Journal',
             'showcaseRead' => 'Read more', 'showcaseProjects' => 'Work',
+            'productDevelopment' => 'DUSK is currently in development.',
+            'productProgress' => 'Follow our progress',
+            'productWorkspace' => 'DUSK administration',
+            'productAppearance' => 'Appearance', 'productLight' => 'Light', 'productDark' => 'Dark',
+            'productSystem' => 'System',
         ];
     }
 }

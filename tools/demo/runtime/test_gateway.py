@@ -77,11 +77,11 @@ class GatewayTest(unittest.TestCase):
         status, headers, body = self.request("GET", "/de/")
         self.assertEqual(status, 200)
         self.assertIn("Mach die Website zu deiner", body)
-        self.assertIn("https://preview-forma.demo.test/de/", body)
+        self.assertIn("https://preview-dusk.demo.test/de/", body)
         cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
         self.assertTrue(cookie.startswith(PORTAL_COOKIE))
         proof = re.search(r'name="form" value="([^"]+)"', body)[1]
-        form = urlencode({"profile": "forma", "form": proof})
+        form = urlencode({"profile": "dusk", "form": proof})
         headers = {"Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie,
                    "X-Dusk-Client-IP": "192.0.2.3"}
         self.assertEqual(self.request("POST", "/de/start", headers={**headers, "Origin": "https://other.demo.test"},
@@ -122,7 +122,7 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(len(self.requests), 1)
 
     def test_portal_images_are_local_read_only_assets(self):
-        for profile in ("default", "horizon", "studio", "journal", "forma"):
+        for profile in ("default", "horizon", "studio", "journal", "forma", "dusk"):
             path = f"/portal/{profile}.jpg"
             status, headers, body = self.request("HEAD", path)
             self.assertEqual(status, 200)

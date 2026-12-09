@@ -1,5 +1,7 @@
 # Demo sample provenance
 
+The DUSK product sample uses the DUSK logo and three concept illustrations from the owner-provided HTML archive documented in the [source inventory](../../../docs/dusk-website-port.md). The dashboard artwork comes from the real Light-mode DUSK administration in a disposable browser fixture. Image captions identify the concept artwork. The SVG original stays in the design source, and the editable media fixture uses a raster encoding of that mark.
+
 The four fictional sites and their German and English copy were created for DUSK CMS. The twelve photos and
 four logos were generated with the built-in OpenAI image generator using text prompts and no reference images.
 The images depict fictional places and brands. The photos were resized to 1440 × 960 and the logos to 144 × 144.

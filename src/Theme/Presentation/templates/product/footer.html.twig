@@ -1,0 +1,20 @@
+<footer class="product-footer">
+  <div class="product-wrap product-footer-inner">
+    <div>
+      <a class="product-brand" href="{{ homePath }}">
+        {% if siteAppearance.logo %}<img src="/site-logo" alt="" width="36" height="36">{% endif %}
+        {{ siteAppearance.name }}
+      </a>
+      {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+      {% if trustedCredit %}<p>{{ trustedCredit }}</p>{% endif %}
+      {% for credit in reviewedCredits %}<p>{{ credit }}</p>{% endfor %}
+    </div>
+    {% if navigation %}
+      <ul class="product-footer-links">
+        {% for item in navigation|filter(page => not (page.url ends with '/pages/home')) %}
+          <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</footer>

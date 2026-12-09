@@ -26,6 +26,7 @@ const browser = await chromium.launch({
 try {
   assert.equal((await fetch(new URL('/setup', origin))).status, 404);
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const isProduct = profile === 'dusk';
   const page = await context.newPage();
   let foreignRequest = false;
   page.on('request', (request) => { foreignRequest ||= new URL(request.url()).origin !== origin; });
@@ -33,17 +34,20 @@ try {
     const prefix = locale === 'de' ? '/de' : '';
     assert.equal((await page.goto(origin + prefix + '/')).status(), 200);
     assert.equal(await page.locator('html').getAttribute('lang'), locale);
-    assert.equal(await page.locator('body').getAttribute('data-standard-theme'), `brinkhagen.${profile === 'forma' ? 'default' : profile}`);
-    assert.equal((await page.locator('.wordmark').textContent()).trim(), data.name);
-    assert.equal(await page.locator('h1').innerText(), profile === 'forma' ? data.documents[0][locale].heading : data.name);
-    assert.equal(await page.locator('.wordmark img').getAttribute('src'), '/site-logo');
+    assert.equal(await page.locator('body').getAttribute('data-standard-theme'), `brinkhagen.${isProduct || profile === 'forma' ? 'default' : profile}`);
+    const wordmark = page.locator(isProduct ? '.product-header .product-brand' : '.wordmark');
+    assert.equal((await wordmark.textContent()).trim(), data.name);
+    const heading = isProduct ? data.documents[0][locale].blocks[0].value : profile === 'forma' ? data.documents[0][locale].heading : data.name;
+    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' ').trim(), heading);
+    assert.equal(await wordmark.locator('img').getAttribute('src'), '/site-logo');
     const logo = await fetch(new URL('/site-logo', origin));
     assert.equal(logo.headers.get('content-type'), 'image/webp');
     assert.deepEqual(Buffer.from(await logo.arrayBuffer()), archiveEntry('branding/logo.webp'));
     await page.locator('#content img').first().waitFor();
-    assert.ok(await page.locator('#content img').first().evaluate((image) => image.naturalWidth === 1440));
+    assert.ok(await page.locator('#content img').first().evaluate((image) => image.naturalWidth > 1000));
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme });
+      if (isProduct) await page.locator('[data-product-appearance]').selectOption(colorScheme);
       const { violations } = await new AxeBuilder({ page }).setLegacyMode()
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       assert.deepEqual(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), [], profile + ' ' + locale + ' ' + colorScheme);
@@ -66,10 +70,11 @@ try {
     }
     await page.setViewportSize({ width: 390, height: 900 });
     assert.ok(await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth));
-    await page.locator('.mobile-navigation summary').click();
+    const mobileMenu = page.locator(isProduct ? '.product-menu' : '.mobile-navigation');
+    await mobileMenu.locator('summary').click();
     const [firstPage] = data.documents.filter(({ kind }) => kind === 'page');
-    await page.locator('.mobile-navigation').getByRole('link', { name: firstPage[locale].title, exact: true }).click();
-    assert.equal(await page.locator('h1').innerText(), firstPage[locale].title);
+    await mobileMenu.getByRole('link', { name: firstPage[locale].title, exact: true }).click();
+    assert.equal(await page.locator('h1').innerText(), isProduct ? firstPage[locale].blocks[0].value : firstPage[locale].title);
     if (evidence) await page.screenshot({ path: join(evidence, `${profile}-page-${locale}-390.png`), fullPage: true });
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const document of data.documents) {
@@ -82,14 +87,19 @@ try {
       assert.equal(transfer.title, current.title);
       assert.equal(transfer.body, current.lead);
       assert.equal((await page.goto(origin + prefix + route + current.slug)).status(), 200);
-      assert.equal(await page.locator('h1').innerText(), current.title);
-      assert.equal(await page.locator('article h2').first().innerText(), current.heading);
-      assert.ok(await page.locator('article').getByText(current.detail, { exact: true }).isVisible());
+      assert.equal(await page.locator('h1').innerText(), isProduct ? current.blocks[0].value : current.title);
+      if (isProduct) {
+        assert.ok(await page.locator('article').isVisible());
+      } else {
+        assert.equal(await page.locator('article h2').first().innerText(), current.heading);
+        assert.ok(await page.locator('article').getByText(current.detail, { exact: true }).isVisible());
+      }
       const alternate = page.getByRole('link', { name: locale === 'de' ? 'EN · English' : 'DE · Deutsch', exact: true });
-      await alternate.first().click();
-      assert.equal(await page.locator('h1').innerText(), document[other].title);
+      if (isProduct) await page.locator('.product-tools').getByRole('link', { name: other.toUpperCase(), exact: true }).click();
+      else await alternate.first().click();
+      assert.equal(await page.locator('h1').innerText(), isProduct ? document[other].blocks[0].value : document[other].title);
       assert.equal(new URL(page.url()).pathname, otherPrefix + route + document[other].slug);
-      if (document.image !== null) {
+      if (document.image) {
         const image = page.getByRole('img', { name: data.images[document.image][other], exact: true });
         assert.ok(await image.isVisible());
         const bytes = Buffer.from(await (await fetch(new URL(await image.getAttribute('src'), origin))).arrayBuffer());
@@ -101,7 +111,7 @@ try {
     }
     assert.equal((await page.goto(origin + prefix + '/posts')).status(), 200);
     for (const document of data.documents.filter(({ kind }) => kind === 'post')) {
-      assert.ok(await page.getByRole('link', { name: document[locale].title, exact: true }).isVisible());
+      assert.ok(await page.locator('main').getByRole('link', { name: document[locale].title, exact: true }).isVisible());
     }
   }
   assert.equal(foreignRequest, false);

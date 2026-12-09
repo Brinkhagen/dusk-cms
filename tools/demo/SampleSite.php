@@ -16,7 +16,7 @@ use Symfony\Component\Uid\Uuid;
 final readonly class SampleSite
 {
     /** @param list<array{
-     *     kind: ContentKind, translations: array<string, array{
+     *     kind: ContentKind, menu: bool, translations: array<string, array{
      *         draft: PageDraft, terms: ?PostTerms, blocks: ContentBlocks, seo: SeoFields
      *     }>
      * }> $documents
@@ -33,12 +33,13 @@ final readonly class SampleSite
 
     public static function load(string $key): self
     {
-        $theme = $key === 'forma' ? StandardTheme::Default : StandardTheme::tryFrom('brinkhagen.' . $key);
+        $theme = in_array($key, ['forma', 'dusk'], true)
+            ? StandardTheme::Default : StandardTheme::tryFrom('brinkhagen.' . $key);
         if ($theme === null) {
             throw new InvalidArgumentException('Unknown sample.');
         }
         $directory = __DIR__ . '/content/' . $key;
-        $manifest = json_decode(self::read($directory . '/site.json', 65536), true, depth: 8, flags: JSON_THROW_ON_ERROR);
+        $manifest = json_decode(self::read($directory . '/site.json', 524288), true, depth: 8, flags: JSON_THROW_ON_ERROR);
         $namespace = Uuid::fromString('a688a13b-fb43-503d-8ca6-b147bea4d577');
         $logo = Uuid::v5($namespace, "$key:site-logo")->toRfc4122();
         $media = [$logo => ['bytes' => self::read($directory . '/logo.webp', 32768), 'alt' => $manifest['name']]];
@@ -66,16 +67,23 @@ final readonly class SampleSite
             foreach (ContentLanguage::cases() as $language) {
                 $locale = $language->value;
                 $data = $document[$locale];
-                $blocks = [
-                    ['type' => 'heading', 'value' => $data['heading']],
-                    ['type' => 'paragraph', 'value' => $data['detail']],
-                ];
-                foreach ($data['sections'] ?? [] as $section) {
-                    $blocks[] = ['type' => 'heading', 'value' => $section['heading']];
-                    $blocks[] = ['type' => 'paragraph', 'value' => $section['detail']];
-                }
-                if ($document['image'] !== null) {
-                    $blocks[] = ['type' => 'image', 'value' => $references[$locale][$document['image']]];
+                if (isset($data['blocks'])) {
+                    $blocks = array_map(static fn (array $block): array => [
+                        'type' => $block['type'],
+                        'value' => $block['type'] === 'image' ? $references[$locale][$block['value']] : $block['value'],
+                    ], $data['blocks']);
+                } else {
+                    $blocks = [
+                        ['type' => 'heading', 'value' => $data['heading']],
+                        ['type' => 'paragraph', 'value' => $data['detail']],
+                    ];
+                    foreach ($data['sections'] ?? [] as $section) {
+                        $blocks[] = ['type' => 'heading', 'value' => $section['heading']];
+                        $blocks[] = ['type' => 'paragraph', 'value' => $section['detail']];
+                    }
+                    if ($document['image'] !== null) {
+                        $blocks[] = ['type' => 'image', 'value' => $references[$locale][$document['image']]];
+                    }
                 }
                 $translations[$locale] = [
                     'draft' => new PageDraft($data['slug'], $data['title'], $data['lead']),
@@ -85,7 +93,11 @@ final readonly class SampleSite
                     'seo' => new SeoFields($data['title'], $data['lead'], false),
                 ];
             }
-            $documents[] = ['kind' => $kind, 'translations' => $translations];
+            $documents[] = [
+                'kind' => $kind,
+                'menu' => $document['menu'] ?? ($kind === ContentKind::Page),
+                'translations' => $translations,
+            ];
         }
 
         return new self($theme, $manifest['name'], $logo, $documents, $media);

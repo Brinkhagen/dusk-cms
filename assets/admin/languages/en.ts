@@ -217,6 +217,9 @@ export const messages = {
   olderMedia: 'Older images',
   contentBlocks: 'Content blocks',
   blockHeading: 'Block heading',
+  blockSubheading: 'Block subheading',
+  blockLinkLabel: 'Link text',
+  blockLinkDestination: 'Local path or HTTPS address',
   blockParagraph: 'Block paragraph',
   blockImage: 'Block image',
   chooseBlockImage: 'Choose an image',
@@ -225,6 +228,8 @@ export const messages = {
   moveBlockDown: 'Move down',
   removeBlock: 'Remove block',
   addHeading: 'Add heading',
+  addSubheading: 'Add subheading',
+  addLink: 'Add link',
   addParagraph: 'Add paragraph',
   addImage: 'Add image',
   loadBlockImages: 'Load library images',
@@ -433,7 +438,7 @@ export const securityStatusLabels = {
 export const appearanceChoices = {
   mode: { label: 'Website color mode', choices: { system: messages.system, light: messages.light, dark: messages.dark } },
   palette: { label: 'Default palette', choices: { ink: 'Ink', paper: 'Paper', copper: 'Copper' } },
-  layout: { label: 'Website layout', choices: { grid: 'Grid', list: 'List', showcase: 'Business showcase (Default 2027)' } },
+  layout: { label: 'Website layout', choices: { product: 'DUSK Default 2027', grid: 'Grid', list: 'List', showcase: 'Business showcase (Default 2027)' } },
 } as const;
 
 export const standardThemeDescriptions = {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { copy } from './copy';
 
-export type ContentBlock = { type: 'heading' | 'paragraph' | 'image'; value: string };
+export type ContentBlock = { type: 'heading' | 'subheading' | 'paragraph' | 'image' | 'link'; value: string };
+const maxBlocks = 80;
 type Choice = { id: string; width: number; height: number; alt: string };
 
 export function ContentBlocksEditor({ blocks, onChange, disabled }: {
@@ -54,11 +55,22 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
       <legend className="font-semibold">{copy.contentBlocks}</legend>
       {failed && <p role="alert">{copy.mediaLoadError}</p>}
       {blocks.map((block, index) => <div key={index} className="grid gap-2 rounded-lg border border-line p-3">
-        {block.type === 'heading' && <label className="grid gap-1">
-          {copy.blockHeading}
+        {(block.type === 'heading' || block.type === 'subheading') && <label className="grid gap-1">
+          {block.type === 'heading' ? copy.blockHeading : copy.blockSubheading}
           <input className="control" required maxLength={200} value={block.value}
             onChange={(event) => replace(index, event.target.value)} />
         </label>}
+        {block.type === 'link' && <div className="grid gap-2">
+          <label className="grid gap-1">{copy.blockLinkLabel}
+            <input className="control" required maxLength={120} value={block.value.split('\n')[0]}
+              onChange={(event) => replace(index, event.target.value + '\n' + (block.value.split('\n')[1] ?? ''))} />
+          </label>
+          <label className="grid gap-1">{copy.blockLinkDestination}
+            <input className="control" required maxLength={100} placeholder="/pages/about"
+              value={block.value.split('\n')[1] ?? ''}
+              onChange={(event) => replace(index, block.value.split('\n')[0] + '\n' + event.target.value)} />
+          </label>
+        </div>}
         {block.type === 'paragraph' && <label className="grid gap-1">
           {copy.blockParagraph}
           <textarea className="control min-h-24" required maxLength={2000} value={block.value}
@@ -85,11 +97,15 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
         </div>
       </div>)}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="control" disabled={disabled || blocks.length === 16}
+        <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
           onClick={() => add('heading')}>{copy.addHeading}</button>
-        <button type="button" className="control" disabled={disabled || blocks.length === 16}
+        <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
+          onClick={() => add('subheading')}>{copy.addSubheading}</button>
+        <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
           onClick={() => add('paragraph')}>{copy.addParagraph}</button>
-        <button type="button" className="control" disabled={disabled || blocks.length === 16}
+        <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
+          onClick={() => add('link')}>{copy.addLink}</button>
+        <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
           onClick={() => add('image')}>{copy.addImage}</button>
         {blocks.some((block) => block.type === 'image') && !loaded &&
           <button type="button" className="control" disabled={disabled || loading}

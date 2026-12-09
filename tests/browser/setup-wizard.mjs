@@ -88,6 +88,9 @@ try {
     await page.emulateMedia({ colorScheme: null });
   }
   step = 'checking the internal installer locale and appearance';
+  await page.emulateMedia({ colorScheme: 'dark' });
+  if (await page.locator('html').getAttribute('data-appearance') !== 'light') throw new Error();
+  await page.emulateMedia({ colorScheme: null });
   await page.locator('summary[aria-label="Language: English"]').click();
   await page.getByRole('link', { name: 'Deutsch', exact: true }).click();
   await page.getByRole('heading', { name: 'DUSK einrichten', exact: true }).waitFor();
@@ -817,7 +820,7 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await gallery.getByRole('button', { name: 'Reset theme settings', exact: true }).click();
   await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
-  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'system') {
+  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'light') {
     throw new Error();
   }
   const evidenceDirectory = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
@@ -828,6 +831,9 @@ try {
   const ownerDashboard = await ownerContext.newPage();
   const sharedAdminStyle = new Map();
   async function checkSharedAdminAppearance(view, name, scope, theme) {
+    const preference = view.getByRole('combobox', { name: 'Appearance', exact: true });
+    const previous = await preference.inputValue();
+    await preference.selectOption('system');
     for (const colorScheme of ['light', 'dark']) {
       await view.emulateMedia({ colorScheme });
       const current = await view.evaluate(() => ({
@@ -853,6 +859,7 @@ try {
     if (sharedAdminStyle.get(`${name}-light`) === sharedAdminStyle.get(`${name}-dark`)) {
       throw new Error('System appearance did not respond to the browser color preference.');
     }
+    await preference.selectOption(previous);
   }
   if (evidenceDirectory) {
     mkdirSync(evidenceDirectory, { recursive: true });
