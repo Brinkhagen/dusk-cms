@@ -106,6 +106,10 @@ on [MariaDB and MySQL](https://github.com/Brinkhagen/dusk-cms/actions/runs/48076
 [isolated runtime](https://github.com/Brinkhagen/dusk-cms/pull/93) is a private candidate with a separate
 verification workflow. Public routing and access remain gated.
 
+[#95](https://github.com/Brinkhagen/dusk-cms/issues/95) tracks the shared premium administrative shell,
+dedicated permission-aware views, compact language controls and visual acceptance of the four sample sites.
+The same shared administration will serve normal installations and the isolated demo.
+
 The demo must enforce tenant and resource boundaries and have a tested, recoverable expiry/reset workflow before public
 access. Run security and abuse tests and obtain the maintainer's explicit launch approval. Keep `dev.duskcms.org`
 independent. The ordinary shared-hosting product does not depend on the demo or its enhanced hosting profile.

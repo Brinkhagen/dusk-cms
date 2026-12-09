@@ -151,6 +151,7 @@ return static function (ContainerConfigurator $container): void {
             service(AccountManagement::class),
             service(AdminSession::class),
             service(SessionRegistry::class),
+            service(Pages::class),
         ])
         ->tag('controller.service_arguments');
 

@@ -1,0 +1,31 @@
+@import url("./admin-core.css");
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--dusk-canvas);
+  color: var(--dusk-ink);
+  line-height: 1.55;
+}
+main {
+  width: min(calc(100% - 2rem), 40rem);
+  margin: clamp(1.5rem, 8vh, 6rem) auto;
+  padding: clamp(1rem, 5vw, 2.5rem);
+  border: 1px solid var(--dusk-line);
+  border-radius: 1rem;
+  background: var(--dusk-surface);
+}
+h1 { margin-block: 0 1.5rem; line-height: 1.16; letter-spacing: -.025em; }
+fieldset { margin: 0 0 1rem; min-inline-size: 0; border: 1px solid var(--dusk-line); border-radius: .65rem; }
+legend { font-weight: 650; }
+label { display: grid; gap: .35rem; font-size: .9rem; font-weight: 550; }
+input, button {
+  min-height: 2.75rem;
+  border: 1px solid var(--dusk-control);
+  border-radius: .5rem;
+  padding-inline: .75rem;
+  font: inherit;
+}
+input { min-inline-size: 0; color: var(--dusk-ink); background: var(--dusk-surface); }
+button { color: var(--dusk-on-action); background: var(--dusk-action); font-weight: 650; cursor: pointer; }
+a { color: var(--dusk-action); }

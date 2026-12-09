@@ -35,7 +35,7 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
 
   function add(type: ContentBlock['type']) {
     onChange([...blocks, { type, value: '' }]);
-    if (type === 'image' && !loaded && !loading) void loadImages();
+    if (type === 'image' && !loading) void loadImages();
   }
 
   function replace(index: number, value: string) {

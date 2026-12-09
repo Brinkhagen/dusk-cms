@@ -1,6 +1,6 @@
 # DUSK Design System
 
-**Status:** Accepted design direction (v0.1); implementation pending.  
+**Status:** Accepted DUSK administration direction. Premium refinement tracked in #95.
 **Scope:** Installer, administration, authentication, native extensions and visual editor chrome.  
 **Owner:** BRINKHAGEN / DUSK CMS.
 
@@ -12,48 +12,30 @@ DUSK should feel calm, fast, approachable and coherent. Prefer clarity over deco
 
 Support **Light**, **Dark** and **System** from the first admin release. System is the default for new users. Follow OS changes while System is active; a manual choice overrides them. Persist authenticated preferences per user, with a local fallback for the initial paint and signed-out screens. Avoid a flash of the wrong theme; do not require a network request or third-party service to resolve appearance. Respect the user's reduced-motion preference. The public website theme is independent of admin appearance; the builder preview must show the site's actual styling.
 
-Use semantic CSS custom properties with TypeScript-friendly components and Tailwind mappings, never scattered hard-coded colors in components. The following tokens are the initial palette, not a claim of full accessibility conformance.
+Use semantic CSS custom properties shared by the installer, administration and sign-in. The public
+themes use their own palettes. The private references in #95 guide hierarchy and spacing. Use the
+native DUSK mark, native components and actual application data.
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| Canvas | #F8FAFC | #0B0D14 |
-| Surface | #FFFFFF | #171B29 |
-| Elevated surface | #F1F5F9 | #22283A |
-| Text primary | #111827 | #F8FAFC |
-| Text secondary | #475569 | #A7B0C0 |
-| Subtle divider | #E2E8F0 | #30384B |
-| Interactive outline | #64748B | #68758E |
-| Primary action / link | #6D28D9 | #A78BFA |
-| Primary action hover | #5B21B6 | #C4B5FD |
-| On primary action | #FFFFFF | #0B0D14 |
-| Focus ring | #6D28D9 | #A78BFA |
-| Success text | #166534 | #86EFAC |
-| Warning text | #92400E | #FCD34D |
-| Danger text | #B91C1C | #FCA5A5 |
-| Information text | #1D4ED8 | #93C5FD |
+| Canvas | #F7F8FA | #111318 |
+| Surface | #FFFFFF | #1B1E25 |
+| Elevated surface | #EFF1F4 | #262A33 |
+| Text primary | #171A21 | #F3F4F6 |
+| Text secondary | #526071 | #B0B7C3 |
+| Subtle divider | #E2E5E9 | #353B46 |
+| Interactive outline | #737D89 | #737E90 |
+| Primary action | #20242D | #E9EDF3 |
+| Primary action hover | #343B47 | #CDD5E1 |
+| On primary action | #FFFFFF | #171A21 |
+| Focus ring | #623DBC | #BC9CFF |
+| Brand accent | #643AC5 | #BC9CFF |
+| Error text | #A92129 | #FCA5A5 |
 
-Brand violet is #8B5CF6; it is not automatically suitable as a foreground or button background. Use the semantic action colors instead. Subtle dividers are decorative, not the sole visual boundary of inputs. Status colors must have text and/or a meaningful icon. Validate all actual foreground/background pairs, including hover, selected, disabled, focus and error states.
-
-Selected initial contrast checks (sRGB WCAG relative luminance, rounded here for display only):
-
-| Pair | Ratio |
-| --- | --- |
-| Light primary text | 17.74:1 |
-| Light secondary text | 7.24:1 |
-| Light action | 7.10:1 |
-| Light action hover | 8.98:1 |
-| Dark primary text | 16.38:1 |
-| Dark secondary text | 7.85:1 |
-| Dark action | 7.13:1 |
-| Dark action hover | 10.51:1 |
-| Light control outline | 4.76:1 |
-| Dark control outline | 3.69:1 |
-| Light success | 7.13:1 |
-| Light warning | 7.09:1 |
-| Light danger | 6.47:1 |
-| Dark success | 12.21:1 |
-| Dark warning | 11.89:1 |
-| Dark danger | 9.03:1 |
+Calculated using the WCAG sRGB luminance formula. Text on canvas measured 16.38:1 in Light and
+16.88:1 in Dark. Secondary text on surface measured 6.42:1 and 8.27:1. The primary button text and
+fill measured 15.54:1 and 14.82:1. The control outline on surface measured 4.18:1 and 4.06:1. The
+focus ring on surface measured 7.21:1 and 7.42:1. Browser verification covers the actual shell.
 
 ### Typography, spacing and motion
 
@@ -73,17 +55,20 @@ Primary navigation, subject to permissions and installed modules:
 | Group | Items |
 | --- | --- |
 | Overview | Dashboard |
-| Content | Pages, Posts, Custom content, Media |
-| Appearance | Themes, Builder (when available) |
-| Extensions | Plugins, Marketplace (when available) |
+| Content | Pages, Posts, Media, Menus |
+| Appearance | Themes, Website appearance |
+| Extensions | Apps |
 | Site management | SEO, Security, Performance, Backups, Users, Settings |
-| Support | Documentation, system information |
 
-Hide unavailable module links or clearly label planned functionality in prototypes; do not show fake working controls. Navigation visibility is not an authorization boundary. The server must enforce permissions.
+Workspace destinations use stable links under `/admin#/`. Native JSON routes retain their existing
+contracts and server authorization. The current view is identifiable by name and active navigation.
+Visited views preserve working form state while switching between destinations, and the shell warns
+before leaving with edited forms. The public-theme control links to the published counterpart and
+the administration stores its own language locally.
 
-Header: current site, global search, permission-aware quick create, notifications, view site, profile and appearance settings. Global search and keyboard shortcuts must be discoverable and must not intercept normal input unexpectedly.
-
-Dashboard: concise welcome and quick actions, site health, security status, available updates, backup status, recent content and activity. Show only real data; unavailable or unmeasured values must be clearly marked. Prioritize actionable warnings, not vanity metrics or advertising.
+The header exposes the live site, available content actions, security notifications, language,
+appearance and account controls. The dashboard reads installed content counts, core health, real
+security checks and events, backups, native performance configuration and the selected theme.
 
 ## 4. Shared UI components
 
