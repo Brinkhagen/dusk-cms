@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { copy } from './copy';
 
-export type ContentBlock = { type: 'heading' | 'subheading' | 'paragraph' | 'image' | 'link'; value: string };
+export type ContentBlock = { type: 'hero' | 'heading' | 'subheading' | 'paragraph' | 'image' | 'link'; value: string };
 const maxBlocks = 80;
 type Choice = { id: string; width: number; height: number; alt: string };
 
@@ -55,8 +55,8 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
       <legend className="font-semibold">{copy.contentBlocks}</legend>
       {failed && <p role="alert">{copy.mediaLoadError}</p>}
       {blocks.map((block, index) => <div key={index} className="grid gap-2 rounded-lg border border-line p-3">
-        {(block.type === 'heading' || block.type === 'subheading') && <label className="grid gap-1">
-          {block.type === 'heading' ? copy.blockHeading : copy.blockSubheading}
+        {(block.type === 'hero' || block.type === 'heading' || block.type === 'subheading') && <label className="grid gap-1">
+          {block.type === 'hero' ? copy.blockHero : block.type === 'heading' ? copy.blockHeading : copy.blockSubheading}
           <input className="control" required maxLength={200} value={block.value}
             onChange={(event) => replace(index, event.target.value)} />
         </label>}
@@ -99,6 +99,8 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
       <div className="flex flex-wrap gap-2">
         <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
           onClick={() => add('heading')}>{copy.addHeading}</button>
+        <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
+          onClick={() => add('hero')}>{copy.addHero}</button>
         <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}
           onClick={() => add('subheading')}>{copy.addSubheading}</button>
         <button type="button" className="control" disabled={disabled || blocks.length >= maxBlocks}

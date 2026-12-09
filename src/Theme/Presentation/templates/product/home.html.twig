@@ -1,4 +1,4 @@
-{% set headline = landing ? landing.blocks|filter(block => block.type == 'heading')|first : null %}
+{% set headline = (landing.blocks[0].type ?? null) == 'hero' ? landing.blocks[0] : null %}
 {% set heroImage = productContent.hero|filter(block => block.type == 'image')|first %}
 {% set actions = productContent.hero|filter(block => block.type == 'link') %}
 {% set heroCopy = productContent.hero|filter(block => block.type == 'paragraph') %}

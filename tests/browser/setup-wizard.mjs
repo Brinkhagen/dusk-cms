@@ -437,6 +437,8 @@ try {
   await allowTheme.check();
   await activate.click();
   await deactivate.waitFor();
+  await blocksReader.reload();
+  await blocksReader.locator('[data-product-appearance]').selectOption('system');
   for (const [mode, expected] of [['light', 'rgb(245, 250, 244)'], ['dark', 'rgb(20, 30, 23)']]) {
     step = `restricted theme palette in ${mode} mode`;
     await blocksReader.emulateMedia({ colorScheme: mode });
@@ -820,7 +822,7 @@ try {
   page.once('dialog', (dialog) => void dialog.accept());
   await gallery.getByRole('button', { name: 'Reset theme settings', exact: true }).click();
   await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
-  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'light') {
+  if (await gallery.getByRole('combobox', { name: 'Website color mode', exact: true }).inputValue() !== 'system') {
     throw new Error();
   }
   const evidenceDirectory = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;

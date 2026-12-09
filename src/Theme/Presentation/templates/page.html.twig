@@ -1,7 +1,7 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ title }}{% endblock %}
 {% set cover = blocks|filter(block => block.type == 'image')|first %}
-{% set productHeading = product ? blocks|filter(block => block.type == 'heading')|first : null %}
+{% set productHeading = product and (blocks[0].type ?? null) == 'hero' ? blocks[0] : null %}
 {% block story_intro %}
     <header class="page-intro">
       <h1 itemprop="{{ metadata.article ? 'headline' : 'name' }}">{{ productHeading ? productHeading.value : title }}</h1>
@@ -24,8 +24,8 @@
     <div class="prose">
     {% if body %}<p>{{ body | nl2br }}</p>{% endif %}
     {% for block in blocks %}
-      {% if productHeading and loop.first and block.type == 'heading' %}
-      {% elseif block.type == 'heading' %}
+      {% if productHeading and loop.first and block.type == 'hero' %}
+      {% elseif block.type == 'heading' or block.type == 'hero' %}
         <h2>{{ block.value }}</h2>
       {% elseif block.type == 'subheading' %}
         <h3>{{ block.value }}</h3>

@@ -32,7 +32,7 @@
         "lead": "A modern, independent content management system. Designed for creators, developers and businesses. Self-hosted. Free forever.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Your website. Your data. Your freedom."
           },
           {
@@ -316,7 +316,7 @@
         "lead": "Ein modernes, unabhängiges Content-Management-System. Für Kreative, Entwickler und Unternehmen. Selbst gehostet. Dauerhaft kostenlos.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Deine Website. Deine Daten. Deine Freiheit."
           },
           {
@@ -604,7 +604,7 @@
         "lead": "Explore the intended DUSK experience. These are roadmap capabilities, not a claim that every feature is already available.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Everything essential."
           },
           {
@@ -712,7 +712,7 @@
         "lead": "Entdecke das geplante DUSK-Erlebnis. Diese Funktionen stehen auf der Roadmap und sind nicht zwangsläufig bereits verfügbar.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Alles Wesentliche."
           },
           {
@@ -824,7 +824,7 @@
         "lead": "Documentation that grows alongside the software. Explore the guide structure for users, administrators and developers.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Everything you need to get started."
           },
           {
@@ -924,7 +924,7 @@
         "lead": "Dokumentation, die mit der Software wächst. Entdecke die geplanten Anleitungen für Nutzer, Administratoren und Entwickler.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Alles für deinen Einstieg."
           },
           {
@@ -1028,7 +1028,7 @@
         "lead": "Follow the intended milestones from foundation to a public release. Sequence is indicative, not a release-date guarantee.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "The road ahead."
           },
           {
@@ -1116,7 +1116,7 @@
         "lead": "Verfolge die geplanten Meilensteine vom Fundament bis zur öffentlichen Veröffentlichung. Die Reihenfolge ist eine Orientierung, keine Terminzusage.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Der Weg nach vorne."
           },
           {
@@ -1208,7 +1208,7 @@
         "lead": "DUSK is an independent initiative seeking a global community of users, designers, developers and contributors.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Build the future together."
           },
           {
@@ -1308,7 +1308,7 @@
         "lead": "DUSK ist eine unabhängige Initiative, die eine globale Community aus Nutzern, Designern, Entwicklern und Mitwirkenden aufbauen möchte.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Gestalten wir gemeinsam die Zukunft."
           },
           {
@@ -1412,7 +1412,7 @@
         "lead": "We believe publishing tools should empower people, not lock them into a platform.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Your website. Your freedom."
           },
           {
@@ -1516,7 +1516,7 @@
         "lead": "Wir glauben, dass Publishing-Werkzeuge Menschen unabhängig machen und nicht an eine Plattform binden sollten.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Deine Website. Deine Freiheit."
           },
           {
@@ -1624,7 +1624,7 @@
         "lead": "DUSK is being designed with secure installation, protected configuration and deliberate trust boundaries.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Security is foundational."
           },
           {
@@ -1692,7 +1692,7 @@
         "lead": "DUSK wird mit sicherer Installation, geschützter Konfiguration und bewusst gesetzten Vertrauensgrenzen entwickelt.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Sicherheit ist das Fundament."
           },
           {
@@ -1764,7 +1764,7 @@
         "lead": "A guided introduction to the planned platform. This guide will be updated for the first release.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Getting started."
           },
           {
@@ -1828,7 +1828,7 @@
         "lead": "Ein geführter Einstieg in die geplante Plattform. Diese Anleitung wird zur ersten Veröffentlichung aktualisiert.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Erste Schritte."
           },
           {
@@ -1896,7 +1896,7 @@
         "lead": "Questions about DUSK, press, partnerships or the project? Choose the appropriate route below.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Let’s talk."
           },
           {
@@ -1976,7 +1976,7 @@
         "lead": "Fragen zu DUSK, Presse, Partnerschaften oder dem Projekt? Wähle unten den passenden Weg.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Lass uns sprechen."
           },
           {
@@ -2060,7 +2060,7 @@
         "lead": "Find the right foundation for your website. Official theme concepts for business, creative work and publishing.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Beautiful by nature."
           },
           {
@@ -2136,7 +2136,7 @@
         "lead": "Finde die passende Grundlage für deine Website. Offizielle Theme-Konzepte für Unternehmen, kreative Arbeit und Publishing.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Von Natur aus schön."
           },
           {
@@ -2216,7 +2216,7 @@
         "lead": "Explore the planned DUSK ecosystem. This is a concept catalog, not a live plugin marketplace.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Extend your possibilities."
           },
           {
@@ -2340,7 +2340,7 @@
         "lead": "Entdecke das geplante DUSK-Ökosystem. Das Verzeichnis zeigt Konzepte, keinen aktiven Plugin-Marktplatz.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Erweitere deine Möglichkeiten."
           },
           {
@@ -2468,7 +2468,7 @@
         "lead": "Development status for the DUSK project. This demo lets you try available features in an isolated workspace.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "News from the open web."
           },
           {
@@ -2488,7 +2488,7 @@
         "lead": "Entwicklungsstand des DUSK-Projekts. Diese Demo zeigt die bereits verfügbaren Funktionen im geschützten Arbeitsbereich.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Neuigkeiten aus dem offenen Web."
           },
           {
@@ -2512,7 +2512,7 @@
         "lead": "Official release notes will appear here after versioned releases. Development history is available in the source repository.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Changes, in the open."
           },
           {
@@ -2576,7 +2576,7 @@
         "lead": "Offizielle Versionshinweise erscheinen nach versionierten Veröffentlichungen. Die Entwicklungshistorie ist im Quellcode-Repository verfügbar.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Änderungen. Offen dokumentiert."
           },
           {
@@ -2644,7 +2644,7 @@
         "lead": "Find installation guidance, technical resources and the appropriate contact path.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "How can we help?"
           },
           {
@@ -2748,7 +2748,7 @@
         "lead": "Finde Installationshinweise, technische Ressourcen und den passenden Kontaktweg.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Wie können wir helfen?"
           },
           {
@@ -2856,7 +2856,7 @@
         "lead": "DUSK is intended for your own infrastructure, not a mandatory hosting subscription.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Choose where you build."
           },
           {
@@ -2908,7 +2908,7 @@
         "lead": "DUSK ist für deine eigene Infrastruktur vorgesehen, nicht für ein verpflichtendes Hosting-Abo.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Entscheide selbst, wo du entwickelst."
           },
           {
@@ -2964,7 +2964,7 @@
         "lead": "Backup, restore and website migration for WordPress. Native DUSK integration is planned.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Professional backup. Open by design."
           },
           {
@@ -3048,7 +3048,7 @@
         "lead": "Backups, Wiederherstellung und Website-Migration für WordPress. Eine native DUSK-Integration ist geplant.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Professionelle Backups. Offen konzipiert."
           },
           {
@@ -3136,7 +3136,7 @@
         "lead": "DUSK CMS is being built as a modern, self-hosted alternative for people who want to own their websites.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Publishing, without compromises."
           },
           {
@@ -3256,7 +3256,7 @@
         "lead": "DUSK CMS entsteht als moderne, selbst gehostete Alternative für Menschen, die ihre Websites selbst kontrollieren möchten.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Publishing ohne Kompromisse."
           },
           {
@@ -3380,7 +3380,7 @@
         "lead": "A clear and accessible experience for everyone.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Accessibility."
           },
           {
@@ -3440,7 +3440,7 @@
         "lead": "Ein klares und zugängliches Erlebnis für alle.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Barrierefreiheit."
           },
           {
@@ -3504,7 +3504,7 @@
         "lead": "The chosen architectural direction is a modular monolith, with a PHP runtime and a prebuilt admin frontend.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "A modern foundation."
           },
           {
@@ -3524,7 +3524,7 @@
         "lead": "Die gewählte Architekturrichtung ist ein modularer Monolith mit PHP-Laufzeit und vorgebautem Admin-Frontend.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Ein modernes Fundament."
           },
           {
@@ -3548,7 +3548,7 @@
         "lead": "Visual page building and reusable layouts.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DuskBuilder."
           },
           {
@@ -3628,7 +3628,7 @@
         "lead": "Visueller Seitenaufbau und wiederverwendbare Layouts.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DuskBuilder."
           },
           {
@@ -3712,7 +3712,7 @@
         "lead": "A guided path from existing publishing systems.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Converter."
           },
           {
@@ -3792,7 +3792,7 @@
         "lead": "Ein geführter Weg von bestehenden Publishing-Systemen.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Converter."
           },
           {
@@ -3876,7 +3876,7 @@
         "lead": "A native, extensible platform with a modern PHP foundation and a clear separation between core and extensions.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Build for the open web."
           },
           {
@@ -3976,7 +3976,7 @@
         "lead": "Eine native, erweiterbare Plattform auf moderner PHP-Basis mit klarer Trennung von Kern und Erweiterungen.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Entwickle für das offene Web."
           },
           {
@@ -4080,7 +4080,7 @@
         "lead": "Download DUSK when the first public package is ready, or follow development in the source repository.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Make it yours."
           },
           {
@@ -4184,7 +4184,7 @@
         "lead": "Lade DUSK herunter, sobald das erste öffentliche Paket bereitsteht, oder verfolge die Entwicklung im Quellcode-Repository.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Mach es zu deinem."
           },
           {
@@ -4292,7 +4292,7 @@
         "lead": "Native extension lifecycle, permissions and documented integration points.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Extension SDK."
           },
           {
@@ -4336,7 +4336,7 @@
         "lead": "Lebenszyklus nativer Erweiterungen, Berechtigungen und dokumentierte Integrationspunkte.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Erweiterungs-SDK."
           },
           {
@@ -4384,7 +4384,7 @@
         "lead": "A dedicated forum is planned for community support and discussion. This preview does not accept or publish posts.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Ask. Share. Learn."
           },
           {
@@ -4464,7 +4464,7 @@
         "lead": "Ein eigenes Forum für Community-Hilfe und Diskussionen ist geplant. Diese Vorschau nimmt keine Beiträge an und veröffentlicht keine.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Fragen. Teilen. Lernen."
           },
           {
@@ -4548,7 +4548,7 @@
         "lead": "A preview of the intended self-hosted installation process. Do not treat this as a verified release installation manual.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Install on your own terms."
           },
           {
@@ -4616,7 +4616,7 @@
         "lead": "Eine Vorschau des geplanten Self-Hosting-Installationsablaufs. Dies ist keine geprüfte Anleitung für eine veröffentlichte Version.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Installiere nach deinen Vorstellungen."
           },
           {
@@ -4688,7 +4688,7 @@
         "lead": "DUSK is designed with an international community in mind. This website is available in English and German.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Open to the world."
           },
           {
@@ -4708,7 +4708,7 @@
         "lead": "DUSK ist für eine internationale Community konzipiert. Die Website ist auf Englisch und Deutsch verfügbar.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Offen für die Welt."
           },
           {
@@ -4732,7 +4732,7 @@
         "lead": "A preview of how content is intended to be created, organized and published.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "From idea to publication."
           },
           {
@@ -4800,7 +4800,7 @@
         "lead": "Eine Vorschau, wie Inhalte erstellt, organisiert und veröffentlicht werden sollen.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Von der Idee zur Veröffentlichung."
           },
           {
@@ -4872,7 +4872,7 @@
         "lead": "Official version packages, checksums and release notes will be listed here once published.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Every version, documented."
           },
           {
@@ -4908,7 +4908,7 @@
         "lead": "Offizielle Versionspakete, Prüfsummen und Versionshinweise werden hier nach Veröffentlichung aufgeführt.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Jede Version. Dokumentiert."
           },
           {
@@ -4948,7 +4948,7 @@
         "lead": "The intended environment for DUSK CMS. Final support and exact database versions require release testing.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "System requirements."
           },
           {
@@ -5004,7 +5004,7 @@
         "lead": "Die angestrebte Umgebung für DUSK CMS. Die endgültige Unterstützung und genauen Datenbankversionen müssen noch getestet werden.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Systemanforderungen."
           },
           {
@@ -5064,7 +5064,7 @@
         "lead": "Metadata, readable URLs and sitemap tools on the roadmap.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK SEO."
           },
           {
@@ -5144,7 +5144,7 @@
         "lead": "Metadaten, lesbare URLs und Sitemap-Werkzeuge stehen auf der Roadmap.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK SEO."
           },
           {
@@ -5228,7 +5228,7 @@
         "lead": "A future showcase of real websites built with DUSK. Until verified sites are available, explore the official theme concepts.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "The web, made your way."
           },
           {
@@ -5300,7 +5300,7 @@
         "lead": "Hier sollen echte Websites gezeigt werden, die mit DUSK erstellt wurden. Bis geprüfte Beispiele vorliegen, kannst du die offiziellen Theme-Konzepte entdecken.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Das Web nach deinen Vorstellungen."
           },
           {
@@ -5376,7 +5376,7 @@
         "lead": "Help shape a free and independent publishing platform. Choose a contribution path that suits you.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Your ideas belong here."
           },
           {
@@ -5448,7 +5448,7 @@
         "lead": "Gestalte eine freie und unabhängige Publishing-Plattform mit. Wähle die Art der Beteiligung, die zu dir passt.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Deine Ideen haben hier Platz."
           },
           {
@@ -5524,7 +5524,7 @@
         "lead": "A calm, professional foundation for businesses and independent studios.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Horizon."
           },
           {
@@ -5592,7 +5592,7 @@
         "lead": "Eine ruhige, professionelle Basis für Unternehmen und unabhängige Studios.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Horizon."
           },
           {
@@ -5664,7 +5664,7 @@
         "lead": "A typography-led concept for writers and editorial publishing.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Journal."
           },
           {
@@ -5732,7 +5732,7 @@
         "lead": "Ein typografisch geprägtes Konzept für Autoren und redaktionelles Publishing.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Journal."
           },
           {
@@ -5804,7 +5804,7 @@
         "lead": "A flexible canvas for creative portfolios and agencies.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Studio."
           },
           {
@@ -5868,7 +5868,7 @@
         "lead": "Eine flexible Bühne für kreative Portfolios und Agenturen.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "DUSK Studio."
           },
           {
@@ -5936,7 +5936,7 @@
         "lead": "Native template structure, assets and reusable theme components.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Theme SDK."
           },
           {
@@ -5980,7 +5980,7 @@
         "lead": "Native Template-Struktur, Assets und wiederverwendbare Theme-Komponenten.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Theme-SDK."
           },
           {
@@ -6028,7 +6028,7 @@
         "lead": "Our visual identity brings together a horizon-inspired mark, clear typography and restrained violet accents.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Recognizably DUSK."
           },
           {
@@ -6088,7 +6088,7 @@
         "lead": "Unsere visuelle Identität verbindet ein vom Horizont inspiriertes Zeichen, klare Typografie und zurückhaltende violette Akzente.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Unverkennbar DUSK."
           },
           {
@@ -6152,7 +6152,7 @@
         "lead": "DUSK CMS is intended to be released under GPL-3.0-or-later. Specific components and third-party dependencies may have their own license terms.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Freedom by design."
           },
           {
@@ -6196,7 +6196,7 @@
         "lead": "DUSK CMS soll unter GPL-3.0-or-later veröffentlicht werden. Einzelne Komponenten und Abhängigkeiten Dritter können eigene Lizenzbedingungen haben.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Freiheit als Prinzip."
           },
           {
@@ -6244,7 +6244,7 @@
         "lead": "The planned review process is intended to support reliable discovery, transparent licensing and compatibility.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "A trustworthy directory."
           },
           {
@@ -6312,7 +6312,7 @@
         "lead": "Der geplante Prüfprozess soll verlässliche Auffindbarkeit, transparente Lizenzierung und Kompatibilität fördern.",
         "blocks": [
           {
-            "type": "heading",
+            "type": "hero",
             "value": "Ein vertrauenswürdiges Verzeichnis."
           },
           {

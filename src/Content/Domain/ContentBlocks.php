@@ -40,7 +40,7 @@ final readonly class ContentBlocks
     {
         return match ($type) {
             'image' => Uuid::isValid($value, Uuid::FORMAT_RFC_4122),
-            'heading', 'subheading', 'paragraph' => $value !== '' && mb_check_encoding($value, 'UTF-8')
+            'hero', 'heading', 'subheading', 'paragraph' => $value !== '' && mb_check_encoding($value, 'UTF-8')
                 && mb_strlen($value, 'UTF-8') <= ($type === 'paragraph' ? 2000 : 200),
             'link' => self::isPublicLink($value),
             default => false,
