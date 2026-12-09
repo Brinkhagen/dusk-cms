@@ -51,6 +51,10 @@ The developer preview includes owner authorization, session management and [real
 
 **One flagship theme. A flexible foundation for your own website.**
 
+<p align="center"><img src="assets/branding/showcase/flagship-review.webp" width="920" alt="DUSK Default 2027 product demo homepage with the original DUSK horizon mark, light typography and the native dashboard"></p>
+
+*Actual browser capture of the protected flagship review. The public demo still serves the first developer preview.*
+
 The next showcase release is being built around DUSK Default 2027, a free, native multipurpose theme inspired by our [original DUSK product website](https://duskcms.org/). The approved direction is a clean, light-first design with responsive layouts, optional Dark and System modes, and genuine editable CMS content.
 
 - **A coherent design system:** consistent typography, layouts and appearance across the product experience.

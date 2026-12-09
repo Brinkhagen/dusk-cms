@@ -32,6 +32,14 @@ chooses the navigation and appearance.
 
 The standard developer ZIP does not ship these seed files and starts without sample content.
 
+## Protected rollout rehearsal
+
+The existing public demo stays on its approved revision until owner approval. In the new deployment the public edge serves the portal and the separate read-only flagship without visitor credentials. The origin-to-edge authentication stays enabled. The flagship routes serve only public content and assets. Administration, setup and POST methods stay closed there, including when all personal slots are occupied. The capacity response links to the read-only example and the portal resume screen.
+
+On December 9, 2026, the protected operator moved from eight to ten concurrent leases after a dedicated-guest test. Eight pre-existing leases were retained. Two newly provisioned test tenants filled the remaining slots in 14.69 seconds. The operator refused extra allocations yet still served the anonymous, read-only preview at its internal ingress. A mix of 100 real homepage, preview and authenticated database-backed overview requests with ten workers passed. Median latency was 24 ms and p95 was 152 ms at the internal ingress. The 3-vCPU guest had at least 3,472 MiB available RAM during the test, with a peak sampled CPU utilization of 85.1%. This workload is a bounded preflight, not a public traffic guarantee. The normal worker removed the test tenants and left the pre-existing leases available.
+
+Use `DUSK_DEMO_CAPACITY=10` for the measured dedicated profile. Keep the memory admission floor, per-instance isolation, rate limits and the rollback revision. Monitor memory, provisioning latency and cleanup before adjusting capacity. Retired previews are scoped to this operator's own container pool. Existing visitor leases and public infrastructure must stay in place until the rollout gate.
+
 ## Initialize an isolated demo installation
 
 The demo operator runs `DUSK_DEMO_PROVISION=1 php tools/demo/seed.php PROFILE PRIVATE_PROJECT` after

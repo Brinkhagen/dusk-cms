@@ -54,6 +54,20 @@ def start(profile, address):
           "The ready-page reference alone could authorize another browser.")
     status, _, transfer = request(domain, "/authorize", method="POST", headers={**origin, "Cookie": creator}, data=data)
     check(status == 200 and re.fullmatch(rb"[A-Za-z0-9_-]{43}", transfer), "The originating browser could not authorize.")
+    keep = next(value.split(";", 1)[0] for _, value in headers
+                if value.startswith("__Host-dusk-demo-resume="))
+    status, returning_headers, returning = request(domain, "/de/", headers={"Cookie": keep})
+    check(status == 200 and b"Deine Demo fortsetzen" in returning
+          and b'data-reference=' not in returning and b'<code>' not in returning,
+          "The returning browser did not find its demo without disclosure.")
+    return_cookie = next(value.split(";", 1)[0] for _, value in returning_headers
+                         if value.startswith("__Host-dusk-demo-form="))
+    form = re.search(rb'name="form" value="([^"]+)"', returning)[1].decode()
+    status, resume_headers, _ = request(domain, "/de/resume", method="POST",
+        headers={**origin, "Cookie": f"{keep}; {return_cookie}"},
+        data=urlencode({"destination": "dashboard", "form": form}))
+    check(status == 303 and dict(resume_headers)["Location"] == f"https://{host}/admin/login",
+          "Returning to the portal provisioned another demo or opened the wrong instance.")
     return host, email, password, transfer.decode()
 
 
