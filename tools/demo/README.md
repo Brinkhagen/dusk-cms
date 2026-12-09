@@ -41,3 +41,57 @@ publication stops partway, discard the private instance before retrying. The see
 rejects an initialized or populated site. It does not configure TLS, routing or demo access.
 
 See [sample provenance](content/PROVENANCE.md) for the locally generated imagery.
+
+## Dedicated interactive runtime
+
+The runtime is an operator profile for a dedicated Linux demo host. The ordinary CMS ZIP and the
+development site do not depend on it. It installs no DNS records, certificates, public listener or
+services. The independent public preview sites are read-only through the gateway. A visitor can
+request a private instance from the bilingual portal and use the credentials shown once to sign in
+through the standard DUSK administration.
+
+Build the current reviewed developer ZIP, verify it, and pass it to
+`bash tools/demo/runtime/build-image.sh dist/dusk-developer-REVISION.zip`. The image builds on the
+pinned [PHP Apache image](https://hub.docker.com/_/php), a dated Debian package snapshot and an
+[upstream MariaDB 11.4.14 archive](https://archive.mariadb.org/mariadb-11.4.14/bintar-linux-systemd-x86_64/)
+with its checked SHA-256. The demo operator uses only the resulting local image ID. The private
+operator has container and mount privileges on the dedicated host. Start it with explicit
+`--private`, `--run`, `--image`, `--domain`, `--gateway-gid` and `--previews` arguments.
+Start the gateway as its own unprivileged user with `--socket`, `--run` and `--domain`. Use a private
+socket directory owned by the gateway user for traffic from the ingress.
+
+An instance has its own MariaDB, sessions, application cache, media and backup vault. Containers have
+a read-only code image, no network, no added capabilities and only a unique bounded Unix-socket mount
+connecting them to the host. Database and CMS runtime mounts have separate size limits. CPU, memory
+and process limits apply per container. The operator drops schema privileges after provisioning.
+Site files and database state live in bounded temporary filesystems. Account passwords and instance
+creation responses are kept out of operator logs. Sample previews use separate containers.
+
+Private routes are issued only after setup, sample publication and an HTTP health check. A one-time
+browser form and exact portal origin gate provisioning. Rate limits count a keyed network bucket,
+with a global creation cap and an eight-instance concurrency limit. Failed attempts also consume
+the request budget. Secure cookies remain host-specific. Visitors cannot use one instance's session
+on another instance. The examples expose public content only. The installer is blocked at the edge.
+An instance owner can use its native scheduled backup endpoint with its own configured bearer
+credential. Scheduling ends when the instance expires.
+
+The operator stores lease deadlines in private SQLite state. The 24-hour lease starts at credential
+issuance. An expired host stops routing immediately. The worker repeatedly attempts to remove its
+container and socket mount, including after interrupted provisioning or failed cleanup. Capacity is
+released only after successful removal. Use the operator log's fixed events to detect persistent
+reclamation errors, then investigate using the private container and mount inventory. Keep all
+visitor data synthetic.
+
+Run `python3 -m unittest discover -s tools/demo/runtime -v` for the state and gateway checks.
+Run `python3 tools/demo/runtime/check-ingress.py` with nginx, OpenSSL and curl for a private TLS
+test of the example configuration, header overwrite, request size, rate limit and form replay.
+On a disposable Docker host, use `bash tools/demo/runtime/check-container.sh IMAGE_ID` for the
+actual container, native login, owner-only apps, edits across two tenants and expiry tests.
+That fixture uses Unix sockets and the virtual name `demo.test`. It never exposes a public port.
+
+The sample [ingress configuration](runtime/nginx.conf.example) requires a dedicated TLS edge and
+the ingress must overwrite the gateway's client-address header. Before launch, prove the actual
+certificate and wildcard routing, ingress timeouts and rate limits, container and filesystem quotas,
+reboot recovery and operator off switch on the dedicated demo host. Stopping ingress immediately
+withdraws the portal and all tenant access. Keep the operator running while it reclaims expired
+instances. No public activation is authorized by this repository or its tests.

@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light dark;
+  color: light-dark(#242033, #f3efff);
+  background: light-dark(#f8f6fa, #15121c);
+  font: 1.05rem/1.6 system-ui, sans-serif;
+  --panel: light-dark(#fff, #211d2b);
+  --line: light-dark(#cfc5d8, #575061);
+  --link: light-dark(#5c2d94, #d8b8ff);
+}
+body { margin: 0; }
+header, main { max-width: 70rem; margin-inline: auto; padding: 1.25rem clamp(1.25rem, 5vw, 3.5rem); }
+header { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+h1 { margin: 1rem 0; font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 720; line-height: 1.1; }
+h2 { margin: .2rem 0 1rem; font-size: clamp(1.5rem, 4vw, 2.4rem); line-height: 1.2; }
+p { max-width: 62ch; }
+a { color: var(--link); display: inline-flex; min-height: 2.75rem; align-items: center; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: .2rem; }
+.profiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); margin-block: 2rem; }
+article { min-width: 0; padding: 1.4rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
+article p { margin: 0; }
+button { min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid currentColor; border-radius: .4rem;
+  font: inherit; color: var(--link); background: var(--panel); cursor: pointer; }
+dd { margin-inline-start: 0; padding-block-end: 1rem; overflow-wrap: anywhere; }

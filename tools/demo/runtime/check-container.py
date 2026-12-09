@@ -1,0 +1,172 @@
+"""Loopback Unix-socket acceptance against the real, disposable demo image."""
+
+from http.cookies import SimpleCookie
+import json
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+from urllib.parse import urlencode
+
+from gateway import UnixHTTPConnection
+
+gateway, state, run = [Path(argument) for argument in sys.argv[1:]]
+domain = "demo.test"
+
+
+def check(ok, description):
+    if not ok:
+        raise RuntimeError(description)
+
+
+def request(host, path, *, method="GET", headers=None, data=None, timeout=135):
+    connection = UnixHTTPConnection(gateway, timeout=timeout)
+    try:
+        connection.request(method, path, body=data, headers={"Host": host, **(headers or {})})
+        response = connection.getresponse()
+        return response.status, response.getheaders(), response.read()
+    finally:
+        connection.close()
+
+
+def start(profile, address):
+    status, headers, body = request(domain, "/de/")
+    check(status == 200 and b"Private Demo starten" in body, "The German entry page did not load.")
+    cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+    proof = re.search(rb'name="form" value="([^"]+)"', body)[1].decode()
+    data = urlencode({"profile": profile, "form": proof})
+    status, headers, body = request(domain, "/de/start", method="POST", headers={
+        "Origin": "https://" + domain, "Cookie": cookie,
+        "X-Dusk-Client-IP": address, "Content-Type": "application/x-www-form-urlencoded",
+    }, data=data)
+    check(status == 201 and dict(headers)["Cache-Control"] == "no-store", "Demo issuance failed.")
+    host = re.search(rb'https://([a-f0-9]{32}\.demo\.test)/admin/login', body)[1].decode()
+    email, password = [value.decode() for value in re.findall(rb'<code>([^<>]+)</code>', body)]
+    return host, email, password
+
+
+def sign_in(host, email, password):
+    status, headers, raw = request(host, "/admin/session")
+    check(status == 200, "The ordinary DUSK session endpoint did not load.")
+    cookie = SimpleCookie()
+    for name, value in headers:
+        if name.lower() == "set-cookie":
+            cookie.load(value)
+    identity_cookie = "__Host-DuskAdmin"
+    sent = f"{identity_cookie}={cookie[identity_cookie].value}"
+    csrf = json.loads(raw)["csrf"]
+    status, headers, _ = request(host, "/admin/session", method="POST", headers={
+        "Origin": "https://" + host, "Cookie": sent, "X-Dusk-CSRF": csrf,
+        "Content-Type": "application/json",
+    }, data=json.dumps({"email": email, "password": password}))
+    check(status == 204, "The issued credentials did not sign in through DUSK.")
+    for name, value in headers:
+        if name.lower() == "set-cookie":
+            cookie.load(value)
+    return f"{identity_cookie}={cookie[identity_cookie].value}"
+
+
+def check_limits(host):
+    instance = host.split(".", 1)[0]
+    container = subprocess.run(
+        ["sudo", "-n", "docker", "ps", "-q", "--filter", f"name=^/dusk-demo-[a-f0-9]{{12}}-{instance}$"],
+        text=True, capture_output=True, check=True,
+    ).stdout.strip()
+    check(re.fullmatch(r"[a-f0-9]{12}", container) is not None, "The ephemeral container was not found.")
+    details = subprocess.run(["sudo", "-n", "docker", "inspect", "--format", "{{json .HostConfig}}", container],
+                             text=True, capture_output=True, check=True)
+    limits = json.loads(details.stdout)
+    check(limits["NetworkMode"] == "none" and limits["ReadonlyRootfs"] and limits["CapDrop"] == ["ALL"],
+          "The demo container did not enforce the network and code boundary.")
+    check(limits["Memory"] == 512 * 1024 * 1024 and limits["PidsLimit"] == 64 and limits["NanoCpus"] == 10**9,
+          "The demo container did not apply memory, CPU or process limits.")
+
+
+for theme, title in (
+    ("default", b"The Common Room"), ("horizon", b"Alder Landscape"),
+    ("studio", b"Offset Practice"), ("journal", b"Quayline"),
+):
+    hostname = f"preview-{theme}.{domain}"
+    until = time.monotonic() + 180
+    while time.monotonic() < until:
+        status, _, page = request(hostname, "/de/")
+        if status == 200 and title in page:
+            break
+        time.sleep(2)
+    else:
+        raise RuntimeError("A native example site did not become available.")
+    check(request(hostname, "/admin/login")[0] == 404, "The public example exposed its administration.")
+
+first, email, password = start("horizon", "192.0.2.2")
+second, _, _ = start("journal", "192.0.3.2")
+check(first != second, "Instances reused an address.")
+check_limits(first)
+check_limits(second)
+check(b"Alder Landscape" in request(first, "/")[2], "The first instance has the wrong site.")
+check(b"Quayline" in request(second, "/")[2], "The second instance has the wrong site.")
+check(request(first, "/setup")[0] == 404, "The installer was reachable.")
+check(request(first, "/admin/backups")[0] == 403, "The vault did not enforce owner authentication.")
+check(request(first, "/jobs/site-backup", method="POST")[0] == 403,
+      "The scheduler accepted a request without its credential.")
+
+cookie = sign_in(first, email, password)
+current = {"Cookie": cookie}
+check(request(first, "/admin", headers=current)[0] == 200, "The normal owner dashboard is not reachable.")
+check(request(second, "/admin/security/status", headers=current)[0] == 403, "Cookies crossed an instance boundary.")
+status, _, security = request(first, "/admin/security/status", headers=current)
+check(status == 200 and json.loads(security), "The native security dashboard did not return system checks.")
+
+
+def backup_action(action):
+    status, _, result = request(first, "/admin/backups", headers=current)
+    check(status == 200, "The native backup vault did not open.")
+    return request(first, "/admin/backups", method="POST", headers={
+        **current, "Origin": "https://" + first, "X-Dusk-CSRF": json.loads(result)["csrf"],
+        "Content-Type": "application/json",
+    }, data=json.dumps(action))
+
+
+status, _, backup = backup_action({"action": "create"})
+check(status == 201, "The demo owner could not create a native backup.")
+backup_id = json.loads(backup)["id"]
+status, _, schedule = backup_action({"action": "schedule", "interval": 24})
+check(status == 200, "The demo owner could not configure native scheduling.")
+schedule_authorization = {"Authorization": "Bearer " + json.loads(schedule)["token"]}
+check(request(first, "/jobs/site-backup", method="POST", headers=schedule_authorization)[0] == 204,
+      "The valid schedule did not pass through the gateway.")
+check(request(second, "/jobs/site-backup", method="POST", headers=schedule_authorization)[0] == 403,
+      "An instance accepted a scheduler credential issued by another instance.")
+status, _, original = request(first, "/admin/site-identity", headers=current)
+check(status == 200, "The instance identity is unavailable to its owner.")
+identity = json.loads(original)
+new_settings = identity["appearance"] | {"name": "Isolated editing fixture"}
+status, _, _ = request(first, "/admin/site-identity", method="POST", headers={
+    **current, "Origin": "https://" + first, "X-Dusk-CSRF": identity["csrf"], "Content-Type": "application/json",
+}, data=json.dumps({"revision": identity["revision"], "appearance": new_settings}))
+check(status == 204, "The demo owner could not mutate the real site.")
+check(b"Isolated editing fixture" in request(first, "/")[2], "Native edits were not published in the first instance.")
+check(b"Isolated editing fixture" not in request(second, "/")[2], "A second instance received foreign content.")
+status, _, _ = backup_action({"action": "restore", "id": backup_id, "email": email, "password": password})
+check(status == 200 and b"Alder Landscape" in request(first, "/")[2], "The demo owner could not restore the site.")
+status, _, activity = request(first, "/admin/security/activity", headers=current)
+check(status == 200 and any(event["type"] == "backup.site_restored" for event in json.loads(activity)["events"]),
+      "The security dashboard did not record the actual restore.")
+
+instance = first.split(".", 1)[0]
+dir_path = run / "sites" / instance
+expiry_script = (
+    "import sqlite3,sys,time; db=sqlite3.connect(sys.argv[1]); "
+    "lease=db.execute('SELECT deadline FROM leases WHERE id=?',(sys.argv[2],)).fetchone(); "
+    "assert 86340 <= lease[0]-int(time.time()) <= 86400; "
+    "db.execute('UPDATE leases SET deadline=? WHERE id=?',(int(time.time()),sys.argv[2])); db.commit()"
+)
+subprocess.run(["sudo", "-n", "python3", "-c", expiry_script, str(state / "leases.sqlite"), instance], check=True)
+check(request(first, "/", headers=current)[0] == 410, "The expiring route remained reachable.")
+until = time.monotonic() + 30
+while dir_path.exists() and time.monotonic() < until:
+    time.sleep(1)
+check(not dir_path.exists(), "The expiry worker did not reclaim the instance socket.")
+check(request(second, "/")[0] == 200, "Removing one instance affected a different visitor.")
+print("Native DE/EN preview, normal login, owner-only apps, isolated edits and expiry verified.")
