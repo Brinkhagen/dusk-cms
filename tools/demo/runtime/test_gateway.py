@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import re
@@ -8,12 +9,35 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from urllib.parse import urlencode
 
+from demo_access import DemoAccess
 from gateway import Gateway, PORTAL_COOKIE, UnixHTTPConnection
 
 DOMAIN = "demo.test"
 INSTANCE = "f" * 32
+
+
+class DemoAccessTest(unittest.TestCase):
+    def test_expiry_restart_and_concurrent_redemption(self):
+        access = DemoAccess()
+        with patch("demo_access.time.time", return_value=200):
+            reference = access.issue(INSTANCE, 1000, "owner@example.test", "fixture-password", "creator")
+            self.assertIsNone(access.authorize("a" * 32, reference, "creator"))
+            self.assertIsNone(access.authorize(INSTANCE, reference, "another-browser"))
+            timeout = access.authorize(INSTANCE, reference, "creator")
+        with patch("demo_access.time.time", return_value=230):
+            self.assertIsNone(access.handoff(INSTANCE, timeout))
+            fresh = access.authorize(INSTANCE, reference, "creator")
+            browser, _ = access.handoff(INSTANCE, fresh)
+            self.assertIsNone(access.handoff(INSTANCE, fresh))
+            self.assertIsNone(DemoAccess().consume(INSTANCE, browser))
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                grants = list(pool.map(lambda _: access.consume(INSTANCE, browser), range(32)))
+            self.assertEqual(grants.count(("owner@example.test", "fixture-password")), 1)
+        with patch("demo_access.time.time", return_value=500):
+            self.assertIsNone(access.authorize(INSTANCE, reference, "creator"))
 
 
 class GatewayTest(unittest.TestCase):

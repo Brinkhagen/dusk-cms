@@ -236,6 +236,14 @@ class RequestHandler(BaseHTTPRequestHandler):
     def token(self, value: str, expiry: int):
         return hmac.new(self.server.csrf_key, f"{value}:{expiry}".encode(), hashlib.sha256).hexdigest()
 
+    def portal_form(self, limit, field_count):
+        length = self.size(limit)
+        body = self.rfile.read(length)
+        if (len(body) != length or self.headers.get_all("Origin", []) != ["https://" + self.server.domain]
+                or self.headers.get_content_type() != "application/x-www-form-urlencoded"):
+            raise ValueError("Invalid browser form.")
+        return parse_qs(body.decode("ascii"), strict_parsing=True, max_num_fields=field_count)
+
     def portal(self, path):
         landing = "/de/" if self.language == "de" else "/"
         if self.command == "POST" and path == "/authorize" and not urlsplit(self.path).query:
@@ -276,13 +284,8 @@ class RequestHandler(BaseHTTPRequestHandler):
         if self.command != "POST" or path != landing + "start":
             self.message(404, "expired")
             return
-        if self.headers.get_all("Origin", []) != ["https://" + self.server.domain] or (
-                self.headers.get_content_type() != "application/x-www-form-urlencoded"):
-            self.message(403, "denied")
-            return
         try:
-            values = parse_qs(self.rfile.read(self.size(512)).decode("ascii"),
-                              strict_parsing=True, max_num_fields=2)
+            values = self.portal_form(512, 2)
             profile, = values["profile"]
             proof, = values["form"]
             expiry, digest = proof.split(".", 1)
@@ -355,14 +358,10 @@ class RequestHandler(BaseHTTPRequestHandler):
     def authorize(self):
         creator = self.browser_cookie(CREATOR_COOKIE)
         try:
-            body = self.rfile.read(self.size(256))
-            if (creator is None or self.headers.get_all("Origin", []) != ["https://" + self.server.domain]
-                    or self.headers.get_content_type() != "application/x-www-form-urlencoded"):
-                raise ValueError("Invalid browser origin.")
-            fields = parse_qs(body.decode("ascii"), strict_parsing=True, max_num_fields=2)
+            fields = self.portal_form(256, 2)
             instance, = fields["instance"]
             reference, = fields["reference"]
-            if not INSTANCE_ID.fullmatch(instance) or not TOKEN.fullmatch(reference):
+            if creator is None or not INSTANCE_ID.fullmatch(instance) or not TOKEN.fullmatch(reference):
                 raise ValueError("Invalid demo authorization.")
         except (KeyError, ValueError):
             self.message(403, "denied")
@@ -381,13 +380,8 @@ class RequestHandler(BaseHTTPRequestHandler):
         return candidate.value if candidate is not None and TOKEN.fullmatch(candidate.value) else None
 
     def handoff(self, instance, host, expiry):
-        if self.headers.get_all("Origin", []) != ["https://" + self.server.domain] or (
-                self.headers.get_content_type() != "application/x-www-form-urlencoded"):
-            self.message(403, "denied")
-            return
         try:
-            values = parse_qs(self.rfile.read(self.size(512)).decode("ascii"),
-                              strict_parsing=True, max_num_fields=3)
+            values = self.portal_form(512, 3)
             proof, = values["grant"]
             destination, = values["destination"]
             locale, = values["locale"]
