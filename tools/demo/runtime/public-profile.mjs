@@ -184,6 +184,60 @@ try {
   await shared.goto('https://preview-dusk.demo.duskcms.org/');
   await shared.getByRole('heading',{name:/Your website.*Your data.*Your freedom/i}).waitFor();
 
+  if (process.env.DUSK_VERIFY_NATIVE_WRITES === '1') {
+    await product.goto(instance.url.origin+'/admin');
+    const write = async (path, csrf, data) => (await request(product,path,{
+      method:'POST',headers:{'Content-Type':'application/json','X-Dusk-CSRF':csrf},body:JSON.stringify(data),
+    })).status;
+    for (const locale of ['en','de']) {
+      stage='actual '+locale+' post edit and publication';
+      const listing = await api(product,'/admin/posts?locale='+locale);
+      const article = listing.pages.find(post=>post.slug==='news');
+      assert(article);
+      const path='/admin/posts/'+article.id;
+      const {draft,csrf}=await api(product,path+'?locale='+locale);
+      const title=locale==='en'?'External news editing fixture':'Externer Bearbeitungstest für Nachrichten';
+      assert.equal(await write(path+'?locale='+locale,csrf,{
+        revision:draft.revision,title,body:draft.body,
+        blocks:draft.blocks.map(({type,value})=>({type,value})),
+        seo:draft.seo,category:draft.category,tags:draft.tags.join(', '),
+      }),204);
+      const changed = await api(product,path+'?locale='+locale);
+      assert.equal(await write(path+'/publish?locale='+locale,changed.csrf,{revision:changed.draft.revision}),204);
+      const view=await request(product,paths('post',locale)+'news');
+      assert.equal(view.status,200);
+      assert(view.text.includes(title));
+    }
+    stage='actual menu order save';
+    const currentMenu=await api(product,'/admin/navigation');
+    const items=[...currentMenu.selected];
+    [items[0],items[1]]=[items[1],items[0]];
+    assert.equal(await write('/admin/navigation',currentMenu.csrf,{revision:currentMenu.revision,items}),204);
+    assert.deepEqual((await api(product,'/admin/navigation')).selected,items);
+    stage='actual image upload and native website appearance save';
+    const existingMedia=await api(product,'/admin/media');
+    const uploaded = await product.evaluate(async csrf => {
+      const current = await fetch('/site-logo');
+      const data = new FormData();
+      data.set('image',new File([await current.blob()],'external-fixture.webp',{type:'image/webp'}));
+      data.set('alt','External demo image fixture');
+      const created = await fetch('/admin/media',{method:'POST',headers:{'X-Dusk-CSRF':csrf},body:data});
+      return created.status;
+    },existingMedia.csrf);
+    assert.equal(uploaded,201);
+    const uploadedMedia=(await api(product,'/admin/media')).media.find(image=>image.alt==='External demo image fixture');
+    assert(uploadedMedia);
+    const currentIdentity=await api(product,'/admin/site-identity');
+    assert.equal(await write('/admin/site-identity',currentIdentity.csrf,{
+      revision:currentIdentity.revision,appearance:{...currentIdentity.appearance,logo:uploadedMedia.id,name:'External editing fixture'},
+    }),204);
+    const savedIdentity=await api(product,'/admin/site-identity');
+    assert.equal(savedIdentity.appearance.logo,uploadedMedia.id);
+    await product.goto(instance.url.origin+'/');
+    await product.locator('.product-brand').filter({hasText:'External editing fixture'}).waitFor();
+    await product.locator('.product-brand img').evaluate(image=>image.decode());
+    console.log('External Chromium saved and published native posts in both languages, changed the menu order, uploaded a local media asset, and applied the new logo and site identity on the isolated tenant.');
+  } else {
   stage='independent English empty setup';
   const second=await browser.newContext({locale:'en-US',viewport:{width:1440,height:900}});
   assert.equal((await second.cookies()).length,0);
@@ -225,6 +279,7 @@ try {
   console.log('External Chromium verified 80 published pages/post translations, 80 native drafts, '+media.media.length
     +' images, '+menu.selected.length+' menu entries, genuine published editing and a separate empty installation.');
   for(const finding of findings) console.log(finding);
+  }
 } catch(error) {
   const detail = Number.isInteger(error.actual) ? ' status/count='+error.actual+' expected='+error.expected : '';
   console.error(stage+' failed ('+error.name+')'+detail);
