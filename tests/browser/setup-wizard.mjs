@@ -149,6 +149,22 @@ try {
   }
   step = 'initial draft and publication';
   await collection('pages');
+  step = 'check a WordPress export without creating drafts';
+  await activeScreen.getByText('Check a WordPress export', { exact: true }).click();
+  await activeScreen.getByLabel('WordPress export (XML)', { exact: true }).setInputFiles({
+    name: 'wordpress-fixture.xml', mimeType: 'application/xml',
+    buffer: Buffer.from('<rss xmlns:wp="http://wordpress.org/export/1.2/"><channel>' +
+      '<wp:wxr_version>1.2</wp:wxr_version><item><title>WordPress fixture</title>' +
+      '<wp:post_type>page</wp:post_type><wp:status>publish</wp:status></item></channel></rss>'),
+  });
+  await activeScreen.getByRole('button', { name: 'Check export', exact: true }).click();
+  await activeScreen.getByText('WordPress export assessment', { exact: true }).waitFor();
+  if (!await activeScreen.locator('dl div').filter({ hasText: 'Page candidates' }).getByText('1', { exact: true }).isVisible()) {
+    throw new Error('The review did not report the expected candidate.');
+  }
+  const assessed = await page.evaluate(async () => await (await fetch('/admin/pages')).json());
+  if (assessed.pages.length !== 0) throw new Error('The WordPress assessment created content.');
+  step = 'initial draft and publication';
   await activeScreen.getByLabel('Title', { exact: true }).fill('Browser fixture page');
   await activeScreen.getByLabel('URL slug').fill('browser-fixture-page');
   await activeScreen.getByLabel('Body', { exact: true }).fill('<strong>Fixture content</strong>');

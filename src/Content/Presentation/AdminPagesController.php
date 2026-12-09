@@ -14,6 +14,7 @@ use Dusk\Content\Domain\SeoFields;
 use Dusk\Content\Domain\PostTerms;
 use Dusk\Content\Infrastructure\Pages;
 use Dusk\Content\Infrastructure\PortableMedia;
+use Dusk\Content\Infrastructure\WordPressAssessment;
 use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Media\Infrastructure\MediaLibrary;
@@ -71,6 +72,9 @@ final readonly class AdminPagesController
                 return AdminController::error(403);
             }
             $this->csrf->removeToken(self::SCOPE . ':' . $language->value);
+            if ($action === 'wordpress-assessment') {
+                return $this->assessWordPress($request);
+            }
             if ($request->getContentTypeFormat() !== 'json') {
                 return AdminController::error(400);
             }
@@ -109,6 +113,19 @@ final readonly class AdminPagesController
         } catch (Throwable) {
             return AdminController::error(503);
         }
+    }
+
+    private function assessWordPress(Request $request): Response
+    {
+        if ($request->headers->get('Content-Type') !== 'application/xml') {
+            return AdminController::error(400);
+        }
+        $xml = stream_get_contents($request->getContent(true), WordPressAssessment::MAX_BYTES + 1);
+        if ($xml === false || strlen($xml) > WordPressAssessment::MAX_BYTES) {
+            return AdminController::error(400);
+        }
+
+        return new JsonResponse(WordPressAssessment::inspect($xml), headers: AdminController::HEADERS);
     }
 
     private function export(string $id, ContentKind $kind, ContentLanguage $language): Response

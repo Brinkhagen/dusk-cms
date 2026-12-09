@@ -4,6 +4,7 @@ import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
 import { ContentBlocksEditor } from './ContentBlocksEditor';
 import type { ContentBlock } from './ContentBlocksEditor';
+import { WordPressAssessment } from './WordPressAssessment';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean; translated: boolean };
 type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
@@ -364,6 +365,8 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
             <button type="submit" className="control justify-self-start" disabled={busy}>{copy.pageTransferImport}</button>
           </form>
         </details>}
+        {!result.trashed && fixedCollection === 'pages' && <WordPressAssessment locale={language}
+          token={async () => (await fetchPages(collection, language, result.current, result.trashed)).csrf} />}
         {result.pages.length === 0 &&
           <p>{result.trashed ? copy.noTrashedContent : collection === 'pages' ? copy.noPages : copy.noPosts}</p>}
         <ul className="grid gap-2">
