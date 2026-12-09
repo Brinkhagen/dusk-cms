@@ -6,7 +6,11 @@
     <div class="home-heading">
       <h1>{{ siteAppearance.name }}</h1>
       {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
-      {% if featured %}<a class="home-archive" href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>{% endif %}
+      {% if navigation %}
+        <a class="home-archive" href="{{ navigation[0].url }}">{{ navigation[0].title }} <span aria-hidden="true">↗</span></a>
+      {% elseif posts %}
+        <a class="home-archive" href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>
+      {% endif %}
     </div>
     {% if featured %}
       <figure class="home-feature">
@@ -18,11 +22,24 @@
   </header>
   {% set recent = featured ? posts|filter(post => post.slug != featured.slug) : posts %}
   {% if recent %}
-    <section aria-labelledby="latest-posts">
-      <h2 id="latest-posts">{{ labels.recent }}</h2>
+    <section class="home-stories" aria-labelledby="latest-posts">
+      <div class="section-heading">
+        <h2 id="latest-posts">{{ labels.recent }}</h2>
+        <a href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>
+      </div>
       {% include 'post-cards.html.twig' with {posts: recent, postsPath: postsPath} only %}
     </section>
   {% elseif not featured %}
     <p class="home-empty">{{ labels.none }}</p>
+  {% endif %}
+  {% if navigation|length > 1 %}
+    <section class="home-directory" aria-labelledby="home-directory-title">
+      <h2 id="home-directory-title">{{ labels.explore }}</h2>
+      <ul>
+        {% for item in navigation|slice(1) %}
+          <li><a href="{{ item.url }}">{{ item.title }} <span aria-hidden="true">↗</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
   {% endif %}
 {% endblock %}

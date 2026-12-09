@@ -29,7 +29,11 @@ try {
   assert.ok(await page.getByRole('link', { name: 'Dashboard öffnen' }).isVisible());
   assert.equal(await page.locator('details.credentials').getAttribute('open'), null);
   await page.getByText('Zugangsdaten anzeigen', { exact: true }).click();
+  assert.equal(await page.locator('details.credentials code:visible').count(), 0);
+  await page.locator('dd summary').filter({ hasText: /^E-Mail-Adresse$/ }).click();
   assert.ok(await page.getByRole('button', { name: 'E-Mail-Adresse kopieren' }).isVisible());
+  assert.equal(await page.locator('details.credentials code:visible').count(), 1);
+  await page.locator('dd summary').filter({ hasText: /^Passwort$/ }).click();
   assert.equal(await page.locator('details.credentials code:visible').count(), 2);
   console.log('The browser issued a one-time demo through the native HTTPS form.');
 } finally {

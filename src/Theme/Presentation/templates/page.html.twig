@@ -49,7 +49,7 @@
     {% endif %}
 {% endblock %}
 {% block main %}
-  <article class="story story-default" itemscope itemtype="{{ metadata.schema }}">
+  <article class="story story-default{{ metadata.article ? ' story-article' : ' story-page' }}" itemscope itemtype="{{ metadata.schema }}">
     {{ block('story_intro') }}
     {{ block('story_metadata') }}
     {{ block('story_cover') }}

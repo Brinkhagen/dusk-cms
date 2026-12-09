@@ -88,7 +88,7 @@
       if (!navigator.clipboard) continue;
       copy.hidden = false;
       copy.addEventListener('click', async () => {
-        const panel = copy.closest('details');
+        const panel = copy.closest('.credentials');
         const status = panel.querySelector('.copy-status');
         const credential = copy.closest('dd').querySelector('code').textContent;
         try {

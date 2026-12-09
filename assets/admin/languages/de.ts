@@ -114,6 +114,8 @@ export const messages = {
   performanceHit: 'Die Seite kam aus dem Cache.',
   performanceMiss: 'Die Seite wurde ohne Cache-Treffer gerendert.',
   performanceUncached: 'Der Render-Cache ist deaktiviert oder nicht verfügbar.',
+  dashboardCacheEnabled: 'Cache aktiv',
+  dashboardCacheOff: 'Cache aus',
   changePassword: 'Passwort ändern',
   currentPassword: 'Aktuelles Passwort',
   newPassword: 'Neues Passwort',

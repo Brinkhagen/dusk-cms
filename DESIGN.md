@@ -102,6 +102,8 @@ Use local assets, stable layouts, efficient list rendering and server-side pagin
 
 The Kickstarter showcase uses one native flagship website, DUSK Default 2027, with The Common Room as its bilingual editorial sample. The portal presents a current capture of the website with distinct links to the read-only preview and the private demo. A fresh installation is a separate choice. The site's photography, typography and color system are independent of the DUSK administration styling.
 
+The Ohio [Digital Agency](https://ohio.clbthemes.com/demo31/) and [Corporate](https://ohio.clbthemes.com/demo23/) previews inform the presentation benchmark. DUSK pairs its own large serif headline with an asymmetric photographic grid, a quiet warm-neutral palette and a directory driven by configured navigation. The Common Room imagery and copy were created for DUSK and are documented in the [sample provenance](tools/demo/content/PROVENANCE.md).
+
 Portal visual review covers light, dark and system preferences. Review the portal, example home, archive, article, confirmation, native sign-in and dashboard at 1440, 768 and 390 CSS pixels. Use actual browser screenshots from a disposable instance and keep credentials hidden. The owner reviews the captures before the Kickstarter presentation is finalized.
 
 Before a screen or native UI component is considered complete:

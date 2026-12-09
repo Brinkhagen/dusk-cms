@@ -120,9 +120,46 @@ body[data-theme-profile="harbor"] {
 .home-feature figcaption { text-align: end; font-size: .9rem; }
 [data-standard-theme="brinkhagen.default"] .post-card { border-radius: 0; border-width: 1px 0 0; background: transparent; }
 [data-standard-theme="brinkhagen.default"] .post-card a { padding-inline: 0; font-weight: 400; }
+[data-standard-theme="brinkhagen.default"] .post-card:not(:has(img)) { background: var(--surface); padding-inline: clamp(.85rem, 3vw, 1.5rem); }
+[data-standard-theme="brinkhagen.default"] .section-heading {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem;
+}
+.home-stories { padding-block-start: clamp(1.25rem, 4vw, 3.5rem); }
+.home-stories h2, .home-directory h2 { margin: 0; font-weight: 400; }
+.home-directory {
+  background: var(--surface);
+  margin-block-start: clamp(2.5rem, 8vw, 6rem);
+  padding: clamp(1rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem 3rem;
+}
+.home-directory ul, .footer-links { padding: 0; margin: 0; list-style: none; }
+.home-directory li { border-block-start: 1px solid var(--rule); }
+.home-directory a { display: flex; align-items: center; justify-content: space-between; min-height: 3.05rem; gap: .5rem; }
+[data-standard-theme="brinkhagen.default"] .footer-inner {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem;
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+[data-standard-theme="brinkhagen.default"] .story-default .page-intro h1,
+[data-standard-theme="brinkhagen.default"] .archive-results h2 { font-weight: 400; }
+[data-standard-theme="brinkhagen.default"] .story-default .prose > p:first-child {
+  font: clamp(1.35rem, 2.5vw, 1.95rem)/1.45 var(--display);
+}
 [data-standard-theme="brinkhagen.default"] .story-cover img { border-radius: 0; }
+[data-standard-theme="brinkhagen.default"] .story-article .story-cover img { object-fit: cover; aspect-ratio: 16 / 9; }
+[data-standard-theme="brinkhagen.default"] .story-page .prose { margin-inline-start: 0; }
+[data-standard-theme="brinkhagen.default"][data-layout="grid"] .archive-results .post-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 @media (max-width: 48rem) {
-  [data-standard-theme="brinkhagen.default"] .home-editorial-featured { grid-template-columns: 1fr; }
+  [data-standard-theme="brinkhagen.default"] .home-editorial-featured,
+  [data-standard-theme="brinkhagen.default"][data-layout="grid"] .archive-results .post-cards { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-feature a, .home-directory a { transition: color .18s ease; }
+  .home-feature a:hover, .home-directory a:hover { color: var(--text); }
 }
 
 .mobile-navigation { display: none; }

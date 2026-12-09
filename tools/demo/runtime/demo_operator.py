@@ -17,10 +17,9 @@ import subprocess
 import threading
 import time
 
-from leases import CapacityError, INSTANCE_ID, LeaseStore, PREVIEW_PROFILES
+from leases import CapacityError, INSTANCE_ID, LeaseStore, PREVIEW_SITES
 
 log = logging.getLogger("dusk-demo")
-PREVIEW = re.compile(r"preview-(default|horizon|studio|journal)")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
 DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
 PHASES = {"filesystem", "database_init", "database_start", "owner_database", "owner_setup",
@@ -28,7 +27,7 @@ PHASES = {"filesystem", "database_init", "database_start", "owner_database", "ow
 
 
 def known_id(instance: str) -> str:
-    if INSTANCE_ID.fullmatch(instance) is None and PREVIEW.fullmatch(instance) is None:
+    if INSTANCE_ID.fullmatch(instance) is None and instance not in PREVIEW_SITES:
         raise ValueError("Invalid instance.")
     return instance
 
@@ -210,8 +209,7 @@ class Operator:
         for instance in self.store.attempts_to_remove(int(time.time())):
             self.destroy(instance)
         if self.previews and build_previews:
-            for profile in sorted(PREVIEW_PROFILES):
-                instance = "preview-" + profile
+            for instance, profile in PREVIEW_SITES.items():
                 if self.runtime.healthy(instance):
                     self.ready_previews.add(instance)
                     continue

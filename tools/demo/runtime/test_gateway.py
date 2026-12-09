@@ -53,7 +53,7 @@ class GatewayTest(unittest.TestCase):
         status, headers, body = self.request("GET", "/de/")
         self.assertEqual(status, 200)
         self.assertIn("Mach die Website zu deiner", body)
-        self.assertIn("https://preview-default.demo.test/de/", body)
+        self.assertIn("https://preview-flagship.demo.test/de/", body)
         cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
         self.assertTrue(cookie.startswith(PORTAL_COOKIE))
         proof = re.search(r'name="form" value="([^"]+)"', body)[1]

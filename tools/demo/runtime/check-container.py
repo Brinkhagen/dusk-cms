@@ -95,7 +95,7 @@ def check_limits(host):
 
 
 for theme, title in (
-    ("default", b"The Common Room"), ("horizon", b"Alder Landscape"),
+    ("flagship", b"The Common Room"), ("default", b"The Common Room"), ("horizon", b"Alder Landscape"),
     ("studio", b"Offset Practice"), ("journal", b"Quayline"),
 ):
     hostname = f"preview-{theme}.{domain}"

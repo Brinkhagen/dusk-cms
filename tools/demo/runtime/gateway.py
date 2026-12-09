@@ -23,10 +23,9 @@ import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo_access import COOKIE as ACCESS_COOKIE, LIFETIME, DemoAccess
-from leases import INSTANCE_ID
+from leases import INSTANCE_ID, PREVIEW_SITES
 
 log = logging.getLogger("dusk-demo")
-PREVIEW = re.compile(r"preview-(default|horizon|studio|journal)")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
 TOKEN = re.compile(r"[A-Za-z0-9_-]{20,128}")
 UPLOAD_LIMIT = 13 * 1024 * 1024
@@ -191,13 +190,13 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             suffix = "." + self.server.domain
             instance = host[:-len(suffix)] if host.endswith(suffix) else ""
-            if INSTANCE_ID.fullmatch(instance) is None and PREVIEW.fullmatch(instance) is None:
+            if INSTANCE_ID.fullmatch(instance) is None and instance not in PREVIEW_SITES:
                 self.message(404, "expired")
                 return
             if path == "/setup" or path.startswith("/setup/"):
                 self.message(404, "expired")
                 return
-            if PREVIEW.fullmatch(instance) and not self.preview_path(path):
+            if instance in PREVIEW_SITES and not self.preview_path(path):
                 self.message(404, "expired")
                 return
             route = self.server.broker({"action": "resolve", "id": instance}).get("route")
@@ -250,7 +249,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             value = secrets.token_urlsafe(24)
             expiry = int(time.time()) + 600
             token = f"{expiry}.{self.token(value, expiry)}"
-            preview = f"https://preview-default.{self.server.domain}{landing}"
+            preview = f"https://preview-flagship.{self.server.domain}{landing}"
             preparing = escape(self.copy["preparing"])
             content = (f'<p class="intro">{escape(self.copy["message"])}</p>'
                        f'<div class="profiles"><article><div class="profile-content">'
@@ -333,7 +332,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         )
         content = (f'<p class="intro">{escape(self.copy["ready_message"])}</p>'
                    f'<div class="confirmation"><div class="expiry"><span>{escape(self.copy["expiry"])}</span>'
-                   f'<output data-deadline="{deadline}"></output>'
+                   f'<output data-deadline="{deadline}" aria-live="off"></output>'
                    f'<time datetime="{expires.isoformat()}">{expires:%Y-%m-%d %H:%M UTC}</time>'
                    f'</div><div class="confirmation-actions">{actions}</div></div>'
                    f'<details class="credentials"><summary>{escape(self.copy["credentials"])}</summary>'
@@ -347,20 +346,20 @@ class RequestHandler(BaseHTTPRequestHandler):
         ], referrer_policy="strict-origin", form_target=host)
 
     def credential(self, key, value):
-        return (f'<dt>{escape(self.copy[key])}</dt><dd><code>{escape(value)}</code>'
+        return (f'<dt>{escape(self.copy[key])}</dt><dd><details><summary>{escape(self.copy[key])}</summary>'
+                f'<code>{escape(value)}</code>'
                 f'<button type="button" class="secondary copy-credentials" hidden '
                 f'data-copied="{escape(self.copy["copied"])}" data-failed="{escape(self.copy["copy_failed"])}">'
-                f'{escape(self.copy["copy_" + key])}</button></dd>')
+                f'{escape(self.copy["copy_" + key])}</button></details></dd>')
 
     def authorize(self):
         creator = self.browser_cookie(CREATOR_COOKIE)
-        if (creator is None or self.headers.get_all("Origin", []) != ["https://" + self.server.domain]
-                or self.headers.get_content_type() != "application/x-www-form-urlencoded"):
-            self.message(403, "denied")
-            return
         try:
-            fields = parse_qs(self.rfile.read(self.size(256)).decode("ascii"),
-                              strict_parsing=True, max_num_fields=2)
+            body = self.rfile.read(self.size(256))
+            if (creator is None or self.headers.get_all("Origin", []) != ["https://" + self.server.domain]
+                    or self.headers.get_content_type() != "application/x-www-form-urlencoded"):
+                raise ValueError("Invalid browser origin.")
+            fields = parse_qs(body.decode("ascii"), strict_parsing=True, max_num_fields=2)
             instance, = fields["instance"]
             reference, = fields["reference"]
             if not INSTANCE_ID.fullmatch(instance) or not TOKEN.fullmatch(reference):

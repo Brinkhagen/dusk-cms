@@ -72,8 +72,8 @@ export function Dashboard({ owner }: { owner: boolean }) {
       tone: status?.checks ? Object.values(status.checks).every(Boolean) ? 'ok' : 'attention' : 'neutral' },
       { label: copy.backupLatest, value: recentDate && Number.isFinite(recentDate.getTime())
         ? days.format(recentDate) : status?.backups ? copy.noBackup : copy.valueUnavailable, path: 'backups' },
-      { label: copy.navPerformance, value: status?.performance?.options.renderCache ? copy.performanceCache
-        : status?.performance ? copy.performanceUncached : copy.valueUnavailable, path: 'performance' },
+      { label: copy.navPerformance, value: status?.performance?.options.renderCache ? copy.dashboardCacheEnabled
+        : status?.performance ? copy.dashboardCacheOff : copy.valueUnavailable, path: 'performance' },
       { label: copy.navThemes, value: status?.theme ? themeNames[status.theme.active] : copy.valueUnavailable, path: 'themes' },
       { label: copy.navApps, value: status?.apps != null ? numeric.format(status.apps) : copy.valueUnavailable, path: 'apps' },
     ] : []),

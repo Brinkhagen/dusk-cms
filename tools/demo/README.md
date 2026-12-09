@@ -2,6 +2,8 @@
 
 The Kickstarter portal features The Common Room and offers a separate empty site. Legacy sample definitions remain available to the isolated operator and existing preview routes. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease.
 
+The separate flagship route lets the operator warm the current example before switching the portal. Run `DUSK_DEMO_REVIEW_EVIDENCE=/path/to/private/evidence node tools/demo/runtime/check-showcase-browser.mjs` against a disposable loopback HTTPS deployment of the demo gateway and operator. The fixture domain defaults to `review-dusk.test` and may be overridden with `DUSK_DEMO_REVIEW_DOMAIN`. Wire the domain and its subdomains through the same HTTPS ingress and origin rules as the demo. This fixture uses real CMS pages and sign-in and saves full-page PNGs without revealing credentials.
+
 The optional sample profiles use the same bundled themes and publishing code as the standard
 installation. Each profile includes three standalone pages, four published posts, paired English
 and German revisions, a working native menu, localized alternative text, three local photographs

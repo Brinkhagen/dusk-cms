@@ -110,6 +110,8 @@ export const messages = {
   performanceHit: 'Rendered page served from cache.',
   performanceMiss: 'Rendered page was uncached.',
   performanceUncached: 'Render cache unavailable or disabled.',
+  dashboardCacheEnabled: 'Cache enabled',
+  dashboardCacheOff: 'Cache off',
   changePassword: 'Change password',
   currentPassword: 'Current password',
   newPassword: 'New password',

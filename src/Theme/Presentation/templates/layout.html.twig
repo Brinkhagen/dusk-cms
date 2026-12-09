@@ -49,11 +49,22 @@
     {% endfor %}
     <main id="content">{% block main %}{% endblock %}</main>
     <footer class="site-footer">
-      <div>
-        <p class="footer-name">{{ siteAppearance.name }}</p>
-        {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
-        {% if trustedCredit %}<p>{{ trustedCredit }}</p>{% endif %}
-        {% for credit in reviewedCredits %}<p>{{ credit }}</p>{% endfor %}
+      <div class="footer-inner">
+        <div>
+          <p class="footer-name">{{ siteAppearance.name }}</p>
+          {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+          {% if trustedCredit %}<p>{{ trustedCredit }}</p>{% endif %}
+          {% for credit in reviewedCredits %}<p>{{ credit }}</p>{% endfor %}
+        </div>
+        {% if standardTheme == 'brinkhagen.default' %}
+          <ul class="footer-links">
+            <li><a href="{{ homePath }}">{{ labels.home }}</a></li>
+            <li><a href="{{ postsPath }}">{{ labels.posts }}</a></li>
+            {% for item in navigation|slice(0, 3) %}
+              <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
       </div>
     </footer>
   </body>
