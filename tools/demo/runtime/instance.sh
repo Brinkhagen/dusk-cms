@@ -12,7 +12,7 @@ stage() {
 
 if [[ "${1:-}" == configure ]]; then
   [[ "${DUSK_DEMO_ID:-}" =~ ^[a-f0-9]{32}$ ]]
-  [[ "${DUSK_DEMO_PROFILE:-}" =~ ^(default|horizon|studio|journal)$ ]]
+  [[ "${DUSK_DEMO_PROFILE:-}" =~ ^(default|horizon|studio|journal|empty)$ ]]
   owner="$(head -c 2049)"
   [[ ${#owner} -lt 2049 ]]
   for ((attempt=0; attempt<225; attempt++)); do
@@ -36,8 +36,10 @@ SQL
     $input["token"] = $argv[1];
     echo json_encode($input, JSON_THROW_ON_ERROR);
   ' "$token" | php /dusk/bin/complete-setup >/dev/null
-  stage site_sample
-  printf '%s' "$owner" | DUSK_DEMO_PROVISION=1 php /opt/dusk-demo/samples/seed.php "$DUSK_DEMO_PROFILE" /dusk >/dev/null
+  if [[ "$DUSK_DEMO_PROFILE" != empty ]]; then
+    stage site_sample
+    printf '%s' "$owner" | DUSK_DEMO_PROVISION=1 php /opt/dusk-demo/samples/seed.php "$DUSK_DEMO_PROFILE" /dusk >/dev/null
+  fi
   unset owner token
   php /dusk/bin/save-database-config >/dev/null
   stage database_privileges

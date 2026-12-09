@@ -1,5 +1,5 @@
 import { AdminLanguagePicker } from './AdminLanguagePicker';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy } from './copy';
 import brand from '../branding/logo.svg?no-inline';
@@ -29,6 +29,36 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [preference, setPreference] = useState(readPreference);
+  const [instant, setInstant] = useState(false);
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    void fetch('/admin/session', { cache: 'no-store', signal: request.signal })
+      .then((response) => {
+        if (response.ok && response.headers.get('X-Dusk-Demo-Instant') === 'available') setInstant(true);
+        if (response.ok && response.headers.has('X-Dusk-Demo-Expires')) setDemo(true);
+      })
+      .catch(() => undefined);
+    return () => request.abort();
+  }, []);
+
+  async function signInToDemo() {
+    setBusy(true);
+    setError(false);
+    try {
+      const response = await fetch('/demo/instant', { method: 'POST', cache: 'no-store' });
+      if (response.status === 204) {
+        location.replace('/admin');
+        return;
+      }
+    } catch {
+      // Manual authentication is still available.
+    }
+    setInstant(false);
+    setError(true);
+    setBusy(false);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -55,6 +85,7 @@ export function SignIn() {
   return (
     <main className="auth-layout">
       <div className="auth-tools">
+        {demo && <a className="control" href="/">{copy.viewWebsite}</a>}
         <AdminLanguagePicker />
         <label>
           <span className="sr-only">{copy.appearance}</span>
@@ -75,6 +106,8 @@ export function SignIn() {
           <h1 className="text-2xl font-semibold tracking-tight">{copy.signIn}</h1>
           <p className="text-sm text-muted">{copy.signInHint}</p>
         </div>
+        {instant && <button className="primary-control" type="button" disabled={busy}
+          onClick={() => void signInToDemo()}>{copy.demoInstantLogin}</button>}
         <label className="grid gap-2 text-sm font-medium">
           {copy.email}
           <input className="control w-full" type="email" name="email" autoComplete="username" required maxLength={254} />
@@ -85,7 +118,9 @@ export function SignIn() {
             autoComplete="current-password" required maxLength={1024} />
         </label>
         {error && <p role="alert" className="text-sm text-[var(--dusk-danger)]">{copy.signInFailed}</p>}
-        <button className="primary-control mt-1" disabled={busy}>{busy ? copy.signingIn : copy.signIn}</button>
+        <button className={instant ? 'control mt-1' : 'primary-control mt-1'} disabled={busy}>
+          {busy ? copy.signingIn : copy.signIn}
+        </button>
       </form>
     </main>
   );

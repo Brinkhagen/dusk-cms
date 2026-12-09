@@ -1,16 +1,28 @@
 {% extends 'layout.html.twig' %}
 {% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
-  <header class="page-intro home-editorial">
-    <h1>{{ siteAppearance.name }}</h1>
-    {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+  {% set featured = posts|filter(post => post.cover)|first %}
+  <header class="home-editorial{% if featured %} home-editorial-featured{% endif %}">
+    <div class="home-heading">
+      <h1>{{ siteAppearance.name }}</h1>
+      {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
+      {% if featured %}<a class="home-archive" href="{{ postsPath }}">{{ labels.all }} <span aria-hidden="true">↗</span></a>{% endif %}
+    </div>
+    {% if featured %}
+      <figure class="home-feature">
+        <img src="/media/{{ featured.cover.id }}" alt="{{ featured.cover.alt }}" width="{{ featured.cover.width }}"
+             height="{{ featured.cover.height }}" fetchpriority="high" decoding="async">
+        <figcaption><a href="{{ postsPath }}/{{ featured.slug }}">{{ featured.title }} <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    {% endif %}
   </header>
-  {% if posts %}
+  {% set recent = featured ? posts|filter(post => post.slug != featured.slug) : posts %}
+  {% if recent %}
     <section aria-labelledby="latest-posts">
       <h2 id="latest-posts">{{ labels.recent }}</h2>
-      {% include 'post-cards.html.twig' with {posts: posts, postsPath: postsPath} only %}
+      {% include 'post-cards.html.twig' with {posts: recent, postsPath: postsPath} only %}
     </section>
-  {% else %}
+  {% elseif not featured %}
     <p class="home-empty">{{ labels.none }}</p>
   {% endif %}
 {% endblock %}

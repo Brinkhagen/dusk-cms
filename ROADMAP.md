@@ -118,6 +118,10 @@ The same shared administration will serve normal installations and the isolated 
 The deployment uses a separate guest on the existing infrastructure and keeps `dev.duskcms.org` independent.
 The ordinary shared-hosting product has no dependency on the demo operator.
 
+### Kickstarter showcase
+
+[Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) defines the flagship showcase after the M5.5 launch. The release gate includes the bilingual flagship site, genuine browser screenshots, the empty demo, a browser-bound native sign-in and private-lease lifecycle verification. Keep legacy theme selections and existing installs functional while the single-default distribution and upgrade plans are verified.
+
 ### M6 builder and WordPress migration
 
 [#108](https://github.com/Brinkhagen/dusk-cms/issues/108) tracks the visual editor and staged WordPress migration.

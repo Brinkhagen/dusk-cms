@@ -1,5 +1,6 @@
 export const messages = {
   dashboard: 'Dashboard',
+  demoInstantLogin: 'Instant demo login',
   demoTime: 'Demo remaining',
   demoEnded: 'Demo expired',
   groupContent: 'Content',

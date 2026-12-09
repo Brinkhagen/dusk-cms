@@ -4,6 +4,7 @@ type Translations<T> = { [K in keyof T]: T[K] extends string ? string : Translat
 
 export const messages = {
   dashboard: 'Dashboard',
+  demoInstantLogin: 'Direkt zur Demo',
   demoTime: 'Demo-Restzeit',
   demoEnded: 'Demo abgelaufen',
   groupContent: 'Inhalte',

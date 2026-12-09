@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 import tempfile
 import threading
@@ -56,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
     with Gateway(str(gateway_path), DOMAIN, work) as gateway:
         def broker(message, timeout=3):
             assert message["action"] == "provision" and message["address"] == "127.0.0.1"
-            return {"id": "e" * 32, "email": "fixture@example.test",
+            return {"id": secrets.token_hex(16), "email": "fixture@example.test",
                     "password": "discardable-ingress-fixture-2027", "expires": int(time.time()) + 86400}
 
         gateway.broker = broker
@@ -76,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
                     time.sleep(.15)
             else:
                 raise RuntimeError("The private TLS ingress did not respond.")
-            assert "200 OK" in page and "DUSK CMS ausprobieren" in page
+            assert "200 OK" in page and "Mach die Website zu deiner" in page
             denied = curl(cert, url + "/de/", "--output", "/dev/null", "--write-out", "%{http_code}",
                           authenticated=False)
             assert denied == "400"
@@ -86,11 +87,11 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
                                 str(PORT), str(review), str(work / "review.key")], check=True)
             cookie = re.search(r"^Set-Cookie: ([^;]+)", page, re.MULTILINE | re.IGNORECASE)[1]
             form = re.search(r'name="form" value="([^"]+)"', page)[1]
-            data = urlencode({"profile": "horizon", "form": form})
+            data = urlencode({"profile": "default", "form": form})
             created = curl(cert, url + "/de/start", "--include", "--header", "Origin: https://demo.test",
                            "--header", "X-Dusk-Client-IP: 192.0.2.1", "--cookie", cookie, "--data", data)
-            assert "201 Created" in created and "no-store" in created.lower() and "DUSK-Anmeldung öffnen" in created
-            assert "referrer-policy: no-referrer" in created.lower()
+            assert "201 Created" in created and "no-store" in created.lower() and "Normale Anmeldung öffnen" in created
+            assert "referrer-policy: strict-origin" in created.lower()
             rejected = curl(cert, url + "/de/start", "--include", "--header", "Origin: https://demo.test",
                             "--cookie", cookie, "--data", data)
             assert "403 Forbidden" in rejected

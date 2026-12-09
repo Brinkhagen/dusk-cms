@@ -17,7 +17,7 @@ import subprocess
 import threading
 import time
 
-from leases import CapacityError, INSTANCE_ID, LeaseStore, PROFILES
+from leases import CapacityError, INSTANCE_ID, LeaseStore, PREVIEW_PROFILES
 
 log = logging.getLogger("dusk-demo")
 PREVIEW = re.compile(r"preview-(default|horizon|studio|journal)")
@@ -210,7 +210,7 @@ class Operator:
         for instance in self.store.attempts_to_remove(int(time.time())):
             self.destroy(instance)
         if self.previews and build_previews:
-            for profile in sorted(PROFILES):
+            for profile in sorted(PREVIEW_PROFILES):
                 instance = "preview-" + profile
                 if self.runtime.healthy(instance):
                     self.ready_previews.add(instance)

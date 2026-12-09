@@ -27,6 +27,8 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [DESIGN.md](D
 
 ## Roadmap execution
 
+- Maintain one featured native website in the public Kickstarter demo, with a genuine, current browser capture and a separate empty demo choice. Preserve existing theme selections and recovery until legacy upgrade and fallback behavior have been verified. Keep portal and admin evidence free of sign-in credentials. Capture light and dark screenshots at 1440, 768 and 390 CSS pixels for owner review before final Kickstarter publication.
+
 - Start from the current origin/main and use a dedicated branch for each reviewable increment. Record what worked, what is still open, and the next dependency in the roadmap or relevant development guide.
 - When the owner authorizes autonomous merging, review the complete diff and require successful results for every required and relevant check on the current PR head. Use a protected squash merge and honor unresolved review threads. Continue from the resulting main revision. If a merge is blocked, continue with independent work and preserve the blocked PR.
 - License evidence, production deployment and public releases keep their existing owner approval gates.

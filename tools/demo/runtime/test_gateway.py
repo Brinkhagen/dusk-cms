@@ -52,12 +52,12 @@ class GatewayTest(unittest.TestCase):
     def test_bilingual_portal_and_one_time_same_origin_provisioning(self):
         status, headers, body = self.request("GET", "/de/")
         self.assertEqual(status, 200)
-        self.assertIn("DUSK CMS ausprobieren", body)
-        self.assertIn("https://preview-journal.demo.test/de/", body)
+        self.assertIn("Mach die Website zu deiner", body)
+        self.assertIn("https://preview-default.demo.test/de/", body)
         cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
         self.assertTrue(cookie.startswith(PORTAL_COOKIE))
         proof = re.search(r'name="form" value="([^"]+)"', body)[1]
-        form = urlencode({"profile": "studio", "form": proof})
+        form = urlencode({"profile": "default", "form": proof})
         headers = {"Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie,
                    "X-Dusk-Client-IP": "192.0.2.3"}
         self.assertEqual(self.request("POST", "/de/start", headers={**headers, "Origin": "https://other.demo.test"},
@@ -66,11 +66,27 @@ class GatewayTest(unittest.TestCase):
         headers["Origin"] = "https://demo.test"
         status, response_headers, body = self.request("POST", "/de/start", headers=headers, body=form)
         self.assertEqual(status, 201)
-        self.assertIn("DUSK-Anmeldung öffnen", body)
+        self.assertIn("Normale Anmeldung öffnen", body)
         self.assertIn("https://" + INSTANCE + ".demo.test/admin/login", body)
+        self.assertIn('<details class="credentials"><summary>', body)
+        self.assertIn('Dashboard öffnen', body)
+        self.assertIn('Website besuchen', body)
+        self.assertNotIn("password=", body)
         self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
         self.assertEqual(self.request("POST", "/de/start", headers=headers, body=form)[0], 403)
         self.assertEqual(len(self.requests), 1)
+        reference = re.search(r'data-reference="([^"]+)"', body)[1]
+        creator = next(value.split(";", 1)[0] for _, value in response_headers
+                       if value.startswith("__Host-dusk-demo-creator="))
+        fields = urlencode({"instance": INSTANCE, "reference": reference})
+        self.assertEqual(self.request("POST", "/authorize", headers=headers, body=fields)[0], 403)
+        self.assertEqual(self.request("POST", "/authorize", headers={**headers, "Cookie": creator,
+                                      "Origin": "https://other.demo.test"}, body=fields)[0], 403)
+        status, response_headers, transfer = self.request("POST", "/authorize",
+            headers={**headers, "Cookie": creator}, body=fields)
+        self.assertEqual(status, 200)
+        self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
+        self.assertRegex(transfer, r"^[A-Za-z0-9_-]{43}$")
 
     def test_routes_fail_closed_and_preview_is_read_only(self):
         self.assertEqual(self.request("GET", "/", host="unknown.demo.test")[0], 404)
@@ -83,14 +99,14 @@ class GatewayTest(unittest.TestCase):
 
     def test_portal_images_are_local_read_only_assets(self):
         for profile in ("default", "horizon", "studio", "journal"):
-            path = f"/portal/{profile}.webp"
+            path = f"/portal/{profile}.jpg"
             status, headers, body = self.request("HEAD", path)
             self.assertEqual(status, 200)
-            self.assertEqual(dict(headers)["Content-Type"], "image/webp")
+            self.assertEqual(dict(headers)["Content-Type"], "image/jpeg")
             self.assertGreater(int(dict(headers)["Content-Length"]), 1024)
             self.assertEqual(body, "")
             self.assertEqual(self.request("POST", path)[0], 404)
-        self.assertEqual(self.request("HEAD", "/portal/unlisted.webp")[0], 404)
+        self.assertEqual(self.request("HEAD", "/portal/unlisted.jpg")[0], 404)
         self.assertEqual(self.requests, [])
 
     def test_upstream_disconnect_returns_a_bounded_gateway_error(self):
@@ -129,7 +145,7 @@ class GatewayTest(unittest.TestCase):
                     client.request("GET", "/", headers={"Host": DOMAIN})
                     with client.getresponse() as response:
                         self.assertEqual(response.status, 200)
-                        self.assertIn(b"Explore DUSK CMS", response.read())
+                        self.assertIn(b"Make the website yours", response.read())
                     break
                 except OSError:
                     self.assertIsNone(process.poll())

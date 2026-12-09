@@ -65,10 +65,11 @@ export function Dashboard({ owner }: { owner: boolean }) {
   const cards = [
     { label: copy.publishedPages, value: status?.counts ? numeric.format(status.counts.pages) : copy.valueUnavailable, path: 'pages' },
     { label: copy.publishedPosts, value: status?.counts ? numeric.format(status.counts.posts) : copy.valueUnavailable, path: 'posts' },
-    { label: copy.siteStatus, value: statusValue },
+    { label: copy.siteStatus, value: statusValue, tone: status?.online ? 'ok' : 'neutral' },
     ...(owner ? [
       { label: copy.securityStatus, value: status?.checks
-        ? Object.values(status.checks).every(Boolean) ? copy.checksPassed : copy.checkSite : copy.valueUnavailable, path: 'security' },
+        ? Object.values(status.checks).every(Boolean) ? copy.checksPassed : copy.checkSite : copy.valueUnavailable, path: 'security',
+      tone: status?.checks ? Object.values(status.checks).every(Boolean) ? 'ok' : 'attention' : 'neutral' },
       { label: copy.backupLatest, value: recentDate && Number.isFinite(recentDate.getTime())
         ? days.format(recentDate) : status?.backups ? copy.noBackup : copy.valueUnavailable, path: 'backups' },
       { label: copy.navPerformance, value: status?.performance?.options.renderCache ? copy.performanceCache
@@ -80,9 +81,9 @@ export function Dashboard({ owner }: { owner: boolean }) {
 
   return <section aria-label={copy.dashboard} aria-busy={!status}>
     {!status ? <p role="status">{copy.loadingOverview}</p> : <dl className="dashboard-cards">
-      {cards.map(({ label, value, path }) => <div key={label} className="dashboard-card">
+      {cards.map(({ label, value, path, tone }) => <div key={label} className="dashboard-card">
         <dt>{path ? <a href={`#/${path}`}>{label}</a> : label}</dt>
-        <dd>{value}</dd>
+        <dd>{tone ? <span className="dashboard-status" data-tone={tone}>{value}</span> : value}</dd>
       </div>)}
     </dl>}
     {owner && status && <section className="dashboard-card mt-6">

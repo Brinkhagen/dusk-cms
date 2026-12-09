@@ -10,7 +10,8 @@ import re
 import secrets
 import sqlite3
 
-PROFILES = frozenset(("default", "horizon", "studio", "journal"))
+PREVIEW_PROFILES = frozenset(("default", "horizon", "studio", "journal"))
+PROFILES = PREVIEW_PROFILES | {"empty"}
 LEASE_SECONDS = 24 * 60 * 60
 PROVISION_SECONDS = 180
 REQUEST_WINDOW_SECONDS = 60 * 60

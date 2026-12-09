@@ -10,6 +10,7 @@ import sys
 import time
 from urllib.parse import urlencode
 
+from demo_access import COOKIE as ACCESS_COOKIE
 from gateway import UnixHTTPConnection
 
 gateway, state, run = [Path(argument) for argument in sys.argv[1:]]
@@ -33,7 +34,7 @@ def request(host, path, *, method="GET", headers=None, data=None, timeout=135):
 
 def start(profile, address):
     status, headers, body = request(domain, "/de/")
-    check(status == 200 and b"Private Demo starten" in body, "The German entry page did not load.")
+    check(status == 200 and b"Interaktive Demo starten" in body, "The German entry page did not load.")
     cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
     proof = re.search(rb'name="form" value="([^"]+)"', body)[1].decode()
     data = urlencode({"profile": profile, "form": proof})
@@ -44,7 +45,16 @@ def start(profile, address):
     check(status == 201 and dict(headers)["Cache-Control"] == "no-store", "Demo issuance failed.")
     host = re.search(rb'https://([a-f0-9]{32}\.demo\.test)/admin/login', body)[1].decode()
     email, password = [value.decode() for value in re.findall(rb'<code>([^<>]+)</code>', body)]
-    return host, email, password
+    creator = next(value.split(";", 1)[0] for _, value in headers
+                   if value.startswith("__Host-dusk-demo-creator="))
+    reference = re.search(rb'data-reference="([^"]+)"', body)[1].decode()
+    data = urlencode({"instance": host.split(".", 1)[0], "reference": reference})
+    origin = {"Origin": "https://" + domain, "Content-Type": "application/x-www-form-urlencoded"}
+    check(request(domain, "/authorize", method="POST", headers=origin, data=data)[0] == 403,
+          "The ready-page reference alone could authorize another browser.")
+    status, _, transfer = request(domain, "/authorize", method="POST", headers={**origin, "Cookie": creator}, data=data)
+    check(status == 200 and re.fullmatch(rb"[A-Za-z0-9_-]{43}", transfer), "The originating browser could not authorize.")
+    return host, email, password, transfer.decode()
 
 
 def sign_in(host, email, password):
@@ -99,20 +109,54 @@ for theme, title in (
         raise RuntimeError("A native example site did not become available.")
     check(request(hostname, "/admin/login")[0] == 404, "The public example exposed its administration.")
 
-first, email, password = start("horizon", "192.0.2.2")
-second, _, _ = start("journal", "192.0.3.2")
+first, email, password, handoff = start("default", "192.0.2.2")
+second, _, _, second_handoff = start("default", "192.0.3.2")
 check(first != second, "Instances reused an address.")
 check_limits(first)
 check_limits(second)
-check(b"Alder Landscape" in request(first, "/")[2], "The first instance has the wrong site.")
-check(b"Quayline" in request(second, "/")[2], "The second instance has the wrong site.")
+check(b"The Common Room" in request(first, "/")[2], "The first instance has the wrong site.")
+check(b"The Common Room" in request(second, "/")[2], "The second instance has the wrong site.")
 check(request(first, "/setup")[0] == 404, "The installer was reachable.")
 check(request(first, "/admin/backups")[0] == 403, "The vault did not enforce owner authentication.")
 check(request(first, "/jobs/site-backup", method="POST")[0] == 403,
       "The scheduler accepted a request without its credential.")
 
-cookie = sign_in(first, email, password)
+login_origin = {"Origin": "https://" + domain, "Content-Type": "application/x-www-form-urlencoded"}
+handoff_form = urlencode({"grant": handoff, "destination": "website", "locale": "de"})
+check(request(second, "/demo/handoff", method="POST", headers=login_origin, data=handoff_form)[0] == 403,
+      "A handoff crossed the instance boundary.")
+check(request(first, "/demo/handoff", method="POST", headers={**login_origin, "Origin": "https://other.demo.test"},
+              data=handoff_form)[0] == 403, "The handoff accepted an untrusted browser origin.")
+status, headers, _ = request(first, "/demo/handoff", method="POST", headers=login_origin, data=handoff_form)
+check(status == 303 and dict(headers).get("Location") == "/de/", "The handoff did not open the personal website.")
+grant_cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+check(grant_cookie.startswith(ACCESS_COOKIE + "="), "The handoff did not set a private browser cookie.")
+check(request(first, "/demo/handoff", method="POST", headers=login_origin, data=handoff_form)[0] == 403,
+      "A second browser could reuse the handoff.")
+check(dict(request(first, "/admin/session", headers={"Cookie": grant_cookie})[1]).get("X-Dusk-Demo-Instant") == "available",
+      "The tenant login did not receive the instant-login state.")
+check("X-Dusk-Demo-Instant" not in dict(request(first, "/admin/session")[1]),
+      "An anonymous visitor received instant access to an existing instance.")
+instant_origin = {"Origin": "https://" + first, "Cookie": grant_cookie}
+status, headers, _ = request(first, "/demo/instant", method="POST", headers=instant_origin)
+check(status == 204, "The browser handoff could not sign in through the native session boundary.")
+cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+check(request(first, "/demo/instant", method="POST", headers=instant_origin)[0] == 403,
+      "The instant-login grant was reusable.")
 current = {"Cookie": cookie}
+
+# The secondary action opens the other personal dashboard without revealing a password.
+status, headers, _ = request(second, "/demo/handoff", method="POST", headers=login_origin,
+    data=urlencode({"grant": second_handoff, "destination": "dashboard", "locale": "en"}))
+check(status == 303 and dict(headers).get("Location") == "/admin/login", "The dashboard action did not open the normal sign-in.")
+check(not any(value.startswith("__Host-DuskAdmin=") for _, value in headers), "The dashboard action signed in implicitly.")
+second_grant = dict(headers)["Set-Cookie"].split(";", 1)[0]
+status, headers, _ = request(second, "/demo/instant", method="POST",
+    headers={"Origin": "https://" + second, "Cookie": second_grant})
+check(status == 204, "Explicit instant login failed for the second browser.")
+second_cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+check(request(second, "/admin", headers={"Cookie": second_cookie})[0] == 200,
+      "The dashboard shortcut did not create an authenticated session.")
 check(request(first, "/admin", headers=current)[0] == 200, "The normal owner dashboard is not reachable.")
 session_status, session_headers, _ = request(first, "/admin/session", headers=current)
 deadline = dict(session_headers).get("X-Dusk-Demo-Expires", "")
@@ -157,7 +201,7 @@ check(status == 204, "The demo owner could not mutate the real site.")
 check(b"Isolated editing fixture" in request(first, "/")[2], "Native edits were not published in the first instance.")
 check(b"Isolated editing fixture" not in request(second, "/")[2], "A second instance received foreign content.")
 status, _, _ = backup_action({"action": "restore", "id": backup_id, "email": email, "password": password})
-check(status == 200 and b"Alder Landscape" in request(first, "/")[2], "The demo owner could not restore the site.")
+check(status == 200 and b"The Common Room" in request(first, "/")[2], "The demo owner could not restore the site.")
 status, _, activity = request(first, "/admin/security/activity", headers=current)
 check(status == 200 and any(event["type"] == "backup.site_restored" for event in json.loads(activity)["events"]),
       "The security dashboard did not record the actual restore.")
@@ -177,4 +221,9 @@ while dir_path.exists() and time.monotonic() < until:
     time.sleep(1)
 check(not dir_path.exists(), "The expiry worker did not reclaim the instance socket.")
 check(request(second, "/")[0] == 200, "Removing one instance affected a different visitor.")
-print("Native DE/EN preview, normal login, owner-only apps, isolated edits and expiry verified.")
+empty, empty_email, empty_password, _ = start("empty", "192.0.4.2")
+empty_cookie = sign_in(empty, empty_email, empty_password)
+status, _, overview = request(empty, "/admin/overview", headers={"Cookie": empty_cookie})
+check(status == 200 and json.loads(overview) == {"pages": 0, "posts": 0}, "The empty demo included sample content.")
+check(b"The Common Room" not in request(empty, "/")[2], "The empty demo used sample branding.")
+print("Native previews, one-time and normal login, empty setup, isolated edits and expiry verified.")

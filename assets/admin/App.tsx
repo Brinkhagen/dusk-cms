@@ -206,7 +206,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             {expires !== undefined && <DemoClock expires={expires} />}
-            <a className="control" href="/" target="_blank" rel="noopener">{copy.viewWebsite}</a>
+            <a className={route === 'dashboard' ? 'primary-control' : 'control'} href="/" target="_blank" rel="noopener">{copy.viewWebsite}</a>
             <PreferenceMenu label={copy.quickActions} summary={<Icon path="M12 4v16M4 12h16" />}>
               <a className="menu-link" href="#/pages">{copy.managePages}</a>
               <a className="menu-link" href="#/posts">{copy.managePosts}</a>

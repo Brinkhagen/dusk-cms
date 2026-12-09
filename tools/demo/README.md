@@ -1,5 +1,7 @@
 # Bilingual DUSK samples
 
+The Kickstarter portal features The Common Room and offers a separate empty site. Legacy sample definitions remain available to the isolated operator and existing preview routes. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease.
+
 The optional sample profiles use the same bundled themes and publishing code as the standard
 installation. Each profile includes three standalone pages, four published posts, paired English
 and German revisions, a working native menu, localized alternative text, three local photographs
@@ -109,3 +111,15 @@ credentials out of band. The demo administration displays the operator's real ex
 and blocks the bundled trusted-PHP and reviewed PHP approval surfaces on both API and screen.
 Restricted declarative packages use the usual native validation and lifecycle. Keep the review
 certificate requirement active until the owner explicitly approves the launch.
+
+The portal offers the four native example profiles and an empty installation. Its thumbnail files
+are first-party captures of the actual public previews at 1120 × 720, with no external requests.
+The host gateway must have access to the repository's original logo and shared appearance tokens.
+
+After issuance, the portal sends a short-lived handoff in an HTTPS form body to the exact leased
+instance. The gateway binds it to a host-only HttpOnly cookie and removes that cookie before
+forwarding tenant traffic. A matching browser can consume the grant once. The gateway then uses
+the native DUSK login endpoint to obtain an ordinary authenticated session, including its normal
+CSRF check, session rotation and audit trail. The grant expires within five minutes and is discarded
+on gateway restart. The manual credentials are shown only on request in the issuance response.
+Neither passwords nor grants travel in URLs. The security boundary is independent of the portal UI.

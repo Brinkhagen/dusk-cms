@@ -30,6 +30,7 @@
   <body data-standard-theme="{{ standardTheme }}" data-appearance="{{ siteAppearance.mode }}" data-palette="{{ siteAppearance.palette }}"
         data-layout="{{ siteAppearance.layout }}"{% if themeProfile %} data-theme-profile="{{ themeProfile }}"{% endif %}>
     <a class="skip" href="#content">{{ labels.skip }}</a>
+    {% if demoWebsite %}<div class="demo-navigation"><a href="/admin">{{ demoDashboard }}</a></div>{% endif %}
     <header class="masthead">
       <div class="masthead-inner">
         <a class="wordmark" href="{{ homePath }}">

@@ -94,6 +94,37 @@ body[data-theme-profile="harbor"] {
 
 .home-empty { color: var(--muted); max-inline-size: 60ch; }
 
+[data-standard-theme="brinkhagen.default"][data-palette="ink"]:not([data-theme-profile]) {
+  --page: light-dark(#f8f6ef, #191b18);
+  --surface: light-dark(#fffdf7, #20231f);
+  --text: light-dark(#252820, #f1eee5);
+  --muted: light-dark(#565a4c, #c0c3b4);
+  --accent: light-dark(#37563f, #a5c9a6);
+  --rule: light-dark(#d5d9cd, #474e43);
+}
+[data-standard-theme="brinkhagen.default"] .home-editorial {
+  padding-block-end: clamp(2.4rem, 8vw, 6rem);
+  border-block-end: 1px solid var(--rule);
+}
+[data-standard-theme="brinkhagen.default"] .home-editorial-featured {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+.home-heading h1 { font-weight: 400; font-size: clamp(3rem, 7.7vw, 7.3rem); line-height: .96; }
+.home-heading p { max-inline-size: 38ch; margin-block: 1.25rem 1.1rem; color: var(--muted); }
+.home-archive, .home-feature a { display: inline-flex; align-items: center; gap: .55rem; min-block-size: 2.75rem; text-underline-offset: .3em; }
+.home-feature { margin: 0; min-inline-size: 0; }
+.home-feature img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; display: block; }
+.home-feature figcaption { text-align: end; font-size: .9rem; }
+[data-standard-theme="brinkhagen.default"] .post-card { border-radius: 0; border-width: 1px 0 0; background: transparent; }
+[data-standard-theme="brinkhagen.default"] .post-card a { padding-inline: 0; font-weight: 400; }
+[data-standard-theme="brinkhagen.default"] .story-cover img { border-radius: 0; }
+@media (max-width: 48rem) {
+  [data-standard-theme="brinkhagen.default"] .home-editorial-featured { grid-template-columns: 1fr; }
+}
+
 .mobile-navigation { display: none; }
 
 @media (max-width: 46rem) {
@@ -111,4 +142,15 @@ body[data-theme-profile="harbor"] {
   .mobile-navigation summary:focus-visible { outline: 2px solid var(--accent); outline-offset: .15rem; }
   .mobile-navigation-links ul { flex-direction: column; padding: .35rem .5rem; }
   .mobile-navigation-links li { min-width: 0; }
+}
+
+.demo-navigation { display: flex; justify-content: end; padding: .4rem max(1rem, calc((100% - 72rem) / 2)); }
+.demo-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: .75rem;
+  border: 1px solid currentColor;
+  border-radius: .4rem;
+  font-weight: 650;
 }

@@ -100,6 +100,10 @@ Use local assets, stable layouts, efficient list rendering and server-side pagin
 
 ## 8. Acceptance criteria
 
+The Kickstarter showcase uses one native flagship website, DUSK Default 2027, with The Common Room as its bilingual editorial sample. The portal presents a current capture of the website with distinct links to the read-only preview and the private demo. A fresh installation is a separate choice. The site's photography, typography and color system are independent of the DUSK administration styling.
+
+Portal visual review covers light, dark and system preferences. Review the portal, example home, archive, article, confirmation, native sign-in and dashboard at 1440, 768 and 390 CSS pixels. Use actual browser screenshots from a disposable instance and keep credentials hidden. The owner reviews the captures before the Kickstarter presentation is finalized.
+
 Before a screen or native UI component is considered complete:
 
 - Both light and dark themes work; System follows OS changes and preferences survive reload.

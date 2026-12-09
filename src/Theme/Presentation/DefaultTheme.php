@@ -75,6 +75,10 @@ final readonly class DefaultTheme
             $profileStylesheet = null;
             $profileView = null;
         }
+        $demo = getenv('DUSK_DEMO_ID', true);
+        $publicOrigin = getenv('DUSK_PUBLIC_ORIGIN', true);
+        $demoWebsite = is_string($demo) && preg_match('/\A[a-f0-9]{32}\z/', $demo) === 1
+            && is_string($publicOrigin) && str_starts_with($publicOrigin, 'https://' . $demo . '.');
         $appearance = $this->extensions->publicAppearance();
         $metadata = $data['metadata'] ?? null;
         $index = is_array($metadata) && ($metadata['index'] ?? false) === true;
@@ -98,6 +102,8 @@ final readonly class DefaultTheme
                 ? $this->reviewedExtensions->credits() : [],
             'draftMediaPath' => $draftPreview ? '/admin/media/' : '/media/',
             'draftPreview' => $draftPreview,
+            'demoWebsite' => $demoWebsite && !$draftPreview && $preview === null && $status === 200,
+            'demoDashboard' => $language === ContentLanguage::German ? 'Dashboard öffnen' : 'Open dashboard',
         ] + $data;
         $template = $status === 200 ? ($profileView ?? $manifest->template($view)) : 'error.html.twig';
         $render = static fn (): string => $twig->render($template, $context);
