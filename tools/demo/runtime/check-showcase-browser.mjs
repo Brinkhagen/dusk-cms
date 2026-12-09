@@ -88,8 +88,9 @@ try {
   await page.waitForURL(loginURL);
   const instant = page.getByRole('button', { name: /instant demo login/i });
   await instant.waitFor();
-  const adminMode = mode => page.getByLabel('Appearance', { exact: true }).selectOption(mode);
-  assert.equal(await page.getByLabel('Appearance', { exact: true }).inputValue(), 'light');
+  const adminAppearance = page.locator('select:has(option[value="system"])');
+  const adminMode = mode => adminAppearance.selectOption(mode);
+  assert.equal(await adminAppearance.inputValue(), 'light');
   await captureVariants(page, 'sign-in', adminMode);
   await instant.click();
   await page.waitForURL(new URL('/admin', loginURL).href);
