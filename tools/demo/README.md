@@ -1,8 +1,9 @@
 # Bilingual DUSK samples
 
 The optional sample profiles use the same bundled themes and publishing code as the standard
-installation. Each profile includes two standalone pages, three published posts, paired English
-and German revisions, a working native menu, localized alternative text and two local photographs.
+installation. Each profile includes three standalone pages, four published posts, paired English
+and German revisions, a working native menu, localized alternative text, three local photographs
+and a native site logo.
 
 | Profile | Fictional site |
 | --- | --- |
@@ -16,11 +17,12 @@ and German revisions, a working native menu, localized alternative text and two 
 Generate an optional ZIP in a development checkout using
 `php tools/demo/export-sample.php default dist/dusk-sample-default.zip`.
 Other profile keys are `horizon`, `studio` and `journal`. The output contains regular DUSK transfer
-JSON and image data for each document. Open **Native content transfer** under the corresponding
+JSON and image data for each document, plus the optional `branding/logo.webp`. Open **Native content transfer** under the corresponding
 Pages or Posts admin section, choose the content language and import each selected JSON as a
 draft. Review the text and search settings before publishing. The ordinary import creates an
 independent document. To link translations on a standard site, use DUSK's **Add translation**
-workflow. Menu and website appearance remain choices of the installation owner.
+workflow. Upload the logo to the Media Library and select it under **Website appearance**. The installation owner
+chooses the navigation and appearance.
 
 The standard developer ZIP does not ship these seed files and starts without sample content.
 
@@ -95,3 +97,9 @@ certificate and wildcard routing, ingress timeouts and rate limits, container an
 reboot recovery and operator off switch on the dedicated demo host. Stopping ingress immediately
 withdraws the portal and all tenant access. Keep the operator running while it reclaims expired
 instances. No public activation is authorized by this repository or its tests.
+
+The staging ingress requires a client certificate from the private review CA. Distribute reviewer
+credentials out of band. The demo administration displays the operator's real expiry deadline
+and blocks the bundled trusted-PHP and reviewed PHP approval surfaces on both API and screen.
+Restricted declarative packages use the usual native validation and lifecycle. Keep the review
+certificate requirement active until the owner explicitly approves the launch.

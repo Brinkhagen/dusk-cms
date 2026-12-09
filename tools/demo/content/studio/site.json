@@ -8,6 +8,10 @@
     "blue-cover": {
       "en": "Embossed blue paper next to cream offcuts and olive ink proofs",
       "de": "Geprägtes blaues Papier neben cremefarbenen Resten und olivgrünen Andrucken"
+    },
+    "blue-edition": {
+      "en": "Blind-embossed blue catalogues fan out across archival paper",
+      "de": "Blindgeprägte blaue Kataloge liegen fächerförmig auf Archivpapier"
     }
   },
   "documents": [
@@ -48,6 +52,26 @@
         "lead": "Wir beginnen mit Material, das du bereits verwendest. Bring eine Publikation, ein schwer lesbares Schild oder eine unübersichtliche E-Mail mit und zeig uns ein gutes Beispiel aus einem anderen Zusammenhang.",
         "heading": "Was du am Ende übernehmen kannst",
         "detail": "Zu jedem Projekt gehören Produktionsdaten, barrierearme Textstile und Hinweise für weitere Formate. Wir gehen sie mit den Menschen durch, die damit weiterarbeiten. Bei Büchern und Ausstellungen prüfen wir auch die typografische Hierarchie und stimmen Papier und Verarbeitung mit der Druckerei ab.",
+        "topic": ""
+      }
+    },
+    {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "production",
+        "title": "From artwork to production",
+        "lead": "A guide to the files, proofs and decisions that move a design into production.",
+        "heading": "Approve the physical proof",
+        "detail": "We share production-ready artwork, a sheet of dimensions and a list of materials. Review the proof in the light where the work will be seen. Then confirm colour, scale and finish before a printer starts the edition.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "produktion",
+        "title": "Vom Entwurf zur Produktion",
+        "lead": "Ein Leitfaden zu den Dateien, Andrucken und Entscheidungen auf dem Weg in die Produktion.",
+        "heading": "Den Andruck prüfen",
+        "detail": "Wir liefern Reinzeichnung, Formatübersicht und Materialliste. Prüfe den Andruck bei dem Licht, in dem das Ergebnis später zu sehen ist. Gib Farbe, Maßstab und Oberfläche frei, bevor die Druckerei die Auflage startet.",
         "topic": ""
       }
     },
@@ -109,6 +133,26 @@
         "heading": "Ein System, das in einen Karton passt",
         "detail": "Die Form lässt sich aus handelsüblichem Papier falten und flach verpacken. Wir prüften die Schilder aus dem späteren Leseabstand und wählten Farben, die auch im einfachen Druck funktionieren. Jeder Ausstellungsort kann eigene Termine und Wegweiser ergänzen.",
         "topic": "identitaet"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "blue-edition",
+      "en": {
+        "slug": "edition-in-blue",
+        "title": "An edition built around one blue",
+        "lead": "A small exhibition catalogue uses deep blue ink, generous margins and embossed type to make room for the work.",
+        "heading": "Let the paper supply the second colour",
+        "detail": "The design uses one ink to distinguish a title, a sequence number and the artist notes. A blind emboss on the cover keeps the credit readable by touch. We compared three stocks and chose the one whose fibres still held small type.",
+        "topic": "projects"
+      },
+      "de": {
+        "slug": "edition-in-blau",
+        "title": "Eine Edition in einem einzigen Blau",
+        "lead": "Ein kleiner Ausstellungskatalog lässt den Arbeiten mit tiefblauer Druckfarbe, breiten Rändern und geprägter Schrift Raum.",
+        "heading": "Das Papier liefert die zweite Farbe",
+        "detail": "Titel, Reihenfolge und Notizen der Kunstschaffenden sind in derselben Farbe gedruckt. Auf dem Umschlag lässt sich der Name als Blindprägung ertasten. Von drei Papieren wählten wir das, auf dem kleine Schrift am klarsten stand.",
+        "topic": "projekte"
       }
     }
   ]

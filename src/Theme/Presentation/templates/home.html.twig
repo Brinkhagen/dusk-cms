@@ -2,7 +2,7 @@
 {% block title %}{{ labels.home }}{% endblock %}
 {% block main %}
   <header class="page-intro home-editorial">
-    <h1>{{ labels.home }}</h1>
+    <h1>{{ siteAppearance.name }}</h1>
     {% if siteAppearance.tagline %}<p>{{ siteAppearance.tagline }}</p>{% endif %}
   </header>
   {% if posts %}

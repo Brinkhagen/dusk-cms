@@ -46,6 +46,20 @@ class LeaseTest(unittest.TestCase):
         self.store.released(expired.id)
         self.assertNotEqual(self.store.reserve("horizon", "192.0.2.1", timestamp).id, spare.id)
 
+    def test_operator_restart_preserves_live_leases_and_pending_reclamation(self):
+        live = self.store.reserve("studio", "192.0.2.1", 10)
+        abandoned = self.store.reserve("journal", "192.0.3.1", 10)
+        issued = self.store.issue(live.id, 20)
+        self.assertTrue(self.store.claim_removal(abandoned.id, 25, abandon=True))
+        reopened = LeaseStore(Path(self.temporary.name) / "demo.sqlite", bytes(32), capacity=2)
+        self.assertEqual(reopened.resolve(live.id, 30), issued)
+        self.assertIsNone(reopened.resolve(abandoned.id, 30))
+        self.assertEqual(reopened.attempts_to_remove(30), [abandoned.id])
+        with self.assertRaises(CapacityError):
+            reopened.reserve("horizon", "192.0.4.1", 30)
+        reopened.released(abandoned.id)
+        self.assertIsNotNone(reopened.reserve("horizon", "192.0.4.1", 30))
+
     def test_network_budget_counts_failed_attempts_and_merges_mapped_addresses(self):
         now = 70
         for address in ("192.0.2.1", "::ffff:192.0.2.2", "192.0.2.3"):

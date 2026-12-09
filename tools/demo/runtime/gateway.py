@@ -34,6 +34,12 @@ HOP_HEADERS = {"connection", "transfer-encoding", "keep-alive", "proxy-authentic
                "te", "trailer", "upgrade", "proxy-connection", "expect"}
 PORTAL_COOKIE = "__Host-dusk-demo-form"
 THEME_NAMES = {"default": "DUSK Default 2027", "horizon": "DUSK Horizon", "studio": "DUSK Studio", "journal": "DUSK Journal"}
+PORTAL_PHOTOS = {
+    "/portal/default.webp": "default/reading-room.webp",
+    "/portal/horizon.webp": "horizon/pavilion.webp",
+    "/portal/studio.webp": "studio/folded-paper.webp",
+    "/portal/journal.webp": "journal/waterfront.webp",
+}
 COPY = {
     "en": {
         "title": "Explore DUSK CMS", "message": "Browse the four example websites or start your own 24-hour demo.",
@@ -203,6 +209,10 @@ class RequestHandler(BaseHTTPRequestHandler):
             css = Path(__file__).with_name("portal.css").read_bytes()
             self.reply(200, css, [("Content-Type", "text/css; charset=utf-8")])
             return
+        if self.command in ("GET", "HEAD") and path in PORTAL_PHOTOS:
+            photo = Path(__file__).resolve().parents[1] / "content" / PORTAL_PHOTOS[path]
+            self.reply(200, photo.read_bytes(), [("Content-Type", "image/webp")])
+            return
         if self.command in ("GET", "HEAD") and path == landing:
             value = secrets.token_urlsafe(24)
             expiry = int(time.time()) + 600
@@ -213,13 +223,15 @@ class RequestHandler(BaseHTTPRequestHandler):
                 site = self.copy[key]
                 preview_label = escape(f"{self.copy['preview']} · {site}")
                 start_label = escape(f"{self.copy['start']} · {site}")
-                cards.append(f"<article><p>{escape(name)}</p><h2>{escape(self.copy[key])}</h2>"
+                cards.append(f'<article><img src="/portal/{key}.webp" width="1440" height="960" alt="">'
+                             f'<div class="profile-content"><p>{escape(name)}</p><h2>{escape(site)}</h2>'
+                             f'<div class="profile-actions">'
                              f'<a href="{link}" aria-label="{preview_label}">{escape(self.copy["preview"])}</a>'
                              f'<form method="post" action="{landing}start">'
                              f'<input type="hidden" name="profile" value="{key}">'
                              f'<input type="hidden" name="form" value="{token}">'
                              f'<button type="submit" aria-label="{start_label}">'
-                             f'{escape(self.copy["start"])}</button></form></article>')
+                             f'{escape(self.copy["start"])}</button></form></div></div></article>')
             content = (f"<p>{escape(self.copy['message'])}</p>"
                        f"<p>{escape(self.copy['rules'])}</p><div class=\"profiles\">{''.join(cards)}</div>")
             self.page(200, self.copy["title"], content, [("Set-Cookie",
@@ -315,7 +327,8 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.message(502, "unavailable")
                 return
             excluded = HOP_HEADERS | {"server", "date", "content-length", "referrer-policy", "x-robots-tag",
-                                      "cache-control", "x-content-type-options", "strict-transport-security"}
+                                      "cache-control", "x-content-type-options", "strict-transport-security",
+                                      "x-dusk-demo-expires"}
             excluded.update(name.strip().lower() for name in response.getheader("Connection", "").split(","))
             response_headers = []
             for key, value in response.getheaders():
@@ -332,6 +345,8 @@ class RequestHandler(BaseHTTPRequestHandler):
             if expiry is not None and expiry <= int(time.time()):
                 self.message(410, "expired")
                 return
+            if expiry is not None and self.command == "GET" and urlsplit(self.path).path == "/admin/session":
+                response_headers.append(("X-Dusk-Demo-Expires", str(expiry)))
             content_length = response.getheader("Content-Length") if self.command == "HEAD" else None
             self.reply(response.status, body, response_headers, content_length)
         finally:
@@ -351,7 +366,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             f'{escape(self.copy["language"])}</a></header><main><h1>{escape(title)}</h1>{content}</main></body></html>'
         )
         self.reply(status, markup.encode(), [("Content-Type", "text/html; charset=utf-8"),
-            ("Content-Security-Policy", f"default-src 'none'; style-src {home}; form-action 'self'; "
+            ("Content-Security-Policy", f"default-src 'none'; style-src {home}; img-src 'self'; form-action 'self'; "
                                        "base-uri 'none'; frame-ancestors 'none'"), *headers])
 
     def reply(self, status, body, headers, content_length=None):

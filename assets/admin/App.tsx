@@ -18,6 +18,7 @@ import { ChangePassword, SignOut } from './access';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Dashboard } from './Dashboard';
+import { DemoClock } from './DemoClock';
 import { PreferenceMenu } from './PreferenceMenu';
 import brand from '../branding/logo.svg?no-inline';
 import { applyPreference, parsePreference, preferences, savePreference } from './appearance';
@@ -79,8 +80,8 @@ function Navigation({ active, owner, compact, onNavigate }: {
   })}</nav>;
 }
 
-function ScreenView({ screen, owner, canChange, onChanged }: {
-  screen: Screen; owner: boolean; canChange: (form: HTMLFormElement) => boolean; onChanged: () => void;
+function ScreenView({ screen, owner, demo, canChange, onChanged }: {
+  screen: Screen; owner: boolean; demo: boolean; canChange: (form: HTMLFormElement) => boolean; onChanged: () => void;
 }): ReactNode {
   switch (screen) {
     case 'dashboard': return <Dashboard owner={owner} />;
@@ -90,7 +91,7 @@ function ScreenView({ screen, owner, canChange, onChanged }: {
     case 'menus': return <SiteNavigation />;
     case 'themes': return <StandardThemes />;
     case 'appearance': return <SiteIdentity />;
-    case 'apps': return <><ReadingTimeSettings /><ExtensionPackages /><TrustedReferenceSettings /><ReviewedPhpSettings /></>;
+    case 'apps': return <><ReadingTimeSettings /><ExtensionPackages />{!demo && <><TrustedReferenceSettings /><ReviewedPhpSettings /></>}</>;
     case 'security': return <><SecurityStatus /><SecurityActivity /></>;
     case 'performance': return <PerformanceSettings />;
     case 'backups': return <Backups />;
@@ -113,6 +114,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
   const [compact, setCompact] = useState(false);
   const [route, setRoute] = useState(currentRoute);
   const [visited, setVisited] = useState<Screen[]>([route]);
+  const [expires, setExpires] = useState<number>();
   const [role, setRole] = useState<'owner' | 'administrator' | null>();
   const drawer = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -128,6 +130,8 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
         const response = await fetch('/admin/session', { cache: 'no-store', signal: source.signal });
         if (!response.ok) throw new Error();
         const data = await response.json() as { identity?: { role?: string } };
+        const deadline = response.headers.get('X-Dusk-Demo-Expires');
+        if (deadline && /^\d{1,10}$/.test(deadline)) setExpires(Number(deadline));
         const value = data.identity?.role;
         setRole(value === 'owner' || value === 'administrator' ? value : null);
       } catch {
@@ -201,6 +205,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
             <span className="text-sm font-semibold">{copy.administration}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            {expires !== undefined && <DemoClock expires={expires} />}
             <a className="control" href="/" target="_blank" rel="noopener">{copy.viewWebsite}</a>
             <PreferenceMenu label={copy.quickActions} summary={<Icon path="M12 4v16M4 12h16" />}>
               <a className="menu-link" href="#/pages">{copy.managePages}</a>
@@ -236,7 +241,7 @@ export function App({ initialPreference }: { initialPreference: Preference }) {
           {role && visited.filter((id) => (id !== 'dashboard' || id === route)
             && !links.some((link) => link.id === id && ownerOnly(link) && !owner))
             .map((id) => <div key={id} data-admin-screen={id} hidden={id !== route}>
-              <ScreenView screen={id} owner={owner} canChange={canLeave} onChanged={() => { leaving.current = true; }} />
+              <ScreenView screen={id} owner={owner} demo={expires !== undefined} canChange={canLeave} onChanged={() => { leaving.current = true; }} />
             </div>)}
         </main>
       </div>
