@@ -1,6 +1,6 @@
 # Bilingual DUSK samples
 
-The Kickstarter portal features the native bilingual DUSK product website. It also offers a separate empty site. The review candidate provisions only the DUSK product site and an empty installation. The former FORMA, Common Room and older read-only demo environments are retired by the candidate operator. Compatibility samples and existing installation theme IDs remain available for upgrade and recovery tests. Personal leases already in progress keep their stored deadlines. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease. A separate two-hour host-only portal cookie lets the same browser resume its existing instance after a return visit or gateway restart. The operator stores only a keyed fingerprint of that cookie. A resume click refreshes the idle deadline and opens the existing site or native dashboard. Active native sign-in survives closing the browser for the remaining lease, subject to normal DUSK session revocation and expiry. The resume cookie does not authenticate the dashboard. Keep the optional sign-in details if you intend to sign in again after ending your session.
+The [public demo portal](https://demo.duskcms.org/) offers a populated bilingual DUSK product website and a separate empty site. Compatibility samples and existing installation theme IDs remain available for upgrade and recovery tests. Personal leases already in progress keep their stored deadlines. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease. A separate two-hour host-only portal cookie lets the same browser resume its existing instance after a return visit or gateway restart. The operator stores only a keyed fingerprint of that cookie. A resume click refreshes the idle deadline and opens the existing site or native dashboard. Active native sign-in survives closing the browser for the remaining lease, subject to normal DUSK session revocation and expiry. The resume cookie does not authenticate the dashboard. Keep the optional sign-in details if you intend to sign in again after ending your session.
 
 To configure a Business showcase, select the layout in Default 2027 and order the published pages in Menus. The first page supplies the introductory text, its first heading supplies the homepage headline and its first image supplies the hero. The second page supplies the capability section using heading and paragraph blocks. Posts in the `work` category appear as projects, and the other posts appear in the journal section. Existing Grid and List selections keep their original page composition.
 
@@ -32,13 +32,19 @@ chooses the navigation and appearance.
 
 The standard developer ZIP does not ship these seed files and starts without sample content. Fresh installations offer Default 2027. The package retains legacy rendering for upgrades, recovery and existing configured or active profiles.
 
-## Protected rollout rehearsal
+## Public rollout and recovery
 
-The existing public demo stays on its approved revision until owner approval. In the new deployment the public edge serves the portal and the separate read-only flagship without visitor credentials. The origin-to-edge authentication stays enabled. The flagship routes serve only public content and assets. Administration, setup and POST methods stay closed there, including when all personal slots are occupied. The capacity response links to the read-only example and the portal resume screen.
+The public portal and [read-only flagship](https://preview-dusk.demo.duskcms.org/) activated on December 9, 2026 at revision `544611752fbf`. The public edge serves both without visitor credentials, and origin-to-edge mutual TLS remains enabled. The flagship serves public content and assets, including when all personal slots are occupied. It denies administration, setup and writes. The capacity response links to the read-only example and the portal resume screen. Six retired preview hostnames redirect their read-only public URLs to the flagship. Their administrative paths and writes stay closed.
+
+The public browser checks exercised both provisioning modes, creator-bound sign-in, normal sign-in, site and dashboard links, a draft and published edit, visitor isolation, a reopened browser session and the responsive appearance controls. After each controlled deadline advance, the normal worker reclaimed the test leases. The [release acceptance record](https://github.com/Brinkhagen/dusk-cms/issues/112#issuecomment-7554961675) and [browser captures](../../assets/branding/README.md#live-product-screenshots) document the result.
 
 On December 9, 2026, the protected operator moved from eight to ten concurrent leases after a dedicated-guest test. Eight pre-existing leases were retained. Two newly provisioned test tenants filled the remaining slots in 14.69 seconds. The operator refused extra allocations yet still served the anonymous, read-only preview at its internal ingress. A mix of 100 real homepage, preview and authenticated database-backed overview requests with ten workers passed. Median latency was 24 ms and p95 was 152 ms at the internal ingress. The 3-vCPU guest had at least 3,472 MiB available RAM during the test, with a peak sampled CPU utilization of 85.1%. This workload is a bounded preflight, not a public traffic guarantee. The normal worker removed the test tenants and left the pre-existing leases available.
 
-Use `DUSK_DEMO_CAPACITY=10` for the measured dedicated profile. Keep the memory admission floor, per-instance isolation, rate limits and the rollback revision. Monitor memory, provisioning latency and cleanup before adjusting capacity. Retired previews are scoped to this operator's own container pool. Existing visitor leases and public infrastructure must stay in place until the rollout gate.
+The measured public profile uses `DUSK_DEMO_CAPACITY=10`. Keep the memory admission floor, per-instance isolation and rate limits. Monitor memory, provisioning latency and cleanup before adjusting capacity. Each operator reclaims retired previews only from its own container pool.
+
+For a rollout, stage the verified image and matching runtime, record the previous image, preview catalog and runtime configuration, and warm the flagship before switching. Smoke-test public HTTPS, closed privileged routes and existing leases immediately after the switch.
+
+On an unsuccessful check, pause the dedicated operator and remove the replacement read-only preview from its own pool. Restore the previous runtime and image configuration, then restart the dedicated services. The restored operator can rebuild its previous previews. Confirm each preview's running image ID, public response and access rules, then verify the prior public portal and surviving leases. Preserve the lease database and visitor containers throughout the rollback.
 
 ## Initialize an isolated demo installation
 
@@ -119,22 +125,19 @@ On a disposable Docker host, use `bash tools/demo/runtime/check-container.sh IMA
 actual container, native login, owner-only apps, edits across two tenants and expiry tests.
 That fixture uses Unix sockets and the virtual name `demo.test`. It never exposes a public port.
 
-The sample [ingress configuration](runtime/nginx.conf.example) requires a dedicated TLS edge and
-the ingress must overwrite the gateway's client-address header. Before launch, prove the actual
-certificate and wildcard routing, ingress timeouts and rate limits, container and filesystem quotas,
-reboot recovery and operator off switch on the dedicated demo host. Stopping ingress immediately
-withdraws the portal and all tenant access. Keep the operator running while it reclaims expired
-instances. No public activation is authorized by this repository or its tests.
+The [ingress configuration](runtime/nginx.conf.example) requires a dedicated TLS edge that
+overwrites the gateway's client-address header. Before switching releases, verify the certificate,
+wildcard routing, request limits, filesystem quotas, recovery and operator off switch. Stopping ingress
+immediately withdraws the portal and tenant access. Keep the operator running to reclaim expired instances.
 
-The staging ingress requires a client certificate from the private review CA. Distribute reviewer
-credentials out of band. The demo administration displays the operator's real expiry deadline
-and blocks the bundled trusted-PHP and reviewed PHP approval surfaces on both API and screen.
-Restricted declarative packages use the usual native validation and lifecycle. Keep the review
-certificate requirement active until the owner explicitly approves the launch.
+The private staging ingress requires its configured review authentication. Distribute reviewer credentials
+out of band. The demo administration displays the operator's real expiry deadline and blocks bundled
+trusted PHP and reviewed PHP approval on both API and screen. Restricted declarative packages use the
+usual native validation and lifecycle.
 
-The portal offers the four native example profiles and an empty installation. Its thumbnail files
-are first-party captures of the actual public previews at 1120 × 720, with no external requests.
-The host gateway must have access to the repository's original logo and shared appearance tokens.
+The portal uses one [first-party flagship capture](runtime/portal-media/dusk.jpg), the original logo and
+shared appearance tokens. The [retired portal thumbnails](../../references/demo-launch) remain archived
+outside the gateway runtime for the launch record.
 
 After issuance, the portal sends a short-lived handoff in an HTTPS form body to the exact leased
 instance. The gateway binds it to a host-only HttpOnly cookie and removes that cookie before

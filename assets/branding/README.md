@@ -23,29 +23,29 @@ These five PNGs are the unmodified embedded campaign images supplied by BRINKHAG
 | [Ecosystem](kickstarter/09-ecosystem.png) | Long-term product vision |
 | [Free forever](kickstarter/10-free-forever.png) | Open-source core commitment |
 
-Use the [live screenshots](#live-product-screenshots) for implemented workflows and the [flagship presentation policy](#flagship-presentation-policy) for the next showcase release. The original Kickstarter milestone, funding and supporter reference files are outside the repository. The existing [vector banner](banner.svg), [light dashboard concept](dashboard-light.svg), [dark dashboard concept](dashboard-dark.svg), [ecosystem concept](ecosystem.svg) and [earlier social composition](social-preview.svg) are preserved as previous work.
+Use the [live screenshots](#live-product-screenshots) for implemented workflows and the [flagship presentation policy](#flagship-presentation-policy) for public materials. The original Kickstarter milestone, funding and supporter reference files are outside the repository. The existing [vector banner](banner.svg), [light dashboard concept](dashboard-light.svg), [dark dashboard concept](dashboard-dark.svg), [ecosystem concept](ecosystem.svg) and [earlier social composition](social-preview.svg) are preserved as previous work.
 
 ## Live product screenshots
 
-Captured on December 9, 2026 through HTTPS in Chromium, using one disposable public demo lease populated with the bundled sample. Only the application viewport was captured. The files are WebP encodings of the originals, with no replaced UI, metrics, sample text or colors. The first public demo was accepted in [#75](https://github.com/Brinkhagen/dusk-cms/issues/75) and [PR #107](https://github.com/Brinkhagen/dusk-cms/pull/107); the documentation was checked against main at `4172da5`. These captures document the first public developer preview, not the refreshed flagship candidate.
+Captured on December 9, 2026 in Chromium against the public HTTPS release of [PR #113](https://github.com/Brinkhagen/dusk-cms/pull/113) at `5446117`. The current images are WebP encodings of application viewport captures from the public example and a disposable populated demo.
 
 | Capture | Surface |
 | --- | --- |
-| [Light dashboard](showcase/admin-light.webp) | 1440 × 900 desktop |
-| [Dark dashboard](showcase/admin-dark.webp) | 1440 × 900 desktop |
-| [Mobile dashboard](showcase/admin-mobile.webp) | 390 × 844 phone |
-| [Publishing](showcase/publishing.webp) | Structured blocks in the native draft editor |
-| [Security checks](showcase/essentials-security.webp) | Real system checks in the native administration |
+| [Public flagship homepage](showcase/flagship-live.webp) | 1440 × 900 desktop |
+| [Light dashboard](showcase/flagship-admin-light.webp) | 1440 × 900 desktop |
+| [Dark dashboard](showcase/flagship-admin-dark.webp) | 1440 × 900 desktop |
+| [Mobile dashboard](showcase/flagship-admin-mobile.webp) | 390 × 900 phone |
+| [Publishing](showcase/flagship-publishing.webp) | 1440 × 900, native text and link blocks |
 
 Keep disposable account details, instance URLs, tokens and browser chrome out of public captures. Preserve the actual application state and describe fixtures as sample content.
 
 ## Flagship presentation policy
 
-[Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) supersedes the earlier four-theme showcase direction. Present DUSK Default 2027 as the single first-party flagship for future fresh installations, based on the original DUSK product website. Until the refreshed candidate in [PR #113](https://github.com/Brinkhagen/dusk-cms/pull/113) passes its technical and owner visual gates, describe it as under review and use dated, verified captures for the existing public preview.
+[Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) supersedes the earlier four-theme showcase direction. Present DUSK Default 2027 as the first-party theme for fresh installations, based on the original DUSK product website. Link the [current public example](https://preview-dusk.demo.duskcms.org/) for the theme and the [public demo portal](https://demo.duskcms.org/) for editing and administration.
 
-After the new public deployment is approved and verified, refresh the dashboard, publishing and flagship screenshots from that deployed revision and reconcile README, roadmap, demo, documentation and campaign claims. Keep the original campaign illustrations intact and clearly distinguish them from product screenshots. Do not present older theme concepts or sample websites as the current flagship.
+Refresh the product screenshots after verified public changes affect their layout or claims. Keep the original campaign illustrations intact and clearly caption them as illustrations.
 
-The [flagship review screenshot](showcase/flagship-review.webp) is a viewport crop of the actual protected DUSK homepage in Chromium on December 9, 2026. Its dashboard image is the seeded screenshot of the native administration. This capture represents the candidate under review.
+The [flagship review screenshot](showcase/flagship-review.webp) records the protected rehearsal. The [first public dashboard](showcase/admin-light.webp), [draft editor](showcase/publishing.webp) and [security checks](showcase/essentials-security.webp) record the earlier public revision `4172da5`.
 
 ### Historical theme evidence
 
