@@ -17,7 +17,7 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-> **Developer preview.** DUSK is in active development. The [public interactive demo](https://github.com/Brinkhagen/dusk-cms/issues/75) is available today; the refreshed flagship website and demo are [under review](https://github.com/Brinkhagen/dusk-cms/pull/113). A stable production release is still ahead.
+> **Developer preview.** DUSK is in active development. [Try the public interactive demo](https://demo.duskcms.org/) or [open the read-only example website](https://preview-dusk.demo.duskcms.org/) without registration. A stable production release is still ahead.
 
 <p align="center"><img src="assets/branding/kickstarter/02-brand-philosophy.png" alt="Original DUSK campaign artwork with the horizon mark and the slogan Your website. Your data. Your freedom." width="920"></p>
 
@@ -27,19 +27,19 @@
 
 Explore the native administration in your own isolated, time-limited demo instance. Create and edit content, manage media and experience the bilingual workspace in Light, Dark or System mode.
 
-<p align="center"><a href="assets/branding/showcase/admin-light.webp"><img src="assets/branding/showcase/admin-light.webp" width="920" alt="Live DUSK dashboard in Light mode with published page and post counts, website and security status, themes and apps"></a></p>
+<p align="center"><a href="assets/branding/showcase/flagship-admin-light.webp"><img src="assets/branding/showcase/flagship-admin-light.webp" width="920" alt="Live DUSK dashboard in Light mode with demo time remaining, publishing counts and site status"></a></p>
 
-*Authentic dashboard capture from the first public developer preview, December 9, 2026. The refreshed showcase is under separate review.*
+*Dashboard of a populated public demo instance, captured December 9, 2026.*
 
-[Dark dashboard](assets/branding/showcase/admin-dark.webp) · [Mobile dashboard](assets/branding/showcase/admin-mobile.webp) · [Screenshot sources](assets/branding/README.md#live-product-screenshots)
+[Dark dashboard](assets/branding/showcase/flagship-admin-dark.webp) · [Mobile dashboard](assets/branding/showcase/flagship-admin-mobile.webp) · [Screenshot sources](assets/branding/README.md#live-product-screenshots)
 
 ## Create. Manage. Publish.
 
 Write structured pages and posts, manage media, keep revision history and publish when ready. An authenticated preview shows a saved draft in the active theme at three responsive widths. Live visual builder editing is in development.
 
-<p align="center"><a href="assets/branding/showcase/publishing.webp"><img src="assets/branding/showcase/publishing.webp" width="920" alt="Live DUSK Pages administration editing an existing sample draft with its title, content language and structured blocks"></a></p>
+<p align="center"><a href="assets/branding/showcase/flagship-publishing.webp"><img src="assets/branding/showcase/flagship-publishing.webp" width="920" alt="Editable text and link blocks from the demo homepage in the native draft editor"></a></p>
 
-*Native publishing workflow from the first public developer preview.*
+*Structured content from the public DUSK example, open in the native draft editor.*
 
 ## Native tools for your website
 
@@ -51,19 +51,19 @@ The developer preview includes owner authorization, session management and [real
 
 **One flagship theme. A flexible foundation for your own website.**
 
-<p align="center"><img src="assets/branding/showcase/flagship-review.webp" width="920" alt="DUSK Default 2027 product demo homepage with the original DUSK horizon mark, light typography and the native dashboard"></p>
+<p align="center"><a href="https://preview-dusk.demo.duskcms.org/"><img src="assets/branding/showcase/flagship-live.webp" width="920" alt="Public DUSK Default 2027 homepage with the original DUSK horizon mark and a screenshot of the native dashboard"></a></p>
 
-*Actual browser capture of the protected flagship review. The public demo still serves the first developer preview.*
+*Public example website in Light mode, captured December 9, 2026.*
 
-The next showcase release is being built around DUSK Default 2027, a free, native multipurpose theme inspired by our [original DUSK product website](https://duskcms.org/). The approved direction is a clean, light-first design with responsive layouts, optional Dark and System modes, and genuine editable CMS content.
+DUSK Default 2027 is a free, native multipurpose theme based on the [original DUSK product website](https://duskcms.org/). It offers responsive layouts, optional Dark and System modes, and genuinely editable CMS content.
 
 - **A coherent design system:** consistent typography, layouts and appearance across the product experience.
 - **Your website, your content:** a reusable theme, with a bilingual DUSK sample website for the interactive demo and a clean start for normal installations.
 - **Open to extensions:** the native theme and extension architecture remains independent of the bundled theme.
 
-The refreshed flagship is currently under technical and visual review. The intended distribution will include one first-party theme once the packaging, upgrade and fallback gates have passed. Existing installations and content must remain intact. The original public demo remains available during the transition.
+DUSK Default 2027 is the bundled theme for fresh installations. Existing installations retain their saved theme selections and compatibility rendering. The demo offers both the bilingual sample and an empty site. Each new interactive instance lasts up to two hours and is reclaimed after 30 minutes of inactivity.
 
-[Explore the original DUSK design](https://duskcms.org/) · [Product direction](https://github.com/Brinkhagen/dusk-cms/issues/112) · [Follow the implementation](https://github.com/Brinkhagen/dusk-cms/pull/113)
+[Explore the read-only example](https://preview-dusk.demo.duskcms.org/) · [Release verification](https://github.com/Brinkhagen/dusk-cms/issues/112#issuecomment-7554961675) · [Implementation](https://github.com/Brinkhagen/dusk-cms/pull/113)
 
 ## One CMS. An open ecosystem.
 

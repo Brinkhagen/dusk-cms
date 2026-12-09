@@ -92,7 +92,7 @@ regions support later builder integration. External restricted packages retain t
 ### M5.5 public interactive demo
 
 [M5.5 (#72)](https://github.com/Brinkhagen/dusk-cms/issues/72) completed its public launch on December 9, 2026.
-Visitors can access the [demo portal](https://demo.duskcms.org/) and open an individual 24-hour lease.
+The original [demo portal](https://demo.duskcms.org/) launch offered an individual 24-hour lease.
 It follows M5 and precedes the M6 builder. It uses the same reviewed application, four standard themes and native apps.
 The demo has a public example website and sign-in, real theme switching and content management, polished local
 sample images and pages/posts in German and English, and a security dashboard driven by the instance's actual events.
@@ -122,9 +122,9 @@ The ordinary shared-hosting product has no dependency on the demo operator.
 
 [Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) defines the flagship showcase after the M5.5 launch. The release gate includes the bilingual flagship site, genuine browser screenshots, the empty demo, a browser-bound native sign-in and private-lease lifecycle verification. Keep legacy theme selections and existing installs functional while the single-default distribution and upgrade plans are verified.
 
-The post-launch demo policy targets two hours per new lease and reclamation after 30 minutes of inactivity. The protected review tests durable same-browser resume, preservation of existing lease deadlines, and anonymous read-only routing independent of personal instance capacity. A capacity increase requires dedicated-host measurements. The original 24-hour launch remains the historical M5.5 acceptance record.
+The public flagship activated on December 9, 2026 from squash commit `5446117`. New personal leases last up to two hours with a 30-minute idle deadline. The dedicated guest admits up to ten concurrent leases. The public example remains accessible independently of capacity. The original 24-hour launch remains in the M5.5 acceptance record. [Public activation and browser evidence](https://github.com/Brinkhagen/dusk-cms/issues/112#issuecomment-7554961675).
 
-The current review uses the owner-provided DUSK product website as the design and content source. The public landing page and its native editable counterpart have a documented source inventory. The review runs in the separate protected environment. The existing rollout stays available during owner review. FORMA Studio remains an optional sample.
+The owner-provided product website is the design and content source. The [source inventory](docs/dusk-website-port.md) maps it to editable native content. The [public portal](https://demo.duskcms.org/) provisions the populated flagship or an empty site. FORMA Studio and the previous themes remain as compatibility and sample fixtures. The separate review environment is access-controlled.
 
 ### M6 builder and WordPress migration
 
