@@ -193,7 +193,7 @@ class Operator:
 
     @staticmethod
     def route(lease):
-        return {"id": lease.id, "expires": lease.expires, "hard_expires": lease.deadline,
+        return {"id": lease.id, "profile": lease.profile, "expires": lease.expires, "hard_expires": lease.deadline,
                 "idle_seconds": lease.idle_seconds, "preview": False}
 
     def resolve(self, instance: str, *, now: int):

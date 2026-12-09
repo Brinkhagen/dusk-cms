@@ -51,7 +51,7 @@ HANDOFF_PATH = "/demo/handoff"
 COPY = {
     "en": {
         "title": "Make the website yours", "message": "Explore a site built with DUSK CMS, then make changes in your own private copy. Free to try, with no registration.",
-        "dusk": "DUSK CMS",
+        "dusk": "DUSK product demo", "sample_content": "Explore and edit the bilingual DUSK website, including its pages, posts, images and menus.",
         "preview": "View website", "start": "Start interactive demo",
         "rules": "Use sample data only. Your demo and changes are deleted after at most {maximum} or after {idle} of inactivity. An infrastructure restart can end the session early.",
         "preparing": "Preparing your website and dashboard…",
@@ -66,13 +66,16 @@ COPY = {
         "capacity": "Demo capacity reached. Try again later.", "unavailable": "This demo is temporarily unavailable.",
         "expired": "This demo link has expired or is unavailable.", "denied": "The request was declined.",
         "resume": "Continue your demo", "pending": "Your demo is still being prepared. Try again shortly.",
+        "empty_installation": "Empty installation", "active_empty": "Your empty installation is active.",
+        "active_dusk": "Your DUSK product demo is active.", "active_legacy": "Your previous demo is active.",
+        "active_limit": "You can start another demo after this instance expires. The public example is available now.",
         "warning": "Your demo is about to be deleted. Save your work now.",
         "idle_info": "The countdown shows the next deadline, including inactivity.",
         "back": "Back to the demo sites", "language": "Deutsch", "locale": "/de/",
     },
     "de": {
         "title": "Mach die Website zu deiner", "message": "Entdecke eine mit DUSK CMS erstellte Website und bearbeite sie in deiner eigenen Kopie. Kostenlos und ohne Registrierung.",
-        "dusk": "DUSK CMS",
+        "dusk": "DUSK-Produktdemo", "sample_content": "Erkunde und bearbeite die zweisprachige DUSK-Website mit Seiten, Beiträgen, Bildern und Menüs.",
         "preview": "Website ansehen", "start": "Interaktive Demo starten",
         "rules": "Verwende ausschließlich Beispieldaten. Deine Demo und deine Änderungen werden spätestens nach {maximum} oder nach {idle} Inaktivität gelöscht. Ein Neustart der Infrastruktur kann die Sitzung früher beenden.",
         "preparing": "Website und Dashboard werden vorbereitet …",
@@ -87,6 +90,9 @@ COPY = {
         "capacity": "Alle verfügbaren Demoplätze sind belegt. Versuche es später erneut.", "unavailable": "Diese Demo ist vorübergehend nicht erreichbar.",
         "expired": "Dieser Demo-Link ist abgelaufen oder nicht verfügbar.", "denied": "Die Anfrage wurde abgelehnt.",
         "resume": "Deine Demo fortsetzen", "pending": "Deine Demo wird vorbereitet. Versuche es gleich erneut.",
+        "empty_installation": "Leere Installation", "active_empty": "Deine leere Installation ist aktiv.",
+        "active_dusk": "Deine DUSK-Produktdemo ist aktiv.", "active_legacy": "Deine bisherige Demo ist aktiv.",
+        "active_limit": "Nach Ablauf dieser Instanz kannst du eine weitere Demo starten. Die öffentliche Beispielwebsite ist sofort verfügbar.",
         "warning": "Deine Demo wird in Kürze gelöscht. Sichere jetzt deine Arbeit.",
         "idle_info": "Der Countdown zeigt die nächste Frist einschließlich Inaktivität.",
         "back": "Zurück zu den Beispielsites", "language": "English", "locale": "/",
@@ -300,12 +306,14 @@ class RequestHandler(BaseHTTPRequestHandler):
                                          idle=self.duration(policy.get("idle_seconds", IDLE_SECONDS)))
 
     def resume_actions(self, landing, token, active):
+        state = {"dusk": "active_dusk", "empty": "active_empty"}.get(active.get("profile"), "active_legacy")
         options = "".join(
             f'<button type="submit" name="destination" value="{destination}" class="{style}">'
             f'{escape(self.copy[destination])}</button>'
             for destination, style in (("website", "secondary"), ("dashboard", "primary"))
         )
         return (f'<section class="empty"><div><h2>{escape(self.copy["resume"])}</h2>'
+                f'<p class="active-profile">{escape(self.copy[state])}</p><p>{escape(self.copy["active_limit"])}</p>'
                 f'{self.countdown(active["expires"])}</div>'
                 f'<form class="profile-actions" method="post" action="{landing}resume">'
                 f'<input type="hidden" name="form" value="{token}">{options}</form></section>')
@@ -328,31 +336,37 @@ class RequestHandler(BaseHTTPRequestHandler):
             owner = self.browser_cookie(RESUME_COOKIE)
             active = (self.server.broker({"action": "owned", "owner": owner}).get("route")
                       if owner and BROWSER_TOKEN.fullmatch(owner) else None)
+            active = active if active and INSTANCE_ID.fullmatch(active["id"]) else None
             visitor_cookie = []
             if not owner or not BROWSER_TOKEN.fullmatch(owner):
                 owner = secrets.token_urlsafe(32)
                 visitor_cookie.append(("Set-Cookie", f"{RESUME_COOKIE}={owner}; Max-Age={LEASE_SECONDS}; "
                                                        "Path=/; Secure; HttpOnly; SameSite=Lax"))
+            start_product = start_empty = ""
+            if not active:
+                start_product = (f'<form method="post" action="{landing}start" data-provision="{preparing}">'
+                                 '<input type="hidden" name="profile" value="dusk">'
+                                 f'<input type="hidden" name="form" value="{token}">'
+                                 f'<button type="submit">{escape(self.copy["start"])}</button></form>')
+                start_empty = (f'<section class="empty"><div><h2>{escape(self.copy["empty"])}</h2>'
+                               f'<p>{escape(self.copy["empty_help"])}</p></div>'
+                               f'<form method="post" action="{landing}start" data-provision="{preparing}">'
+                               '<input type="hidden" name="profile" value="empty">'
+                               f'<input type="hidden" name="form" value="{token}">'
+                               f'<button type="submit">{escape(self.copy["empty_start"])}</button></form></section>')
             content = (f'<p class="intro">{escape(self.copy["message"])}</p>'
                        f'<div class="profiles"><article><div class="profile-content">'
                        f'<p>DUSK Default 2027</p><h2>{escape(self.copy["dusk"])}</h2>'
+                       f'<p class="sample-content">{escape(self.copy["sample_content"])}</p>'
                        f'<div class="profile-actions"><a href="{preview}">{escape(self.copy["preview"])}</a>'
-                       f'<form method="post" action="{landing}start" data-provision="{preparing}">'
-                       '<input type="hidden" name="profile" value="dusk">'
-                       f'<input type="hidden" name="form" value="{token}">'
-                       f'<button type="submit">{escape(self.copy["start"])}</button></form></div></div>'
+                       f'{start_product}</div></div>'
                        '<img src="/portal/dusk.jpg" width="1120" height="720" alt=""></article></div>'
-                       f'<section class="empty"><div><h2>{escape(self.copy["empty"])}</h2>'
-                       f'<p>{escape(self.copy["empty_help"])}</p></div>'
-                       f'<form method="post" action="{landing}start" data-provision="{preparing}">'
-                       f'<input type="hidden" name="profile" value="empty">'
-                       f'<input type="hidden" name="form" value="{token}">'
-                       f'<button type="submit">{escape(self.copy["empty_start"])}</button></form></section>'
+                       f'{start_empty}'
                        f'<p class="lease-note">{escape(self.lease_rules())}</p>'
                        '<p class="provision-status" role="status"></p>')
             # Native form navigation needs a same-origin Origin header in the browser.
             form_target = ""
-            if active and INSTANCE_ID.fullmatch(active["id"]):
+            if active:
                 content = self.resume_actions(landing, token, active) + content
                 form_target = f'https://{active["id"]}.{self.server.domain}'
             self.page(200, self.copy["title"], content, [("Set-Cookie",
@@ -439,7 +453,10 @@ class RequestHandler(BaseHTTPRequestHandler):
             f'</form>'
             for destination, style, path in (("website", "secondary", website), ("dashboard", "primary", "/admin/login"))
         )
-        content = (f'<p class="intro">{escape(self.copy["ready_message"])}</p>'
+        name, description = (("dusk", "sample_content") if profile == "dusk" else ("empty_installation", "empty_help"))
+        content = (f'<h2 class="confirmed-profile">{escape(self.copy[name])}</h2>'
+                   f'<p class="intro">{escape(self.copy[description])}</p>'
+                   f'<p>{escape(self.copy["ready_message"])}</p>'
                    f'<div class="confirmation">{self.countdown(deadline)}'
                    f'<div class="confirmation-actions">{actions}</div></div>'
                    f'<details class="credentials"><summary>{escape(self.copy["credentials"])}</summary>'
