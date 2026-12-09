@@ -70,6 +70,19 @@ final class WordPressAssessment
             }
 
             $type = trim(self::field($item, $namespace, 'post_type'));
+            $passwordProtected = self::field($item, $namespace, 'post_password') !== '';
+            $status = trim(self::field($item, $namespace, 'status'));
+            $knownLayout = false;
+            foreach ($item->childNodes as $metadata) {
+                if (
+                    $metadata instanceof DOMElement && $metadata->namespaceURI === $namespace
+                    && $metadata->localName === 'postmeta'
+                    && in_array(trim(self::field($metadata, $namespace, 'meta_key')), self::LAYOUT_KEYS, true)
+                ) {
+                    $knownLayout = true;
+                }
+            }
+
             if ($type === 'attachment') {
                 ++$report['attachments'];
                 continue;
@@ -78,25 +91,18 @@ final class WordPressAssessment
                 ++$report['unsupportedType'];
                 continue;
             }
-            if (self::field($item, $namespace, 'post_password') !== '') {
+            if ($passwordProtected) {
                 ++$report['protectedContent'];
                 continue;
             }
-            if (!in_array(trim(self::field($item, $namespace, 'status')), self::CANDIDATE_STATUSES, true)) {
+            if (!in_array($status, self::CANDIDATE_STATUSES, true)) {
                 ++$report['unsupportedStatus'];
                 continue;
             }
 
             ++$report[$type === 'page' ? 'pages' : 'posts'];
-            foreach ($item->childNodes as $metadata) {
-                if (
-                    $metadata instanceof DOMElement && $metadata->namespaceURI === $namespace
-                    && $metadata->localName === 'postmeta'
-                    && in_array(trim(self::field($metadata, $namespace, 'meta_key')), self::LAYOUT_KEYS, true)
-                ) {
-                    ++$report['layoutReview'];
-                    break;
-                }
+            if ($knownLayout) {
+                ++$report['layoutReview'];
             }
         }
 

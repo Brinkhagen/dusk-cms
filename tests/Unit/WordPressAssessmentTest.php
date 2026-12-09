@@ -59,9 +59,16 @@ final class WordPressAssessmentTest extends TestCase
             '<!DOCTYPE rss><rss xmlns:wp="http://wordpress.org/export/1.2/"><channel>'
             . '<wp:wxr_version>1.2</wp:wxr_version></channel></rss>',
         ];
-        yield 'duplicate publication status' => [
+        yield 'duplicate publication status on a protected record' => [
             '<rss xmlns:wp="http://wordpress.org/export/1.2/"><channel><wp:wxr_version>1.2</wp:wxr_version>'
             . '<item><wp:post_type>page</wp:post_type><wp:status>publish</wp:status><wp:status>trash</wp:status>'
+            . '<wp:post_password>fixture</wp:post_password></item></channel></rss>',
+        ];
+        yield 'ambiguous metadata after a known layout marker' => [
+            '<rss xmlns:wp="http://wordpress.org/export/1.2/"><channel><wp:wxr_version>1.2</wp:wxr_version>'
+            . '<item><wp:post_type>page</wp:post_type><wp:status>publish</wp:status>'
+            . '<wp:postmeta><wp:meta_key>_elementor_data</wp:meta_key></wp:postmeta>'
+            . '<wp:postmeta><wp:meta_key>fixture</wp:meta_key><wp:meta_key>duplicate</wp:meta_key></wp:postmeta>'
             . '</item></channel></rss>',
         ];
         yield 'size limit' => [str_repeat(' ', WordPressAssessment::MAX_BYTES + 1)];
