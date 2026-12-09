@@ -6,6 +6,7 @@ type Options = { mode: string; palette: string; layout: string };
 type Gallery = {
   revision: number;
   active: ThemeId;
+  available: ThemeId[];
   settings: Partial<Record<ThemeId, Options>>;
   csrf: string;
 };
@@ -88,7 +89,7 @@ export function StandardThemes() {
       {gallery === null && <p>{copy.siteAppearanceOwner}</p>}
       {gallery && <>
         <ul className="grid gap-4 sm:grid-cols-2">
-          {themes.map(({ id, name, sample }) => (
+          {themes.filter(({ id }) => gallery.available.includes(id)).map(({ id, name, sample }) => (
             <li key={id} className="grid min-w-0 content-start gap-3 rounded-xl border border-line p-4">
               <div aria-hidden="true" className="standard-theme-thumbnail" data-sample={sample}>
                 <span /><span /><span /><span />

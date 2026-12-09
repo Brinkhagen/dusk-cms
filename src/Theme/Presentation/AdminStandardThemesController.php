@@ -42,9 +42,11 @@ final readonly class AdminStandardThemesController
             if ($this->session->currentAccount($request) === null || !$this->authorization->isGranted('ROLE_OWNER')) {
                 return AdminController::error(403);
             }
+            $flagshipDemo = in_array(getenv('DUSK_DEMO_PROFILE', true), ['dusk', 'empty'], true);
+            $available = $flagshipDemo ? [StandardTheme::Default] : StandardTheme::cases();
             if ($theme !== null) {
                 $profile = StandardTheme::tryFrom($theme);
-                if ($profile === null) {
+                if ($profile === null || !in_array($profile, $available, true)) {
                     return AdminController::error(404);
                 }
                 $request->getSession()->save();
@@ -66,11 +68,12 @@ final readonly class AdminStandardThemesController
                 }
 
                 return new JsonResponse($state + [
+                    'available' => array_column($available, 'value'),
                     'csrf' => $this->csrf->getToken(self::SCOPE)->getValue(),
                 ], headers: AdminController::HEADERS);
             }
 
-            return $this->change($request);
+            return $this->change($request, $available);
         } catch (InvalidArgumentException | JsonException) {
             return AdminController::error(400);
         } catch (Throwable) {
@@ -78,7 +81,8 @@ final readonly class AdminStandardThemesController
         }
     }
 
-    private function change(Request $request): Response
+    /** @param list<StandardTheme> $available */
+    private function change(Request $request, array $available): Response
     {
         $token = $request->headers->get('X-Dusk-CSRF', '') ?? '';
         if (!$this->csrf->isTokenValid(new CsrfToken(self::SCOPE, $token))) {
@@ -97,6 +101,10 @@ final readonly class AdminStandardThemesController
             || !is_string($action = $data['action'] ?? null)
         ) {
             return AdminController::error(400);
+        }
+
+        if (!in_array($theme, $available, true)) {
+            return AdminController::error(404);
         }
 
         return $this->themes->change($revision, $theme, $action, $data['options'])

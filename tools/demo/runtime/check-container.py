@@ -158,9 +158,14 @@ second_cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
 check(request(second, "/admin", headers={"Cookie": second_cookie})[0] == 200,
       "The dashboard shortcut did not create an authenticated session.")
 check(request(first, "/admin", headers=current)[0] == 200, "The normal owner dashboard is not reachable.")
+status, _, gallery = request(first, "/admin/themes", headers=current)
+check(status == 200 and json.loads(gallery)["available"] == ["brinkhagen.default"],
+      "The flagship demo offered obsolete themes.")
+check(request(first, "/admin/themes/brinkhagen.horizon/preview", headers=current)[0] == 404,
+      "The flagship demo exposed a legacy preview.")
 session_status, session_headers, _ = request(first, "/admin/session", headers=current)
 deadline = dict(session_headers).get("X-Dusk-Demo-Expires", "")
-check(session_status == 200 and deadline.isdecimal() and 17700 <= int(deadline) - int(time.time()) <= 1800,
+check(session_status == 200 and deadline.isdecimal() and 1770 <= int(deadline) - int(time.time()) <= 1800,
       "The native shell did not receive the actual lease deadline.")
 check(dict(session_headers).get("X-Dusk-Demo-Idle") == "1800", "The dashboard did not receive the idle policy.")
 check(request(first, "/demo/activity", method="POST", headers={"Origin": "https://" + first})[0] == 403,
