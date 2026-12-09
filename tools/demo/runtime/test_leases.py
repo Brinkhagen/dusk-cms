@@ -1,11 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import Mock
 
 from demo_operator import Operator
-from leases import CapacityError, LEASE_SECONDS, LeaseStore, PROVISION_SECONDS
+from leases import CapacityError, ExistingLease, IDLE_SECONDS, LEASE_SECONDS, LeaseStore, PROVISION_SECONDS
 
 
 class LeaseTest(unittest.TestCase):
@@ -20,14 +21,44 @@ class LeaseTest(unittest.TestCase):
         live = self.store.issue(a.id, 100)
         self.assertEqual(live.deadline, 100 + LEASE_SECONDS)
         self.assertIsNone(self.store.issue(a.id, 109))
-        self.assertEqual(self.store.resolve(a.id, live.deadline - 1), live)
-        self.assertIsNone(self.store.resolve(a.id, live.deadline))
-        self.assertEqual(self.store.attempts_to_remove(live.deadline), [a.id])
-        self.assertTrue(self.store.claim_removal(a.id, live.deadline))
-        self.assertEqual(self.store.attempts_to_remove(live.deadline + 1), [a.id])
-        self.assertTrue(self.store.claim_removal(a.id, live.deadline + 1))
+        limit = live.expires
+        self.assertEqual(limit, 100 + IDLE_SECONDS)
+        self.assertEqual(self.store.resolve(a.id, limit - 1), live)
+        self.assertIsNone(self.store.resolve(a.id, limit))
+        self.assertIsNone(self.store.touch(a.id, limit))
+        self.assertEqual(self.store.attempts_to_remove(limit), [a.id])
+        self.assertTrue(self.store.claim_removal(a.id, limit))
+        self.assertEqual(self.store.attempts_to_remove(limit + 1), [a.id])
+        self.assertTrue(self.store.claim_removal(a.id, limit + 1))
         self.store.released(a.id)
-        self.assertEqual(self.store.attempts_to_remove(live.deadline + 2), [])
+        self.assertEqual(self.store.attempts_to_remove(limit + 2), [])
+
+    def test_resume_is_durable_and_activity_does_not_move_the_hard_limit(self):
+        owner = "a" * 43
+        a = self.store.reserve("dusk", "192.0.2.1", 10, owner)
+        with self.assertRaises(ExistingLease):
+            self.store.reserve("empty", "192.0.3.2", 11, owner)
+        live = self.store.issue(a.id, 12)
+        reopened = LeaseStore(self.store.path, bytes(32), capacity=2, lifetime=3600, idle_seconds=600)
+        self.assertEqual(reopened.owned(owner, 20), live)
+        self.assertIsNone(reopened.owned("b" * 43, 20))
+        for now in range(500, LEASE_SECONDS + 12, 500):
+            active = reopened.touch(a.id, now)
+            self.assertEqual(active.expires, min(live.deadline, now + IDLE_SECONDS))
+        self.assertIsNone(reopened.resolve(a.id, live.deadline))
+        self.assertIsNone(reopened.touch(a.id, live.deadline))
+
+    def test_legacy_rows_and_rollback_read_effective_deadlines(self):
+        with sqlite3.connect(self.store.path) as connection:
+            legacy = "b" * 32
+            connection.execute("INSERT INTO leases VALUES (?, 'dusk', 'ready', 86500)", (legacy,))
+        self.assertEqual(self.store.resolve(legacy, 100).expires, 86500)
+        self.assertIsNone(self.store.touch(legacy, 100).idle_seconds)
+        active = self.store.issue(self.store.reserve("empty", "192.0.2.1", 100, "a" * 43).id, 110)
+        with sqlite3.connect(self.store.path) as connection:
+            rows = connection.execute("SELECT * FROM leases ORDER BY deadline").fetchall()
+        self.assertEqual(rows[0], (active.id, "empty", "ready", active.expires))
+        self.assertEqual(rows[1], (legacy, "dusk", "ready", 86500))
 
     def test_capacity_is_serialized_across_concurrent_visitors(self):
         def try_reserving(index):

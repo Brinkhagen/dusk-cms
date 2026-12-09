@@ -4,6 +4,7 @@ import argparse
 from contextlib import contextmanager, closing
 import fcntl
 import hashlib
+import hmac
 import json
 import logging
 import os
@@ -17,7 +18,7 @@ import subprocess
 import threading
 import time
 
-from leases import CapacityError, INSTANCE_ID, LeaseStore, PREVIEW_SITES
+from leases import CapacityError, ExistingLease, IDLE_SECONDS, INSTANCE_ID, LEASE_SECONDS, LeaseStore, PREVIEW_SITES
 
 log = logging.getLogger("dusk-demo")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
@@ -148,13 +149,15 @@ class DockerRuntime:
 
 
 class Operator:
-    def __init__(self, store: LeaseStore, runtime: DockerRuntime, locks: Path, previews: bool):
+    def __init__(self, store: LeaseStore, runtime: DockerRuntime, locks: Path, previews: bool, memory_floor: int = 1024):
         self.store = store
         self.runtime = runtime
         self.locks = locks
         self.previews = previews
         self.ready_previews = set()
         self.stopping = threading.Event()
+        self.provision_slots = threading.BoundedSemaphore(3)
+        self.memory_floor = memory_floor
 
     @contextmanager
     def exclusive(self, instance: str, blocking: bool):
@@ -163,21 +166,35 @@ class Operator:
             fcntl.flock(lock, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
             yield
 
-    def provision(self, profile: str, address: str):
-        lease = self.store.reserve(profile, address, int(time.time()))
+    def provision(self, profile: str, address: str, owner: str):
+        if not self.provision_slots.acquire(blocking=False):
+            raise CapacityError(15)
         try:
-            with self.exclusive(lease.id, True):
-                email = f"owner-{lease.id[:12]}@demo.invalid"
-                password = secrets.token_urlsafe(27)
-                self.runtime.start(lease.id, profile, email, password)
-                ready = self.store.issue(lease.id, int(time.time()))
-                if ready is None:
-                    raise RuntimeError("The creation deadline expired.")
-                log.info("demo instance issued")
-                return {"id": lease.id, "expires": ready.deadline, "email": email, "password": password}
-        except Exception:
-            self.destroy(lease.id, abandon=True)
-            raise
+            available = next(int(line.split()[1]) // 1024 for line in Path("/proc/meminfo").read_text().splitlines()
+                             if line.startswith("MemAvailable:"))
+            if available < self.memory_floor + 512:
+                raise CapacityError(60)
+            lease = self.store.reserve(profile, address, int(time.time()), owner)
+            try:
+                with self.exclusive(lease.id, True):
+                    email = f"owner-{lease.id[:12]}@demo.invalid"
+                    password = secrets.token_urlsafe(27)
+                    self.runtime.start(lease.id, profile, email, password)
+                    ready = self.store.issue(lease.id, int(time.time()))
+                    if ready is None:
+                        raise RuntimeError("The creation deadline expired.")
+                    log.info("demo instance issued")
+                    return self.route(ready) | {"email": email, "password": password}
+            except Exception:
+                self.destroy(lease.id, abandon=True)
+                raise
+        finally:
+            self.provision_slots.release()
+
+    @staticmethod
+    def route(lease):
+        return {"id": lease.id, "expires": lease.expires, "hard_expires": lease.deadline,
+                "idle_seconds": lease.idle_seconds, "preview": False}
 
     def resolve(self, instance: str, *, now: int):
         if instance in self.ready_previews and self.runtime.alive(instance):
@@ -185,7 +202,23 @@ class Operator:
         lease = self.store.resolve(instance, now)
         if lease is None or not self.runtime.alive(instance):
             return None
-        return {"expires": lease.deadline, "preview": False}
+        return self.route(lease)
+
+    def resume(self, owner: str, *, now: int, touch: bool = False):
+        lease = self.store.owned(owner, now)
+        if lease is None or not self.runtime.alive(lease.id):
+            return None
+        if touch:
+            lease = self.store.touch(lease.id, now)
+        return self.route(lease) if lease else None
+
+    def activity(self, instance: str, proof: str, *, now: int):
+        if INSTANCE_ID.fullmatch(instance) is None or not hmac.compare_digest(self.store.activity_key(instance), proof):
+            return None
+        if not self.runtime.alive(instance):
+            return None
+        lease = self.store.touch(instance, now)
+        return self.route(lease) if lease else None
 
     def destroy(self, instance: str, *, abandon: bool = False):
         try:
@@ -253,11 +286,25 @@ class Handler(socketserver.StreamRequestHandler):
             if set(message) == {"action", "id"} and message["action"] == "resolve":
                 instance = known_id(message["id"])
                 response = {"route": self.server.operator.resolve(instance, now=int(time.time()))}
-            if set(message) == {"action", "profile", "address"} and message["action"] == "provision":
+            if set(message) == {"action"} and message["action"] == "policy":
+                store = self.server.operator.store
+                response = {"lifetime": store.lifetime, "idle_seconds": store.idle_seconds}
+            if set(message) == {"action", "owner"} and message["action"] in ("owned", "resume"):
+                response = {"route": self.server.operator.resume(
+                    message["owner"], now=int(time.time()), touch=message["action"] == "resume")}
+            if set(message) == {"action", "id"} and message["action"] == "activity_key":
+                instance = message["id"]
+                if INSTANCE_ID.fullmatch(instance) and self.server.operator.resolve(instance, now=int(time.time())):
+                    response = {"key": self.server.operator.store.activity_key(instance)}
+            if set(message) == {"action", "id", "proof"} and message["action"] == "activity":
+                response = {"route": self.server.operator.activity(message["id"], message["proof"], now=int(time.time()))}
+            if set(message) == {"action", "profile", "address", "owner"} and message["action"] == "provision":
                 try:
-                    response = self.server.operator.provision(message["profile"], message["address"])
-                except CapacityError:
-                    response = {"error": "capacity"}
+                    response = self.server.operator.provision(message["profile"], message["address"], message["owner"])
+                except ExistingLease:
+                    response = {"error": "existing"}
+                except CapacityError as error:
+                    response = {"error": "capacity", "retry_after": error.retry_after}
                 except ValueError:
                     response = {"error": "invalid"}
                 except Exception:
@@ -298,6 +345,10 @@ def main():
     parser.add_argument("--domain", required=True)
     parser.add_argument("--gateway-gid", type=int, required=True)
     parser.add_argument("--previews", action="store_true")
+    parser.add_argument("--capacity", type=int, default=8)
+    parser.add_argument("--lifetime-seconds", type=int, default=LEASE_SECONDS)
+    parser.add_argument("--idle-seconds", type=int, default=IDLE_SECONDS)
+    parser.add_argument("--memory-floor-mib", type=int, default=1024)
     arguments = parser.parse_args()
     if os.getuid() != 0:
         raise SystemExit("The dedicated demo operator needs permission to manage its containers and mounts.")
@@ -322,7 +373,11 @@ def main():
         key = key_path.read_bytes()
         pool = hashlib.sha256(b"dusk-demo-container-pool\0" + key).hexdigest()[:12]
         runtime = DockerRuntime(sockets, arguments.image, arguments.domain, arguments.gateway_gid, pool)
-        operator = Operator(LeaseStore(arguments.private / "leases.sqlite", key), runtime, locks, arguments.previews)
+        if arguments.memory_floor_mib < 1024:
+            parser.error("The memory floor must be at least 1024 MiB.")
+        store = LeaseStore(arguments.private / "leases.sqlite", key, capacity=arguments.capacity,
+                           lifetime=arguments.lifetime_seconds, idle_seconds=arguments.idle_seconds)
+        operator = Operator(store, runtime, locks, arguments.previews, memory_floor=arguments.memory_floor_mib)
         operator.recover()
         broker_path = arguments.run / "broker.sock"
         if broker_path.exists():

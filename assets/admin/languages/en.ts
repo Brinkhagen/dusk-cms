@@ -2,6 +2,7 @@ export const messages = {
   dashboard: 'Dashboard',
   demoInstantLogin: 'Instant demo login',
   demoTime: 'Demo remaining',
+  demoExpiryWarning: 'Save your work. Your demo expires soon.',
   demoEnded: 'Demo expired',
   groupContent: 'Content',
   groupExtensions: 'Extensions',

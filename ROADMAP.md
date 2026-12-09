@@ -122,6 +122,8 @@ The ordinary shared-hosting product has no dependency on the demo operator.
 
 [Issue #112](https://github.com/Brinkhagen/dusk-cms/issues/112) defines the flagship showcase after the M5.5 launch. The release gate includes the bilingual flagship site, genuine browser screenshots, the empty demo, a browser-bound native sign-in and private-lease lifecycle verification. Keep legacy theme selections and existing installs functional while the single-default distribution and upgrade plans are verified.
 
+The post-launch demo policy targets two hours per new lease and reclamation after 30 minutes of inactivity. The protected review tests durable same-browser resume, preservation of existing lease deadlines, and anonymous read-only routing independent of personal instance capacity. A capacity increase requires dedicated-host measurements. The original 24-hour launch remains the historical M5.5 acceptance record.
+
 The current review uses the owner-provided DUSK product website as the design and content source. The public landing page and its native editable counterpart have a documented source inventory. The review runs in the separate protected environment. The existing rollout stays available during owner review. FORMA Studio remains an optional sample.
 
 ### M6 builder and WordPress migration

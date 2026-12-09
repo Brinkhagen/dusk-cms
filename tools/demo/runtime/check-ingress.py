@@ -56,9 +56,13 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
                       f'"https://127.0.0.1:{PORT}" "https://{DOMAIN}"; }}\n{source}\n}}\n')
     with Gateway(str(gateway_path), DOMAIN, work) as gateway:
         def broker(message, timeout=3):
+            if message["action"] == "policy":
+                return {"lifetime": 7200, "idle_seconds": 1800}
+            if message["action"] == "owned":
+                return {"route": None}
             assert message["action"] == "provision" and message["address"] == "127.0.0.1"
             return {"id": secrets.token_hex(16), "email": "fixture@example.test",
-                    "password": "discardable-ingress-fixture-2027", "expires": int(time.time()) + 86400}
+                    "password": "discardable-ingress-fixture-2027", "expires": int(time.time()) + 1800}
 
         gateway.broker = broker
         worker = threading.Thread(target=gateway.serve_forever)
@@ -85,7 +89,7 @@ with tempfile.TemporaryDirectory(prefix="dusk-demo-ingress-") as directory:
             if os.environ.get("DUSK_INGRESS_BROWSER") == "1":
                 subprocess.run(["node", str(ROOT / "check-ingress-browser.mjs"),
                                 str(PORT), str(review), str(work / "review.key")], check=True)
-            cookie = re.search(r"^Set-Cookie: ([^;]+)", page, re.MULTILINE | re.IGNORECASE)[1]
+            cookie = "; ".join(re.findall(r"^Set-Cookie: ([^;]+)", page, re.MULTILINE | re.IGNORECASE))
             form = re.search(r'name="form" value="([^"]+)"', page)[1]
             data = urlencode({"profile": "dusk", "form": form})
             created = curl(cert, url + "/de/start", "--include", "--header", "Origin: https://demo.test",

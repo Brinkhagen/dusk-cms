@@ -23,7 +23,7 @@ import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from demo_access import COOKIE as ACCESS_COOKIE, LIFETIME, DemoAccess
-from leases import INSTANCE_ID, PREVIEW_SITES
+from leases import BROWSER_TOKEN, IDLE_SECONDS, INSTANCE_ID, LEASE_SECONDS, PREVIEW_SITES
 
 log = logging.getLogger("dusk-demo")
 HOST = re.compile(r"[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?")
@@ -34,6 +34,9 @@ HOP_HEADERS = {"connection", "transfer-encoding", "keep-alive", "proxy-authentic
                "te", "trailer", "upgrade", "proxy-connection", "expect"}
 PORTAL_COOKIE = "__Host-dusk-demo-form"
 CREATOR_COOKIE = "__Host-dusk-demo-creator"
+RESUME_COOKIE = "__Host-dusk-demo-resume"
+ACTIVITY_COOKIE = "__Host-dusk-demo-activity"
+ACTIVITY_PATH = "/demo/activity"
 THEME_NAMES = {"default": "DUSK Default 2027", "horizon": "DUSK Horizon", "studio": "DUSK Studio", "journal": "DUSK Journal",
                "forma": "DUSK Default 2027", "dusk": "DUSK Default 2027"}
 ROOT = Path(__file__).resolve().parent
@@ -48,10 +51,10 @@ INSTANT_PATH = "/demo/instant"
 HANDOFF_PATH = "/demo/handoff"
 COPY = {
     "en": {
-        "title": "Make the website yours", "message": "Explore a site built with DUSK CMS, then make changes in your own private copy. Free for 24 hours, with no registration.",
+        "title": "Make the website yours", "message": "Explore a site built with DUSK CMS, then make changes in your own private copy. Free to try, with no registration.",
         "dusk": "DUSK CMS",
         "preview": "View website", "start": "Start interactive demo",
-        "rules": "Use sample data only. Your changes are deleted after 24 hours. An infrastructure restart can end the session early. Demo capacity is limited.",
+        "rules": "Use sample data only. Your demo and changes are deleted after at most {maximum} or after {idle} of inactivity. An infrastructure restart can end the session early.",
         "preparing": "Preparing your website and dashboard…",
         "ready": "Your private demo is ready", "email": "Email", "password": "Password", "login": "Open the DUSK sign-in",
         "expiry": "Time remaining", "copy": "Use these credentials to sign in manually.",
@@ -63,13 +66,16 @@ COPY = {
         "alternatives": "Open the normal sign-in",
         "capacity": "Demo capacity reached. Try again later.", "unavailable": "This demo is temporarily unavailable.",
         "expired": "This demo link has expired or is unavailable.", "denied": "The request was declined.",
+        "resume": "Continue your demo", "pending": "Your demo is still being prepared. Try again shortly.",
+        "warning": "Your demo is about to be deleted. Save your work now.",
+        "idle_info": "The countdown shows the next deadline, including inactivity.",
         "back": "Back to the demo sites", "language": "Deutsch", "locale": "/de/",
     },
     "de": {
-        "title": "Mach die Website zu deiner", "message": "Entdecke eine mit DUSK CMS erstellte Website und bearbeite sie in deiner eigenen Kopie. 24 Stunden kostenlos und ohne Registrierung.",
+        "title": "Mach die Website zu deiner", "message": "Entdecke eine mit DUSK CMS erstellte Website und bearbeite sie in deiner eigenen Kopie. Kostenlos und ohne Registrierung.",
         "dusk": "DUSK CMS",
         "preview": "Website ansehen", "start": "Interaktive Demo starten",
-        "rules": "Verwende ausschließlich Beispieldaten. Deine Änderungen werden nach 24 Stunden gelöscht. Ein Neustart der Infrastruktur kann die Sitzung früher beenden. Demoplätze sind begrenzt.",
+        "rules": "Verwende ausschließlich Beispieldaten. Deine Demo und deine Änderungen werden spätestens nach {maximum} oder nach {idle} Inaktivität gelöscht. Ein Neustart der Infrastruktur kann die Sitzung früher beenden.",
         "preparing": "Website und Dashboard werden vorbereitet …",
         "ready": "Deine private Demo ist bereit", "email": "E-Mail-Adresse", "password": "Passwort", "login": "DUSK-Anmeldung öffnen",
         "expiry": "Verbleibende Zeit", "copy": "Mit diesen Zugangsdaten kannst du dich auch manuell anmelden.",
@@ -81,6 +87,9 @@ COPY = {
         "alternatives": "Normale Anmeldung öffnen",
         "capacity": "Alle verfügbaren Demoplätze sind belegt. Versuche es später erneut.", "unavailable": "Diese Demo ist vorübergehend nicht erreichbar.",
         "expired": "Dieser Demo-Link ist abgelaufen oder nicht verfügbar.", "denied": "Die Anfrage wurde abgelehnt.",
+        "resume": "Deine Demo fortsetzen", "pending": "Deine Demo wird vorbereitet. Versuche es gleich erneut.",
+        "warning": "Deine Demo wird in Kürze gelöscht. Sichere jetzt deine Arbeit.",
+        "idle_info": "Der Countdown zeigt die nächste Frist einschließlich Inaktivität.",
         "back": "Zurück zu den Beispielsites", "language": "English", "locale": "/",
     },
 }
@@ -105,6 +114,7 @@ class Gateway(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
         self.domain = domain
         self.run = run
         self.slots = threading.BoundedSemaphore(20)
+        self.provision_slots = threading.BoundedSemaphore(3)
         self.csrf_key = secrets.token_bytes(32)
         self.form_lock = threading.Lock()
         self.used_forms = {}
@@ -204,15 +214,28 @@ class RequestHandler(BaseHTTPRequestHandler):
             if route is None:
                 self.message(410, "expired")
                 return
-            if path in (INSTANT_PATH, HANDOFF_PATH):
+            if path in (INSTANT_PATH, HANDOFF_PATH, ACTIVITY_PATH):
                 if url.query or self.command != "POST" or route["expires"] is None or route["expires"] <= int(time.time()):
                     self.message(403, "denied")
                 elif path == HANDOFF_PATH:
-                    self.handoff(instance, host, route["expires"])
+                    self.handoff(instance, host, route.get("hard_expires", route["expires"]))
+                elif path == INSTANT_PATH:
+                    self.instant(instance, host, route)
+                elif self.headers.get_all("Origin", []) == ["https://" + host] and self.size(0) == 0:
+                    current = self.touch(instance)
+                    if current is None:
+                        self.message(403, "denied")
+                    else:
+                        self.reply(204, b"", [("X-Dusk-Demo-Expires", str(current["expires"]))])
                 else:
-                    self.instant(instance, host, route["expires"])
+                    self.message(403, "denied")
                 return
-            self.proxy(instance, host, route["expires"])
+            is_navigation = (self.command == "GET" and self.headers.get("Sec-Fetch-Mode") == "navigate"
+                             and self.headers.get("Sec-Fetch-User") == "?1"
+                             and self.headers.get("Sec-Fetch-Site") in ("same-origin", "none"))
+            if route.get("idle_seconds") and is_navigation and self.preview_path(path):
+                route = self.touch(instance) or route
+            self.proxy(instance, host, route)
         except (BrokenPipeError, ConnectionResetError):
             return
         except (OSError, ValueError, UnicodeError, HTTPException):
@@ -245,6 +268,44 @@ class RequestHandler(BaseHTTPRequestHandler):
             raise ValueError("Invalid browser form.")
         return parse_qs(body.decode("ascii"), strict_parsing=True, max_num_fields=field_count)
 
+    def touch(self, instance):
+        proof = self.browser_cookie(ACTIVITY_COOKIE)
+        if proof is not None:
+            return self.server.broker({"action": "activity", "id": instance, "proof": proof}).get("route")
+        return None
+
+    def activity_cookie(self, instance, hard_expiry):
+        key = self.server.broker({"action": "activity_key", "id": instance}).get("key")
+        if isinstance(key, str) and re.fullmatch(r"[a-f0-9]{64}", key):
+            seconds = min(LEASE_SECONDS, max(0, hard_expiry - int(time.time())))
+            return [("Set-Cookie", f"{ACTIVITY_COOKIE}={key}; Max-Age={seconds}; Path=/; Secure; HttpOnly; SameSite=Lax")]
+        return []
+
+    def duration(self, seconds):
+        minutes = (seconds + 59) // 60
+        if minutes % 60 == 0:
+            return f"{minutes // 60} " + ("Stunden" if self.language == "de" else "hours")
+        return f"{minutes} " + ("Minuten" if self.language == "de" else "minutes")
+
+    def lease_rules(self):
+        try:
+            policy = self.server.broker({"action": "policy"})
+        except OSError:
+            policy = {}
+        return self.copy["rules"].format(maximum=self.duration(policy.get("lifetime", LEASE_SECONDS)),
+                                         idle=self.duration(policy.get("idle_seconds", IDLE_SECONDS)))
+
+    def resume_actions(self, landing, token, active):
+        options = "".join(
+            f'<button type="submit" name="destination" value="{destination}" class="{style}">'
+            f'{escape(self.copy[destination])}</button>'
+            for destination, style in (("website", "secondary"), ("dashboard", "primary"))
+        )
+        return (f'<section class="empty"><div><h2>{escape(self.copy["resume"])}</h2>'
+                f'{self.countdown(active["expires"])}</div>'
+                f'<form class="profile-actions" method="post" action="{landing}resume">'
+                f'<input type="hidden" name="form" value="{token}">{options}</form></section>')
+
     def portal(self, path):
         landing = "/de/" if self.language == "de" else "/"
         if self.command == "POST" and path == "/authorize" and not urlsplit(self.path).query:
@@ -260,6 +321,14 @@ class RequestHandler(BaseHTTPRequestHandler):
             token = f"{expiry}.{self.token(value, expiry)}"
             preview = f"https://preview-dusk.{self.server.domain}{landing}"
             preparing = escape(self.copy["preparing"])
+            owner = self.browser_cookie(RESUME_COOKIE)
+            active = (self.server.broker({"action": "owned", "owner": owner}).get("route")
+                      if owner and BROWSER_TOKEN.fullmatch(owner) else None)
+            visitor_cookie = []
+            if not owner or not BROWSER_TOKEN.fullmatch(owner):
+                owner = secrets.token_urlsafe(32)
+                visitor_cookie.append(("Set-Cookie", f"{RESUME_COOKIE}={owner}; Max-Age={LEASE_SECONDS}; "
+                                                       "Path=/; Secure; HttpOnly; SameSite=Lax"))
             content = (f'<p class="intro">{escape(self.copy["message"])}</p>'
                        f'<div class="profiles"><article><div class="profile-content">'
                        f'<p>{THEME_NAMES["dusk"]}</p><h2>{escape(self.copy["dusk"])}</h2>'
@@ -275,40 +344,71 @@ class RequestHandler(BaseHTTPRequestHandler):
                        f'<input type="hidden" name="profile" value="empty">'
                        f'<input type="hidden" name="form" value="{token}">'
                        f'<button type="submit">{escape(self.copy["empty_start"])}</button></form></section>'
-                       f'<p class="lease-note">{escape(self.copy["rules"])}</p>'
+                       f'<p class="lease-note">{escape(self.lease_rules())}</p>'
                        '<p class="provision-status" role="status"></p>')
             # Native form navigation needs a same-origin Origin header in the browser.
+            if active:
+                content = self.resume_actions(landing, token, active) + content
             self.page(200, self.copy["title"], content, [("Set-Cookie",
-                f"{PORTAL_COOKIE}={value}; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict")],
+                f"{PORTAL_COOKIE}={value}; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict"), *visitor_cookie],
                 referrer_policy="same-origin")
             return
-        if self.command != "POST" or path != landing + "start":
+        if self.command != "POST" or path not in (landing + "start", landing + "resume") or urlsplit(self.path).query:
             self.message(404, "expired")
             return
         try:
             values = self.portal_form(512, 2)
-            profile, = values["profile"]
+            resume = path == landing + "resume"
+            destination, = values["destination"] if resume else ("dashboard",)
+            profile, = values["profile"] if not resume else ("dusk",)
+            owner = self.browser_cookie(RESUME_COOKIE)
             proof, = values["form"]
             expiry, digest = proof.split(".", 1)
             cookie = SimpleCookie(self.headers.get("Cookie", ""))
             browser = cookie[PORTAL_COOKIE].value
             now = int(time.time())
-            if (profile not in ("dusk", "empty") or TOKEN.fullmatch(browser) is None or not expiry.isdecimal()
+            if (profile not in ("dusk", "empty") or destination not in ("website", "dashboard")
+                    or owner is None or BROWSER_TOKEN.fullmatch(owner) is None
+                    or TOKEN.fullmatch(browser) is None or not expiry.isdecimal()
                     or not now <= int(expiry) <= now + 600
                     or not hmac.compare_digest(self.token(browser, int(expiry)), digest)):
                 raise ValueError("Invalid browser proof.")
-            addresses = self.headers.get_all("X-Dusk-Client-IP", [])
-            if len(addresses) != 1:
-                raise ValueError("The trusted ingress address is required.")
-            address = str(ipaddress.ip_address(addresses[0]))
+            if not resume:
+                addresses = self.headers.get_all("X-Dusk-Client-IP", [])
+                if len(addresses) != 1:
+                    raise ValueError("The trusted ingress address is required.")
+                address = str(ipaddress.ip_address(addresses[0]))
             if not self.server.claim_form(proof, int(expiry), now):
                 raise ValueError("The demo form was already used.")
         except (CookieError, KeyError, ValueError):
             self.message(403, "denied")
             return
-        result = self.server.broker({"action": "provision", "profile": profile, "address": address}, timeout=126)
+        if resume:
+            current = self.server.broker({"action": "resume", "owner": owner}).get("route")
+            if current is None:
+                self.message(410, "expired")
+                return
+            target = landing if destination == "website" else "/admin/login"
+            self.reply(303, b"", [("Location", f'https://{current["id"]}.{self.server.domain}{target}')],
+                       referrer_policy="strict-origin")
+            return
+        if not self.server.provision_slots.acquire(blocking=False):
+            self.message(429, "capacity", [("Retry-After", "15")])
+            return
+        try:
+            result = self.server.broker({"action": "provision", "profile": profile, "address": address, "owner": owner},
+                                        timeout=126)
+        finally:
+            self.server.provision_slots.release()
+        if result.get("error") == "existing":
+            current = self.server.broker({"action": "owned", "owner": owner}).get("route")
+            if current:
+                self.reply(303, b"", [("Location", landing)])
+            else:
+                self.message(409, "pending", [("Retry-After", "15")])
+            return
         if result.get("error") == "capacity":
-            self.message(429, "capacity", [("Retry-After", "3600")])
+            self.message(429, "capacity", [("Retry-After", str(result.get("retry_after", 60)))])
             return
         if result.get("error"):
             self.message(503, "unavailable")
@@ -317,7 +417,6 @@ class RequestHandler(BaseHTTPRequestHandler):
         if INSTANCE_ID.fullmatch(instance) is None or TOKEN.fullmatch(password) is None:
             raise ValueError("Malformed operator response.")
         deadline = result["expires"]
-        expires = datetime.fromtimestamp(deadline, timezone.utc)
         host = f"https://{instance}.{self.server.domain}"
         creator = self.browser_cookie(CREATOR_COOKIE) or secrets.token_urlsafe(32)
         proof = self.server.access.issue(instance, deadline, email, password, creator)
@@ -335,10 +434,8 @@ class RequestHandler(BaseHTTPRequestHandler):
             for destination, style, path in (("website", "secondary", website), ("dashboard", "primary", "/admin/login"))
         )
         content = (f'<p class="intro">{escape(self.copy["ready_message"])}</p>'
-                   f'<div class="confirmation"><div class="expiry"><span>{escape(self.copy["expiry"])}</span>'
-                   f'<output data-deadline="{deadline}" aria-live="off"></output>'
-                   f'<time datetime="{expires.isoformat()}">{expires:%Y-%m-%d %H:%M UTC}</time>'
-                   f'</div><div class="confirmation-actions">{actions}</div></div>'
+                   f'<div class="confirmation">{self.countdown(deadline)}'
+                   f'<div class="confirmation-actions">{actions}</div></div>'
                    f'<details class="credentials"><summary>{escape(self.copy["credentials"])}</summary>'
                    f"<p>{escape(self.copy['copy'])}</p>"
                    f'<dl>{self.credential("email", email)}{self.credential("password", password)}</dl>'
@@ -347,7 +444,15 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.page(201, self.copy["ready"], content, [
             ("Set-Cookie", f"{PORTAL_COOKIE}=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Strict"),
             ("Set-Cookie", f"{CREATOR_COOKIE}={creator}; Max-Age={LIFETIME}; Path=/; Secure; HttpOnly; SameSite=Strict"),
+            ("Set-Cookie", f"{RESUME_COOKIE}={owner}; Max-Age={LEASE_SECONDS}; Path=/; Secure; HttpOnly; SameSite=Lax"),
         ], referrer_policy="strict-origin", form_target=host)
+
+    def countdown(self, deadline):
+        expires = datetime.fromtimestamp(deadline, timezone.utc)
+        return (f'<div class="expiry"><span>{escape(self.copy["expiry"])}</span>'
+                f'<output data-deadline="{deadline}" data-warning="{escape(self.copy["warning"])}" aria-live="off"></output>'
+                f'<time datetime="{expires.isoformat()}">{expires:%Y-%m-%d %H:%M UTC}</time>'
+                f'<p>{escape(self.copy["idle_info"])}</p><p data-expiry-warning role="status" hidden></p></div>')
 
     def credential(self, key, value):
         return (f'<dt>{escape(self.copy[key])}</dt><dd><details><summary>{escape(self.copy[key])}</summary>'
@@ -400,16 +505,19 @@ class RequestHandler(BaseHTTPRequestHandler):
         path = "/de/" if locale == "de" else "/"
         if destination == "dashboard":
             path = "/admin/login"
-        self.reply(303, b"", [("Location", path), *headers])
+        self.reply(303, b"", [("Location", path), *headers, *self.activity_cookie(instance, expiry)])
 
-    def instant(self, instance, host, expiry):
+    def instant(self, instance, host, route):
         if self.headers.get_all("Origin", []) != ["https://" + host] or self.size(0) != 0:
             self.message(403, "denied")
             return
-        session = self.native_login(instance, host, self.browser_cookie(ACCESS_COOKIE), expiry)
+        session = self.native_login(instance, host, self.browser_cookie(ACCESS_COOKIE), route["expires"])
         if session is None:
             self.message(403, "expired")
             return
+        hard_expiry = route.get("hard_expires", route["expires"])
+        if route.get("idle_seconds"):
+            session = self.persist_session(session, hard_expiry)
         self.reply(204, b"", [("Set-Cookie", session)])
 
     def native_login(self, instance, host, browser, expiry):
@@ -445,6 +553,13 @@ class RequestHandler(BaseHTTPRequestHandler):
         cookie = self.native_cookie(headers)
         return cookie.OutputString() if status == 204 and cookie and expiry > int(time.time()) else None
 
+    def persist_session(self, header, hard_expiry):
+        cookie = self.native_cookie([("Set-Cookie", header)])
+        if cookie is None or cookie["expires"] or cookie["max-age"]:
+            return header
+        cookie["max-age"] = min(LEASE_SECONDS, max(0, hard_expiry - int(time.time())))
+        return cookie.OutputString()
+
     @staticmethod
     def native_cookie(headers):
         cookies = SimpleCookie()
@@ -460,7 +575,8 @@ class RequestHandler(BaseHTTPRequestHandler):
             return cookie
         return None
 
-    def proxy(self, instance, host, expiry):
+    def proxy(self, instance, host, route):
+        expiry = route["expires"]
         remaining = expiry - int(time.time()) if expiry is not None else 20
         if remaining <= 0:
             self.message(410, "expired")
@@ -477,7 +593,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         for name in tuple(headers):
             if name.lower() == "cookie":
                 headers[name] = ";".join(part for part in headers[name].split(";")
-                                          if part.strip().partition("=")[0] != ACCESS_COOKIE)
+                                          if part.strip().partition("=")[0] not in (ACCESS_COOKIE, ACTIVITY_COOKIE))
         if self.command == "POST" and urlsplit(self.path).path == "/jobs/site-backup":
             authorization = self.headers.get_all("Authorization", [])
             if len(authorization) == 1 and len(authorization[0]) <= 128:
@@ -505,12 +621,12 @@ class RequestHandler(BaseHTTPRequestHandler):
                 return
             excluded = HOP_HEADERS | {"server", "date", "content-length", "referrer-policy", "x-robots-tag",
                                       "cache-control", "x-content-type-options", "strict-transport-security",
-                                      "x-dusk-demo-expires", "x-dusk-demo-instant"}
+                                      "x-dusk-demo-expires", "x-dusk-demo-instant", "x-dusk-demo-idle"}
             excluded.update(name.strip().lower() for name in response.getheader("Connection", "").split(","))
             response_headers = []
             for key, value in response.getheaders():
                 name = key.lower()
-                if name in excluded or name == "set-cookie" and (value.startswith(f"{ACCESS_COOKIE}=")
+                if name in excluded or name == "set-cookie" and (value.startswith((f"{ACCESS_COOKIE}=", f"{ACTIVITY_COOKIE}="))
                                                                or re.search(r";\s*domain\s*=", value, re.I)):
                     continue
                 if name == "location":
@@ -523,8 +639,18 @@ class RequestHandler(BaseHTTPRequestHandler):
             if expiry is not None and expiry <= int(time.time()):
                 self.message(410, "expired")
                 return
-            if expiry is not None and self.command == "GET" and urlsplit(self.path).path == "/admin/session":
+            session_path = urlsplit(self.path).path == "/admin/session"
+            if route.get("idle_seconds") and session_path and self.command == "POST" and response.status == 204:
+                hard_expiry = route["hard_expires"]
+                response_headers = [
+                    (key, self.persist_session(value, hard_expiry) if key.lower() == "set-cookie" else value)
+                    for key, value in response_headers
+                ]
+                response_headers.extend(self.activity_cookie(instance, hard_expiry))
+            if expiry is not None and self.command == "GET" and session_path:
                 response_headers.append(("X-Dusk-Demo-Expires", str(expiry)))
+                if route.get("idle_seconds"):
+                    response_headers.append(("X-Dusk-Demo-Idle", str(route["idle_seconds"])))
                 if self.server.access.available(instance, self.browser_cookie(ACCESS_COOKIE)):
                     response_headers.append(("X-Dusk-Demo-Instant", "available"))
             content_length = response.getheader("Content-Length") if self.command == "HEAD" else None
@@ -534,7 +660,11 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def message(self, status, code, headers=()):
         location = f"https://{self.server.domain}" + ("/de/" if self.language == "de" else "/")
-        self.page(status, self.copy[code], f'<p><a href="{location}">{escape(self.copy["back"])}</a></p>', headers)
+        preview = f"https://preview-dusk.{self.server.domain}" + ("/de/" if self.language == "de" else "/")
+        links = f'<p><a href="{location}">{escape(self.copy["back"])}</a></p>'
+        if code in ("capacity", "pending"):
+            links = f'<p><a href="{preview}">{escape(self.copy["preview"])}</a></p>' + links
+        self.page(status, self.copy[code], links, headers)
 
     def page(self, status, title, content, headers=(), *, referrer_policy="no-referrer", form_target=""):
         home = f"https://{self.server.domain}"

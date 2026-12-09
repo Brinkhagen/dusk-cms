@@ -35,7 +35,7 @@ def request(host, path, *, method="GET", headers=None, data=None, timeout=135):
 def start(profile, address):
     status, headers, body = request(domain, "/de/")
     check(status == 200 and b"Interaktive Demo starten" in body, "The German entry page did not load.")
-    cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+    cookie = "; ".join(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie")
     proof = re.search(rb'name="form" value="([^"]+)"', body)[1].decode()
     data = urlencode({"profile": profile, "form": proof})
     status, headers, body = request(domain, "/de/start", method="POST", headers={
@@ -131,7 +131,8 @@ check(request(first, "/demo/handoff", method="POST", headers={**login_origin, "O
               data=handoff_form)[0] == 403, "The handoff accepted an untrusted browser origin.")
 status, headers, _ = request(first, "/demo/handoff", method="POST", headers=login_origin, data=handoff_form)
 check(status == 303 and dict(headers).get("Location") == "/de/", "The handoff did not open the personal website.")
-grant_cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
+grant_cookie = next(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie" and value.startswith(ACCESS_COOKIE + "="))
+activity_cookie = next(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie" and value.startswith("__Host-dusk-demo-activity="))
 check(grant_cookie.startswith(ACCESS_COOKIE + "="), "The handoff did not set a private browser cookie.")
 check(request(first, "/demo/handoff", method="POST", headers=login_origin, data=handoff_form)[0] == 403,
       "A second browser could reuse the handoff.")
@@ -152,7 +153,7 @@ status, headers, _ = request(second, "/demo/handoff", method="POST", headers=log
     data=urlencode({"grant": second_handoff, "destination": "dashboard", "locale": "en"}))
 check(status == 303 and dict(headers).get("Location") == "/admin/login", "The dashboard action did not open the normal sign-in.")
 check(not any(value.startswith("__Host-DuskAdmin=") for _, value in headers), "The dashboard action signed in implicitly.")
-second_grant = dict(headers)["Set-Cookie"].split(";", 1)[0]
+second_grant = next(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie" and value.startswith(ACCESS_COOKIE + "="))
 status, headers, _ = request(second, "/demo/instant", method="POST",
     headers={"Origin": "https://" + second, "Cookie": second_grant})
 check(status == 204, "Explicit instant login failed for the second browser.")
@@ -162,8 +163,15 @@ check(request(second, "/admin", headers={"Cookie": second_cookie})[0] == 200,
 check(request(first, "/admin", headers=current)[0] == 200, "The normal owner dashboard is not reachable.")
 session_status, session_headers, _ = request(first, "/admin/session", headers=current)
 deadline = dict(session_headers).get("X-Dusk-Demo-Expires", "")
-check(session_status == 200 and deadline.isdecimal() and 86340 <= int(deadline) - int(time.time()) <= 86400,
+check(session_status == 200 and deadline.isdecimal() and 17700 <= int(deadline) - int(time.time()) <= 1800,
       "The native shell did not receive the actual lease deadline.")
+check(dict(session_headers).get("X-Dusk-Demo-Idle") == "1800", "The dashboard did not receive the idle policy.")
+check(request(first, "/demo/activity", method="POST", headers={"Origin": "https://" + first})[0] == 403,
+      "A browser without the tenant activity cookie extended the demo.")
+check(request(second, "/demo/activity", method="POST", headers={"Origin": "https://" + second,
+    "Cookie": activity_cookie})[0] == 403, "A foreign tenant activity cookie extended a demo.")
+check(request(first, "/demo/activity", method="POST", headers={"Origin": "https://" + first,
+    "Cookie": activity_cookie})[0] == 204, "A tenant activity request could not extend the live deadline.")
 for path in ("/admin/extensions/trusted-reference", "/admin/extensions/reviewed-php"):
     check(request(first, path, headers=current)[0] == 403, "The demo owner could read an operator-only PHP feature.")
     check(request(first, path, method="POST", headers={**current, "Origin": "https://" + first})[0] == 403,
@@ -213,7 +221,7 @@ dir_path = run / "sites" / instance
 expiry_script = (
     "import sqlite3,sys,time; db=sqlite3.connect(sys.argv[1]); "
     "lease=db.execute('SELECT deadline FROM leases WHERE id=?',(sys.argv[2],)).fetchone(); "
-    "assert 86340 <= lease[0]-int(time.time()) <= 86400; "
+    "assert 0 < lease[0]-int(time.time()) <= 1800; "
     "db.execute('UPDATE leases SET deadline=? WHERE id=?',(int(time.time()),sys.argv[2])); db.commit()"
 )
 subprocess.run(["sudo", "-n", "python3", "-c", expiry_script, str(state / "leases.sqlite"), instance], check=True)

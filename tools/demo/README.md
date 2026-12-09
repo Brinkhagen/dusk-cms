@@ -1,6 +1,6 @@
 # Bilingual DUSK samples
 
-The Kickstarter portal features the native bilingual DUSK product website. It also offers a separate empty site. FORMA Studio, The Common Room and older samples retain their preview routes. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease.
+The Kickstarter portal features the native bilingual DUSK product website. It also offers a separate empty site. FORMA Studio, The Common Room and older samples retain their preview routes. The confirmation page offers the same visitor's website and native sign-in. The portal checks a host-only creator cookie and an independent confirmation reference before issuing a 30-second single-use transfer. The tenant binds that transfer to a second host-only cookie. Only an explicit click on native sign-in redeems the grant, within five minutes of provisioning. Manual sign-in remains available. Gateway restart clears unused in-memory grants while the operator still owns the lease. A separate two-hour host-only portal cookie lets the same browser resume its existing instance after a return visit or gateway restart. The operator stores only a keyed fingerprint of that cookie. A resume click refreshes the idle deadline and opens the existing site or native dashboard. Active native sign-in survives closing the browser for the remaining lease, subject to normal DUSK session revocation and expiry. The resume cookie does not authenticate the dashboard. Keep the optional sign-in details if you intend to sign in again after ending your session.
 
 To configure a Business showcase, select the layout in Default 2027 and order the published pages in Menus. The first page supplies the introductory text, its first heading supplies the homepage headline and its first image supplies the hero. The second page supplies the capability section using heading and paragraph blocks. Posts in the `work` category appear as projects, and the other posts appear in the journal section. Existing Grid and List selections keep their original page composition.
 
@@ -77,14 +77,22 @@ creation responses are kept out of operator logs. Sample previews use separate c
 
 Private routes are issued only after setup, sample publication and an HTTP health check. A one-time
 browser form and exact portal origin gate provisioning. Rate limits count a keyed network bucket,
-with a global creation cap and an eight-instance concurrency limit. Failed attempts also consume
-the request budget. Secure cookies remain host-specific. Visitors cannot use one instance's session
+with a global creation cap and a configurable concurrency limit of eight by default. Up to three
+requests may provision simultaneously. The worker refuses new allocations if the guest has less
+than 512 MiB above its configured memory floor (1024 MiB minimum). Failed allocations also consume
+the network budget once reserved. Secure cookies remain host-specific. Visitors cannot use one instance's session
 on another instance. The examples expose public content only. The installer is blocked at the edge.
 An instance owner can use its native scheduled backup endpoint with its own configured bearer
 credential. Scheduling ends when the instance expires.
 
-The operator stores lease deadlines in private SQLite state. The 24-hour lease starts at credential
-issuance. An expired host stops routing immediately. The worker repeatedly attempts to remove its
+The operator stores lease deadlines in private SQLite state. The default policy for a new instance is
+two hours from issuance with a 30-minute inactivity deadline. Configure it through
+`--lifetime-seconds`, `--idle-seconds`, and `--capacity` on the operator. Maximum lifetime is bounded
+at 7200 seconds and the idle deadline must be shorter than the maximum. Existing instances keep
+their stored deadlines. The gateway counts owner-authorized page navigations, explicit resume
+actions and trusted interactions in a visible dashboard. Static assets, polling, previews and
+anonymous requests do not extend a lease. Countdown and warning messages reflect the earlier
+deadline. The previous operator can read the effective deadline from the original table during rollback. An expired host stops routing immediately. The worker repeatedly attempts to remove its
 container and socket mount, including after interrupted provisioning or failed cleanup. Capacity is
 released only after successful removal. Use the operator log's fixed events to detect persistent
 reclamation errors, then investigate using the private container and mount inventory. Keep all

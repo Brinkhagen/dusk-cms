@@ -71,7 +71,8 @@
     const deadline = document.querySelector('[data-deadline]');
     if (deadline) {
       const expires = Number(deadline.dataset.deadline) * 1000;
-      const expiry = document.querySelector('.expiry time');
+      const expiry = deadline.parentElement.querySelector('time');
+      const warning = deadline.parentElement.querySelector('[data-expiry-warning]');
       expiry.textContent = new Intl.DateTimeFormat(document.documentElement.lang, {
         dateStyle: 'medium', timeStyle: 'short',
       }).format(expires);
@@ -79,6 +80,10 @@
         const remaining = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
         deadline.textContent = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
           .map(value => String(value).padStart(2, '0')).join(':');
+        if (remaining <= 300 && warning.hidden) {
+          warning.hidden = false;
+          warning.textContent = deadline.dataset.warning;
+        }
       };
       update();
       window.setInterval(update, 1000);

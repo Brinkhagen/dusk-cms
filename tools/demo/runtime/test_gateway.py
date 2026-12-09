@@ -13,7 +13,7 @@ from unittest.mock import patch
 from urllib.parse import urlencode
 
 from demo_access import DemoAccess
-from gateway import Gateway, PORTAL_COOKIE, UnixHTTPConnection
+from gateway import Gateway, PORTAL_COOKIE, RESUME_COOKIE, UnixHTTPConnection
 
 DOMAIN = "demo.test"
 INSTANCE = "f" * 32
@@ -59,10 +59,14 @@ class GatewayTest(unittest.TestCase):
 
     def broker(self, data, timeout=3):
         self.requests.append(data)
-        if data["action"] == "resolve":
+        if data["action"] in ("resolve", "owned"):
             return {"route": None}
+        if data["action"] == "policy":
+            return {"lifetime": 7200, "idle_seconds": 1800}
+        if data["action"] == "resume":
+            return {"route": {"id": INSTANCE, "expires": int(time.time()) + 1800}}
         return {"id": INSTANCE, "email": "owner@example.test", "password": "a" * 25,
-                "expires": int(time.time()) + 86400}
+                "expires": int(time.time()) + 1800}
 
     def request(self, method, path, *, host=DOMAIN, headers=None, body=None):
         connection = UnixHTTPConnection(Path(self.server.server_address), timeout=5)
@@ -78,8 +82,13 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("Mach die Website zu deiner", body)
         self.assertIn("https://preview-dusk.demo.test/de/", body)
-        cookie = dict(headers)["Set-Cookie"].split(";", 1)[0]
-        self.assertTrue(cookie.startswith(PORTAL_COOKIE))
+        cookies = [value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie"]
+        cookie = "; ".join(cookies)
+        self.assertTrue(any(value.startswith(PORTAL_COOKIE) for value in cookies))
+        self.assertTrue(any(value.startswith(RESUME_COOKIE) for value in cookies))
+        self.assertIn("2 Stunden", body)
+        self.assertIn("30 Minuten", body)
+        self.requests.clear()
         proof = re.search(r'name="form" value="([^"]+)"', body)[1]
         form = urlencode({"profile": "dusk", "form": proof})
         headers = {"Content-Type": "application/x-www-form-urlencoded", "Cookie": cookie,
@@ -111,6 +120,18 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(dict(response_headers)["Cache-Control"], "no-store")
         self.assertRegex(transfer, r"^[A-Za-z0-9_-]{43}$")
+
+    def test_returning_browser_cannot_change_the_destination_instance(self):
+        status, headers, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        cookies = "; ".join(value.split(";", 1)[0] for key, value in headers if key == "Set-Cookie")
+        proof = re.search(r'name="form" value="([^"]+)"', body)[1]
+        form = urlencode({"destination": "dashboard", "form": proof})
+        origin = {"Origin": "https://demo.test", "Content-Type": "application/x-www-form-urlencoded"}
+        self.assertEqual(self.request("POST", "/resume", headers=origin, body=form)[0], 403)
+        status, headers, _ = self.request("POST", "/resume", headers={**origin, "Cookie": cookies}, body=form)
+        self.assertEqual(status, 303)
+        self.assertEqual(dict(headers)["Location"], "https://" + INSTANCE + ".demo.test/admin/login")
 
     def test_routes_fail_closed_and_preview_is_read_only(self):
         self.assertEqual(self.request("GET", "/", host="unknown.demo.test")[0], 404)
