@@ -58,7 +58,8 @@ try {
         }
     }
     if (
-        !$zip->addFile(__DIR__ . '/content/PROVENANCE.md', 'PROVENANCE.md')
+        !$zip->addFromString('branding/logo.webp', $sample->media[$sample->logo]['bytes'])
+        || !$zip->addFile(__DIR__ . '/content/PROVENANCE.md', 'PROVENANCE.md')
         || !$zip->addFile(__DIR__ . '/../../LICENSE', 'LICENSE.txt')
         || !$zip->close() || !link($temporary, $argv[2])
     ) {

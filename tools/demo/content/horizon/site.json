@@ -52,6 +52,26 @@
       }
     },
     {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "project-brief",
+        "title": "Prepare a project brief",
+        "lead": "Start with the practical questions that shape a useful landscape brief.",
+        "heading": "Bring observations from the site",
+        "detail": "Collect a small set of dated photographs after rain and during dry weather. Mark entrances, delivery routes and places that need shade. A measured drawing is helpful, but we can begin with a site walk and your notes.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "projektbriefing",
+        "title": "Ein Projektbriefing vorbereiten",
+        "lead": "Diese praktischen Fragen helfen beim Briefing für ein Freiraumprojekt.",
+        "heading": "Beobachtungen vom Standort mitbringen",
+        "detail": "Sammeln Sie datierte Fotos nach Regen und bei Trockenheit. Markieren Sie Eingänge, Lieferwege und Orte, die Schatten brauchen. Ein Aufmaß ist hilfreich. Für den Einstieg genügen eine gemeinsame Begehung und Ihre Notizen.",
+        "topic": ""
+      }
+    },
+    {
       "kind": "post",
       "image": null,
       "en": {
@@ -108,6 +128,26 @@
         "lead": "Ein kleiner öffentlicher Pavillon teilt seinen geschützten Eingang mit dem Hof. Die breite Schwelle macht das Gebäude zu einem Ort, an dem man auch im Alltag gern anhält.",
         "heading": "Ein Dach für viele Nutzungen",
         "detail": "Der Holzrahmen überspannt einen Raum, den eine Trennwand für Werkstätten unterteilen kann. Draußen schützt ein tiefes Vordach wartende Menschen vor Regen und verschattet im Sommer das Glas. Am Eingang bleibt die Bepflanzung niedrig, damit die Tür von der Straße aus sichtbar ist.",
+        "topic": "projekte"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "pavilion",
+      "en": {
+        "slug": "shade-study",
+        "title": "A shade study for a public courtyard",
+        "lead": "A courtyard can be comfortable in summer and still admit low winter sun. We tested where people stop before deciding where to plant.",
+        "heading": "Measure where people linger",
+        "detail": "We visited the courtyard three times a day for a week and mapped the benches already in use. The final canopy leaves the central passage clear and provides shade along the quieter edge.",
+        "topic": "projects"
+      },
+      "de": {
+        "slug": "schattenstudie",
+        "title": "Eine Schattenstudie für einen öffentlichen Hof",
+        "lead": "Ein Hof kann im Sommer angenehm sein und im Winter tief stehende Sonne einlassen. Vor dem Pflanzen haben wir beobachtet, wo Menschen verweilen.",
+        "heading": "Aufenthaltsorte erfassen",
+        "detail": "Eine Woche lang besuchten wir den Hof dreimal täglich und markierten die genutzten Sitzplätze. Die Baumkronen lassen den zentralen Durchgang frei und spenden am ruhigeren Rand Schatten.",
         "topic": "projekte"
       }
     }

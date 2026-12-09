@@ -52,6 +52,26 @@
       }
     },
     {
+      "kind": "page",
+      "image": null,
+      "en": {
+        "slug": "collection",
+        "title": "The reading collection",
+        "lead": "Browse a small collection shaped by the people who use this room.",
+        "heading": "What you can borrow",
+        "detail": "The shelves start with essays, short fiction and books about the neighbourhood. Take one book for two weeks and record its title at the desk. The local archive stays in the room so everyone can consult it.",
+        "topic": ""
+      },
+      "de": {
+        "slug": "sammlung",
+        "title": "Die Lesesammlung",
+        "lead": "Entdecke eine kleine Sammlung, die von den Menschen im Leseraum mitgestaltet wird.",
+        "heading": "Was du ausleihen kannst",
+        "detail": "Im Regal stehen Essays, Erzählungen und Bücher über das Viertel. Nimm ein Buch für zwei Wochen mit und trage den Titel am Tresen ein. Das Ortsarchiv bleibt im Leseraum, damit alle darin stöbern können.",
+        "topic": ""
+      }
+    },
+    {
       "kind": "post",
       "image": null,
       "en": {
@@ -109,6 +129,26 @@
         "heading": "Ein zweites Leben für die Werkstatt",
         "detail": "Bei der Sanierung blieben Boden und Mauerwerk erhalten. Wir reparierten die Fensterbeschläge und stellten die Regale in einer einzigen Reihe auf, damit das Licht weit in den Raum fällt. Bewegliche Lampen machen das Lesen auch nach Sonnenuntergang angenehm, ohne jede Ecke auszuleuchten.",
         "topic": "orte"
+      }
+    },
+    {
+      "kind": "post",
+      "image": "reading-room",
+      "en": {
+        "slug": "listening-shelf",
+        "title": "A shelf for listening",
+        "lead": "A few chairs and a short set of readings turn the back of the library into a listening room.",
+        "heading": "Read aloud for ten minutes",
+        "detail": "Choose a paragraph that is easy to follow without seeing the page. Read it twice, leaving a pause between both readings. We end each session by sharing one sentence that stayed with us.",
+        "topic": "reading"
+      },
+      "de": {
+        "slug": "hoerregal",
+        "title": "Ein Regal zum Zuhören",
+        "lead": "Ein paar Stühle und kurze Texte machen den hinteren Teil der Bibliothek zum Hörraum.",
+        "heading": "Zehn Minuten laut lesen",
+        "detail": "Wähle einen Absatz, dem man auch ohne Buch vor Augen folgen kann. Lies ihn zweimal vor und lass dazwischen eine Pause. Zum Schluss nennt jede Person einen Satz, der ihr im Gedächtnis geblieben ist.",
+        "topic": "lesen"
       }
     }
   ]
