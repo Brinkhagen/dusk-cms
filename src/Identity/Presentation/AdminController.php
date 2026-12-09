@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dusk\Identity\Presentation;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Dusk\Content\Infrastructure\Pages;
 use Dusk\Identity\Infrastructure\AccountManagement;
 use Dusk\Identity\Infrastructure\SessionRegistry;
 use Dusk\Shared\Infrastructure\Http\PrivateRequestRateLimit;
@@ -33,6 +34,7 @@ final readonly class AdminController
         private AccountManagement $accounts,
         private AdminSession $session,
         private SessionRegistry $sessions,
+        private Pages $pages,
     ) {
     }
 
@@ -49,6 +51,10 @@ final readonly class AdminController
     {
         $id = $this->session->currentAccount($request);
         $route = $request->attributes->get('_route');
+        if ($route === 'admin_overview') {
+            return $id === null ? self::error(403)
+                : new JsonResponse($this->pages->publishedCounts(), headers: self::HEADERS);
+        }
         if ($route === 'admin_active_sessions') {
             return $id === null ? self::error(403) : $this->manageSessions($request, $id);
         }

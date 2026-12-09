@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const admin = '/build/admin/index.html';
-const canvas = { light: 'rgb(248, 250, 252)', dark: 'rgb(11, 13, 20)' };
+const canvas = { light: 'rgb(247, 248, 250)', dark: 'rgb(17, 19, 24)' };
 
 for (const width of [320, 768, 1024, 1440]) {
   for (const mode of ['light', 'dark'] as const) {
@@ -10,7 +10,7 @@ for (const width of [320, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
       await page.goto(admin);
-      await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
       await expect(page.locator('body')).toHaveCSS('background-color', canvas[mode]);
       expect(await page.locator('html').evaluate((element) => element.scrollWidth)).toBe(width);
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -70,7 +70,7 @@ test('signs the owner in and out through the session API', async ({ page }) => {
   await page.route(/\/admin\/(session|logout)$/, async (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
-      await route.fulfill({ json: { csrf: authenticated ? 'logout-fixture' : 'login-fixture' } });
+      await route.fulfill({ json: { identity: authenticated ? { role: 'owner' } : null, csrf: authenticated ? 'logout-fixture' : 'login-fixture' } });
       return;
     }
     const token = request.headers()['x-dusk-csrf'];
@@ -99,6 +99,7 @@ test('signs the owner in and out through the session API', async ({ page }) => {
   await page.getByLabel('Password').fill('fixture-owner-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/admin$/);
+  await page.locator('summary[aria-label="Account"]').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
   expect(authenticated).toBe(false);

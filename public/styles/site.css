@@ -41,6 +41,7 @@ nav { min-width: 0; }
 nav ul { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; list-style: none; margin: 0; padding: 0; }
 nav a { display: inline-flex; min-block-size: 2.75rem; align-items: center; overflow-wrap: anywhere; text-decoration: none; }
 nav a:hover, nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: .3em; }
+nav .locale-link { gap: .45rem; min-inline-size: 2.75rem; font-size: .9rem; font-weight: 650; }
 
 main { flex: 1; padding-block: clamp(2.5rem, 7vw, 6rem); }
 .page-intro { padding-block-end: clamp(1.2rem, 4vw, 2.8rem); margin-block-end: clamp(1.3rem, 5vw, 3.4rem); border-block-end: 1px solid var(--rule); }

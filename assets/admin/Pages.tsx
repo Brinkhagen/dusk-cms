@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
@@ -29,8 +29,9 @@ async function fetchPages(collection: Collection, language: ContentLanguage, bef
   return { ...await response.json() as Result, current: before, trashed };
 }
 
-export function Pages() {
-  const [collection, setCollection] = useState<Collection>('pages');
+export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?: Collection; focusSeo?: boolean }) {
+  const formId = useId();
+  const [collection, setCollection] = useState<Collection>(fixedCollection ?? 'pages');
   const [language, setLanguage] = useState<ContentLanguage>('en');
   const [translation, setTranslation] = useState<Page>();
   const targetLanguage = language === 'en' ? 'de' : 'en';
@@ -43,6 +44,14 @@ export function Pages() {
   const [message, setMessage] = useState('');
   const adminPath = `/admin/${collection}`;
   const editorTitle = useRef<HTMLInputElement>(null);
+  const draftForm = useRef<HTMLFormElement>(null);
+  const edited = useRef(false);
+  function mayDiscard() {
+    if (edited.current && !window.confirm(copy.unsavedLeave)) return false;
+    edited.current = false;
+    draftForm.current?.reset();
+    return true;
+  }
 
   useEffect(() => {
     if (translation && result && !busy) editorTitle.current?.focus();
@@ -61,7 +70,7 @@ export function Pages() {
   }
 
   function chooseCollection(target: Collection) {
-    if (target === collection) return;
+    if (target === collection || !mayDiscard()) return;
     setCollection(target);
     setTranslation(undefined);
     setResult(null);
@@ -73,7 +82,7 @@ export function Pages() {
   }
 
   function chooseLanguage(locale: ContentLanguage, source?: Page) {
-    if (locale === language) return;
+    if (locale === language || !mayDiscard()) return;
     setLanguage(locale);
     setTranslation(source);
     setResult(null);
@@ -85,6 +94,7 @@ export function Pages() {
   }
 
   async function openDraft(id: string) {
+    if (!mayDiscard()) return;
     setBusy(true);
     setError('');
     setMessage('');
@@ -227,12 +237,13 @@ export function Pages() {
     const terms = typeof category === 'string' && typeof tags === 'string' ? { category, tags } : {};
     if (editing && typeof title === 'string' && typeof body === 'string') {
       void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, blocks, seo, ...terms },
-        copy.pageDraftSaved, () => { setEditing(null); setBlocks([]); });
+        copy.pageDraftSaved, () => { edited.current = false; form.reset(); setEditing(null); setBlocks([]); });
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
       void submit(adminPath, { slug, title, body, blocks, seo, ...terms, translationOf: translation?.id }, copy.pageDraftSaved, () => {
         setTranslation(undefined);
+        edited.current = false;
         form.reset();
         setBlocks([]);
       });
@@ -240,15 +251,15 @@ export function Pages() {
   }
 
   return (
-    <section aria-labelledby="pages-title" aria-busy={busy}
+    <section aria-labelledby={`${formId}-pages-title`} aria-busy={busy}
       className="mt-6 grid max-w-2xl gap-4 rounded-xl border border-line bg-surface p-6">
-      <h2 id="pages-title" className="text-xl font-semibold">{copy.publishing}</h2>
-      <div className="flex flex-wrap gap-2">
+      <h2 id={`${formId}-pages-title`} className="text-xl font-semibold">{copy.publishing}</h2>
+      {!fixedCollection && <div className="flex flex-wrap gap-2">
         <button type="button" className="control" disabled={busy} aria-pressed={collection === 'pages'}
           onClick={() => chooseCollection('pages')}>{copy.pages}</button>
         <button type="button" className="control" disabled={busy} aria-pressed={collection === 'posts'}
           onClick={() => chooseCollection('posts')}>{copy.posts}</button>
-      </div>
+      </div>}
       <label className="grid gap-1">
         {copy.contentLanguage}
         <select className="control justify-self-start" value={language} disabled={busy}
@@ -266,13 +277,15 @@ export function Pages() {
         onClick={() => void load()}>{collection === 'pages' ? copy.managePages : copy.managePosts}</button>}
       {result && <>
         <button type="button" className="control justify-self-start" disabled={busy} onClick={() => {
+          if (!mayDiscard()) return;
           setEditing(null);
           setBlocks([]);
           setHistory(null);
           setTranslation(undefined);
           void load(undefined, !result.trashed);
         }}>{result.trashed ? copy.activeContent : copy.pageTrash}</button>
-        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : translation?.id ?? 'new'} className="grid gap-3" method="post"
+        {!result.trashed && <form key={editing ? `${editing.id}:${editing.revision}` : translation?.id ?? 'new'} className="grid gap-3"
+          ref={draftForm} method="post" onInput={() => { edited.current = true; }}
           action={editing ? `${adminPath}/${editing.id}` : adminPath} onSubmit={create}>
           {translation && <p role="status">{copy.translatingContent} <strong>{translation.title}</strong></p>}
           <label className="grid gap-1">
@@ -283,29 +296,29 @@ export function Pages() {
           {!editing && <label className="grid gap-1">
             {copy.pageSlug}
             <input className="control" required name="slug" maxLength={80}
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="page-slug-help" />
+              pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby={`${formId}-page-slug-help`} />
           </label>}
-          {!editing && <p id="page-slug-help" className="text-sm text-muted">{copy.pageSlugHint}</p>}
+          {!editing && <p id={`${formId}-page-slug-help`} className="text-sm text-muted">{copy.pageSlugHint}</p>}
           {collection === 'posts' && <fieldset className="grid gap-2">
             <legend className="font-semibold">{copy.postClassification}</legend>
             <label className="grid gap-1">
               {copy.postCategory}
               <input className="control" name="category" maxLength={64} defaultValue={editing?.category}
-                pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby="post-terms-help" />
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*" aria-describedby={`${formId}-post-terms-help`} />
             </label>
             <label className="grid gap-1">
               {copy.postTags}
               <input className="control" name="tags" maxLength={527} defaultValue={editing?.tags.join(', ')}
-                aria-describedby="post-terms-help" />
+                aria-describedby={`${formId}-post-terms-help`} />
             </label>
-            <p id="post-terms-help" className="text-sm text-muted">{copy.postTermsHint}</p>
+            <p id={`${formId}-post-terms-help`} className="text-sm text-muted">{copy.postTermsHint}</p>
           </fieldset>}
           <div className="grid gap-1">
-            <label htmlFor="page-draft-body">{copy.pageBody}</label>
-            <textarea id="page-draft-body" className="control min-h-32" name="body" maxLength={8000}
+            <label htmlFor={`${formId}-page-draft-body`}>{copy.pageBody}</label>
+            <textarea id={`${formId}-page-draft-body`} className="control min-h-32" name="body" maxLength={8000}
               defaultValue={editing?.body} />
           </div>
-          <details className="grid gap-3">
+          <details className="grid gap-3" open={focusSeo || undefined}>
             <summary>{copy.pageSearchSettings}</summary>
             <label className="grid gap-1">
               {copy.pageMetaTitle}
@@ -320,13 +333,17 @@ export function Pages() {
               <span>{copy.pageAllowIndexing}</span>
             </label>
           </details>
-          <ContentBlocksEditor blocks={blocks} onChange={setBlocks} disabled={busy} />
+          <ContentBlocksEditor blocks={blocks} onChange={(next) => {
+            edited.current = true;
+            draftForm.current?.dispatchEvent(new Event('input', { bubbles: true }));
+            setBlocks(next);
+          }} disabled={busy} />
           <div className="flex flex-wrap gap-2">
             <button className="control" disabled={busy}>{copy.savePageDraft}</button>
             {translation && <button className="control" type="button" disabled={busy}
-              onClick={() => { setTranslation(undefined); setBlocks([]); }}>{copy.cancelPageEdit}</button>}
+              onClick={() => { if (mayDiscard()) { setTranslation(undefined); setBlocks([]); } }}>{copy.cancelPageEdit}</button>}
             {editing && <button className="control" type="button" disabled={busy}
-              onClick={() => { setEditing(null); setBlocks([]); setError(''); }}>{copy.cancelPageEdit}</button>}
+              onClick={() => { if (mayDiscard()) { setEditing(null); setBlocks([]); setError(''); } }}>{copy.cancelPageEdit}</button>}
           </div>
         </form>}
         {!result.trashed && <details>
@@ -379,9 +396,9 @@ export function Pages() {
             </div>}
           </li>)}
         </ul>
-        {history && <section aria-labelledby="page-revisions-title" className="grid gap-3 border-t border-line pt-4">
+        {history && <section aria-labelledby={`${formId}-page-revisions-title`} className="grid gap-3 border-t border-line pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 id="page-revisions-title" className="font-semibold">{copy.pageHistory} · {history.page.title}</h3>
+            <h3 id={`${formId}-page-revisions-title`} className="font-semibold">{copy.pageHistory} · {history.page.title}</h3>
             <button type="button" className="control" disabled={busy}
               onClick={() => setHistory(null)}>{copy.closePageHistory}</button>
           </div>

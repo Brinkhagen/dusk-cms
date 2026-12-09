@@ -91,28 +91,61 @@ try {
   }
   step = 'opening the installed administration login';
   await page.waitForURL(new URL('/admin/login', origin).href);
+  const adminEvidence = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
+  async function captureAdmin(name) {
+    if (!adminEvidence) return;
+    mkdirSync(adminEvidence, { recursive: true });
+    const viewport = page.viewportSize();
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const mode of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: mode });
+        if (!await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
+        await page.screenshot({ path: join(adminEvidence, `admin-${name}-${width}-${mode}.png`), fullPage: true });
+      }
+    }
+    if (viewport) await page.setViewportSize(viewport);
+    await page.emulateMedia({ colorScheme: null });
+  }
+  await captureAdmin('login-en');
   await page.getByLabel('Email').fill('owner@example.test');
   await page.getByLabel('Password', { exact: true }).fill('discardable-fixture-owner-password');
   step = 'signing in to the installed administration';
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
-  await page.getByRole('heading', { name: 'Overview' }).waitFor();
+  await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
+  const activeScreen = page.locator('[data-admin-screen]:not([hidden])');
+  async function screen(id) {
+    await page.evaluate((route) => { location.hash = '/' + route; }, id);
+    await page.waitForURL(new URL('/admin#/' + id, origin).href);
+  }
+  async function collection(id) {
+    await screen(id);
+    await page.getByRole('heading', { name: id === 'pages' ? 'Pages' : 'Posts', exact: true }).waitFor();
+    const publishing = activeScreen.getByRole('region', { name: 'Publishing' });
+    await publishing.waitFor();
+    const open = publishing.getByRole('button', { name: id === 'pages' ? 'Manage pages' : 'Manage posts', exact: true });
+    const title = publishing.getByLabel('Title', { exact: true });
+    await open.or(title).first().waitFor();
+    if (await open.isVisible()) await open.click();
+    await title.waitFor();
+  }
   step = 'initial draft and publication';
-  await page.getByRole('button', { name: 'Manage pages' }).click();
-  await page.getByLabel('Title', { exact: true }).fill('Browser fixture page');
-  await page.getByLabel('URL slug').fill('browser-fixture-page');
-  await page.getByLabel('Body', { exact: true }).fill('<strong>Fixture content</strong>');
-  await page.getByText('Search and sharing', { exact: true }).click();
-  await page.getByLabel('Search title', { exact: true }).fill('Browser fixture SEO title');
-  await page.getByLabel('Search description').fill('Browser fixture description');
+  await collection('pages');
+  await activeScreen.getByLabel('Title', { exact: true }).fill('Browser fixture page');
+  await activeScreen.getByLabel('URL slug').fill('browser-fixture-page');
+  await activeScreen.getByLabel('Body', { exact: true }).fill('<strong>Fixture content</strong>');
+  await activeScreen.getByText('Search and sharing', { exact: true }).click();
+  await activeScreen.getByLabel('Search title', { exact: true }).fill('Browser fixture SEO title');
+  await activeScreen.getByLabel('Search description').fill('Browser fixture description');
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await page.getByText('Draft saved.', { exact: true }).waitFor();
+  await activeScreen.getByText('Draft saved.', { exact: true }).waitFor();
   const publicPage = new URL('/pages/browser-fixture-page', origin).href;
   const reader = await browser.newPage();
   const draft = await reader.goto(publicPage);
   if (draft?.status() !== 404) throw new Error('The saved draft was readable without publication.');
   await page.getByRole('button', { name: 'Publish Browser fixture page' }).click();
-  await page.getByText('Page published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page published.', { exact: true }).waitFor();
   await reader.goto(publicPage);
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   await reader.getByText('<strong>Fixture content</strong>', { exact: true }).waitFor();
@@ -131,59 +164,61 @@ try {
   }
   await page.getByRole('button', { name: 'Cancel', exact: true }).waitFor();
   step = 'entering the edited draft';
-  await page.getByLabel('Title', { exact: true }).fill('Browser fixture revised');
-  await page.getByLabel('Body', { exact: true }).fill('Unpublished changes');
+  await activeScreen.getByLabel('Title', { exact: true }).fill('Browser fixture revised');
+  await activeScreen.getByLabel('Body', { exact: true }).fill('Unpublished changes');
   step = 'saving the edited draft';
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await page.getByText('Draft saved.', { exact: true }).waitFor();
+  await activeScreen.getByText('Draft saved.', { exact: true }).waitFor();
   step = 'reading the previous published revision';
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   step = 'republishing the edited draft';
   await page.getByRole('button', { name: 'Publish Browser fixture revised' }).click();
-  await page.getByText('Page published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page published.', { exact: true }).waitFor();
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture revised' }).waitFor();
   step = 'restoring an earlier revision as a draft';
   await page.getByRole('button', { name: 'Revision history Browser fixture revised' }).click();
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Restore as draft Browser fixture page' }).click();
-  await page.getByText('Revision restored as a draft.', { exact: true }).waitFor();
+  await activeScreen.getByText('Revision restored as a draft.', { exact: true }).waitFor();
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture revised' }).waitFor();
   await page.getByRole('button', { name: 'Publish Browser fixture page' }).click();
-  await page.getByText('Page published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page published.', { exact: true }).waitFor();
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   step = 'trash and restore publication';
   page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Move to trash Browser fixture page' }).click();
-  await page.getByText('Page moved to the trash.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page moved to the trash.', { exact: true }).waitFor();
   if ((await reader.reload())?.status() !== 404) throw new Error();
   await page.getByRole('button', { name: 'View trash', exact: true }).click();
   await page.getByRole('button', { name: 'Restore page Browser fixture page' }).click();
-  await page.getByText('Page restored.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page restored.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Active content', exact: true }).click();
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
   step = 'publish a post in its own collection';
-  await page.getByRole('button', { name: 'Posts', exact: true }).click();
-  await page.getByLabel('Title', { exact: true }).fill('Browser fixture post');
-  await page.getByLabel('URL slug').fill('browser-fixture-post');
-  await page.getByLabel('Body', { exact: true }).fill('Post content');
-  await page.getByLabel('Category', { exact: true }).fill('news');
-  await page.getByLabel('Tags', { exact: true }).fill('release-notes, browser');
+  await collection('posts');
+  await activeScreen.getByLabel('Title', { exact: true }).fill('Browser fixture post');
+  await activeScreen.getByLabel('URL slug').fill('browser-fixture-post');
+  await activeScreen.getByLabel('Body', { exact: true }).fill('Post content');
+  await activeScreen.getByLabel('Category', { exact: true }).fill('news');
+  await activeScreen.getByLabel('Tags', { exact: true }).fill('release-notes, browser');
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await page.getByText('Draft saved.', { exact: true }).waitFor();
+  await activeScreen.getByText('Draft saved.', { exact: true }).waitFor();
   const postIndex = new URL('/posts', origin).href;
   await reader.goto(postIndex);
   if (await reader.getByRole('link', { name: 'Browser fixture post' }).count() !== 0) throw new Error();
   await page.getByRole('button', { name: 'Publish Browser fixture post' }).click();
-  await page.getByText('Post published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Post published.', { exact: true }).waitFor();
   await reader.reload();
   await reader.getByRole('link', { name: 'Browser fixture post' }).click();
   await reader.getByRole('heading', { name: 'Browser fixture post' }).waitFor();
   await reader.getByText('1 min read', { exact: true }).waitFor();
   step = 'disable and reactivate the bundled reading-time extension';
+  await screen('apps');
   await page.getByRole('button', { name: 'Manage extensions' }).click();
   await page.getByRole('button', { name: 'Disable reading time' }).click();
   await page.getByRole('button', { name: 'Enable reading time' }).waitFor();
@@ -198,6 +233,7 @@ try {
   await reader.getByRole('link', { name: 'Browser fixture post' }).waitFor();
   await reader.close();
   step = 'upload and preview an authenticated library image';
+  await screen('media');
   await page.getByRole('button', { name: 'Manage media' }).click();
   const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPor/sEAAOfAgBYgAWiAAAAAElFTkSuQmCC', 'base64');
   await page.getByLabel('Image file').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: pixel });
@@ -209,22 +245,23 @@ try {
   await preview.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector('img[alt="Browser fixture pixel"]')?.naturalWidth === 1);
   step = 'publish ordered blocks and the selected image';
-  await page.getByRole('button', { name: 'Pages', exact: true }).click();
-  await page.getByLabel('Title', { exact: true }).fill('Browser fixture blocks');
-  await page.getByLabel('URL slug').fill('browser-fixture-blocks');
+  await collection('pages');
+  await activeScreen.getByLabel('Title', { exact: true }).fill('Browser fixture blocks');
+  await activeScreen.getByLabel('URL slug').fill('browser-fixture-blocks');
   await page.getByRole('button', { name: 'Add heading', exact: true }).click();
-  await page.getByLabel('Block heading').fill('Fixture section');
+  await activeScreen.getByLabel('Block heading').fill('Fixture section');
   await page.getByRole('button', { name: 'Add image', exact: true }).click();
-  await page.getByLabel('Block image').selectOption({ label: 'Browser fixture pixel' });
+  await activeScreen.getByLabel('Block image').selectOption({ label: 'Browser fixture pixel' });
   await page.getByRole('button', { name: 'Save draft' }).click();
-  await page.getByText('Draft saved.', { exact: true }).waitFor();
+  await activeScreen.getByText('Draft saved.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Publish Browser fixture blocks' }).click();
-  await page.getByText('Page published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page published.', { exact: true }).waitFor();
   const blocksReader = await browser.newPage();
   await blocksReader.goto(new URL('/pages/browser-fixture-blocks', origin).href);
   await blocksReader.getByRole('heading', { name: 'Fixture section' }).waitFor();
   await blocksReader.waitForFunction(() => document.querySelector('img[alt="Browser fixture pixel"]')?.naturalWidth === 1);
   step = 'save and follow an authored menu link';
+  await screen('menus');
   await page.getByRole('button', { name: 'Manage navigation' }).click();
   await page.getByLabel('Published destination').selectOption({ label: 'Browser fixture blocks · /pages/browser-fixture-blocks' });
   await page.getByRole('button', { name: 'Add link', exact: true }).click();
@@ -241,6 +278,7 @@ try {
     throw new Error();
   }
   step = 'register, install, activate and remove a declarative package';
+  await screen('apps');
   await page.getByRole('button', { name: 'Manage packages' }).click();
   await page.getByLabel('Restricted extension ZIP').setInputFiles(fixture.extensionPackage);
   const registration = page.waitForResponse((response) =>
@@ -390,6 +428,7 @@ try {
 
   await blocksReader.close();
   step = 'delegated accounts and password rotation';
+  await screen('users');
   await page.getByRole('button', { name: 'Manage accounts' }).click();
   await page.getByLabel('Email').fill('delegated-browser@example.test');
   await page.getByLabel('Password', { exact: true }).fill('disposable-delegated-password');
@@ -399,6 +438,7 @@ try {
   await page.getByRole('button', { name: 'Disable administrator delegated-browser@example.test' }).click();
   await page.getByText('Administrator disabled.', { exact: true }).waitFor();
   step = 'run a real system check';
+  await screen('security');
   const securityStatus = page.getByRole('region', { name: 'Security status' });
   await securityStatus.getByRole('button', { name: 'Run system checks' }).click();
   await securityStatus.getByText('Private request limiter storage', { exact: true }).waitFor();
@@ -432,6 +472,7 @@ try {
   if (desktopViewport) await page.setViewportSize(desktopViewport);
   await page.emulateMedia({ colorScheme: null });
   step = 'configure the native theme and verify its published identity';
+  await screen('appearance');
   await page.getByRole('button', { name: 'Manage website appearance' }).click();
   const identity = page.getByRole('region', { name: 'Website appearance' });
   step = 'open owner website identity form';
@@ -487,16 +528,16 @@ try {
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
 
   step = 'publish a native featured image on a post';
-  await page.getByRole('button', { name: 'Posts', exact: true }).click();
-  await page.getByLabel('Title', { exact: true }).fill('Cover fixture article');
-  await page.getByLabel('URL slug').fill('cover-fixture');
+  await collection('posts');
+  await activeScreen.getByLabel('Title', { exact: true }).fill('Cover fixture article');
+  await activeScreen.getByLabel('URL slug').fill('cover-fixture');
   await page.getByRole('button', { name: 'Add heading', exact: true }).click();
-  await page.getByLabel('Block heading').fill('First authored section');
+  await activeScreen.getByLabel('Block heading').fill('First authored section');
   await page.getByRole('button', { name: 'Add image', exact: true }).click();
-  await page.getByLabel('Block image').selectOption(logo);
+  await activeScreen.getByLabel('Block image').selectOption(logo);
   await page.getByRole('button', { name: 'Save draft' }).click();
   await page.getByRole('button', { name: 'Publish Cover fixture article' }).click();
-  await page.getByText('Post published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Post published.', { exact: true }).waitFor();
   const themeReader = await browser.newPage({ viewport: { width: 390, height: 900 }, colorScheme: 'light' });
   await themeReader.goto(new URL('/posts', origin).href);
   await themeReader.getByRole('link', { name: 'Fixture Studio' }).waitFor();
@@ -528,12 +569,12 @@ try {
     body: 'Portable text', blocks: [{ type: 'heading', value: 'A native heading' }],
     category: 'news', tags: ['fixtures'], seo: { title: 'Portable SEO', description: '', index: false },
   };
-  await page.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
+  await activeScreen.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
     name: 'dusk-content.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(nativeTransfer)),
   });
-  await page.getByLabel('New content slug', { exact: true }).fill('portable-draft');
+  await activeScreen.getByLabel('New content slug', { exact: true }).fill('portable-draft');
   await page.getByRole('button', { name: 'Import as draft', exact: true }).click();
-  await page.getByText('Content imported as a draft.', { exact: true }).waitFor();
+  await activeScreen.getByText('Content imported as a draft.', { exact: true }).waitFor();
   const transferDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export draft Portable post', exact: true }).click();
   if ((await transferDownload).suggestedFilename() !== 'dusk-content.json') throw new Error();
@@ -543,10 +584,10 @@ try {
   const downloadedMedia = JSON.parse(readFileSync(await (await mediaDownload).path(), 'utf8'));
   if (downloadedMedia.schema !== 2 || downloadedMedia.assets.length !== 1) throw new Error();
   downloadedMedia.title = 'Portable covered draft';
-  await page.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
+  await activeScreen.getByLabel('DUSK content JSON', { exact: true }).setInputFiles({
     name: 'dusk-content-with-images.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(downloadedMedia)),
   });
-  await page.getByLabel('New content slug', { exact: true }).fill('portable-cover-draft');
+  await activeScreen.getByLabel('New content slug', { exact: true }).fill('portable-cover-draft');
   await page.getByRole('button', { name: 'Import as draft', exact: true }).click();
   await page.getByRole('button', { name: 'Publish Portable covered draft', exact: true }).waitFor();
   const mediaReader = await browser.newPage();
@@ -555,10 +596,12 @@ try {
   }
   await mediaReader.close();
   step = 'restore system color mode before comparing theme previews';
+  await screen('appearance');
   await identity.getByRole('combobox', { name: 'Website color mode', exact: true }).selectOption('system');
   await identity.getByRole('button', { name: 'Save website appearance' }).click();
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
   step = 'verify the bundled standard themes and private gallery previews';
+  await screen('themes');
   await page.getByRole('button', { name: 'Open theme gallery' }).click();
   const gallery = page.getByRole('region', { name: 'Standard themes' });
   const previewPage = await page.context().newPage();
@@ -632,20 +675,22 @@ try {
   step = 'verify all theme assets use the installation origin';
   if (foreignThemeRequest) throw new Error();
   step = 'inspect the current administrative session';
+  await screen('users');
   await page.getByText('Active sessions', { exact: true }).click();
   await page.getByText('This session', { exact: true }).waitFor();
   if (await page.getByRole('button', { name: /Sign out session/ }).count() !== 0) throw new Error();
   await page.getByText('Active sessions', { exact: true }).click();
   step = 'publish and switch between linked English and German posts';
+  await screen('posts');
   await page.getByRole('button', { name: 'Add translation for Cover fixture article', exact: true }).click();
   const languagePicker = page.getByRole('combobox', { name: 'Content language', exact: true });
   if (await languagePicker.inputValue() !== 'de') throw new Error();
   const germanTitle = 'Veröffentlichungsrichtlinien und Wiederherstellungsmöglichkeiten für deutschsprachige Inhalte';
-  await page.getByLabel('Title', { exact: true }).fill(germanTitle);
-  await page.getByLabel('URL slug', { exact: false }).fill('deutscher-beitrag');
+  await activeScreen.getByLabel('Title', { exact: true }).fill(germanTitle);
+  await activeScreen.getByLabel('URL slug', { exact: false }).fill('deutscher-beitrag');
   await page.getByRole('button', { name: 'Save draft', exact: true }).click();
   await page.getByRole('button', { name: `Publish ${germanTitle}`, exact: true }).click();
-  await page.getByText('Post published.', { exact: true }).waitFor();
+  await activeScreen.getByText('Post published.', { exact: true }).waitFor();
   await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
   await publicTheme.getByRole('link', { name: 'Deutsch', exact: true }).click();
   await publicTheme.getByRole('heading', { name: germanTitle, exact: true }).waitFor();
@@ -657,6 +702,7 @@ try {
   await publicTheme.getByRole('heading', { name: 'Cover fixture article', exact: true }).waitFor();
   await languagePicker.selectOption('en');
   step = 'configure and measure public rendering in the owner dashboard';
+  await screen('performance');
   const performance = page.getByRole('region', { name: 'Performance', exact: true });
   await performance.getByRole('button', { name: 'Open performance settings', exact: true }).click();
   await performance.getByRole('checkbox', { name: 'Expose public Server-Timing', exact: true }).check();
@@ -669,6 +715,7 @@ try {
   await gallery.getByRole('button', { name: 'Save website appearance', exact: true }).click();
   await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
   step = 'activate and recover the theme without changing the published article';
+  await screen('themes');
   await gallery.getByRole('button', { name: 'Activate DUSK Studio', exact: true }).click();
   await gallery.getByText('Theme change saved.', { exact: true }).waitFor();
   await publicTheme.goto(new URL('/posts/cover-fixture', origin).href);
@@ -774,6 +821,7 @@ try {
   }
   await touchVisitor.close();
   step = 'create and verify an encrypted native backup';
+  await screen('backups');
   const backups = page.getByRole('region', { name: 'Site backups', exact: true });
   await backups.getByRole('button', { name: 'Manage backups', exact: true }).click();
   await backups.getByRole('button', { name: 'Create backup', exact: true }).click();
@@ -788,16 +836,19 @@ try {
   await backups.getByRole('button', { name: 'Verify backup', exact: true }).click();
   await backups.getByText(/Verified [1-9][0-9]* database records and [1-9][0-9]* media files/).waitFor();
   step = 'restore verified site content and settings through the browser';
+  await screen('appearance');
   await identity.getByRole('textbox', { name: 'Website name', exact: true }).fill('After backup');
   await identity.getByRole('button', { name: 'Save website appearance', exact: true }).click();
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
   page.once('dialog', (dialog) => void dialog.accept());
+  await screen('posts');
   await page.getByRole('button', { name: 'Move to trash Cover fixture article', exact: true }).click();
-  await page.getByText('Page moved to the trash.', { exact: true }).waitFor();
+  await activeScreen.getByText('Page moved to the trash.', { exact: true }).waitFor();
   if ((await publicTheme.goto(new URL('/posts/cover-fixture', origin).href))?.status() !== 404) throw new Error();
   step = 'confirm the changed public identity before opening recovery';
   await publicTheme.goto(new URL('/', origin).href);
   await publicTheme.getByRole('link', { name: 'After backup', exact: true }).waitFor();
+  await screen('backups');
   await backups.getByRole('button', { name: 'Restore backup', exact: true }).click();
   const credentialForm = backups.getByRole('form', { name: 'Restore backup', exact: true });
   async function submitRestore(accept) {
@@ -807,6 +858,7 @@ try {
     await credentialForm.getByRole('button', { name: 'Restore backup', exact: true }).click();
   }
   step = 'cancel the first restore without modifying the website';
+  await screen('backups');
   await submitRestore(false);
   await publicTheme.reload();
   await publicTheme.getByRole('link', { name: 'After backup', exact: true }).waitFor();
@@ -848,6 +900,7 @@ try {
   await publicTheme.locator('.story-cover img').waitFor();
   await previewPage.close();
   await publicTheme.close();
+  await screen('settings');
   await page.getByText('Change password', { exact: true }).click();
   await page.getByLabel('Current password').fill('discardable-fixture-owner-password');
   await page.getByLabel('New password').fill('discardable-replacement-owner-password');
@@ -857,27 +910,41 @@ try {
   await page.getByLabel('Password', { exact: true }).fill('discardable-replacement-owner-password');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(new URL('/admin', origin).href);
+  if (adminEvidence) {
+    await page.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();
+    await page.getByText('Published pages', { exact: true }).waitFor();
+    await captureAdmin('dashboard-en');
+    for (const name of ['pages', 'posts', 'media', 'menus', 'themes', 'appearance', 'apps', 'seo',
+      'security', 'performance', 'backups', 'users', 'settings']) {
+      await screen(name);
+      await page.locator('main > div:not([hidden])').waitFor();
+      await captureAdmin(name);
+    }
+  }
+  await screen('security');
   await page.getByRole('region', { name: 'Security activity' })
     .getByText(/New security notifications: 2$/).waitFor();
   step = 'switch an active dashboard to German and read localized security status';
-  await page.getByRole('combobox', { name: 'Administration language', exact: true }).selectOption('de');
-  await page.getByRole('button', { name: 'Switch language', exact: true }).click();
-  await page.getByRole('heading', { name: 'Übersicht', exact: true }).waitFor();
+  await page.locator('summary[aria-label^="Administration language"]').click();
+  await page.getByRole('button', { name: 'Deutsch', exact: true }).click();
+  await page.getByRole('heading', { name: 'Sicherheit', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Systemprüfungen ausführen', exact: true }).click();
   await page.getByText('Erforderliche PHP-Funktionen', { exact: true }).waitFor();
   await page.getByRole('region', { name: 'Sicherheitsstatus' }).getByText('Bestanden', { exact: true }).first().waitFor();
-  await page.getByRole('combobox', { name: 'Sprache der Administration', exact: true }).selectOption('en');
-  await page.getByRole('button', { name: 'Sprache wechseln', exact: true }).click();
-  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.locator('summary[aria-label^="Sprache der Administration"]').click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await page.getByRole('heading', { name: 'Security', exact: true }).waitFor();
+  await page.locator('summary[aria-label="Account"]').click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.waitForURL(new URL('/admin/login', origin).href);
   step = 'switch to German and back on the actual administration login';
-  await page.getByRole('combobox', { name: 'Administration language', exact: true }).selectOption('de');
-  await page.getByRole('button', { name: 'Switch language', exact: true }).click();
+  await page.locator('summary[aria-label^="Administration language"]').click();
+  await page.getByRole('button', { name: 'Deutsch', exact: true }).click();
   await page.getByRole('heading', { name: 'Anmelden', exact: true }).waitFor();
   if (await page.locator('html').getAttribute('lang') !== 'de') throw new Error();
-  await page.getByRole('combobox', { name: 'Sprache der Administration', exact: true }).selectOption('en');
-  await page.getByRole('button', { name: 'Sprache wechseln', exact: true }).click();
+  await captureAdmin('login-de');
+  await page.locator('summary[aria-label^="Sprache der Administration"]').click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.getByRole('heading', { name: 'Sign in', exact: true }).waitFor();
   if (await page.locator('html').getAttribute('lang') !== 'en') throw new Error();
   step = 'post-logout and installer closure';
@@ -886,7 +953,8 @@ try {
   const replay = await page.goto(url);
   if (replay?.status() !== 404) throw new Error('The completed installer still accepted requests.');
   console.log('Chromium completed setup, owner login and logout over loopback TLS and verified that setup closed.');
-} catch {
+} catch (failure) {
+  if (process.env.DUSK_CAPTURE_FIXTURE_FAILURE === "1") console.error(String(failure).split("\n").slice(0, 7).join("\n"));
   console.error(`Chromium fixture failed during ${step}.`);
   process.exitCode = 1;
 } finally {
