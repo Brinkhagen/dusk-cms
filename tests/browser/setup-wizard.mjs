@@ -2,6 +2,7 @@ import { createServer } from 'node:https';
 import { request } from 'node:http';
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
+import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
@@ -161,13 +162,23 @@ try {
     name: 'wordpress-fixture.xml', mimeType: 'application/xml',
     buffer: Buffer.from('<rss xmlns:wp="http://wordpress.org/export/1.2/"><channel>' +
       '<wp:wxr_version>1.2</wp:wxr_version><item><title>WordPress fixture</title>' +
-      '<wp:post_type>page</wp:post_type><wp:status>publish</wp:status></item></channel></rss>'),
+      '<wp:post_type>page</wp:post_type><wp:status>publish</wp:status></item>' +
+      '<item><wp:post_type>post</wp:post_type><wp:status>publish</wp:status>' +
+      '<wp:post_password>fixture-only password</wp:post_password></item></channel></rss>'),
   });
   await activeScreen.getByRole('button', { name: 'Check export', exact: true }).click();
   await activeScreen.getByText('WordPress export assessment', { exact: true }).waitFor();
   if (!await activeScreen.locator('dl div').filter({ hasText: 'Page candidates' }).getByText('1', { exact: true }).isVisible()) {
     throw new Error('The review did not report the expected candidate.');
   }
+  const reportDownload = page.waitForEvent('download');
+  await activeScreen.getByRole('link', { name: 'Download assessment (JSON)', exact: true }).click();
+  const downloadedReport = await reportDownload;
+  assert.equal(downloadedReport.suggestedFilename(), 'dusk-wordpress-assessment.json');
+  assert.deepEqual(JSON.parse(readFileSync(await downloadedReport.path(), 'utf8')), {
+    reportVersion: 1, wxrVersion: '1.2', pages: 1, posts: 0, attachments: 0, layoutReview: 0,
+    skipped: 1, unsupportedType: 0, unsupportedStatus: 0, protectedContent: 1,
+  });
   const assessed = await page.evaluate(async () => await (await fetch('/admin/pages')).json());
   if (assessed.pages.length !== 0) throw new Error('The WordPress assessment created content.');
   step = 'initial draft and publication';
