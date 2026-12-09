@@ -1,0 +1,39 @@
+name: External browser acceptance for demo issue 112
+
+on:
+  push:
+    branches: [codex/demo-public-acceptance-112]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-public-acceptance-112
+  cancel-in-progress: false
+
+jobs:
+  public-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Visit public DUSK as new external browsers
+        run: node tools/demo/runtime/public-profile.mjs
+        env:
+          DUSK_PUBLIC_TEST_EVIDENCE: ${{ runner.temp }}/demo-public-browser
+          DUSK_EXPECT_PROFILE_NAMES: '0'
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dusk-public-profile-screenshots
+          path: ${{ runner.temp }}/demo-public-browser
+          if-no-files-found: ignore
+          retention-days: 7
