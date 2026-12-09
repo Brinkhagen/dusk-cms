@@ -29,3 +29,18 @@ input, button {
 input { min-inline-size: 0; color: var(--dusk-ink); background: var(--dusk-surface); }
 button { color: var(--dusk-on-action); background: var(--dusk-action); font-weight: 650; cursor: pointer; }
 a { color: var(--dusk-action); }
+
+.setup-preferences { display: flex; justify-content: flex-end; gap: .75rem; margin-block-end: 1.25rem; }
+.setup-preferences details { position: relative; }
+.setup-preferences summary {
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--dusk-control);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.setup-preferences a {
+  display: block;
+  padding: .4rem .75rem;
+}
+.setup-preferences a[aria-current] { font-weight: 700; }
