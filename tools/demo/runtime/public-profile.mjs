@@ -137,7 +137,7 @@ try {
           const actual=editor.draft.blocks[index];
           assert.equal(actual.type,block.type);
           if(block.type==='image') {
-            assert(media.media.some(image=>image.id===actual.value));
+            assert.equal(media.media.find(image=>image.id===actual.value)?.alt, fixture.images[block.value][locale]);
             uniqueImages.add(actual.value);
           } else {
             assert.equal(actual.value.trim(),block.value.trim());
@@ -205,6 +205,11 @@ try {
   if (process.env.DUSK_EXPECT_PROFILE_NAMES === '1') {
     assert.equal(await productButton.count(),0);
     await empty.getByText('Your empty installation is active.',{exact:true}).waitFor();
+    assert.equal(await empty.getByRole('link',{name:'View website',exact:true}).getAttribute('href'),
+      'https://preview-dusk.demo.duskcms.org/');
+    await empty.getByRole('button',{name:'Visit website',exact:true}).click();
+    await empty.waitForURL(blank.url.href);
+    await empty.getByText('No posts have been published.',{exact:false}).waitFor();
   } else {
     assert.equal(await productButton.count(),1);
     const started = empty.waitForResponse(response=>response.request().method()==='POST'

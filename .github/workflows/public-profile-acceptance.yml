@@ -29,7 +29,7 @@ jobs:
         run: node tools/demo/runtime/public-profile.mjs
         env:
           DUSK_PUBLIC_TEST_EVIDENCE: ${{ runner.temp }}/demo-public-browser
-          DUSK_EXPECT_PROFILE_NAMES: '0'
+          DUSK_EXPECT_PROFILE_NAMES: '1'
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
