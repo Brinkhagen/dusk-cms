@@ -83,6 +83,9 @@ return static function (RoutingConfigurator $routes): void {
         $routes->add('admin_' . $kind . '_import', $adminPath . '/import')
             ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'import'])
             ->methods(['POST']);
+        $routes->add("admin_{$kind}_preview", $adminPath . '/{id}/preview')
+            ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'preview'])
+            ->methods(['GET']);
         $routes->add('admin_' . $kind . '_export', $adminPath . '/{id}/export')
             ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'export'])
             ->methods(['GET']);

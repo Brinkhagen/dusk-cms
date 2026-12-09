@@ -123,8 +123,9 @@ The ordinary shared-hosting product has no dependency on the demo operator.
 [#108](https://github.com/Brinkhagen/dusk-cms/issues/108) tracks the visual editor and staged WordPress migration.
 The first migration increment provides a bounded, read-only WXR assessment in the Pages administration.
 The report counts candidate pages and posts, attachment references, skipped records and candidates with known
-page-builder metadata. The assessment does not fetch files or create drafts. The responsive preview, approved
-draft creation, roundtrip fixtures and the full migration report remain acceptance work.
+page-builder metadata. The assessment does not fetch files or create drafts. The saved-draft preview renders
+the active native theme in an authenticated, non-cacheable iframe at three viewport widths. Live builder
+editing, approved migration writes, roundtrip fixtures and the full migration report remain acceptance work.
 
 [Issue #6](https://github.com/Brinkhagen/dusk-cms/issues/6) continues to track the open Legacy research.
 

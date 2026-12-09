@@ -44,6 +44,7 @@ final readonly class DefaultTheme
         ContentLanguage $language = ContentLanguage::English,
         bool $cacheHtml = false,
         int $status = 200,
+        bool $draftPreview = false,
     ): Response {
         $manifestFile = __DIR__ . '/dusk.json';
         $source = is_readable($manifestFile) ? file_get_contents($manifestFile, length: 4097) : false;
@@ -91,20 +92,25 @@ final readonly class DefaultTheme
             'currentPath' => $path,
             'extensionNotices' => $appearance['notices'],
             'themeProfile' => $appearance['profile']?->value,
-            'trustedCredit' => $preview === null && $status === 200 ? $this->trustedReference->credit() : null,
-            'reviewedCredits' => $preview === null && $status === 200 ? $this->reviewedExtensions->credits() : [],
+            'trustedCredit' => $preview === null && !$draftPreview && $status === 200
+                ? $this->trustedReference->credit() : null,
+            'reviewedCredits' => $preview === null && !$draftPreview && $status === 200
+                ? $this->reviewedExtensions->credits() : [],
+            'draftMediaPath' => $draftPreview ? '/admin/media/' : '/media/',
+            'draftPreview' => $draftPreview,
         ] + $data;
         $template = $status === 200 ? ($profileView ?? $manifest->template($view)) : 'error.html.twig';
         $render = static fn (): string => $twig->render($template, $context);
         $headers = [
             'Content-Type' => 'text/html; charset=UTF-8',
-            'Cache-Control' => 'no-store',
-            'X-Robots-Tag' => $status === 200 && $index ? 'index, follow' : 'noindex, follow',
+            'Cache-Control' => $draftPreview ? 'no-store, private' : 'no-store',
+            'X-Robots-Tag' => $draftPreview ? 'noindex, nofollow'
+                : ($status === 200 && $index ? 'index, follow' : 'noindex, follow'),
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'self';"
-                . " frame-ancestors 'none'; base-uri 'none'",
+                . ($draftPreview ? " frame-ancestors 'self';" : " frame-ancestors 'none';") . " base-uri 'none'",
         ];
 
-        if ($cacheHtml && $packaged && $preview === null && $status === 200) {
+        if ($cacheHtml && $packaged && !$draftPreview && $preview === null && $status === 200) {
             $fingerprint = hash('sha256', serialize([$template, $context]));
             $result = $this->publicHtml->render($path, $fingerprint, $render);
             $headers['X-Dusk-Render-Cache'] = $result['hit'] ? 'hit' : 'miss';

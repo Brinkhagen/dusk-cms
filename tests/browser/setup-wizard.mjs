@@ -21,7 +21,10 @@ const proxy = createServer({
     method: incoming.method,
     headers: incoming.headers,
   }, (response) => {
-    outgoing.writeHead(response.statusCode ?? 502, response.headers);
+    // The development ingress adds this legacy header even when the preview sets frame-ancestors.
+    const headers = /^\/admin\/(?:pages|posts)\/[a-f0-9-]+\/preview(?:\?|$)/.test(incoming.url ?? '')
+      ? { ...response.headers, 'x-frame-options': 'DENY' } : response.headers;
+    outgoing.writeHead(response.statusCode ?? 502, headers);
     response.pipe(outgoing);
   });
   backend.on('error', () => {
@@ -205,6 +208,48 @@ try {
   step = 'reading the previous published revision';
   await reader.reload();
   await reader.getByRole('heading', { name: 'Browser fixture page' }).waitFor();
+  step = 'previewing the actual saved draft at three widths';
+  const savedViewport = page.viewportSize();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button', { name: 'Edit draft Browser fixture revised' }).click();
+  await page.getByRole('button', { name: 'Preview saved draft', exact: true }).click();
+  const previewFrame = activeScreen.locator('iframe[title="Saved draft preview"]');
+  const previewPath = await previewFrame.getAttribute('src');
+  if (!previewPath) throw new Error();
+  const previewUrl = new URL(previewPath, origin).href;
+  const anonymousPreview = await browser.newPage();
+  const unauthenticatedPreview = await anonymousPreview.goto(previewUrl);
+  if (unauthenticatedPreview?.status() !== 403) throw new Error('An anonymous request could read the saved draft.');
+  await anonymousPreview.close();
+  const privatePreview = await page.evaluate(async (url) => {
+    const response = await fetch(url);
+    return { status: response.status, cache: response.headers.get('cache-control'), robots: response.headers.get('x-robots-tag') };
+  }, previewUrl);
+  if (privatePreview.status !== 200 || !privatePreview.cache?.includes('no-store') ||
+    !privatePreview.robots?.includes('nofollow')) throw new Error('The saved draft preview was cacheable.');
+  const previewDocument = previewFrame.contentFrame();
+  await previewDocument.getByRole('heading', { name: 'Browser fixture revised', exact: true }).waitFor();
+  await previewDocument.getByText('Unpublished changes', { exact: true }).waitFor();
+  await previewDocument.locator('body[data-standard-theme="brinkhagen.default"]').waitFor();
+  const viewportOptions = page.getByLabel('Preview width', { exact: true });
+  const desktopWidth = await previewDocument.locator('html').evaluate(() => window.innerWidth);
+  await viewportOptions.selectOption('tablet');
+  await page.waitForFunction(() => {
+    const frame = document.querySelector('iframe[title="Saved draft preview"]');
+    return frame?.contentWindow?.innerWidth <= 768;
+  });
+  const tabletWidth = await previewDocument.locator('html').evaluate(() => window.innerWidth);
+  await viewportOptions.selectOption('phone');
+  await page.waitForFunction(() => {
+    const frame = document.querySelector('iframe[title="Saved draft preview"]');
+    return frame?.contentWindow?.innerWidth <= 390;
+  });
+  const phoneWidth = await previewDocument.locator('html').evaluate(() => window.innerWidth);
+  if (!(desktopWidth > tabletWidth && tabletWidth > phoneWidth && phoneWidth <= 390)) {
+    throw new Error(`The preview widths did not resize the rendered theme (${desktopWidth}, ${tabletWidth}, ${phoneWidth}).`);
+  }
+  await page.getByRole('button', { name: 'Close draft preview', exact: true }).click();
+  if (savedViewport) await page.setViewportSize(savedViewport);
   step = 'republishing the edited draft';
   await page.getByRole('button', { name: 'Publish Browser fixture revised' }).click();
   await activeScreen.getByText('Page published.', { exact: true }).waitFor();
@@ -287,6 +332,17 @@ try {
   await activeScreen.getByLabel('Block image').selectOption({ label: 'Browser fixture pixel' });
   await page.getByRole('button', { name: 'Save draft' }).click();
   await activeScreen.getByText('Draft saved.', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Edit draft Browser fixture blocks' }).click();
+  await page.getByRole('button', { name: 'Preview saved draft', exact: true }).click();
+  const privateImage = activeScreen.locator('iframe[title="Saved draft preview"]').contentFrame()
+    .getByRole('img', { name: 'Browser fixture pixel', exact: true });
+  if (!(await privateImage.getAttribute('src')).startsWith('/admin/media/')) throw new Error('The preview used public media.');
+  await privateImage.scrollIntoViewIfNeeded();
+  if (!await privateImage.evaluate(async (image) => {
+    await image.decode();
+    return image.naturalWidth === 1;
+  })) throw new Error('The private draft image did not render.');
+  await page.getByRole('button', { name: 'Close draft preview', exact: true }).click();
   await page.getByRole('button', { name: 'Publish Browser fixture blocks' }).click();
   await activeScreen.getByText('Page published.', { exact: true }).waitFor();
   const blocksReader = await browser.newPage();
@@ -824,6 +880,8 @@ try {
     await ownerDashboard.getByRole('region', { name: 'Dashboard', exact: true }).waitFor();
     await ownerDashboard.getByText(label, { exact: true }).waitFor();
     await checkSharedAdminAppearance(ownerDashboard, 'dashboard', '#admin-main', id);
+    await ownerDashboard.goto(previewUrl);
+    await ownerDashboard.locator(`body[data-standard-theme="brinkhagen.${id}"]`).waitFor();
     step = `open ${label} article using touch navigation`;
     await touchPage.locator('.mobile-navigation summary').tap();
     await touchPage.locator('.mobile-navigation').getByRole('link', { name: 'Beiträge', exact: true }).tap();

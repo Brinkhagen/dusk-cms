@@ -15,7 +15,7 @@
 {% endblock %}
 {% block story_cover %}
     {% if metadata.article and cover %}
-      <figure class="story-cover"><img itemprop="image" src="/media/{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
+      <figure class="story-cover"><img itemprop="image" src="{{ draftMediaPath }}{{ cover.value }}" alt="{{ cover.alt }}" decoding="async"></figure>
     {% endif %}
 {% endblock %}
 {% block story_body %}
@@ -30,7 +30,7 @@
       {% elseif block.type == 'image' and metadata.article and not covered %}
         {% set covered = true %}
       {% elseif block.type == 'image' %}
-        <img src="/media/{{ block.value }}" alt="{{ block.alt }}" loading="lazy" decoding="async">
+        <img src="{{ draftMediaPath }}{{ block.value }}" alt="{{ block.alt }}" loading="lazy" decoding="async">
       {% endif %}
     {% endfor %}
     </div>
