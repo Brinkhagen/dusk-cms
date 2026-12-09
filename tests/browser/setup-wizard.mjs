@@ -696,17 +696,19 @@ try {
   await identity.getByText('Website appearance saved.', { exact: true }).waitFor();
   step = 'verify the bundled standard themes and private gallery previews';
   await screen('themes');
-  await page.getByRole('button', { name: 'Open theme gallery' }).click();
-  const gallery = page.getByRole('region', { name: 'Standard themes' });
-  await gallery.getByRole('heading', { name: 'DUSK Default 2027', exact: true }).waitFor();
-  if (await gallery.getByRole('heading', { level: 3 }).count() !== 1) throw new Error();
+  const availableThemes = await page.evaluate(async () => {
+    const response = await fetch('/admin/themes');
+    if (!response.ok) throw new Error();
+    return (await response.json()).available;
+  });
+  if (JSON.stringify(availableThemes) !== '["brinkhagen.default"]') throw new Error();
   if (await page.evaluate(async () => (await fetch('/admin/themes/brinkhagen.horizon/preview')).status) !== 404) {
     throw new Error();
   }
   // The rest of the matrix uses the same content to exercise a pre-policy installation.
   unlinkSync(join(fixture.state, '..', 'theme-policy'));
-  await page.reload();
   await page.getByRole('button', { name: 'Open theme gallery' }).click();
+  const gallery = page.getByRole('region', { name: 'Standard themes' });
   const previewPage = await page.context().newPage();
   let foreignThemeRequest = false;
   previewPage.on('request', (request) => {

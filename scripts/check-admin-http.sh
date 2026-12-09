@@ -600,6 +600,9 @@ grep -Fq 'href="/pages/fixture-page" aria-current="page"' "$temporary/body"
 [[ "$(request "$base/admin/themes")" == 200 ]]
 gallery_csrf="$(jq -er .csrf "$temporary/body")"
 jq -e '.active == "brinkhagen.default"' "$temporary/body" >/dev/null
+jq -e '.available == ["brinkhagen.default"]' "$temporary/body" >/dev/null
+[[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 404 ]]
+mv -- var/setup/theme-policy "$temporary/new-install-theme-policy"
 [[ "$(request "$base/admin/themes/brinkhagen.horizon/preview")" == 200 ]]
 grep -qi '^X-Robots-Tag: noindex, nofollow' "$temporary/headers"
 grep -Fq 'data-standard-theme="brinkhagen.horizon"' "$temporary/body"
