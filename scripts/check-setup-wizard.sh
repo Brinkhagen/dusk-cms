@@ -94,8 +94,10 @@ if ($request->getPathInfo() === '/setup' && is_string($origin)) {
 // Existing static files can be the SAPI script name, so Symfony's path info is not their URL.
 $assetPath = parse_url($request->getRequestUri(), PHP_URL_PATH);
 if (is_string($assetPath)
-    && (str_starts_with($assetPath, '/build/admin/assets/') || in_array($assetPath, ['/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css',
-        '/styles/setup.css', '/styles/admin-core.css'], true))
+    && (str_starts_with($assetPath, '/build/admin/assets/') || in_array($assetPath, [
+        '/styles/site.css', '/styles/horizon.css', '/styles/studio.css', '/styles/journal.css',
+        '/styles/setup.css', '/styles/admin-core.css', '/styles/product.css', '/styles/product-appearance.js',
+    ], true))
 ) {
     return false;
 }
