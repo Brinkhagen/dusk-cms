@@ -35,7 +35,7 @@ Explore the native administration in your own isolated, time-limited demo instan
 
 ## Create. Manage. Publish.
 
-Write structured pages and posts, manage media, keep revision history and publish when ready. An authenticated preview shows a saved draft in the active theme at three responsive widths. Live visual builder editing is in development.
+Write structured pages and posts, manage media, keep revision history and publish when ready. The builder previews saved and unsaved content in the active theme at desktop, tablet and phone widths. Reorder native blocks by pointer or keyboard and reuse a saved draft’s block layout.
 
 <p align="center"><a href="assets/branding/showcase/flagship-publishing.webp"><img src="assets/branding/showcase/flagship-publishing.webp" width="920" alt="Editable text and link blocks from the demo homepage in the native draft editor"></a></p>
 
@@ -71,7 +71,7 @@ DUSK Default 2027 is the bundled theme for fresh installations. Existing install
 
 *Original Kickstarter artwork for the long-term product vision.*
 
-Publishing, the native Extension SDK and bundled essentials are complete at developer-preview scope. The next milestone covers DuskBuilder and DUSK Converter. Saved-draft previews and read-only WordPress WXR assessment are available. Migration writes, roundtrip verification and full visual editing remain acceptance work. Distribution, the marketplace and the public release have separate [roadmap gates](ROADMAP.md).
+Publishing, the native Extension SDK and bundled essentials are complete at developer-preview scope. The M6 developer preview includes the native visual builder and reviewed WordPress WXR imports as unpublished drafts. The importer provides count-only reports and can associate locally uploaded featured images. The [migration guide](docs/legacy.md) describes the supported records and manual conversion. Distribution, the marketplace and the public release have separate [roadmap gates](ROADMAP.md).
 
 ## Develop and contribute
 

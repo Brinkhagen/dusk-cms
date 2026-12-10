@@ -18,8 +18,7 @@ The importer maps supported pages and posts with valid titles and URL slugs to n
 
 When a supported draft references a featured image present in its WXR, upload the original image with
 the Media library and choose it for that draft before submitting the import. DUSK associates the
-selected image with the new native draft in the same transaction. An unavailable image rejects the
-whole batch. The completion report records the number of attached covers. Embedded images and other
+selected image with the new native draft in the same transaction. An unknown Media library ID rejects the whole batch. The completion report records the number of attached covers. Embedded images and other
 attachment relationships still need manual conversion.
 
 Each import creates the batch in one transaction. Duplicate or already reserved slugs cause the whole batch to roll back. After a successful import, download the JSON import report to record the selected language and committed page and post counts alongside the assessment counts. The report contains no draft text, identifiers, URLs or credentials. Review the new drafts in the selected DUSK language before publishing.

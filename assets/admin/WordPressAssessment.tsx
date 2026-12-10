@@ -192,7 +192,7 @@ export function WordPressAssessment({ token, locale, onImported }: {
             {title}
             <select className="control" disabled={busy || (!selection[index] && selectedCount >= maxCoverSelections)}
               value={selection[index] ?? ''} onChange={(event) => {
-                const id = event.target.value;
+                const id = images.find(image => image.id === event.target.value)?.id;
                 setSelection(previous => {
                   const next = { ...previous };
                   if (id) next[index] = id;
@@ -206,7 +206,7 @@ export function WordPressAssessment({ token, locale, onImported }: {
               </option>)}
             </select>
             {selection[index] && <img className="max-h-24 max-w-36 rounded-md object-contain"
-              src={'/admin/media/' + selection[index]} alt="" />}
+              src={'/admin/media/' + encodeURIComponent(selection[index])} alt="" />}
           </label>)}
           {mediaCursor && <button className="control justify-self-start" type="button" disabled={busy}
             onClick={() => void loadImages(mediaCursor)}>{copy.olderMedia}</button>}

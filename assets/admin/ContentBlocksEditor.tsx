@@ -6,7 +6,7 @@ export type EditableBlock = ContentBlock & { editorId: string };
 export function editableBlock({ type, value }: ContentBlock): EditableBlock {
   return { type, value, editorId: crypto.randomUUID() };
 }
-const maxBlocks = 80;
+export const maxBlocks = 80;
 type Choice = { id: string; width: number; height: number; alt: string };
 
 export function ContentBlocksEditor({ blocks, onChange, disabled }: {

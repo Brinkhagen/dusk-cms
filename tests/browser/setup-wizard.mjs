@@ -1253,6 +1253,24 @@ try {
     return { published: item.published, blocks: draft.blocks };
   });
   assert.deepEqual(roundTrip, { published: false, blocks: imported[0].blocks });
+  step = 'reuse the block layout from a saved draft without changing its source';
+  const opened = page.waitForResponse(response => /\/admin\/pages\/[a-f0-9-]+$/.test(new URL(response.url()).pathname));
+  await activeScreen.getByRole('button', { name: 'Edit draft Imported WXR page', exact: true }).first().click();
+  const openedId = new URL((await opened).url()).pathname.split('/').at(-1);
+  const reuseBlocks = activeScreen.getByRole('combobox', { name: 'Reuse blocks from a saved draft', exact: true });
+  const archived = await page.evaluate(async (current) => {
+    const { pages } = await (await fetch('/admin/pages')).json();
+    return pages.find(document => document.title === 'Imported WXR page' && document.id !== current).id;
+  }, openedId);
+  await reuseBlocks.selectOption(archived);
+  await activeScreen.getByText('Blocks added to the current draft.', { exact: true }).waitFor();
+  const reusedBlocks = activeScreen.getByLabel('Block paragraph', { exact: true });
+  assert.equal(await reusedBlocks.count(), 2);
+  assert.equal(await reusedBlocks.nth(1).inputValue(), 'Text imported as a native block.');
+  page.once('dialog', dialog => void dialog.accept());
+  await activeScreen.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const savedSource = await page.evaluate(async id => (await (await fetch('/admin/pages/' + id)).json()).draft, archived);
+  assert.deepEqual(savedSource.blocks, imported[0].blocks);
   step = 'roll back a WordPress import when an existing slug conflicts';
   await reviewFile([{title:'Must be rolled back',slug:'wxr-rollback',type:'page'},sourcePage]);
   await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
