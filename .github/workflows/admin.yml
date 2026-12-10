@@ -39,7 +39,7 @@ jobs:
           bash scripts/check-setup-wizard.sh mysql
       - name: Upload standard theme review evidence
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dusk-standard-theme-evidence
           path: ${{ runner.temp }}/dusk-theme-evidence
@@ -56,7 +56,7 @@ jobs:
         run: composer audit --locked --no-dev --abandoned=fail
       - name: Upload the verified developer package
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dusk-developer-package
           path: |
