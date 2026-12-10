@@ -72,9 +72,12 @@ final class KernelTest extends TestCase
     public function testProductionDoesNotExposeExceptionDetails(): void
     {
         $kernel = new Kernel();
-        $kernel->boot();
-
+        $log = tempnam(sys_get_temp_dir(), 'dusk-diagnostic-');
+        self::assertIsString($log);
+        $previousLog = ini_set('error_log', $log);
+        self::assertIsString($previousLog);
         try {
+            $kernel->boot();
             $dispatcher = $kernel->getContainer()->get('event_dispatcher');
             self::assertInstanceOf(EventDispatcherInterface::class, $dispatcher);
             $dispatcher->addListener(KernelEvents::REQUEST, static function (RequestEvent $event): void {
@@ -93,8 +96,15 @@ final class KernelTest extends TestCase
             self::assertStringNotContainsString('fixture-private-exception-message', $body);
             self::assertStringNotContainsString(RuntimeException::class, $body);
             self::assertStringNotContainsString($kernel->getProjectDir(), $body);
+            $diagnostics = file_get_contents($log);
+            self::assertIsString($diagnostics);
+            self::assertStringContainsString('DUSK framework exception (critical).', $diagnostics);
+            self::assertStringNotContainsString('fixture-private-exception-message', $diagnostics);
+            self::assertStringNotContainsString($kernel->getProjectDir(), $diagnostics);
         } finally {
             $kernel->shutdown();
+            ini_set('error_log', $previousLog);
+            unlink($log);
         }
     }
 }

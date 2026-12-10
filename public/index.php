@@ -40,4 +40,8 @@ if (!$response->headers->has('Content-Security-Policy')) {
     $response->headers->set('Content-Security-Policy', $defaultContentPolicy);
 }
 $response->send();
-$kernel->terminate($request, $response);
+try {
+    $kernel->terminate($request, $response);
+} catch (Throwable) {
+    error_log('DUSK request termination failed.');
+}
