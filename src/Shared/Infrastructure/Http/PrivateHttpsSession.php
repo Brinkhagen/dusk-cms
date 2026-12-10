@@ -37,15 +37,25 @@ final readonly class PrivateHttpsSession
             'cookie_domain' => '',
             'cookie_lifetime' => 0,
             'use_cookies' => true,
-            'use_only_cookies' => true,
             'use_strict_mode' => true,
-            'use_trans_sid' => false,
             'gc_maxlifetime' => $this->ttl,
             'cache_limiter' => 'nocache',
         ];
         // PHP cannot validate IDs through a wrapped file handler without this Symfony adapter.
         $handler = new StrictSessionHandler(new NativeFileSessionHandler($path));
         $storage = new NativeSessionStorage($options, $handler);
+        // Keep URL-based sessions disabled independently of Symfony's session option allowlist.
+        foreach (['session.use_only_cookies' => true, 'session.use_trans_sid' => false] as $setting => $expected) {
+            $current = self::booleanSetting($setting);
+            if ($current === $expected) {
+                continue;
+            }
+
+            ini_set($setting, $expected ? '1' : '0');
+            if (self::booleanSetting($setting) !== $expected) {
+                throw new RuntimeException('The host cannot enforce cookie-only private sessions.');
+            }
+        }
         foreach ($options as $name => $value) {
             if (ini_get('session.' . $name) !== (string) $value) {
                 throw new RuntimeException('The host cannot enforce private session settings.');
@@ -56,5 +66,12 @@ final readonly class PrivateHttpsSession
         }
 
         return new Session($storage);
+    }
+
+    private static function booleanSetting(string $setting): ?bool
+    {
+        $current = ini_get($setting);
+
+        return $current === false ? null : filter_var($current, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 }
