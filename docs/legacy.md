@@ -14,7 +14,12 @@ Choose **Download assessment (JSON)** to save the count-only report. Schema vers
 
 After assessment, choose **Import WordPress drafts** for a batch of up to 100 supported records. DUSK requires the same XML in the same authenticated session and content language within 15 minutes. It stores a short-lived review digest and processes the XML again for the import.
 
-The importer maps supported pages and posts with valid titles and URL slugs to native drafts with plain-text blocks. It preserves readable link text and paragraph breaks, and converts table captions and cells to separate plain-text blocks. WordPress source status never publishes the new draft. Layouts with known builder metadata, shortcodes and records that cannot map to the native model are counted for manual conversion. Attachments, style, scripts, account records and external links are outside this mapping.
+The importer maps supported pages and posts with valid titles and URL slugs to native drafts with plain-text blocks. It preserves readable link text and paragraph breaks, and converts table captions and cells to separate plain-text blocks. WordPress source status never publishes the new draft. Layouts with known builder metadata, shortcodes and records that cannot map to the native model are counted for manual conversion. Style, scripts, account records and external links are outside this mapping.
+
+When a supported draft references a featured image present in its WXR, upload the original image with
+the Media library and choose it for that draft before submitting the import. DUSK associates the
+selected image with the new native draft in the same transaction. An unknown Media library ID rejects the whole batch. The completion report records the number of attached covers. Embedded images and other
+attachment relationships still need manual conversion.
 
 Each import creates the batch in one transaction. Duplicate or already reserved slugs cause the whole batch to roll back. After a successful import, download the JSON import report to record the selected language and committed page and post counts alongside the assessment counts. The report contains no draft text, identifiers, URLs or credentials. Review the new drafts in the selected DUSK language before publishing.
 
