@@ -1158,9 +1158,13 @@ try {
   }
   const wxr = entries => '<rss xmlns:wp="http://wordpress.org/export/1.2/"' +
     ' xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><wp:wxr_version>1.2</wp:wxr_version>' +
-    entries.map(({title,slug,type}) => '<item><title>' + title + '</title><wp:post_name>' + slug +
+    entries.map(({title,slug,type,featured}) => '<item><title>' + title + '</title><wp:post_name>' + slug +
       '</wp:post_name><wp:post_type>' + type + '</wp:post_type><wp:status>publish</wp:status>' +
-      '<content:encoded><![CDATA[<p>Text imported as a native block.</p>]]></content:encoded></item>').join('') +
+      '<content:encoded><![CDATA[<p>Text imported as a native block.</p>]]></content:encoded>' +
+      (featured ? '<wp:postmeta><wp:meta_key>_thumbnail_id</wp:meta_key><wp:meta_value>501</wp:meta_value></wp:postmeta>' : '') +
+      '</item>').join('') +
+    (entries.some(item => item.featured) ? '<item><wp:post_id>501</wp:post_id><wp:post_type>attachment</wp:post_type>' +
+      '<wp:attachment_url>https://unreachable.invalid/original.png</wp:attachment_url></item>' : '') +
     '</channel></rss>';
   const importFile = activeScreen.getByLabel('WordPress export (XML)', { exact: true });
   async function reviewFile(entries) {
@@ -1169,7 +1173,7 @@ try {
     await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).waitFor();
   }
   const sourcePage = {title:'Imported WXR page',slug:'imported-wxr-page',type:'page'};
-  const sourcePost = {title:'Imported WXR post',slug:'imported-wxr-post',type:'post'};
+  const sourcePost = {title:'Imported WXR post',slug:'imported-wxr-post',type:'post',featured:true};
   await reviewFile([sourcePage, sourcePost]);
   const refusedDifferent = await page.evaluate(async (source) => {
     const { csrf } = await (await fetch('/admin/pages')).json();
@@ -1178,6 +1182,26 @@ try {
     })).status;
   }, wxr([sourcePost]));
   assert.equal(refusedDifferent,409);
+  const coverAssessmentDownload = page.waitForEvent('download');
+  await activeScreen.getByRole('link', { name: 'Download assessment (JSON)', exact: true }).click();
+  const assessmentReport = JSON.parse(readFileSync(await (await coverAssessmentDownload).path(), 'utf8'));
+  assert.equal(assessmentReport.attachments, 1);
+  assert(!('coverCandidates' in assessmentReport), 'The download contains aggregate counts only.');
+  const missingMedia = await page.evaluate(async (source) => {
+    const { csrf } = await (await fetch('/admin/pages')).json();
+    const response = await fetch('/admin/pages/wordpress-import', {
+      method:'POST', headers:{
+        'Content-Type':'application/xml','X-Dusk-CSRF':csrf,
+        'X-Dusk-WXR-Covers':'[[1,"00000000-0000-7000-8000-000000000001"]]',
+      }, body:source,
+    });
+    const listing = await (await fetch('/admin/pages')).json();
+    return { status: response.status, partial: listing.pages.some(item => item.slug === 'imported-wxr-page') };
+  }, wxr([sourcePage, sourcePost]));
+  assert.deepEqual(missingMedia, {status:400,partial:false});
+  await activeScreen.getByRole('group', { name: 'WordPress featured images' })
+    .getByRole('button', { name: 'Load library images', exact: true }).click();
+  await activeScreen.getByRole('combobox', { name: sourcePost.title, exact: true }).selectOption(logo);
   await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
   await activeScreen.getByText('Drafts imported: 2', { exact: true }).waitFor();
   const completedDownload = page.waitForEvent('download');
@@ -1185,9 +1209,9 @@ try {
   const completedPath = await (await completedDownload).path();
   const completedReport = JSON.parse(readFileSync(completedPath, 'utf8'));
   assert.deepEqual(completedReport, {
-    reportVersion: 1, wxrVersion: '1.2', pages: 1, posts: 1, attachments: 0, skipped: 0,
+    reportVersion: 1, wxrVersion: '1.2', pages: 1, posts: 1, attachments: 1, skipped: 0,
     unsupportedType: 0, unsupportedStatus: 0, protectedContent: 0, layoutReview: 0,
-    draftsReady: 2, manualReview: 0, imported: 2, importedPages: 1, importedPosts: 1, locale: 'en',
+    draftsReady: 2, manualReview: 0, imported: 2, importedPages: 1, importedPosts: 1, coversAttached: 1, locale: 'en',
   });
   const imported = await page.evaluate(async ([pageSlug,postSlug]) => {
     const result = [];
@@ -1202,8 +1226,10 @@ try {
   for (const item of imported) {
     assert.equal(item.published,false);
     assert.equal(item.rendered,404);
-    assert.deepEqual(item.blocks,[{type:'paragraph',value:'Text imported as a native block.',alt:''}]);
+    assert.deepEqual(item.blocks.at(-1), {type:'paragraph',value:'Text imported as a native block.',alt:''});
   }
+  assert.equal(imported[0].blocks.length, 1);
+  assert.deepEqual(imported[1].blocks[0], { type:'image', value:logo, alt:'Browser fixture pixel' });
   step = 'round-trip imported WordPress content through native DUSK transfer';
   const nativeDownload = page.waitForEvent('download');
   await activeScreen.getByRole('button', { name: 'Export draft Imported WXR page', exact: true }).click();

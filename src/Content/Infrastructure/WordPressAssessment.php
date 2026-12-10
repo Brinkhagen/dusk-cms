@@ -21,6 +21,7 @@ final class WordPressAssessment
 {
     public const int MAX_BYTES = 4 * 1024 * 1024;
     public const int MAX_DRAFTS = 100;
+    public const int MAX_COVERS = 20;
     private const int MAX_ITEMS = 5000;
     private const string CONTENT = 'http://purl.org/rss/1.0/modules/content/';
     private const array CANDIDATE_STATUSES = ['publish', 'draft', 'pending', 'private', 'future'];
@@ -34,7 +35,9 @@ final class WordPressAssessment
         return self::plan($export)['report'];
     }
 
-    /** @return array{report: WordPressReport, drafts: list<WordPressDraft>} */
+    /**
+     * @return array{report: WordPressReport, drafts: list<WordPressDraft>, covers: array<int, string>}
+     */
     public static function plan(string $export): array
     {
         if ($export === '' || strlen($export) > self::MAX_BYTES || !mb_check_encoding($export, 'UTF-8')) {
@@ -76,6 +79,8 @@ final class WordPressAssessment
             'manualReview' => 0,
         ];
         $drafts = [];
+        $thumbnails = [];
+        $attachments = [];
         $items = 0;
         foreach ($channel->childNodes as $item) {
             if (!$item instanceof DOMElement || $item->tagName !== 'item') {
@@ -90,18 +95,30 @@ final class WordPressAssessment
             $passwordProtected = self::field($item, $namespace, 'post_password') !== '';
             $status = trim(self::field($item, $namespace, 'status'));
             $knownLayout = false;
+            $thumbnail = null;
             foreach ($item->childNodes as $metadata) {
                 if (
-                    $metadata instanceof DOMElement && $metadata->namespaceURI === $namespace
-                    && $metadata->localName === 'postmeta'
-                    && in_array(trim(self::field($metadata, $namespace, 'meta_key')), self::LAYOUT_KEYS, true)
+                    !$metadata instanceof DOMElement || $metadata->namespaceURI !== $namespace
+                    || $metadata->localName !== 'postmeta'
                 ) {
-                    $knownLayout = true;
+                    continue;
+                }
+                $key = trim(self::field($metadata, $namespace, 'meta_key'));
+                $knownLayout = $knownLayout || in_array($key, self::LAYOUT_KEYS, true);
+                if ($key === '_thumbnail_id') {
+                    if ($thumbnail !== null) {
+                        throw new InvalidArgumentException('Ambiguous WordPress cover reference.');
+                    }
+                    $thumbnail = trim(self::field($metadata, $namespace, 'meta_value'));
                 }
             }
 
             if ($type === 'attachment') {
                 ++$report['attachments'];
+                $attachment = trim(self::field($item, $namespace, 'post_id'));
+                if (preg_match('/\A[1-9][0-9]{0,18}\z/', $attachment) === 1) {
+                    $attachments[$attachment] = true;
+                }
                 continue;
             }
             if ($type !== 'page' && $type !== 'post') {
@@ -135,13 +152,23 @@ final class WordPressAssessment
                 continue;
             }
             if (++$report['draftsReady'] <= self::MAX_DRAFTS) {
+                if ($thumbnail !== null && count($blocks->items) < ContentBlocks::MAX_BLOCKS) {
+                    $thumbnails[count($drafts)] = $thumbnail;
+                }
                 $drafts[] = ['kind' => ContentKind::from($type), 'draft' => $draft, 'blocks' => $blocks];
             }
         }
 
         $report['skipped'] = $report['unsupportedType'] + $report['unsupportedStatus'] + $report['protectedContent'];
 
-        return ['report' => $report, 'drafts' => $drafts];
+        $covers = [];
+        foreach ($thumbnails as $index => $attachment) {
+            if (isset($attachments[$attachment])) {
+                $covers[$index] = $drafts[$index]['draft']->title;
+            }
+        }
+
+        return ['report' => $report, 'drafts' => $drafts, 'covers' => $covers];
     }
 
     private static function field(DOMElement $element, ?string $namespace, string $name): string

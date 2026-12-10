@@ -133,7 +133,7 @@ The first migration increment provides a bounded, read-only WXR assessment in th
 The [downloadable WXR report](docs/legacy.md#plan-a-migration-with-wxr) counts candidate pages and posts,
 attachment references, skipped records, layouts for review and drafts ready to import. The
 [reviewed batch import](docs/legacy.md#import-reviewed-drafts) offers native plain-text drafts and reports
-conflicts before publication. A successful import offers a separate count-only report of committed pages and posts in the selected language. Media transfer and rich legacy layouts require their own migration work.
+conflicts before publication. A successful import offers a separate count-only report of committed pages and posts in the selected language. Featured images can be matched to locally uploaded Media library images. Embedded images and rich legacy layouts require separate migration work.
 
 The native editor supports pointer drag-and-drop and keyboard block reordering with stable focus and an announced position. Its
 live preview renders unsaved text, structured blocks and selected images with the active theme in a

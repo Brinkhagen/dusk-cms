@@ -16,7 +16,12 @@ const measures = {
 };
 type Measure = keyof typeof measures;
 type Assessment = Record<Measure, number> & { reportVersion: 1; wxrVersion: string };
-type ImportReport = Assessment & { imported: number; importedPages: number; importedPosts: number; locale: 'en' | 'de' };
+type ImportReport = Assessment & {
+  imported: number; importedPages: number; importedPosts: number; coversAttached: number; locale: 'en' | 'de';
+};
+type CoverCandidate = { index: number; title: string };
+type Image = { id: string; alt: string; width: number; height: number };
+const maxCoverSelections = 20;
 
 export function WordPressAssessment({ token, locale, onImported }: {
   token: () => Promise<string>; locale: 'en' | 'de'; onImported: () => void;
@@ -24,6 +29,11 @@ export function WordPressAssessment({ token, locale, onImported }: {
   const [report, setReport] = useState<Assessment>();
   const [reviewedFile, setReviewedFile] = useState<File>();
   const [busy, setBusy] = useState(false);
+  const [coverCandidates, setCoverCandidates] = useState<CoverCandidate[]>([]);
+  const [selection, setSelection] = useState<Record<number, string>>({});
+  const selectedCount = Object.keys(selection).length;
+  const [images, setImages] = useState<Image[]>();
+  const [mediaCursor, setMediaCursor] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [completedImport, setCompletedImport] = useState<ImportReport>();
   const currentView = useRef(false);
@@ -35,20 +45,51 @@ export function WordPressAssessment({ token, locale, onImported }: {
 
   async function send(action: 'assessment' | 'import', file: File) {
     const csrf = await token();
+    const headers: Record<string, string> = { 'Content-Type': 'application/xml', 'X-Dusk-CSRF': csrf };
+    if (action === 'import') {
+      const pairs = Object.entries(selection).map(([index, id]) => [Number(index), id]);
+      if (pairs.length) headers['X-Dusk-WXR-Covers'] = JSON.stringify(pairs);
+    }
     return fetch('/admin/pages/wordpress-' + action + '?locale=' + locale, {
       method: 'POST', cache: 'no-store', body: file,
-      headers: { 'Content-Type': 'application/xml', 'X-Dusk-CSRF': csrf },
+      headers,
     });
+  }
+
+  function resetResult() {
+    setReport(undefined);
+    setReviewedFile(undefined);
+    setCoverCandidates([]);
+    setSelection({});
+    setImages(undefined);
+    setMediaCursor(null);
+    setError('');
+    setCompletedImport(undefined);
+  }
+
+  async function loadImages(cursor?: string) {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/admin/media' + (cursor ? '?before=' + encodeURIComponent(cursor) : ''), {
+        cache: 'no-store',
+      });
+      if (!response.ok) throw new Error();
+      const { media, before } = await response.json() as { media: Image[]; before: string | null };
+      setImages(previous => cursor ? [...(previous ?? []), ...media] : media);
+      setMediaCursor(before);
+    } catch {
+      setError(copy.mediaLoadError);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function inspect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const file = new FormData(form).get('export');
-    setReport(undefined);
-    setReviewedFile(undefined);
-    setError('');
-    setCompletedImport(undefined);
+    resetResult();
     if (!(file instanceof File) || file.size === 0 || file.size > 4 * 1024 * 1024) {
       setError(copy.wordpressInvalid);
       return;
@@ -61,7 +102,10 @@ export function WordPressAssessment({ token, locale, onImported }: {
       } else if (!response.ok) {
         setError(copy.wordpressFailed);
       } else {
-        setReport(await response.json() as Assessment);
+        const { coverCandidates = [], ...assessment } =
+          await response.json() as Assessment & { coverCandidates?: CoverCandidate[] };
+        setReport(assessment);
+        setCoverCandidates(coverCandidates);
         setReviewedFile(file);
       }
     } catch {
@@ -109,7 +153,7 @@ export function WordPressAssessment({ token, locale, onImported }: {
       <label className="grid gap-1">
         {copy.wordpressFile}
         <input className="control w-full" name="export" type="file" accept=".xml,application/xml,text/xml" disabled={busy}
-          onChange={() => { setReport(undefined); setReviewedFile(undefined); setCompletedImport(undefined); setError(''); }} required />
+          onChange={resetResult} required />
       </label>
       <button className="control justify-self-start" disabled={busy}>{copy.wordpressInspect}</button>
     </form>
@@ -138,6 +182,35 @@ export function WordPressAssessment({ token, locale, onImported }: {
       {report.draftsReady > 100 && <p>{copy.wordpressBatchLimit}</p>}
       {reviewedFile && report.draftsReady > 0 && report.draftsReady <= 100 && <>
         <p>{copy.wordpressImportHelp}</p>
+        {coverCandidates.length > 0 && <fieldset className="grid gap-3">
+          <legend className="font-semibold">{copy.wordpressCoversLegend}</legend>
+          <p>{copy.wordpressCoversHelp}</p>
+          {!images && <button className="control justify-self-start" type="button" disabled={busy}
+            onClick={() => void loadImages()}>{copy.loadBlockImages}</button>}
+          {images?.length === 0 && <p>{copy.noMedia}</p>}
+          {images && images.length > 0 && coverCandidates.map(({ index, title }) => <label key={index} className="grid gap-1">
+            {title}
+            <select className="control" disabled={busy || (!selection[index] && selectedCount >= maxCoverSelections)}
+              value={selection[index] ?? ''} onChange={(event) => {
+                const id = event.target.value;
+                setSelection(previous => {
+                  const next = { ...previous };
+                  if (id) next[index] = id;
+                  else delete next[index];
+                  return next;
+                });
+              }}>
+              <option value="">{copy.wordpressSkipCover}</option>
+              {images.map(image => <option key={image.id} value={image.id}>
+                {image.alt || `${image.width} × ${image.height}`}
+              </option>)}
+            </select>
+            {selection[index] && <img className="max-h-24 max-w-36 rounded-md object-contain"
+              src={'/admin/media/' + selection[index]} alt="" />}
+          </label>)}
+          {mediaCursor && <button className="control justify-self-start" type="button" disabled={busy}
+            onClick={() => void loadImages(mediaCursor)}>{copy.olderMedia}</button>}
+        </fieldset>}
         <button type="button" className="primary-control justify-self-start" disabled={busy}
           onClick={() => void importDrafts()}>{copy.wordpressImport}</button>
       </>}

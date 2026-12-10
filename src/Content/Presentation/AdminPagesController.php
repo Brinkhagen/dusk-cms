@@ -213,10 +213,14 @@ final readonly class AdminPagesController
         $key = 'dusk-wxr-review:' . $language->value;
         $session->remove($key);
         $xml = $this->wordpressXml($request);
-        $report = WordPressAssessment::inspect($xml);
+        $plan = WordPressAssessment::plan($xml);
+        $covers = [];
+        foreach ($plan['covers'] as $index => $title) {
+            $covers[] = ['index' => $index, 'title' => $title];
+        }
         $session->set($key, ['digest' => hash('sha256', $xml), 'expires' => time() + 900]);
 
-        return new JsonResponse($report, headers: AdminController::HEADERS);
+        return new JsonResponse($plan['report'] + ['coverCandidates' => $covers], headers: AdminController::HEADERS);
     }
 
     private function importWordPress(Request $request, ContentLanguage $language, string $actor): Response
@@ -236,6 +240,34 @@ final readonly class AdminPagesController
         if ($count === 0 || $count > WordPressAssessment::MAX_DRAFTS) {
             return AdminController::error(422);
         }
+        $coverHeader = $request->headers->get('X-Dusk-WXR-Covers', '') ?? '';
+        if (strlen($coverHeader) > 2048) {
+            throw new InvalidArgumentException('WordPress cover selection exceeds its limit.');
+        }
+        $selection = $coverHeader === '' ? [] : json_decode($coverHeader, true, depth: 3, flags: JSON_THROW_ON_ERROR);
+        if (
+            !is_array($selection) || !array_is_list($selection)
+            || count($selection) > WordPressAssessment::MAX_COVERS
+        ) {
+            throw new InvalidArgumentException('Invalid WordPress cover selection.');
+        }
+        $assigned = [];
+        foreach ($selection as $cover) {
+            if (
+                !is_array($cover) || count($cover) !== 2 || !is_int($index = $cover[0] ?? null)
+                || !isset($plan['covers'][$index], $plan['drafts'][$index]) || isset($assigned[$index])
+                || !is_string($id = $cover[1] ?? null) || !Uuid::isValid($id, Uuid::FORMAT_RFC_4122)
+            ) {
+                throw new InvalidArgumentException('Invalid WordPress cover selection.');
+            }
+            $draft = $plan['drafts'][$index];
+            $blocks = $draft['blocks']->items;
+            array_unshift($blocks, ['type' => 'image', 'value' => $id]);
+            $draft['blocks'] = new ContentBlocks($blocks);
+            $plan['drafts'][$index] = $draft;
+            $assigned[$index] = true;
+        }
+
         try {
             $this->pages->importWordPressDrafts($plan['drafts'], $actor, $language);
         } catch (UniqueConstraintViolationException) {
@@ -252,6 +284,7 @@ final readonly class AdminPagesController
             'imported' => $count,
             'importedPages' => $pages,
             'importedPosts' => $count - $pages,
+            'coversAttached' => count($assigned),
             'locale' => $language->value,
         ], 201, AdminController::HEADERS);
     }
