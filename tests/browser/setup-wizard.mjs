@@ -210,6 +210,10 @@ try {
   await moveUp.press('Enter');
   await activeScreen.getByText('Block moved to position 1 of 2.', { exact: true }).waitFor();
   assert(await paragraphRow.evaluate(row => row.contains(document.activeElement)));
+  step = 'drag a native block to a different position';
+  await paragraphRow.getByText('Drag block', { exact: true }).dragTo(rows.nth(1));
+  assert.equal(await rows.nth(1).getAttribute('data-block'), paragraphId);
+  await activeScreen.getByText('Block moved to position 2 of 2.', { exact: true }).waitFor();
   step = 'render unsaved content in the active theme';
   const liveResponse = page.waitForResponse(response => response.request().method() === 'POST'
     && new URL(response.url()).pathname === '/admin/pages/live-preview');
