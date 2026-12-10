@@ -133,3 +133,66 @@ test('keeps unsaved work while following routes and hides owner-only views for d
   await expect(page.getByText('This view is available only to the installation owner.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Manage backups' })).toHaveCount(0);
 });
+
+test('keeps the active language when a WordPress import finishes in an old view', async ({ page }) => {
+  let englishLoads = 0;
+  let finishImport!: () => void;
+  const importPending = new Promise<void>(resolve => { finishImport = resolve; });
+
+  await page.addInitScript(() => {
+    const fetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const response = await fetch(...args);
+      if (response.url.includes('/wordpress-import')) {
+        const json = response.json.bind(response);
+        response.json = async () => {
+          const result: unknown = await json();
+          setTimeout(() => { document.documentElement.dataset.importFinished = 'true'; }, 0);
+          return result;
+        };
+      }
+      return response;
+    };
+  });
+
+  await page.route(/\/admin$/, async (route) => {
+    const shell = await route.fetch({ url: new URL(admin, route.request().url()).href });
+    await route.fulfill({ response: shell, body: (await shell.text()).replaceAll('./assets/', '/build/admin/assets/') });
+  });
+  await page.route(/\/admin\/session$/, (route) =>
+    route.fulfill({ json: { identity: { role: 'owner' }, csrf: 'session-fixture' } }));
+  await page.route(/\/admin\/pages(?:\?|$)/, (route) => {
+    const german = new URL(route.request().url()).searchParams.get('locale') === 'de';
+    if (!german) englishLoads++;
+    const pages = german ? [{ id: 'german', title: 'German draft', slug: 'german', published: false }] : [];
+    return route.fulfill({ json: { pages, before: null, csrf: 'content-fixture', trashed: false } });
+  });
+  await page.route(/\/admin\/pages\/wordpress-assessment\?locale=en$/, (route) =>
+    route.fulfill({ json: { reportVersion: 1, wxrVersion: '1.2', pages: 1, draftsReady: 1 } }));
+  await page.route(/\/admin\/pages\/wordpress-import\?locale=en$/, async (route) => {
+    await importPending;
+    await route.fulfill({ status: 201, json: { imported: 1 } });
+  });
+
+  await page.goto('/admin#/pages');
+  await page.getByRole('button', { name: 'Manage pages' }).click();
+  await page.getByText('Check a WordPress export', { exact: true }).click();
+  await page.getByLabel('WordPress export (XML)', { exact: true }).setInputFiles({
+    name: 'fixture.xml', mimeType: 'application/xml', buffer: Buffer.from('<rss/>'),
+  });
+  await page.getByRole('button', { name: 'Check export', exact: true }).click();
+
+  const importStarted = page.waitForRequest(request => request.url().includes('/wordpress-import'));
+  await page.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
+  await importStarted;
+  const before = englishLoads;
+  try {
+    await page.getByLabel('Content language').selectOption('de');
+    await expect(page.getByText('German draft', { exact: true })).toBeVisible();
+  } finally {
+    finishImport();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-import-finished', 'true');
+  await expect(page.getByText('German draft', { exact: true })).toBeVisible();
+  expect(englishLoads).toBe(before);
+});

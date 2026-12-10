@@ -177,6 +177,7 @@ export const messages = {
   wordpressDraftsReady: 'Ready to import as plain-text drafts',
   wordpressManualReview: 'Candidates requiring manual conversion',
   wordpressDownload: 'Download assessment (JSON)',
+  wordpressImportDownload: 'Download import report (JSON)',
   wordpressImport: 'Import WordPress drafts',
   wordpressImportHelp: 'Creates native drafts in the selected content language. Review them before publishing.',
   wordpressBatchLimit: 'Export a smaller batch from WordPress. Each import can create up to 100 drafts.',

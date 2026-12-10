@@ -14,7 +14,7 @@ final class WordPressText
 {
     private const array OMIT = ['script', 'style', 'iframe', 'object', 'embed', 'template', 'svg', 'math', 'form'];
     private const array BREAKS = ['p', 'div', 'section', 'article', 'blockquote', 'li', 'br', 'pre',
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table', 'caption', 'tr', 'td', 'th'];
 
     public static function blocks(string $html): ContentBlocks
     {
@@ -32,7 +32,7 @@ final class WordPressText
         }
         $body = $document->getElementsByTagName('body')->item(0);
         $text = $body === null ? '' : self::text($body);
-        if (preg_match('/\[(?:\/)?[a-z][a-z0-9_-]*(?:\s+[^\]\n]*)?\]/i', $text) === 1) {
+        if (preg_match('~\[(?:/)?[a-z][a-z0-9_-]*(?:\s+[^\]]*)?/?\]~i', $text) === 1) {
             throw new InvalidArgumentException('WordPress shortcodes require review.');
         }
         $lines = preg_split('/\R/u', $text);

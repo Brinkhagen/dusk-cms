@@ -73,19 +73,30 @@ try {
     throw new Error();
   }
   const adminEvidence = process.env.DUSK_THEME_EVIDENCE_DIRECTORY;
-  async function captureAdmin(name) {
+  async function captureAdmin(name, appearance, previewWidth) {
     if (!adminEvidence) return;
     mkdirSync(adminEvidence, { recursive: true });
     const viewport = page.viewportSize();
+    const previousAppearance = appearance && await appearance.inputValue();
+    const previousPreviewWidth = previewWidth && await previewWidth.inputValue();
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      if (previewWidth) {
+        await previewWidth.selectOption(width === 390 ? 'phone' : width === 768 ? 'tablet' : 'desktop');
+      }
       for (const mode of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: mode });
+        if (appearance) {
+          await appearance.selectOption(mode);
+          await page.locator(`html[data-appearance="${mode}"]`).waitFor();
+        }
         if (!await page.locator('body').evaluate((body) => body.scrollWidth <= window.innerWidth)) throw new Error();
         await page.screenshot({ path: join(adminEvidence, `admin-${name}-${width}-${mode}.png`), fullPage: true });
       }
     }
     if (viewport) await page.setViewportSize(viewport);
+    if (appearance) await appearance.selectOption(previousAppearance);
+    if (previewWidth) await previewWidth.selectOption(previousPreviewWidth);
     await page.emulateMedia({ colorScheme: null });
   }
   step = 'checking the internal installer locale and appearance';
@@ -226,6 +237,17 @@ try {
   assert(liveDesktop > liveTablet && liveTablet > livePhone && livePhone <= 390);
   await paragraphRow.getByLabel('Block paragraph', { exact: true }).fill('Live block updates before saving.');
   await liveDocument.getByText('Live block updates before saving.', { exact: true }).waitFor();
+  step = 'keep the live preview working while entering a link destination first';
+  await activeScreen.getByRole('button', { name: 'Add link', exact: true }).click();
+  await activeScreen.getByLabel('Local path or HTTPS address', { exact: true }).fill('/pages/link-preview');
+  await paragraphRow.getByLabel('Block paragraph', { exact: true }).fill('Live updates with an incomplete link.');
+  await liveDocument.getByText('Live updates with an incomplete link.', { exact: true }).waitFor();
+  await activeScreen.getByLabel('Link text', { exact: true }).fill('Complete preview link');
+  await liveDocument.getByRole('link', { name: 'Complete preview link', exact: true }).waitFor();
+  await captureAdmin('live-builder-en', page.getByRole('combobox', { name: 'Appearance', exact: true }), draftViewport);
+  await activeScreen.getByLabel('Link text', { exact: true }).fill('');
+  await liveDocument.getByRole('link', { name: 'Complete preview link', exact: true }).waitFor({ state: 'detached' });
+  await rows.last().getByRole('button', { name: /remove block/i }).click();
   step = 'deny anonymous access to the private live preview';
   const anonymousBuilder = await browser.newContext();
   const anonymousLive = await anonymousBuilder.request.post(new URL('/admin/pages/live-preview', origin).href, {
@@ -1154,6 +1176,15 @@ try {
   assert.equal(refusedDifferent,409);
   await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
   await activeScreen.getByText('Drafts imported: 2', { exact: true }).waitFor();
+  const completedDownload = page.waitForEvent('download');
+  await activeScreen.getByRole('link', { name: 'Download import report (JSON)', exact: true }).click();
+  const completedPath = await (await completedDownload).path();
+  const completedReport = JSON.parse(readFileSync(completedPath, 'utf8'));
+  assert.deepEqual(completedReport, {
+    reportVersion: 1, wxrVersion: '1.2', pages: 1, posts: 1, attachments: 0, skipped: 0,
+    unsupportedType: 0, unsupportedStatus: 0, protectedContent: 0, layoutReview: 0,
+    draftsReady: 2, manualReview: 0, imported: 2, importedPages: 1, importedPosts: 1, locale: 'en',
+  });
   const imported = await page.evaluate(async ([pageSlug,postSlug]) => {
     const result = [];
     for (const [collection,slug] of [['pages',pageSlug],['posts',postSlug]]) {
@@ -1169,10 +1200,34 @@ try {
     assert.equal(item.rendered,404);
     assert.deepEqual(item.blocks,[{type:'paragraph',value:'Text imported as a native block.',alt:''}]);
   }
+  step = 'round-trip imported WordPress content through native DUSK transfer';
+  const nativeDownload = page.waitForEvent('download');
+  await activeScreen.getByRole('button', { name: 'Export draft Imported WXR page', exact: true }).click();
+  const nativePath = await (await nativeDownload).path();
+  const migratedDraft = JSON.parse(readFileSync(nativePath, 'utf8'));
+  assert.equal(migratedDraft.kind, 'page');
+  assert.equal(migratedDraft.title, sourcePage.title);
+  assert.deepEqual(migratedDraft.blocks, [{type:'paragraph',value:'Text imported as a native block.'}]);
+  const nativeTransferSummary = activeScreen.getByText('Native content transfer', { exact: true });
+  if ((await nativeTransferSummary.locator('xpath=..').getAttribute('open')) === null) {
+    await nativeTransferSummary.click();
+  }
+  await activeScreen.getByLabel('DUSK content JSON', { exact: true }).setInputFiles(nativePath);
+  await activeScreen.getByLabel('New content slug', { exact: true }).fill('wxr-native-roundtrip');
+  await activeScreen.getByRole('button', { name: 'Import as draft', exact: true }).click();
+  await activeScreen.getByText('Content imported as a draft.', { exact: true }).waitFor();
+  const roundTrip = await page.evaluate(async () => {
+    const { pages } = await (await fetch('/admin/pages')).json();
+    const item = pages.find(document => document.slug === 'wxr-native-roundtrip');
+    const { draft } = await (await fetch('/admin/pages/' + item.id)).json();
+    return { published: item.published, blocks: draft.blocks };
+  });
+  assert.deepEqual(roundTrip, { published: false, blocks: imported[0].blocks });
   step = 'roll back a WordPress import when an existing slug conflicts';
   await reviewFile([{title:'Must be rolled back',slug:'wxr-rollback',type:'page'},sourcePage]);
   await activeScreen.getByRole('button', { name: 'Import WordPress drafts', exact: true }).click();
   await activeScreen.getByText(/The import created no drafts\./).waitFor();
+  assert.equal(await activeScreen.getByRole('link', { name: 'Download import report (JSON)', exact: true }).count(), 0);
   const remaining = await page.evaluate(async () => (await (await fetch('/admin/pages')).json()).pages);
   assert(!remaining.some(document=>document.slug==='wxr-rollback'));
   if (adminEvidence) {

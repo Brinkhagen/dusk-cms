@@ -181,6 +181,7 @@ export const messages = {
   wordpressDraftsReady: 'Für den Import als Textentwürfe bereit',
   wordpressManualReview: 'Einträge zur manuellen Übernahme',
   wordpressDownload: 'Prüfbericht herunterladen (JSON)',
+  wordpressImportDownload: 'Importbericht herunterladen (JSON)',
   wordpressImport: 'WordPress-Entwürfe importieren',
   wordpressImportHelp: 'Erstellt native Entwürfe in der gewählten Inhaltssprache. Prüfe sie vor dem Veröffentlichen.',
   wordpressBatchLimit: 'Exportiere eine kleinere Auswahl aus WordPress. Pro Import sind bis zu 100 Entwürfe möglich.',

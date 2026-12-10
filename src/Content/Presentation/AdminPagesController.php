@@ -243,7 +243,17 @@ final readonly class AdminPagesController
         }
         $session->remove($key);
 
-        return new JsonResponse(['imported' => $count], 201, AdminController::HEADERS);
+        $pages = count(array_filter(
+            $plan['drafts'],
+            static fn (array $draft): bool => $draft['kind'] === ContentKind::Page,
+        ));
+
+        return new JsonResponse($plan['report'] + [
+            'imported' => $count,
+            'importedPages' => $pages,
+            'importedPosts' => $count - $pages,
+            'locale' => $language->value,
+        ], 201, AdminController::HEADERS);
     }
 
     private function wordpressXml(Request $request): string

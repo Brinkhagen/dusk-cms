@@ -32,8 +32,11 @@ export function DraftPreview({ path, live }: { path: string; live?: LiveInput })
         const input = new FormData(editor);
         const title = String(input.get('title') ?? '').trim() || copy.previewUntitled;
         const body = String(input.get('body') ?? '');
-        const complete = blocks.filter(block => block.value.trim() &&
-          (block.type !== 'link' || Boolean(block.value.split('\n')[1]?.trim())));
+        const complete = blocks.filter(({ type, value }) => {
+          if (type !== 'link') return value.trim() !== '';
+          const [label, destination] = value.split('\n');
+          return Boolean(label?.trim() && destination?.trim());
+        });
         try {
           const response = await fetch(path, {
             method: 'POST', cache: 'no-store', signal: request.signal,
