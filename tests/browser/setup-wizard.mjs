@@ -1311,8 +1311,7 @@ try {
   const replay = await page.goto(url);
   if (replay?.status() !== 404) throw new Error('The completed installer still accepted requests.');
   console.log('Chromium completed setup, owner login and logout over loopback TLS and verified that setup closed.');
-} catch (failure) {
-  if (process.env.DUSK_CAPTURE_FIXTURE_FAILURE === "1") console.error(String(failure).split("\n").slice(0, 7).join("\n"));
+} catch {
   console.error(`Chromium fixture failed during ${step}.`);
   process.exitCode = 1;
 } finally {

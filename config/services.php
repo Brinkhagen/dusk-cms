@@ -31,6 +31,7 @@ use Dusk\Identity\Presentation\AdminController;
 use Dusk\Identity\Presentation\AdminSecurityActivityController;
 use Dusk\Identity\Presentation\AdminSession;
 use Dusk\Installer\Infrastructure\SetupAuthorization;
+use Dusk\Kernel\SafeDiagnosticLogger;
 use Dusk\Maintenance\Backup\AdminBackupController;
 use Dusk\Maintenance\Backup\BackupService;
 use Dusk\Maintenance\Backup\BackupSchedule;
@@ -71,6 +72,9 @@ return static function (ContainerConfigurator $container): void {
         'session' => ['cookie_samesite' => 'strict', 'cookie_secure' => true, 'cookie_httponly' => true],
         'csrf_protection' => true,
     ]);
+
+    $container->services()
+        ->set('logger', SafeDiagnosticLogger::class);
 
     $container->services()
         ->set(DatabaseConfigFile::class)
