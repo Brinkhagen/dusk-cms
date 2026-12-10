@@ -53,7 +53,7 @@ final class PublishedPostQueryTest extends TestCase
         $database->expects(self::once())
             ->method('fetchAllAssociative')
             ->with(
-                self::isType('string'),
+                self::stringContains('ORDER BY i.public_id DESC LIMIT 51'),
                 [ContentKind::Post->value, ContentLanguage::English->value, '~', 0, '', 0, ''],
             )
             ->willReturn([]);
