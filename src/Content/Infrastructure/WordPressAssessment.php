@@ -6,22 +6,36 @@ namespace Dusk\Content\Infrastructure;
 
 use DOMDocument;
 use DOMElement;
+use Dusk\Content\Domain\ContentBlocks;
+use Dusk\Content\Domain\ContentKind;
+use Dusk\Content\Domain\PageDraft;
 use InvalidArgumentException;
 
+/**
+ * @phpstan-type WordPressDraft array{kind: ContentKind, draft: PageDraft, blocks: ContentBlocks}
+ * @phpstan-type WordPressReport array{reportVersion: 1, wxrVersion: string, pages: int, posts: int, attachments: int,
+ *     skipped: int, unsupportedType: int, unsupportedStatus: int, protectedContent: int, layoutReview: int,
+ *     draftsReady: int, manualReview: int}
+ */
 final class WordPressAssessment
 {
     public const int MAX_BYTES = 4 * 1024 * 1024;
+    public const int MAX_DRAFTS = 100;
     private const int MAX_ITEMS = 5000;
+    private const string CONTENT = 'http://purl.org/rss/1.0/modules/content/';
     private const array CANDIDATE_STATUSES = ['publish', 'draft', 'pending', 'private', 'future'];
     private const array LAYOUT_KEYS = [
         '_elementor_data', '_fl_builder_data', '_et_pb_use_builder', '_wpb_vc_js_status',
     ];
 
-    /**
-     * @return array{reportVersion: 1, wxrVersion: string, pages: int, posts: int, attachments: int,
-     *     skipped: int, unsupportedType: int, unsupportedStatus: int, protectedContent: int, layoutReview: int}
-     */
+    /** @return WordPressReport */
     public static function inspect(string $export): array
+    {
+        return self::plan($export)['report'];
+    }
+
+    /** @return array{report: WordPressReport, drafts: list<WordPressDraft>} */
+    public static function plan(string $export): array
     {
         if ($export === '' || strlen($export) > self::MAX_BYTES || !mb_check_encoding($export, 'UTF-8')) {
             throw new InvalidArgumentException('Invalid WordPress export.');
@@ -58,7 +72,10 @@ final class WordPressAssessment
             'unsupportedStatus' => 0,
             'protectedContent' => 0,
             'layoutReview' => 0,
+            'draftsReady' => 0,
+            'manualReview' => 0,
         ];
+        $drafts = [];
         $items = 0;
         foreach ($channel->childNodes as $item) {
             if (!$item instanceof DOMElement || $item->tagName !== 'item') {
@@ -103,15 +120,31 @@ final class WordPressAssessment
             ++$report[$type === 'page' ? 'pages' : 'posts'];
             if ($knownLayout) {
                 ++$report['layoutReview'];
+                ++$report['manualReview'];
+                continue;
+            }
+
+            $title = self::field($item, null, 'title');
+            $slug = trim(self::field($item, $namespace, 'post_name'));
+            $body = self::field($item, self::CONTENT, 'encoded');
+            try {
+                $draft = new PageDraft($slug, $title, '');
+                $blocks = WordPressText::blocks($body);
+            } catch (InvalidArgumentException) {
+                ++$report['manualReview'];
+                continue;
+            }
+            if (++$report['draftsReady'] <= self::MAX_DRAFTS) {
+                $drafts[] = ['kind' => ContentKind::from($type), 'draft' => $draft, 'blocks' => $blocks];
             }
         }
 
         $report['skipped'] = $report['unsupportedType'] + $report['unsupportedStatus'] + $report['protectedContent'];
 
-        return $report;
+        return ['report' => $report, 'drafts' => $drafts];
     }
 
-    private static function field(DOMElement $element, string $namespace, string $name): string
+    private static function field(DOMElement $element, ?string $namespace, string $name): string
     {
         $value = null;
         foreach ($element->childNodes as $child) {

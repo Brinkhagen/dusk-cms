@@ -39,6 +39,7 @@ final readonly class AdminPagesController
     private const int MAX_DRAFT_BODY_BYTES = 2_097_152;
 
     private const string SCOPE = 'page-publication';
+    private const string LIVE_PREVIEW_SCOPE = 'page-live-preview';
 
     public function __construct(
         private AdminSession $session,
@@ -76,6 +77,9 @@ final readonly class AdminPagesController
 
                 return $id === null ? $this->list($request, $kind, $language) : $this->draft($id, $kind, $language);
             }
+            if ($action === 'live-preview') {
+                return $this->livePreview($request, $kind, $language);
+            }
 
             $token = $request->headers->get('X-Dusk-CSRF', '');
             if (!$this->csrf->isTokenValid(new CsrfToken(self::SCOPE . ':' . $language->value, $token ?? ''))) {
@@ -83,7 +87,10 @@ final readonly class AdminPagesController
             }
             $this->csrf->removeToken(self::SCOPE . ':' . $language->value);
             if ($action === 'wordpress-assessment') {
-                return $this->assessWordPress($request);
+                return $this->assessWordPress($request, $language);
+            }
+            if ($action === 'wordpress-import') {
+                return $this->importWordPress($request, $language, $actor);
             }
             if ($request->getContentTypeFormat() !== 'json') {
                 return AdminController::error(400);
@@ -140,6 +147,45 @@ final readonly class AdminPagesController
             return AdminController::error(404);
         }
 
+        return $this->renderPreview($request, $draft, $kind, $language);
+    }
+
+    private function livePreview(Request $request, ContentKind $kind, ContentLanguage $language): Response
+    {
+        $token = $request->headers->get('X-Dusk-CSRF', '') ?? '';
+        $previewToken = new CsrfToken(self::LIVE_PREVIEW_SCOPE . ':' . $language->value, $token);
+        if (!$this->csrf->isTokenValid($previewToken)) {
+            return AdminController::error(403);
+        }
+        if ($request->getContentTypeFormat() !== 'json') {
+            return AdminController::error(400);
+        }
+        $body = stream_get_contents($request->getContent(true), self::MAX_DRAFT_BODY_BYTES + 1);
+        if ($body === false || strlen($body) > self::MAX_DRAFT_BODY_BYTES) {
+            return AdminController::error(400);
+        }
+        $input = json_decode($body, true, depth: 4, flags: JSON_THROW_ON_ERROR);
+        if (
+            !is_array($input) || count($input) !== 3
+            || !is_string($input['title'] ?? null) || !is_string($input['body'] ?? null)
+        ) {
+            return AdminController::error(400);
+        }
+        $draft = new PageDraft('live-preview', $input['title'], $input['body']);
+        $blocks = $this->pages->previewBlocks(new ContentBlocks($input['blocks'] ?? null));
+
+        return $this->renderPreview($request, [
+            'title' => $draft->title, 'body' => $draft->body, 'blocks' => $blocks, 'category' => '', 'tags' => [],
+        ], $kind, $language);
+    }
+
+    /** @param array<string, mixed> $draft */
+    private function renderPreview(
+        Request $request,
+        array $draft,
+        ContentKind $kind,
+        ContentLanguage $language,
+    ): Response {
         $article = $kind === ContentKind::Post;
         $draft['metadata'] = [
             'title' => $draft['title'],
@@ -161,17 +207,66 @@ final readonly class AdminPagesController
         );
     }
 
-    private function assessWordPress(Request $request): Response
+    private function assessWordPress(Request $request, ContentLanguage $language): Response
+    {
+        $session = $request->getSession();
+        $key = 'dusk-wxr-review:' . $language->value;
+        $session->remove($key);
+        $xml = $this->wordpressXml($request);
+        $report = WordPressAssessment::inspect($xml);
+        $session->set($key, ['digest' => hash('sha256', $xml), 'expires' => time() + 900]);
+
+        return new JsonResponse($report, headers: AdminController::HEADERS);
+    }
+
+    private function importWordPress(Request $request, ContentLanguage $language, string $actor): Response
+    {
+        $session = $request->getSession();
+        $key = 'dusk-wxr-review:' . $language->value;
+        $review = $session->get($key);
+        $xml = $this->wordpressXml($request);
+        if (
+            !is_array($review) || !is_string($review['digest'] ?? null) || !is_int($review['expires'] ?? null)
+            || $review['expires'] < time() || !hash_equals($review['digest'], hash('sha256', $xml))
+        ) {
+            return new JsonResponse(['error' => 'review_required'], 409, AdminController::HEADERS);
+        }
+        $plan = WordPressAssessment::plan($xml);
+        $count = $plan['report']['draftsReady'];
+        if ($count === 0 || $count > WordPressAssessment::MAX_DRAFTS) {
+            return AdminController::error(422);
+        }
+        try {
+            $this->pages->importWordPressDrafts($plan['drafts'], $actor, $language);
+        } catch (UniqueConstraintViolationException) {
+            return new JsonResponse(['error' => 'slug_conflict'], 409, AdminController::HEADERS);
+        }
+        $session->remove($key);
+
+        $pages = count(array_filter(
+            $plan['drafts'],
+            static fn (array $draft): bool => $draft['kind'] === ContentKind::Page,
+        ));
+
+        return new JsonResponse($plan['report'] + [
+            'imported' => $count,
+            'importedPages' => $pages,
+            'importedPosts' => $count - $pages,
+            'locale' => $language->value,
+        ], 201, AdminController::HEADERS);
+    }
+
+    private function wordpressXml(Request $request): string
     {
         if ($request->headers->get('Content-Type') !== 'application/xml') {
-            return AdminController::error(400);
+            throw new InvalidArgumentException('Unsupported WordPress upload type.');
         }
         $xml = stream_get_contents($request->getContent(true), WordPressAssessment::MAX_BYTES + 1);
         if ($xml === false || strlen($xml) > WordPressAssessment::MAX_BYTES) {
-            return AdminController::error(400);
+            throw new InvalidArgumentException('Invalid WordPress upload size.');
         }
 
-        return new JsonResponse(WordPressAssessment::inspect($xml), headers: AdminController::HEADERS);
+        return $xml;
     }
 
     private function export(string $id, ContentKind $kind, ContentLanguage $language): Response
@@ -401,6 +496,7 @@ final readonly class AdminPagesController
             'pages' => $page,
             'before' => count($rows) > 50 ? $page[49]['id'] : null,
             'csrf' => $this->csrf->getToken(self::SCOPE . ':' . $language->value)->getValue(),
+            'previewCsrf' => $this->csrf->getToken(self::LIVE_PREVIEW_SCOPE . ':' . $language->value)->getValue(),
         ], headers: AdminController::HEADERS);
     }
 

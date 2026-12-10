@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dusk\Content\Infrastructure;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Dusk\Content\Domain\ContentBlocks;
 use Dusk\Content\Domain\ContentKind;
@@ -17,6 +18,7 @@ use OutOfBoundsException;
 use UnexpectedValueException;
 use Symfony\Component\Uid\Uuid;
 
+/** @phpstan-import-type WordPressDraft from WordPressAssessment */
 final readonly class Pages
 {
     public function __construct(private DatabaseConfigFile $configuration)
@@ -125,6 +127,64 @@ final readonly class Pages
 
             return $id;
         });
+    }
+
+    /** @return list<array{type: string, value: string, alt: string}> */
+    public function previewBlocks(ContentBlocks $blocks): array
+    {
+        $images = [];
+        foreach ($blocks->items as $block) {
+            if ($block['type'] === 'image') {
+                $images[] = $block['value'];
+            }
+        }
+
+        $alt = [];
+        if ($images !== []) {
+            $config = $this->configuration->resolve();
+            $assets = $config->table('media_assets');
+            $connection = DatabaseConnection::open($config);
+            try {
+                $alt = $connection->fetchAllKeyValue(
+                    "SELECT public_id, alt FROM $assets WHERE public_id IN (?)",
+                    [$images],
+                    [ArrayParameterType::STRING],
+                );
+            } finally {
+                $connection->close();
+            }
+        }
+
+        return array_map(static function (array $block) use ($alt): array {
+            $text = $block['type'] === 'image' ? $alt[$block['value']] ?? null : '';
+            if (!is_string($text)) {
+                throw new OutOfBoundsException('Unknown preview image.');
+            }
+
+            return $block + ['alt' => $text];
+        }, $blocks->items);
+    }
+
+    /** @param list<WordPressDraft> $drafts */
+    public function importWordPressDrafts(array $drafts, string $actor, ContentLanguage $language): void
+    {
+        $database = DatabaseConnection::open($this->configuration->resolve());
+        try {
+            $database->transactional(function (Connection $transaction) use ($drafts, $actor, $language): void {
+                foreach ($drafts as $entry) {
+                    $this->create(
+                        $entry['draft'],
+                        $actor,
+                        $entry['kind'],
+                        blocks: $entry['blocks'],
+                        language: $language,
+                        transaction: $transaction
+                    );
+                }
+            });
+        } finally {
+            $database->close();
+        }
     }
 
     /** @return list<array{id: string, slug: string, revision: string, title: string, published: bool, pending: bool, translated: bool}> */

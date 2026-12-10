@@ -2,13 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
-import { ContentBlocksEditor } from './ContentBlocksEditor';
-import type { ContentBlock } from './ContentBlocksEditor';
+import { ContentBlocksEditor, editableBlock } from './ContentBlocksEditor';
+import type { ContentBlock, EditableBlock } from './ContentBlocksEditor';
 import { WordPressAssessment } from './WordPressAssessment';
 import { DraftPreview } from './DraftPreview';
 
 type Page = { id: string; slug: string; revision: string; title: string; published: boolean; pending: boolean; translated: boolean };
-type Result = { pages: Page[]; before: string | null; csrf: string; current?: string; trashed: boolean };
+type Result = { pages: Page[]; before: string | null; csrf: string; previewCsrf: string; current?: string; trashed: boolean };
 type SeoDraft = { title: string; description: string; index: boolean };
 type Draft = {
   id: string; slug: string; title: string; body: string; revision: string;
@@ -39,7 +39,7 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
   const targetLanguage = language === 'en' ? 'de' : 'en';
   const [result, setResult] = useState<Result | null>(null);
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [blocks, setBlocks] = useState<ContentBlock[]>([]);
+  const [blocks, setBlocks] = useState<EditableBlock[]>([]);
   const [history, setHistory] = useState<History | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -106,7 +106,7 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
       if (!response.ok) throw new Error();
       const { draft, csrf } = await response.json() as { draft: Omit<Draft, 'id'>; csrf: string };
       setEditing({ id, ...draft });
-      setBlocks(draft.blocks.map(({ type, value }) => ({ type, value })));
+      setBlocks(draft.blocks.map(editableBlock));
       setResult((current) => current && { ...current, csrf });
     } catch {
       setError(copy.pageLoadError);
@@ -239,13 +239,14 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
     if (typeof metaTitle !== 'string' || typeof metaDescription !== 'string') return;
     const seo = { title: metaTitle, description: metaDescription, index: values.has('allowIndexing') };
     const terms = typeof category === 'string' && typeof tags === 'string' ? { category, tags } : {};
+    const content = blocks.map(({ type, value }) => ({ type, value }));
     if (editing && typeof title === 'string' && typeof body === 'string') {
-      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, blocks, seo, ...terms },
+      void submit(`${adminPath}/${editing.id}`, { revision: editing.revision, title, body, blocks: content, seo, ...terms },
         copy.pageDraftSaved, () => { edited.current = false; form.reset(); setEditing(null); setBlocks([]); });
       return;
     }
     if (typeof slug === 'string' && typeof title === 'string' && typeof body === 'string') {
-      void submit(adminPath, { slug, title, body, blocks, seo, ...terms, translationOf: translation?.id }, copy.pageDraftSaved, () => {
+      void submit(adminPath, { slug, title, body, blocks: content, seo, ...terms, translationOf: translation?.id }, copy.pageDraftSaved, () => {
         setTranslation(undefined);
         edited.current = false;
         form.reset();
@@ -350,6 +351,9 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
               onClick={() => { if (mayDiscard()) { setEditing(null); setBlocks([]); setError(''); } }}>{copy.cancelPageEdit}</button>}
           </div>
         </form>}
+        {!result.trashed && <DraftPreview key={`live:${editing?.revision ?? translation?.id ?? 'new'}`}
+          path={localePath(`${adminPath}/live-preview`, language)}
+          live={{ form: draftForm, blocks, csrf: result.previewCsrf }} />}
         {!result.trashed && editing && <DraftPreview key={editing.revision}
           path={localePath(`${adminPath}/${editing.id}/preview`, language)} />}
         {!result.trashed && <details>
@@ -368,8 +372,9 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
             <button type="submit" className="control justify-self-start" disabled={busy}>{copy.pageTransferImport}</button>
           </form>
         </details>}
-        {!result.trashed && fixedCollection === 'pages' && <WordPressAssessment locale={language}
-          token={async () => (await fetchPages(collection, language, result.current, result.trashed)).csrf} />}
+        {!result.trashed && fixedCollection === 'pages' && <WordPressAssessment key={language} locale={language}
+          token={async () => (await fetchPages(collection, language, result.current, result.trashed)).csrf}
+          onImported={() => { void load(undefined, false); }} />}
         {result.pages.length === 0 &&
           <p>{result.trashed ? copy.noTrashedContent : collection === 'pages' ? copy.noPages : copy.noPosts}</p>}
         <ul className="grid gap-2">

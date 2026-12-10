@@ -1,6 +1,6 @@
 # DUSK Legacy and WordPress migration
 
-The native Pages administration can assess a WordPress export. Legacy execution and the migration write path remain research and development work. See the [WordPress source](https://github.com/WordPress/WordPress) and [developer documentation](https://developer.wordpress.org/). DUSK core has no runtime dependency on WordPress.
+The native Pages administration can assess a WordPress export and create native drafts from supported records. Legacy code compatibility remains research. See the [WordPress source](https://github.com/WordPress/WordPress) and [developer documentation](https://developer.wordpress.org/). DUSK core has no runtime dependency on WordPress.
 
 ## Plan a migration with WXR
 
@@ -9,6 +9,14 @@ Open **Pages → Check a WordPress export**, select a UTF-8 WXR 1.0, 1.1 or 1.2 
 The report counts candidate pages and posts, attachment references and candidates with known page-builder metadata. An attachment count means you need the original media files. Review each flagged page-builder layout. DUSK is still assessing support for those builders. Records outside the migration scope have one reason each. Content type takes precedence, followed by password protection and publication status. The three reason counts sum to the skipped total.
 
 Choose **Download assessment (JSON)** to save the count-only report. Schema version 1 includes the WXR version and aggregate counts. Source filenames, document text, identifiers, URLs, credentials and metadata values stay out of the report.
+
+## Import reviewed drafts
+
+After assessment, choose **Import WordPress drafts** for a batch of up to 100 supported records. DUSK requires the same XML in the same authenticated session and content language within 15 minutes. It stores a short-lived review digest and processes the XML again for the import.
+
+The importer maps supported pages and posts with valid titles and URL slugs to native drafts with plain-text blocks. It preserves readable link text and paragraph breaks, and converts table captions and cells to separate plain-text blocks. WordPress source status never publishes the new draft. Layouts with known builder metadata, shortcodes and records that cannot map to the native model are counted for manual conversion. Attachments, style, scripts, account records and external links are outside this mapping.
+
+Each import creates the batch in one transaction. Duplicate or already reserved slugs cause the whole batch to roll back. After a successful import, download the JSON import report to record the selected language and committed page and post counts alongside the assessment counts. The report contains no draft text, identifiers, URLs or credentials. Review the new drafts in the selected DUSK language before publishing.
 
 ## Strategy
 

@@ -75,6 +75,9 @@ return static function (RoutingConfigurator $routes): void {
     $routes->add('admin_wordpress_assessment', '/admin/pages/wordpress-assessment')
         ->controller(AdminPagesController::class)->defaults(['kind' => 'page', 'action' => 'wordpress-assessment'])
         ->methods(['POST']);
+    $routes->add('admin_wordpress_import', '/admin/pages/wordpress-import')
+        ->controller(AdminPagesController::class)->defaults(['kind' => 'page', 'action' => 'wordpress-import'])
+        ->methods(['POST']);
     foreach (['page' => 'pages', 'post' => 'posts'] as $kind => $collection) {
         $adminPath = "/admin/$collection";
         $routes->add("admin_$collection", $adminPath)
@@ -86,6 +89,9 @@ return static function (RoutingConfigurator $routes): void {
         $routes->add("admin_{$kind}_preview", $adminPath . '/{id}/preview')
             ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'preview'])
             ->methods(['GET']);
+        $routes->add("admin_{$kind}_live_preview", $adminPath . '/live-preview')
+            ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'live-preview'])
+            ->methods(['POST']);
         $routes->add('admin_' . $kind . '_export', $adminPath . '/{id}/export')
             ->controller(AdminPagesController::class)->defaults(['kind' => $kind, 'action' => 'export'])
             ->methods(['GET']);
