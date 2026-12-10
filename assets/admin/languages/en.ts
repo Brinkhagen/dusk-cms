@@ -251,6 +251,7 @@ export const messages = {
   blockImage: 'Block image',
   chooseBlockImage: 'Choose an image',
   currentBlockImage: 'Current image',
+  dragBlock: 'Drag block',
   moveBlockUp: 'Move up',
   moveBlockDown: 'Move down',
   blockMoved: 'Block moved to position {position} of {total}.',

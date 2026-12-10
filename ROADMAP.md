@@ -135,7 +135,7 @@ attachment references, skipped records, layouts for review and drafts ready to i
 [reviewed batch import](docs/legacy.md#import-reviewed-drafts) offers native plain-text drafts and reports
 conflicts before publication. A successful import offers a separate count-only report of committed pages and posts in the selected language. Media transfer and rich legacy layouts require their own migration work.
 
-The native editor supports keyboard block reordering with stable focus and an announced position. Its
+The native editor supports pointer drag-and-drop and keyboard block reordering with stable focus and an announced position. Its
 live preview renders unsaved text, structured blocks and selected images with the active theme in a
 private, non-cacheable response. Desktop, tablet and phone widths are available for live and saved drafts. Authors can reuse a saved draft’s block layout by appending an editable copy to the current draft.
 

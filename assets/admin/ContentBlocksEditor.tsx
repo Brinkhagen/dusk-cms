@@ -20,6 +20,8 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [dropTarget, setDropTarget] = useState<string>();
+  const dragged = useRef<string>(null);
   const controls = useRef<HTMLFieldSetElement>(null);
   const moved = useRef<{ id: string; direction: number } | null>(null);
   useLayoutEffect(() => {
@@ -64,13 +66,19 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
     replace(index, input.value);
   }
 
-  function move(index: number, shift: number) {
-    const next = [...blocks];
-    const target = index + shift;
-    [next[index], next[target]] = [next[target], next[index]];
-    moved.current = { id: next[target].editorId, direction: shift };
+  function move(index: number, target: number, keepFocus: boolean) {
+    if (index === target || index < 0 || target < 0 || target >= blocks.length) return;
+    const block = blocks[index];
+    const next = blocks.filter((_, position) => position !== index);
+    next.splice(target, 0, block);
+    if (keepFocus) moved.current = { id: block.editorId, direction: Math.sign(target - index) };
     setAnnouncement(copy.blockMoved.replace('{position}', String(target + 1)).replace('{total}', String(next.length)));
     onChange(next);
+  }
+
+  function endDrag() {
+    dragged.current = null;
+    setDropTarget(undefined);
   }
 
   return (
@@ -79,7 +87,25 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
       <p className="sr-only" role="status">{announcement}</p>
       {failed && <p role="alert">{copy.mediaLoadError}</p>}
       {blocks.map((block, index) => <div key={block.editorId} data-block={block.editorId}
-        className="grid gap-2 rounded-lg border border-line p-3">
+        className="grid gap-2 rounded-lg border border-line p-3 data-[target=true]:outline-2 data-[target=true]:outline-action"
+        data-target={dropTarget === block.editorId}
+        onDragOver={(event) => {
+          if (disabled || !dragged.current || dragged.current === block.editorId) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'move';
+          setDropTarget(block.editorId);
+        }}
+        onDragLeave={(event) => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+            setDropTarget(previous => previous === block.editorId ? undefined : previous);
+          }
+        }}
+        onDrop={(event) => {
+          if (disabled || !dragged.current) return;
+          event.preventDefault();
+          move(blocks.findIndex(candidate => candidate.editorId === dragged.current), index, false);
+          endDrag();
+        }}>
         {(block.type === 'hero' || block.type === 'heading' || block.type === 'subheading') && <label className="grid gap-1">
           {block.type === 'hero' ? copy.blockHero : block.type === 'heading' ? copy.blockHeading : copy.blockSubheading}
           <input className="control" required maxLength={400} value={block.value}
@@ -116,10 +142,17 @@ export function ContentBlocksEditor({ blocks, onChange, disabled }: {
           </select>
         </label>}
         <div className="flex flex-wrap gap-2">
+          {!disabled && blocks.length > 1 && <span className="control cursor-grab select-none" draggable
+            onDragStart={(event) => {
+              dragged.current = block.editorId;
+              event.dataTransfer.effectAllowed = 'move';
+              event.dataTransfer.setData('application/x-dusk-block', block.editorId);
+            }}
+            onDragEnd={endDrag}>{copy.dragBlock}</span>}
           <button type="button" className="control" data-move="-1" disabled={disabled || index === 0}
-            onClick={() => move(index, -1)}>{copy.moveBlockUp}</button>
+            onClick={() => move(index, index - 1, true)}>{copy.moveBlockUp}</button>
           <button type="button" className="control" data-move="1" disabled={disabled || index === blocks.length - 1}
-            onClick={() => move(index, 1)}>{copy.moveBlockDown}</button>
+            onClick={() => move(index, index + 1, true)}>{copy.moveBlockDown}</button>
           <button type="button" className="control" disabled={disabled}
             onClick={() => onChange(blocks.filter((_, position) => position !== index))}>{copy.removeBlock}</button>
         </div>
