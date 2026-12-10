@@ -46,9 +46,54 @@ final class WordPressAssessmentTest extends TestCase
                 'unsupportedStatus' => 1,
                 'protectedContent' => 1,
                 'layoutReview' => 1,
+                'draftsReady' => 0,
+                'manualReview' => 2,
             ],
             WordPressAssessment::inspect($export),
         );
+    }
+
+    public function testPlansNativeDraftsAndLeavesShortcodesForManualConversion(): void
+    {
+        $export = <<<'XML'
+            <rss xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+              <channel><wp:wxr_version>1.2</wp:wxr_version>
+                <item><title>WordPress article</title><wp:post_name>wp-article</wp:post_name>
+                  <wp:post_type>post</wp:post_type><wp:status>publish</wp:status>
+                  <content:encoded><![CDATA[<p>A &amp; <strong>B</strong>.</p><script>doNotUse()</script>
+                    <p><a href="https://example.test/hidden">Readable link text</a></p>
+                    <table><caption>Comparison</caption><tr><th>One</th><th>Two</th></tr>
+                      <tr><td>First</td><td>Second</td></tr></table>]]></content:encoded>
+                </item>
+                <item><title>Gallery</title><wp:post_name>gallery</wp:post_name>
+                  <wp:post_type>page</wp:post_type><wp:status>publish</wp:status>
+                  <content:encoded><![CDATA[[gallery ids="1,2"]]]></content:encoded>
+                </item>
+                <item><title>Compact shortcode</title><wp:post_name>compact</wp:post_name>
+                  <wp:post_type>page</wp:post_type><wp:status>publish</wp:status>
+                  <content:encoded><![CDATA[[gallery/]]]></content:encoded>
+                </item>
+                <item><title>Multiline shortcode</title><wp:post_name>multiline</wp:post_name>
+                  <wp:post_type>page</wp:post_type><wp:status>publish</wp:status>
+                  <content:encoded><![CDATA[[gallery
+                    ids="1,2" /]]]></content:encoded>
+                </item>
+              </channel>
+            </rss>
+            XML;
+        $plan = WordPressAssessment::plan($export);
+        self::assertSame(1, $plan['report']['draftsReady']);
+        self::assertSame(3, $plan['report']['manualReview']);
+        self::assertSame('wp-article', $plan['drafts'][0]['draft']->slug);
+        self::assertSame([
+            ['type' => 'paragraph', 'value' => 'A & B.'],
+            ['type' => 'paragraph', 'value' => 'Readable link text'],
+            ['type' => 'paragraph', 'value' => 'Comparison'],
+            ['type' => 'paragraph', 'value' => 'One'],
+            ['type' => 'paragraph', 'value' => 'Two'],
+            ['type' => 'paragraph', 'value' => 'First'],
+            ['type' => 'paragraph', 'value' => 'Second'],
+        ], $plan['drafts'][0]['blocks']->items);
     }
 
     /** @return iterable<string, array{string}> */

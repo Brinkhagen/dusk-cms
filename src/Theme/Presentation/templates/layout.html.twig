@@ -2,6 +2,7 @@
 <html lang="{{ locale }}">
   <head>
     <meta charset="utf-8">
+    {% if draftPreview %}<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">{% endif %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% if metadata is defined %}{{ metadata.title }}{% else %}{% block title %}{% endblock %}{% endif %}</title>
     {% if metadata is defined %}
