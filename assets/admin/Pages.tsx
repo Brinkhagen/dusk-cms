@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { adminLanguage } from './adminLanguage';
 import { copy } from './copy';
-import { ContentBlocksEditor, editableBlock } from './ContentBlocksEditor';
+import { ContentBlocksEditor, editableBlock, maxBlocks } from './ContentBlocksEditor';
 import type { ContentBlock, EditableBlock } from './ContentBlocksEditor';
 import { WordPressAssessment } from './WordPressAssessment';
 import { DraftPreview } from './DraftPreview';
@@ -108,6 +108,31 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
       setEditing({ id, ...draft });
       setBlocks(draft.blocks.map(editableBlock));
       setResult((current) => current && { ...current, csrf });
+    } catch {
+      setError(copy.pageLoadError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reuseBlocks(source: string) {
+    if (!source || busy) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      const response = await fetch(localePath(`${adminPath}/${source}`, language), { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const { draft } = await response.json() as { draft: Pick<Draft, 'blocks'> };
+      if (draft.blocks.length === 0) {
+        setError(copy.reuseBlocksEmpty);
+      } else if (draft.blocks.length + blocks.length > maxBlocks) {
+        setError(copy.reuseBlocksLimit);
+      } else {
+        edited.current = true;
+        setBlocks(current => [...current, ...draft.blocks.map(editableBlock)]);
+        setMessage(copy.reuseBlocksAdded);
+      }
     } catch {
       setError(copy.pageLoadError);
     } finally {
@@ -338,6 +363,14 @@ export function Pages({ fixedCollection, focusSeo = false }: { fixedCollection?:
               <span>{copy.pageAllowIndexing}</span>
             </label>
           </details>
+          {result.pages.length > 0 && <label className="grid gap-1">
+            {copy.reuseBlocks}
+            <select className="control justify-self-start" value="" disabled={busy || blocks.length >= maxBlocks}
+              onChange={(event) => void reuseBlocks(event.target.value)}>
+              <option value="">{copy.reuseBlocksChoose}</option>
+              {result.pages.map(page => <option key={page.id} value={page.id}>{page.title}</option>)}
+            </select>
+          </label>}
           <ContentBlocksEditor blocks={blocks} onChange={(next) => {
             edited.current = true;
             draftForm.current?.dispatchEvent(new Event('input', { bubbles: true }));
