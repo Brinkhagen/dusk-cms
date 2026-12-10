@@ -188,11 +188,11 @@ test('keeps the active language when a WordPress import finishes in an old view'
   const before = englishLoads;
   try {
     await page.getByLabel('Content language').selectOption('de');
-    await expect(page.getByText('German draft', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit draft German draft', exact: true })).toBeVisible();
   } finally {
     finishImport();
   }
   await expect(page.locator('html')).toHaveAttribute('data-import-finished', 'true');
-  await expect(page.getByText('German draft', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit draft German draft', exact: true })).toBeVisible();
   expect(englishLoads).toBe(before);
 });
