@@ -51,7 +51,8 @@ Shared-host activity and cache state varied. The figures describe these runs.
 
 | Engine and workload | Existing SQL p95 | Limited projection p95 |
 | --- | ---: | ---: |
-| MariaDB, 100k, German unfiltered, five observations | 11,990.71 ms | 187.98 ms |
+| MariaDB, 100k, German unfiltered, 100 observations | 13,811.90 ms | 140.23 ms |
+| MariaDB, 100k, German unfiltered, five observations on the extracted query | 11,990.71 ms | 187.98 ms |
 | MariaDB, 100k, first English page, 100 observations | 3.57 ms | 3.86 ms |
 | MariaDB, 100k, English category and tag, 100 observations | 50.49 ms | 63.18 ms |
 | MySQL, 100k, German unfiltered, 100 observations | 5.38 ms | 5.60 ms |
@@ -66,8 +67,7 @@ with mixed latency outcomes across filters. It was added and removed only in the
 This change proposes no schema migration.
 
 A complete repeat should alternate runs by engine and variant, isolate competing host activity, and
-record database CPU and memory in addition to the client metrics. The long MariaDB German baseline
-used a reduced sample for the paired investigation instead of the default run. Revision-history and
+record database CPU and memory in addition to the client metrics. The 100-observation MariaDB German baseline and candidate completed. The extracted-query follow-up used five observations. Revision-history and
 media-endpoint execution plans, write amplification, and independent review remain open under #125.
 
 ## Dependency and architecture follow-up
@@ -88,8 +88,11 @@ security support through November 2029, and 8.2.1 as the stable patch with suppo
 An isolated feasibility trial moved the 7.4 direct component constraints to 8.2 and adjusted
 the transitive component conflicts together. Composer generated the trial lock. The 8.2.0/8.2.1
 packages passed PHP coding standards, PHPStan and 70 PHPUnit tests on PHP 8.5 and 8.6. The four
-PHP/DB combinations also passed 18 database tests each. The trial did not produce deployment or
-complete browser, hosting and upgrade evidence. ADR-001 remains the accepted decision. Review
+PHP/DB combinations also passed 18 database tests each. The unchanged browser installer initially returned HTTP 503 on both engines because Symfony 8 no
+longer sets the deprecated cookie-only and URL session options. A follow-up isolated trial enforced
+those two PHP settings explicitly and completed the PHP 8.5 Chromium install and administration
+journey over loopback TLS on MariaDB and MySQL. The trial has no representative hosting or upgrade
+evidence. ADR-001 remains the accepted decision. Review
 patch updates now and revisit the major-version decision before the next release milestone with
 [Symfony’s upgrade procedure](https://symfony.com/doc/current/setup/upgrade_major.html).
 
