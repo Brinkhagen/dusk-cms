@@ -143,6 +143,27 @@ private, non-cacheable response. Desktop, tablet and phone widths are available 
 
 **Version 1.0 release gate.** Install, upgrade and recover the prebuilt release on representative ordinary shared hosting through the hosting panel and browser without root, SSH, a command line, Composer or Node.js on the server. Approve public setup only after the security and recovery evidence passes on the supported hosting profiles.
 
+## Community-informed product discovery
+
+The [product concept and requirements](docs/product/PRODUCT_REQUIREMENTS.md) and
+[community feedback register](docs/product/COMMUNITY_FEEDBACK.md) record the
+proposed product direction; the [reference analysis](docs/product/COMPETITIVE_ANALYSIS.md)
+documents relevant external concepts and research limits. [#127](https://github.com/Brinkhagen/dusk-cms/issues/127)
+coordinates release scope. Existing #125 engineering work and #108 M6 acceptance remain
+priorities; do not replace them or reopen accepted milestones. No architecture decision
+or release gate is superseded by this discovery record.
+
+| Candidate workstream | Tracking issue | Proposed sequencing |
+| --- | --- | --- |
+| Native structured SEO, crawler policy, redirects | [#135](https://github.com/Brinkhagen/dusk-cms/issues/135) | P1 pilot-relevant slices after existing work; extended schema P2 |
+| Structured authoring, editorial/design separation | [#136](https://github.com/Brinkhagen/dusk-cms/issues/136) | P1 protected editing; P2 wider schema, workflows and scheduling |
+| Provider-neutral content API and optional MCP | [#137](https://github.com/Brinkhagen/dusk-cms/issues/137) | P2, after permission and revision contracts |
+| Markdown, DOCX and optional Google Docs | [#138](https://github.com/Brinkhagen/dusk-cms/issues/138) | P2, share migration and approval boundaries |
+
+Priorities are proposals, not promised delivery dates or automatic v1 release blockers.
+Promote scope through pilot evidence and maintainer review. No mandatory external
+service, AI or Node runtime; no ranking or universal migration promise.
+
 ## Initial issue backlog
 
 - [#1 — Repository guardrails and Codex environment](https://github.com/Brinkhagen/dusk-cms/issues/1)

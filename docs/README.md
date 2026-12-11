@@ -20,6 +20,9 @@ DUSK Default 2027 is the first-party theme for fresh installations. Explore the 
 | [Design system](../DESIGN.md) | UI, appearance modes and accessibility baseline |
 | [Brand assets](../assets/branding/README.md) | Public brand, campaign artwork and live screenshot sources |
 | [Roadmap](../ROADMAP.md) | Milestones, acceptance criteria and backlog |
+| [Product concept and requirements](product/PRODUCT_REQUIREMENTS.md) | Proposed product direction, requirements and release priorities |
+| [Community feedback](product/COMMUNITY_FEEDBACK.md) | Anonymized discovery register and evidence workflow |
+| [Competitive reference analysis](product/COMPETITIVE_ANALYSIS.md) | Official reference concepts, trade-offs and research limits |
 
 ## Engineering and community
 
