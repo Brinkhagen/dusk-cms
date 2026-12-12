@@ -20,3 +20,7 @@ Greenfield baseline, 2026-12-12. This handbook specifies the new product, not im
 One site, one content authority, multiple authorized views: public SSR, editorial workspace, visual design workspace and optional external clients. Marketplace is independent and optional. Core must work offline after installation, without external services. Site owner controls content, code deployment, access and recovery. Later multi-site and commerce are bounded product tracks, not prerequisites.
 
 History: old main at 40ef190c96b897e70dc97883b6b73dec89b65930; archive branch preserves its complete tree and ancestry. Historical community research is retained in research/historical; current requirements supersede its old milestone references. Do not confuse historical screenshots or tests with Next evidence. Decisions are normative starting points; exact dependency locks and practical proof follow authorized implementation. No inherited application code.
+
+## Detailed baseline supplements
+
+[User problems](research/USER-PROBLEMS.md) · [Hosting evidence](research/HOSTING-EVIDENCE.md) · [Technology review](decisions/REVIEW-2026-12-12.md) · [Screen catalog](spec/SCREEN-CATALOG.md) · [Domain invariants](spec/DOMAIN-INVARIANTS.md) · [Release gates](spec/RELEASE-GATES.md)
