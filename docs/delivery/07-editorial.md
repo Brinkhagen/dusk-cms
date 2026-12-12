@@ -28,3 +28,9 @@ Real-time collaboration and external clients.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Separate author, reviewer, publisher and designer privileges. Bind approval to exact content/layout/schema revision. Test edit-after-approval, unauthorized publish/layout, stale approval, scheduling timezone/DST, cancellation, missed scheduler and idempotent retry. Keep existing live snapshot until atomic publication.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

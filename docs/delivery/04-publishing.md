@@ -28,3 +28,9 @@ Rich builder, custom fields, search.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Define page/post schema and immutable revision transaction. Test create, edit, publish, private preview, restore, trash and canonical collision; stale saves return conflict without lost input. Public projection and private routes use separate cache policies; real SSR theme and empty dashboard state. Measure first-publish journey.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

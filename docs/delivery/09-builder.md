@@ -28,3 +28,9 @@ Arbitrary JS/CSS execution, third-party builders.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Evaluate maintained editor primitives (document model, accessibility, licensing, bundle, SSR safety) and record choice. Structure tree/canvas/inspector; keyboard reorder equivalent to drag, focus restore, undo/redo, responsive preview, bounded document depth, conflict-safe save. Test serialized roundtrip, shared component impact, unsafe markup rejection and mobile content editing.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

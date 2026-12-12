@@ -28,3 +28,9 @@ Public unrestricted setup, updates, sample content.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Installer states: uninitialized → owner proof → preflight → database locked → schema ready → owner committed → private config active → installed. Persist recoverable attempt marker. Test concurrent browser sessions, repeated tokens, interruption before/after commit, nontransactional DDL recovery, HTTPS and private file denial. Test root/subdirectory/no-rewrite profiles through hosting panel without shell. No public install exposure until acceptance.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

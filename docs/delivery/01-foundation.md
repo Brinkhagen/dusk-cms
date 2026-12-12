@@ -28,3 +28,9 @@ Installer, identity, future navigation; no live deployment until isolated target
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Production package: resolve Composer against PHP 8.3 platform, verify actual supported runtime patches and DB engines; separate tooling floor. Pin CI Actions and image digests, lock dependencies, enforce module dependency graph. Measure baseline cold/warm readiness, disk/memory. Document configuration schema, fresh checkout commands and artifact digest. Tests: unavailable database, missing extension, invalid configuration, private path denial and build reproducibility. No future module scaffolding.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

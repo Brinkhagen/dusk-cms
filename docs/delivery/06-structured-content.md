@@ -28,3 +28,9 @@ Arbitrary workflow engine and custom scripts.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Versioned field definitions and type-specific validation, stable field IDs, schema compatibility preview, bounded typed projections; no arbitrary executable fields. Test required fields, number/date/reference validation, reference deletion, schema changes preserving revisions, pagination and filter index plans. Start with one real collection workflow.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

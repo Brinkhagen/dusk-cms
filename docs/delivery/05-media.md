@@ -28,3 +28,9 @@ Remote import, video processing.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Media: streaming upload, MIME and decode validation, byte/pixel quota, generated immutable storage keys, private originals and permitted public variants; bounded derivative jobs. Test executable disguise, decompression abuse, invalid dimensions, replacement preserving prior references, failed DB write and orphan reconciliation. Accessible picker and localized alt text.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.

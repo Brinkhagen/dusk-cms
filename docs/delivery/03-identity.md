@@ -28,3 +28,9 @@ External OAuth and editorial workflow.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Implement stable capability identifiers and delegation ceiling from domain contracts. Session regeneration/revocation, Argon2id cost calibration, MFA enrollment/recovery, hashed one-time codes, rate limit and generic errors. Test cross-object denial, stale sessions, privilege escalation and secret-free logs. Define owner recovery without requiring cloud or SMTP; no silent bypass.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
