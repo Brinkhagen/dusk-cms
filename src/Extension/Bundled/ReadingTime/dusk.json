@@ -1,6 +1,0 @@
-{
-    "api": 1,
-    "id": "brinkhagen.reading-time",
-    "kind": "restricted",
-    "capabilities": ["content.published_text"]
-}

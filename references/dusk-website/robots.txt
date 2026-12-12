@@ -1,3 +1,0 @@
-# Preview: all pages carry noindex. Do not block crawlers from reading the meta tag.
-User-agent: *
-Disallow:

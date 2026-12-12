@@ -1,0 +1,11 @@
+# Experience and screen architecture
+
+Owner journey: upload ZIP -> preflight -> prove setup ownership -> database -> account -> sign in -> empty or explicit sample -> create page -> preview -> publish -> open public site. No cloud signup or forced sample. Errors show specific remedies without secrets. Setup progress resumable; completed setup cannot reopen anonymously.
+
+Admin navigation appears only for implemented and permitted destinations. Workspace: Home (real recent work and actionable health), Content (pages, posts, collections, taxonomy), Media, Design (builder, templates, navigation, themes), Site (SEO, languages, forms, search, redirects), Users, Maintenance (security, backups, updates), Settings. Extensions visible only after actual lifecycle exists. Header: site link, search when available, appearance, locale, account; no promotional banners.
+
+Editor: list/filter/search -> create draft -> title, slug, typed fields and blocks -> save with version check -> preview device widths -> submit/approve/publish exact revision. Conflict offers reload/copy recovery, never silently overwrites. Designer: select template -> edit versioned layout/slots -> preview impact -> publish separately; author cannot alter layout, global styles or arbitrary HTML. Undo/redo in working editor, revisions for saved recovery. Media picker preserves alt/localized metadata and existing versions. Destructive actions explicit, trash where possible.
+
+Maintenance: health check shows actual state and remedy; backup progress/cancel/verify -> restore preflight -> pre-restore snapshot -> confirmation -> recovery evidence. Updates show version, compatibility, signature and recovery before activation. Forms show submissions only to granted staff; configurable retention, export/delete. Mobile keeps primary tasks reachable, accessible alternative to drag operations. No dashboard demo metrics disguised as real.
+
+Roles: owner manages trust and recovery; administrator explicitly delegated settings; designer manages templates; editor publishes within grant; author drafts/submits; reviewer approves; custom roles combine explicit capabilities, never implied superuser. All operations check object scope server-side. Public content and private draft never share cache. DE/EN catalogs first, Unicode, RTL logical CSS, local timezone display and independent content locales.
