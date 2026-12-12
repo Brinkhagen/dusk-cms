@@ -28,3 +28,9 @@ Mandatory Node runtime.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Use published-only versioned content contract, optional signed webhooks with durable retry and replay handling, static export manifest and explicit dynamic feature loss report. Test offline output, route mapping, inaccessible private content and external frontend examples. No mandatory Node server.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

@@ -28,3 +28,9 @@ Future modules and automatic production cutover.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Require documented independent security review, mapped ASVS controls, actual representative provider panel install/update/restore, pilot task results, accessibility and performance evidence, supported version policy and explicit owner release approval. Verify signed ZIP and clean installation from published bytes, not source alone. All unresolved critical/high exploitable findings block stable release.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

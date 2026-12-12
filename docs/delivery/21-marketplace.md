@@ -28,3 +28,9 @@ Commercial marketplace services and arbitrary sandbox claims.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Separate optional catalog from site runtime. Define publisher identity, review, signed artifacts, compatibility metadata and revocation. Test catalog outage, invalid or revoked packages, dependency mismatch and offline installation. No forced cloud account or mandatory paid service.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

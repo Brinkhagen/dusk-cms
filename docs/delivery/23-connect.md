@@ -28,3 +28,9 @@ Mandatory AI/cloud or live collaborative sync.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Document parsers must reject macros/executable content and remote references by default. Import as reviewed drafts with loss report; provider-neutral scoped grant and revocation, OAuth/PKCE when needed, optional MCP adapter. Test stale revision, forbidden publication, malformed documents and no cloud or AI requirement.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

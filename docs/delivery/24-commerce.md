@@ -28,3 +28,9 @@ Live payment activation, regulated markets without verification.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Specify catalog, inventory, cart, checkout and order state transitions separately from payment provider state. Exact minor units, jurisdiction and currency configuration, idempotent callbacks, refund and reconciliation. Test duplicate requests, stock race, payment failure and refund. Use test providers only until separate legal/security and live-payment approval.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

@@ -28,3 +28,9 @@ Shared multisite database and marketplace.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Separate schema/layout/config promotion from customer content. Use stable UUIDs and versioned manifest, preview diff and impact, dry-run, drift detection and rollback. Test conflict, missing reference, unauthorized change and no content overwrite. Optional site inventory never becomes core dependency.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
