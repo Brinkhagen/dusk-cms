@@ -28,3 +28,9 @@ Automatic production deployment and marketplace.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Review maintained signed-update implementation and TUF threat model. Verify independent trust root, digest/length, expiry, version monotonicity, revocation and key rotation; bounded extraction. Test tampered, expired and replayed artifacts; failed migration recovery, panel-only manual path and prior version upgrade. Do not equate code rollback with DB restore.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

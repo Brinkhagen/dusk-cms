@@ -28,3 +28,9 @@ Public marketplace and OS-isolated legacy execution.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Define versioned manifest, dependency graph, declarative capabilities and compatibility. Reject executable uploads in restricted mode; separate reviewed trusted PHP exact fingerprint approval. Test archive abuse, unauthorized activation, denied capabilities, dependency conflict, uninstall data preservation and failure recovery. Trusted PHP is not sandboxed.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

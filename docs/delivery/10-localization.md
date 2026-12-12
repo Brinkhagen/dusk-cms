@@ -28,3 +28,9 @@ Machine translation service.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Separate UI locale and content locale, BCP47 validation, explicit fallback, stable localized route, hreflang, independent draft/live pointers. Test locale collision, unpublished translation denial, plural/date/number formats, long labels, RTL logical CSS and keyboard. No forced translation provider.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

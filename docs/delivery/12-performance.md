@@ -28,3 +28,9 @@ Mandatory Redis, external search service.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Reference fixture and budgets from quality contract. Measure cold/warm p95, queries, query plans, peak memory, asset bytes and errors under concurrent publish/read. Search projection contains only live eligible revisions. Test cache generation, stale invalidation, private/session bypass, bounded rebuild and no Redis dependency.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

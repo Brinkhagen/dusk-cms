@@ -28,3 +28,9 @@ External CRM, live document sync.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Forms: versioned field schema, validation, bounded submission, rate limit, explicit consent where needed, restricted listing/export, retention/delete and retry-safe optional SMTP. Transfer: versioned JSON/manifest and media digests, dry-run, unknown schema and loss report, rollback. Test native roundtrip, no credentials or private sessions exported.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

@@ -28,3 +28,9 @@ Universal plugin/theme replication, legacy PHP runtime.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+WXR fixtures cover pages/posts, locales, taxonomy, supported media, legacy layouts/shortcodes and duplicate IDs. Remote fetch off by default; opt-in fetch subject to SSRF controls and quota. Review route map, loss report and draft batch before publish. Test retry/checkpoint, malformed XML/archives, conflict, rollback and supported URL preservation. No parity claims.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

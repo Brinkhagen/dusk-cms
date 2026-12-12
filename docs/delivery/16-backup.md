@@ -28,3 +28,9 @@ Remote storage credentials without authorization.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Define version-bound snapshot manifest, schema, content, config, media and recovery key boundary. Verify encrypted package and reference integrity; stage restore, pre-restore snapshot, maintenance lock and durable recovery state. Test wrong key, corrupted archive, interrupted restore, disk exhaustion and measured RPO/RTO. Explicitly document exclusions and full-site recovery scope.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.

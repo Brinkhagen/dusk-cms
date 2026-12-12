@@ -28,3 +28,9 @@ Ranking promises and mandatory external SEO service.
 ## References and handoff
 
 [Delivery standard](README.md), [product](../PRODUCT.md), [architecture](../ARCHITECTURE.md), [quality](../spec/QUALITY-AND-DEPLOYMENT.md), [security](../spec/SECURITY.md), [design](../../DESIGN.md). Update [ROADMAP](../ROADMAP.md) with actual commit, evidence and remaining gaps. Stop at scope boundary.
+
+## Implementation contract and verification detail
+
+Use typed explicitly public business profile and revision-bound metadata. Test canonical origin against hostile Host, redirect loops/collisions/private routes, valid JSON-LD matching visible facts, published-only sitemap and actual robots output. Distinguish indexing/training preferences from access control. Actionable checks, no synthetic score.
+
+Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
