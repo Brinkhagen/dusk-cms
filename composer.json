@@ -19,7 +19,7 @@
         "symfony/rate-limiter": "7.4.*",
         "symfony/routing": "7.4.*",
         "symfony/security-bundle": "7.4.*",
-        "symfony/security-csrf": "7.4.*",
+        "symfony/security-csrf": "8.2.*",
         "symfony/security-http": "7.4.*",
         "symfony/uid": "7.4.*",
         "twig/twig": "^3.0"
