@@ -34,3 +34,5 @@ Real-time collaboration and external clients.
 Separate author, reviewer, publisher and designer privileges. Bind approval to exact content/layout/schema revision. Test edit-after-approval, unauthorized publish/layout, stale approval, scheduling timezone/DST, cancellation, missed scheduler and idempotent retry. Keep existing live snapshot until atomic publication.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

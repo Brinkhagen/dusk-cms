@@ -34,3 +34,5 @@ Remote import, video processing.
 Media: streaming upload, MIME and decode validation, byte/pixel quota, generated immutable storage keys, private originals and permitted public variants; bounded derivative jobs. Test executable disguise, decompression abuse, invalid dimensions, replacement preserving prior references, failed DB write and orphan reconciliation. Accessible picker and localized alt text.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/media-transfer.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

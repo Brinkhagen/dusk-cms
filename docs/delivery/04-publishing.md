@@ -34,3 +34,5 @@ Rich builder, custom fields, search.
 Define page/post schema and immutable revision transaction. Test create, edit, publish, private preview, restore, trash and canonical collision; stale saves return conflict without lost input. Public projection and private routes use separate cache policies; real SSR theme and empty dashboard state. Measure first-publish journey.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

@@ -34,3 +34,5 @@ Shared multisite database and marketplace.
 Separate schema/layout/config promotion from customer content. Use stable UUIDs and versioned manifest, preview diff and impact, dry-run, drift detection and rollback. Test conflict, missing reference, unauthorized change and no content overwrite. Optional site inventory never becomes core dependency.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/quality-later.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

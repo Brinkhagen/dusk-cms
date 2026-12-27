@@ -34,3 +34,5 @@ Future modules and automatic production cutover.
 Require documented independent security review, mapped ASVS controls, actual representative provider panel install/update/restore, pilot task results, accessibility and performance evidence, supported version policy and explicit owner release approval. Verify signed ZIP and clean installation from published bytes, not source alone. All unresolved critical/high exploitable findings block stable release.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/quality-later.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

@@ -34,3 +34,5 @@ Remote storage credentials without authorization.
 Define version-bound snapshot manifest, schema, content, config, media and recovery key boundary. Verify encrypted package and reference integrity; stage restore, pre-restore snapshot, maintenance lock and durable recovery state. Test wrong key, corrupted archive, interrupted restore, disk exhaustion and measured RPO/RTO. Explicitly document exclusions and full-site recovery scope.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/maintenance-ecosystem.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

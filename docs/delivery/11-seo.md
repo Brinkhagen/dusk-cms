@@ -34,3 +34,5 @@ Ranking promises and mandatory external SEO service.
 Use typed explicitly public business profile and revision-bound metadata. Test canonical origin against hostile Host, redirect loops/collisions/private routes, valid JSON-LD matching visible facts, published-only sitemap and actual robots output. Distinguish indexing/training preferences from access control. Actionable checks, no synthetic score.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

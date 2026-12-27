@@ -1,0 +1,18 @@
+# Search, cache and performance
+
+Step 12; cross-cutting publication, hosting and headless. Sources S03,S04,S13,S25,S26. Canonical [architecture](../ARCHITECTURE.md), [hosting](../spec/HOSTING.md), [release gates](../spec/RELEASE-GATES.md).
+
+Use live-only relational search projection maintained from durable outbox. Public query and result rendering both verify current published revision; stale index after unpublish must not disclose draft/trashed data. Index locale, normalized terms, publication and sortable IDs; test vendor full-text differences (tokenization, stopwords, short words, collation), use documented bounded fallback where necessary. External search service optional only after measurement and ADR; no extra daemon on shared hosting. Rebuild in bounded batches with generation switch and resumable cursor; don't block writes with whole-site reindex transaction.
+
+Public HTML cache key includes verified site origin, locale, canonical route, publication/layout/theme generation and representation; only eligible anonymous GET/HEAD. Preview, admin, sessions, API private responses and Set-Cookie never enter shared cache; use no-store where private. HTTP caching semantics per RFC 9111, validate ETag and representation/key coherence. Atomic generation increment with publication and all dependency changes, invalidate via durable event; generation means old bytes inaccessible even if eviction fails. Bounded storage and TTL, cap key cardinality; avoid stampede with bounded single-flight/lease and safe fallback, never serve old generation on failure. File cache can work without Redis; optional distributed cache must preserve semantics and failure behaviour. No blanket CDN rule caching authenticated traffic.
+
+| Failure / trigger | Diagnose and recovery | Automated regression |
+|---|---|---|
+| Draft visible / poisoned host or query key | Inspect auth eligibility, origin, headers, generation; disable shared cache, revoke exposed grants, reconcile event and purge affected keys. | Anonymous vs preview vs login, forged host, query normalization, stale search after unpublish, both DBs. |
+| Stale page after layout/media/nav edit | Compare snapshot dependency generation with keys; regenerate current generation; old generation not served. | Concurrent publication/render, lost invalidation job, multi-locale dependency, restore and theme rollback. |
+| Slow list/search / hydration or asset bloat | Query count, EXPLAIN, memory, DB lock waits, asset waterfall; narrow projections/index, lazy admin modules, SSR public and responsive image variants. | 1k/10k/100k fixture, cold/warm, write load, same seed; assert bounded query/row counts and agreed budgets. |
+| Cache fills disk / request storm | Track hit rate, cardinality, bytes, disk reserve and lease duration; bound entries, evict old generations, backpressure jobs. | Unique URL flood, partial write, concurrent miss and worker death, full disk, cache unavailable. |
+
+Performance evidence: fixture/version, provider and SAPI limits, sample size, concurrency, p50/p95/p99, error rate, peak PHP memory, DB rows examined and query counts, archive size, asset bytes and cache hit/miss. Use canonical release budgets; proposals must not replace them. Browser field metrics LCP/INP/CLS differ from lab proxies; record device/network and percentile, no invented real-user data. Measure 128 MiB / 30s shared-host targets, stream/batch work beyond request budget; no unbounded public cron. Historical projection improvements (#126/#130) are not Next benchmarks. Compare query shape before optimizing, avoid cache masking a slow cold query.
+
+Sources: [register](sources.md) S03,S04,S13,S25,S26.

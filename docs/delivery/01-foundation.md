@@ -34,3 +34,5 @@ Installer, identity, future navigation; no live deployment until isolated target
 Production package: resolve Composer against PHP 8.3 platform, verify actual supported runtime patches and DB engines; separate tooling floor. Pin CI Actions and image digests, lock dependencies, enforce module dependency graph. Measure baseline cold/warm readiness, disk/memory. Document configuration schema, fresh checkout commands and artifact digest. Tests: unavailable database, missing extension, invalid configuration, private path denial and build reproducibility. No future module scaffolding.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/technology-stack.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.
