@@ -34,3 +34,5 @@ Mandatory Redis, external search service.
 Reference fixture and budgets from quality contract. Measure cold/warm p95, queries, query plans, peak memory, asset bytes and errors under concurrent publish/read. Search projection contains only live eligible revisions. Test cache generation, stale invalidation, private/session bypass, bounded rebuild and no Redis dependency.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/search-performance.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

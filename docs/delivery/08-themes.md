@@ -34,3 +34,5 @@ Third-party executable themes and marketplace.
 Versioned template/layout and design tokens, navigation with cycle prevention, explicit activation and fallback. Test slot compatibility, template impact preview, theme change preserving URLs/content/media and restore of prior version. First-party default theme only, no executable uploaded theme trust.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

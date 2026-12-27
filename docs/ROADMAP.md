@@ -32,3 +32,5 @@ Planning only. Implementation NOT_STARTED; no active step, no deployment, no app
 | 26 | [International expansion](delivery/26-international.md) | NOT_STARTED | — |
 
 Baseline review gaps: complete original community thread recovery, broader competitor hands-on verification, exact dependency locks, provider access, rendered UX and independent review. Runtime proof belongs to numbered implementation steps; do not mark as achieved. No Next target provisioned. One current increment at a time. No automatic issue creation.
+
+Engineering research: [step lookup and regression guidance](knowledge/README.md). Consult the relevant module before each authorized step; record applicable tests and unresolved compatibility/security questions in existing evidence. No status or authorization change; no extra delivery step.

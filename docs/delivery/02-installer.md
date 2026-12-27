@@ -34,3 +34,5 @@ Public unrestricted setup, updates, sample content.
 Installer states: uninitialized → owner proof → preflight → database locked → schema ready → owner committed → private config active → installed. Persist recoverable attempt marker. Test concurrent browser sessions, repeated tokens, interruption before/after commit, nontransactional DDL recovery, HTTPS and private file denial. Test root/subdirectory/no-rewrite profiles through hosting panel without shell. No public install exposure until acceptance.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/identity-hosting.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

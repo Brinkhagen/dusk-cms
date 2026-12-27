@@ -1,3 +1,5 @@
 # Delivery standard
 
 Read the single current status in ../ROADMAP.md. Each numbered file is a planned specification, not authorization. Complete one selected increment at a time; no empty future modules. Entry requires owner authorization and prior dependency acceptance. Apply ../spec/QUALITY-AND-DEPLOYMENT.md and ../../DESIGN.md to every applicable change. Review actual diff, tests, security, accessibility, localization and recovery. Record exact commit, commands/results, browser evidence and deployed digest if authorized. No source-only proof substitutes for live acceptance. Distinguish blockers and incomplete criteria. Update ROADMAP and stop unless next step is in authorized range. No automatic issue creation. Later tracks may reorder only with recorded dependency and scope decision.
+
+Before implementation, consult the [engineering knowledge lookup](../knowledge/README.md) and the selected specification's linked module. Identify relevant risk/regression checks, recheck current versions and advisories, and include actual outcomes in the existing evidence; do not extend scope or mark unrun tests passed.

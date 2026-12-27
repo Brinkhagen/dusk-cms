@@ -34,3 +34,5 @@ Machine translation service.
 Separate UI locale and content locale, BCP47 validation, explicit fallback, stable localized route, hreflang, independent draft/live pointers. Test locale collision, unpublished translation denial, plural/date/number formats, long labels, RTL logical CSS and keyboard. No forced translation provider.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

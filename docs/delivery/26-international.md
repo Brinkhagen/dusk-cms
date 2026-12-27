@@ -34,3 +34,5 @@ Unverified universal hosting or enterprise SLA.
 Validate each added locale, jurisdiction, provider and scale profile separately. Measure larger reference workload, failure recovery, RTL and localized tasks; document optional worker/object storage behavior without changing domain semantics. No universal hosting or enterprise SLA claim.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/quality-later.md), [hosting](../knowledge/identity-hosting.md), [localization](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

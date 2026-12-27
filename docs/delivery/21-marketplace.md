@@ -34,3 +34,5 @@ Commercial marketplace services and arbitrary sandbox claims.
 Separate optional catalog from site runtime. Define publisher identity, review, signed artifacts, compatibility metadata and revocation. Test catalog outage, invalid or revoked packages, dependency mismatch and offline installation. No forced cloud account or mandatory paid service.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/maintenance-ecosystem.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

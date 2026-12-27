@@ -34,3 +34,5 @@ Automatic production deployment and marketplace.
 Review maintained signed-update implementation and TUF threat model. Verify independent trust root, digest/length, expiry, version monotonicity, revocation and key rotation; bounded extraction. Test tampered, expired and replayed artifacts; failed migration recovery, panel-only manual path and prior version upgrade. Do not equate code rollback with DB restore.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/maintenance-ecosystem.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

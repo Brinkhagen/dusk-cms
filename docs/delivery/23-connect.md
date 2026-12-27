@@ -34,3 +34,5 @@ Mandatory AI/cloud or live collaborative sync.
 Document parsers must reject macros/executable content and remote references by default. Import as reviewed drafts with loss report; provider-neutral scoped grant and revocation, OAuth/PKCE when needed, optional MCP adapter. Test stale revision, forbidden publication, malformed documents and no cloud or AI requirement.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/api-integrations.md), [document import](../knowledge/media-transfer.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

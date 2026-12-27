@@ -34,3 +34,5 @@ Arbitrary JS/CSS execution, third-party builders.
 Evaluate maintained editor primitives (document model, accessibility, licensing, bundle, SSR safety) and record choice. Structure tree/canvas/inspector; keyboard reorder equivalent to drag, focus restore, undo/redo, responsive preview, bounded document depth, conflict-safe save. Test serialized roundtrip, shared component impact, unsafe markup rejection and mobile content editing.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

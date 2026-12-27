@@ -34,3 +34,5 @@ Arbitrary workflow engine and custom scripts.
 Versioned field definitions and type-specific validation, stable field IDs, schema compatibility preview, bounded typed projections; no arbitrary executable fields. Test required fields, number/date/reference validation, reference deletion, schema changes preserving revisions, pagination and filter index plans. Start with one real collection workflow.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/content-design.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

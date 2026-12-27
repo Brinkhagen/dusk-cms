@@ -34,3 +34,5 @@ MCP and OAuth provider adapters.
 OpenAPI 3.1 with request/response/error examples and contract tests, public-only projection, scoped hashed expiring tokens, revocation, per-object checks, bounded pagination, rate limits, ETag/If-Match and idempotency. Test cross-scope denial, stale writes and retry conflict. No default external publish.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/api-integrations.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

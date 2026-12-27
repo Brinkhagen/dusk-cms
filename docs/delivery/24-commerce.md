@@ -34,3 +34,5 @@ Live payment activation, regulated markets without verification.
 Specify catalog, inventory, cart, checkout and order state transitions separately from payment provider state. Exact minor units, jurisdiction and currency configuration, idempotent callbacks, refund and reconciliation. Test duplicate requests, stock race, payment failure and refund. Use test providers only until separate legal/security and live-payment approval.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/quality-later.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

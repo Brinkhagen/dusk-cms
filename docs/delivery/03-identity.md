@@ -34,3 +34,5 @@ External OAuth and editorial workflow.
 Implement stable capability identifiers and delegation ceiling from domain contracts. Session regeneration/revocation, Argon2id cost calibration, MFA enrollment/recovery, hashed one-time codes, rate limit and generic errors. Test cross-object denial, stale sessions, privilege escalation and secret-free logs. Define owner recovery without requiring cloud or SMTP; no silent bypass.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record exact revision, actual test outcome and remaining evidence in the roadmap.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/identity-hosting.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

@@ -34,3 +34,5 @@ Public marketplace and OS-isolated legacy execution.
 Define versioned manifest, dependency graph, declarative capabilities and compatibility. Reject executable uploads in restricted mode; separate reviewed trusted PHP exact fingerprint approval. Test archive abuse, unauthorized activation, denied capabilities, dependency conflict, uninstall data preservation and failure recovery. Trusted PHP is not sandboxed.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/maintenance-ecosystem.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

@@ -34,3 +34,5 @@ Mandatory Node runtime.
 Use published-only versioned content contract, optional signed webhooks with durable retry and replay handling, static export manifest and explicit dynamic feature loss report. Test offline output, route mapping, inaccessible private content and external frontend examples. No mandatory Node server.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/api-integrations.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.

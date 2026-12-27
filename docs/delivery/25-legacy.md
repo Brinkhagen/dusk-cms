@@ -34,3 +34,5 @@ Universal WordPress runtime compatibility.
 Define compatibility target matrix, actual separate execution identity/process and constrained filesystem/network/DB privileges before executing legacy code. Differential test fixtures, explicit unsupported operations and escape tests. No in-process PHP sandbox claim or required legacy runtime.
 
 Use [domain contracts](../spec/DOMAIN-INVARIANTS.md), [screen catalog](../spec/SCREEN-CATALOG.md) and [release gates](../spec/RELEASE-GATES.md). Record actual outcome at exact revision; retain unresolved evidence.
+
+Engineering research: [step-specific patterns and regression tests](../knowledge/quality-later.md); [lookup and consultation rules](../knowledge/README.md). Apply relevant checks within this step's scope; no new authorization or accepted evidence.
