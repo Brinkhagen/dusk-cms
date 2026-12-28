@@ -2,6 +2,8 @@
 
 Planning only. Implementation NOT_STARTED; no active step, no deployment, no application code. Next eligible Step 01 only after baseline review and explicit owner authorization. Steps 01–19 form initial stable CMS; 20–26 are separate later tracks. All historical milestones are reference, not completion here. Existing main and environments untouched. Source and live acceptance distinct.
 
+Future ecosystem planning: [native app family, WordPress migration, Hub, Legacy and Converter](ecosystem/README.md). Consult the corresponding guide when its numbered increment is authorized; no new step or change of status, ordering or authorization.
+
 | Step | Specification | Status | Evidence |
 |---|---|---|---|
 | 01 | [Engineering foundation](delivery/01-foundation.md) | NOT_STARTED | — |
