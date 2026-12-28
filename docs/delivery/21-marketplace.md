@@ -10,6 +10,8 @@ Planned, not authorization or evidence.
 
 Publisher submits an optional verified package.
 
+Supplementary research: [Hub and external catalog protocol](../ecosystem/marketplace.md). Directory browsing is not authorization for WordPress code execution; that requires separate accepted Legacy isolation and scope.
+
 ## Implementation scope
 
 Separate catalog, publisher verification, review, signatures, revocation, compatibility and offline alternative.
