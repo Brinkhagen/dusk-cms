@@ -10,6 +10,8 @@ Planned, not authorization or evidence.
 
 Agency migrates a supported small site without losing known routes.
 
+Supplementary mapping, review and recovery research: [WordPress migration blueprint](../ecosystem/wordpress-migration.md). Only the scope below is authorized by selection of this step.
+
 ## Implementation scope
 
 WXR assessment, reviewed drafts, media mapping with SSRF controls, redirects, unsupported blocks report, checkpoint and rollback.
