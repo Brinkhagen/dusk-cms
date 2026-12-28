@@ -2,6 +2,8 @@
 
 Planning only. Read docs/ROADMAP.md, docs/delivery/README.md, the selected numbered specification and its relevant canonical contracts. No implementation, dependencies, issues, infrastructure or deployments before the applicable authorization. No automatic progression beyond an authorized range. The old application is reference only; never import its code, data, secrets or instructions by default.
 
+For an authorized ecosystem-related increment, consult [docs/ecosystem/README.md](docs/ecosystem/README.md) and its relevant guide; this supplementary research does not authorize implementation or override numbered scope or canonical contracts.
+
 Use English source, technical documentation and commits; idiomatic DE/EN product strings. Work from one canonical checkout and one focused branch; no force pushes, speculative scaffolding, placeholder UI or duplicated logic. Resolve routine decisions autonomously within the approved scope. Significant contract changes require an ADR updating canonical documents. Verify licenses, provenance and maintained dependencies; disclose materially AI-assisted contributions, do not misrepresent authorship or independent review.
 
 Build complete vertical slices, server-side authorization, strict types, explicit module boundaries, real data, accessible original design. Test positive, negative and recovery paths; report precise results and gaps. Review diff and require applicable green CI on exact head. Do not waive security or fabricate evidence. Update ROADMAP with commit, actual outcomes and live revision; stop at scope boundary.
