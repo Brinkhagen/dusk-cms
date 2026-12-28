@@ -10,6 +10,8 @@ Planned, not authorization or evidence.
 
 Evaluate supported legacy behaviors in isolated fixture.
 
+Supplementary feasibility blueprint: [Legacy runtime](../ecosystem/legacy-runtime.md), [verification](../ecosystem/verification.md) and [converter research](../ecosystem/converter.md). Actual WordPress sidecar is a proposed feasibility approach, not accepted architecture or authorization for a converter service.
+
 ## Implementation scope
 
 Define compatibility matrix, separate process/credentials, differential tests, explicit opt-in.

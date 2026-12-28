@@ -10,6 +10,8 @@ Planned, not authorization or evidence.
 
 Owner installs a restricted native extension and theme package.
 
+Supplementary ecosystem research: [native app boundaries](../ecosystem/README.md), [marketplace lifecycle](../ecosystem/marketplace.md) and [future converter](../ecosystem/converter.md). The converter and public marketplace remain outside this step.
+
 ## Implementation scope
 
 Versioned manifest, dependency/capability check, declarative rendering, trusted PHP separate reviewed fingerprint approval, uninstall/recovery.
